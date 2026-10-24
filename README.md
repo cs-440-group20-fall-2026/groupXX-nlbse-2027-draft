@@ -7,3 +7,6 @@ Our approach best fits in to the [GitHub Agentic Workflows Challenge](https://pa
 
 Data Repository
 https://pavt.github.io/GHAW-H/
+
+Helpful in understanding format: https://pavt.github.io/GHAW-H/assets/GHAW-H.pdf?v=420906b
+
