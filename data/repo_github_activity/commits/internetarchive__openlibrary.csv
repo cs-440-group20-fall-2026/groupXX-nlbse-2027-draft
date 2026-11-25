@@ -1,0 +1,141 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+internetarchive/openlibrary,7e16bcdd401ecd86a5bbbbdd4f932b200a285191,ok,"chore: Revise issue refinement workflow for improved communication
+
+- Updated responses for `Type: Question` and `Feature Request` issues to be more welcoming and informative.
+- Removed the section on file identification keywords to streamline the document.
+- Enhanced the structure of the issue refinement process by clarifying sections and adding relevant headings.",lokesh,User,2026-03-06T17:22:50Z,2026-03-06T17:22:50Z,1,1,15,57,"["".github/workflows/issue_refinement.md""]",12029,Issue refinement workflow bug fixes and improvements,"<!-- What issue does this PR close? -->
+Closes #11982
+
+  Bug fixes:
+  - **Fix feedback loop: skip issues created by github-actions[bot] or with the agentic-workflows label
+   so the workflow doesn't trigger on its own failure reports**
+  - Fix broken markdown table row for ""JavaScript related"" / ""API"" labels
+  - Fix duplicate @seabelis in staff list
+  - Fix ""documentsion"" typo
+
+Improvements:
+  - Change agent tone from ""salty but gracious"" to ""professional and helpful""
+  - Soften auto-replies to non-staff contributors (questions and feature requests) to be welcoming
+  rather than gatekeepy
+  - Scope spam detection to non-staff issues only — don't flag staff-created issues as spam
+  - Simplify response comment template: trimmed from 7 mandatory sections to 4 core sections
+  (Summary, Relevant Files, Related Issues, Stakeholders) with optional Risks section
+  - Remove static File Identification Keywords table that would drift out of date (the agent already
+  discovers files via search and git blame)
+  - Remove redundant Technical Question Answering section (already covered by the Role section)
+
+### Stakeholders
+
+@mekarpeles @RayBB 
+
+
+<!-- Attribution Disclaimer: By proposing this pull request, I affirm to have made a best-effort and exercised my discretion to make sure relevant sections of this code which substantially leverage code suggestions, code generation, or code snippets from sources (e.g. Stack Overflow, GitHub) have been annotated with basic attribution so reviewers & contributors may have confidence and access to the correct context to evaluate and use this code. -->
+",closed,lokesh,User,[],11982/fix/issue-refinement-workflow,master,2026-03-06T17:25:15Z,2026-03-06T19:19:26Z,https://github.com/internetarchive/openlibrary/pull/12029,2026-11-25T01:44:19Z
+internetarchive/openlibrary,872b0b794a820097acdfdd171b906b320c11f74b,ok,"Update staff member list for in-test(?) AI prompt
+
+resolves #11982
+
+removes two staff handles from the prompt trigger, and de-duplicates another.
+
+@jimchamp , is this ok, or did you want all mentions removed?",hornc,User,2026-03-04T20:45:37Z,2026-03-04T20:45:37Z,1,1,1,1,"["".github/workflows/issue_refinement.md""]",12008,Update staff member list for in-test(?) AI prompt,"resolves #11982
+
+removes two staff handles from the prompt trigger, and de-duplicates another.
+
+@jimchamp , is this ok, or did you want all mentions removed?
+
+<!-- What issue does this PR close? -->
+Closes #
+
+<!-- What does this PR achieve? [feature|hotfix|fix|refactor] -->
+
+
+### Technical
+<!-- What should be noted about the implementation? -->
+
+### Testing
+<!-- Steps for reviewer to reproduce/verify what this PR does/fixes. -->
+
+### Screenshot
+<!-- If this PR touches UI, please post evidence (screenshots) of it behaving correctly. -->
+
+### Stakeholders
+<!-- @ tag the lead (as labeled on the issue) and other stakeholders -->
+
+
+<!-- Attribution Disclaimer: By proposing this pull request, I affirm to have made a best-effort and exercised my discretion to make sure relevant sections of this code which substantially leverage code suggestions, code generation, or code snippets from sources (e.g. Stack Overflow, GitHub) have been annotated with basic attribution so reviewers & contributors may have confidence and access to the correct context to evaluate and use this code. -->
+",closed,hornc,User,[],hornc-patch-1,master,2026-03-04T20:46:17Z,2026-03-07T00:47:57Z,https://github.com/internetarchive/openlibrary/pull/12008,2026-11-25T01:44:21Z
+internetarchive/openlibrary,aaca9d64d863736c3eb2c0102e9821786930bfdb,ok,"chore: Update issue refinement workflow for clarity and accuracy
+
+- Changed the description of the role from ""salty but gracious"" to ""professional and helpful.""
+- Removed a duplicate mention of a staff member in the trigger conditions.
+- Added criteria to skip issues created by bot accounts and those labeled with `agentic-workflows`.
+- Corrected the label for JavaScript-related issues and fixed a typo in the documentation.
+- Clarified spam detection criteria to only apply to non-staff users.",lokesh,User,2026-03-06T17:19:43Z,2026-03-06T17:19:43Z,1,1,11,7,"["".github/workflows/issue_refinement.md""]",12029,Issue refinement workflow bug fixes and improvements,"<!-- What issue does this PR close? -->
+Closes #11982
+
+  Bug fixes:
+  - **Fix feedback loop: skip issues created by github-actions[bot] or with the agentic-workflows label
+   so the workflow doesn't trigger on its own failure reports**
+  - Fix broken markdown table row for ""JavaScript related"" / ""API"" labels
+  - Fix duplicate @seabelis in staff list
+  - Fix ""documentsion"" typo
+
+Improvements:
+  - Change agent tone from ""salty but gracious"" to ""professional and helpful""
+  - Soften auto-replies to non-staff contributors (questions and feature requests) to be welcoming
+  rather than gatekeepy
+  - Scope spam detection to non-staff issues only — don't flag staff-created issues as spam
+  - Simplify response comment template: trimmed from 7 mandatory sections to 4 core sections
+  (Summary, Relevant Files, Related Issues, Stakeholders) with optional Risks section
+  - Remove static File Identification Keywords table that would drift out of date (the agent already
+  discovers files via search and git blame)
+  - Remove redundant Technical Question Answering section (already covered by the Role section)
+
+### Stakeholders
+
+@mekarpeles @RayBB 
+
+
+<!-- Attribution Disclaimer: By proposing this pull request, I affirm to have made a best-effort and exercised my discretion to make sure relevant sections of this code which substantially leverage code suggestions, code generation, or code snippets from sources (e.g. Stack Overflow, GitHub) have been annotated with basic attribution so reviewers & contributors may have confidence and access to the correct context to evaluate and use this code. -->
+",closed,lokesh,User,[],11982/fix/issue-refinement-workflow,master,2026-03-06T17:25:15Z,2026-03-06T19:19:26Z,https://github.com/internetarchive/openlibrary/pull/12029,2026-11-25T01:44:22Z
+internetarchive/openlibrary,ccac14feac8725c140c7d1a3d21f6ac0edf29bcb,ok,Merge branch 'master' into hornc-patch-1,hornc,User,2026-03-07T00:30:51Z,2026-03-07T00:30:51Z,2,14,115,127,"["".github/copilot-instructions.md"", "".github/workflows/issue_refinement.md"", ""AGENTS.md"", ""docs/ai/README.md"", ""docs/ai/web-components.md"", ""openlibrary/catalog/add_book/load_book.py"", ""openlibrary/catalog/add_book/tests/test_load_book.py"", ""openlibrary/core/admin.py"", ""openlibrary/plugins/admin/code.py"", ""openlibrary/plugins/openlibrary/lists.py"", ""openlibrary/plugins/openlibrary/opds.py"", ""openlibrary/plugins/worksearch/schemes/lists.py"", ""openlibrary/plugins/worksearch/subjects.py"", ""requirements.txt""]",12008,Update staff member list for in-test(?) AI prompt,"resolves #11982
+
+removes two staff handles from the prompt trigger, and de-duplicates another.
+
+@jimchamp , is this ok, or did you want all mentions removed?
+
+<!-- What issue does this PR close? -->
+Closes #
+
+<!-- What does this PR achieve? [feature|hotfix|fix|refactor] -->
+
+
+### Technical
+<!-- What should be noted about the implementation? -->
+
+### Testing
+<!-- Steps for reviewer to reproduce/verify what this PR does/fixes. -->
+
+### Screenshot
+<!-- If this PR touches UI, please post evidence (screenshots) of it behaving correctly. -->
+
+### Stakeholders
+<!-- @ tag the lead (as labeled on the issue) and other stakeholders -->
+
+
+<!-- Attribution Disclaimer: By proposing this pull request, I affirm to have made a best-effort and exercised my discretion to make sure relevant sections of this code which substantially leverage code suggestions, code generation, or code snippets from sources (e.g. Stack Overflow, GitHub) have been annotated with basic attribution so reviewers & contributors may have confidence and access to the correct context to evaluate and use this code. -->
+",closed,hornc,User,[],hornc-patch-1,master,2026-03-04T20:46:17Z,2026-03-07T00:47:57Z,https://github.com/internetarchive/openlibrary/pull/12008,2026-11-25T01:44:24Z
+internetarchive/openlibrary,d449dffc990fd393ae544a88e6a77a88adc8659d,ok,Issue Refinement Bot (#11953),mekarpeles,User,2026-02-28T03:03:53Z,2026-02-28T03:03:53Z,1,4,1351,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue_refinement.lock.yml"", "".github/workflows/issue_refinement.md""]",11953,Issue Refinement Bot,"<!-- What issue does this PR close? -->
+Closes #11600
+
+This pull request introduces a new workflow for automated issue refinement and updates repository configuration to support it. The main change is the addition of the `issue_refinement.md` workflow, which defines a process for analyzing new issues, applying smart labels, and providing technical context for staff and contributors. Supporting changes include configuration updates for workflow files and a lock file for workflow actions.
+
+**Issue Refinement Workflow:**
+
+* Added `.github/workflows/issue_refinement.md` to automate issue analysis, label application, stakeholder notification, and technical guidance for new issues created by staff or flagged with an :eyes: reaction. The workflow includes detailed rules for context gathering, label assignment, file identification, and response comment structure.
+
+**Repository Configuration:**
+
+* Marked `.github/workflows/*.lock.yml` files as generated and set merge strategy to `ours` to simplify future merges and linguist analysis. (`.gitattributes`)
+* Added `.github/aw/actions-lock.json` to pin versions and SHAs of GitHub Actions used in workflows, improving reproducibility and security.
+",closed,mekarpeles,User,[],gh-triage-bot,master,2026-02-27T20:05:27Z,2026-02-28T03:03:53Z,https://github.com/internetarchive/openlibrary/pull/11953,2026-11-25T01:44:25Z

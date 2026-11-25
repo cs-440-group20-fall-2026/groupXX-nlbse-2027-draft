@@ -1,0 +1,838 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/vstest,0069e8da4ff0a7783e3c2b58e238c6e0f0ec5335,ok,"Fix triage agent creating duplicate PRs for the same issue (#15787)
+
+Add mandatory Step 4a: before implementing a fix, search for existing
+open PRs (by branch name, title/body reference, and cache-memory).
+If one exists, skip instead of creating another.
+
+After creating a PR, add State: In-PR label to the issue so future
+scheduled runs skip it (the skip list already includes this label).
+
+Also tighten backlog selection to exclude issues with State: In-PR.
+
+Fixes the pattern where #15643 got 4 separate fix PRs because the
+agent kept picking it up on scheduled runs without checking for
+existing work.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-15T07:28:18Z,2026-05-15T07:28:18Z,1,1,23,2,"["".github/workflows/issue-repro-triage.md""]",15787,Fix triage agent creating duplicate PRs for the same issue,"The issue triage agent was creating multiple fix PRs for the same issue (#15643 got 4 separate PRs). Two root causes:
+
+1. **No existing-PR check before Step 4** — the agent went straight to implementing a fix without searching for open PRs that already address the issue.
+
+2. **No label to mark issues with active PRs** — scheduled runs kept picking up the same issue because it had repro steps and no linked (merged) PR.
+
+### Changes
+
+- Add mandatory **Step 4a** before implementing: search for existing open PRs by branch name (`fix/issue-<number>`), title/body reference, and `auto-fix-prs` cache. If found, skip and noop.
+- After creating a PR, **add `State: In-PR` label** to the issue so future runs skip it.
+- Tighten backlog selection to exclude issues with `State: In-PR`.
+
+The `State: In-PR` skip was already in the skip list (line 112) but was never applied by the agent.",closed,nohwnd,User,[],fix-triage-dupes,main,2026-05-14T16:08:18Z,2026-05-15T07:28:18Z,https://github.com/microsoft/vstest/pull/15787,2026-11-25T01:54:00Z
+microsoft/vstest,02f69a8ccf4ed011dc0638c08b4ae904dcf19918,ok,"Fix daily digest: 6 AM Prague schedule, table formatting (#15758)
+
+* Add PR iteration workflow + register auto-fix PRs in cache-memory
+
+The issue triage now registers PRs it creates in cache-memory.
+The new PR iteration workflow reads that cache to know which PRs
+it owns, then addresses review feedback, fixes CI failures, and
+rebases on main — driving PRs to green without human intervention.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix daily digest: run at 6 AM Prague time, fix table formatting
+
+Schedule changed from 'daily' (random) to '0 4 * * *' (4 AM UTC = 6 AM CEST).
+Added explicit instruction about table column consistency to prevent
+malformed markdown in the Drafts section.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Jareš <me@jakubjares.com>
+
+* Add [fix] prefix fallback to PR iteration ownership check
+
+Cache-memory is primary, but PRs created before cache registration
+was merged won't be tracked. Now also scans for open PRs with [fix]
+title prefix as a fallback, and adds them to cache for future runs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-13T09:41:03Z,2026-05-13T09:41:03Z,1,4,34,27,"["".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/issue-repro-triage.md"", "".github/workflows/pr-iteration.md""]",15758,"Fix daily digest: 6 AM Prague schedule, table formatting","Three changes:
+
+1. **Schedule daily digest at 6 AM Prague time** (4 AM UTC) instead of random daily time.
+2. **Fix table formatting** — added instruction about column consistency to prevent malformed markdown.
+3. **Add `[fix]` prefix fallback to PR iteration** — cache-memory is primary, but PRs created before cache registration (like #15757) are also picked up by title prefix. Added to cache for future runs.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-13T07:34:41Z,2026-05-13T09:41:04Z,https://github.com/microsoft/vstest/pull/15758,2026-11-25T01:54:02Z
+microsoft/vstest,1d4bd86153a3162265adc8706a8edeae57837639,ok,"Add local md-link-checker agent and dedupe link-checking rules (#16131)
+
+* Add local md-link-checker agent and dedupe link-checking rules
+
+Introduce a repo-specific `@md-link-checker` agent that runs the same
+documentation link-checking and fixing logic locally, so contributors can
+validate changed .md files before pushing instead of waiting for the
+weekly pipeline.
+
+To avoid duplicating instructions, the agent is now the single source of
+the checking/fixing rules (scope, GitHub anchor-slug matching, the
+two-grep-per-anchor token budget, and the fix logic). The md-link-checker
+workflow delegates its fixing step to the agent rather than restating the
+rules, mirroring how pr-expert-reviewer delegates to @expert-reviewer.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Extract link-checking into shared script run by agent and workflow
+
+Move the markdown link extraction/testing bash (previously inlined in the
+md-link-checker workflow) into a single reusable script,
+.github/workflows/scripts/check-md-links.sh. Both consumers now run it:
+
+- the workflow step calls the script instead of an inline 130-line block;
+- the local @md-link-checker agent runs the same script to produce the
+  broken-links list, so it actually extracts links rather than only
+  describing the rules.
+
+The script accepts an explicit file list (fast local runs over changed
+docs) or defaults to the pipeline scope (docs/ + README.md), and writes
+broken-links.md / link-check-results.md under OUT_DIR.
+
+Recompiled md-link-checker.lock.yml so the workflow invokes the script.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* Reconcile agent doc: drop stale grep reference in token-budget note
+
+The heading-extraction command was switched to the portable
+sed -nE form, but a second reference still said 'two-grep token
+budget'. Make the wording consistent.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Rewrite link-checker script in Python for cross-platform local runs
+
+Replace the bash check-md-links.sh with a pure-Python check-md-links.py
+so the shared link checker runs natively on Windows, macOS, and Linux
+(and on the ubuntu-latest pipeline runner) without requiring bash,
+GNU grep -P, or GNU realpath.
+
+The port reproduces the original behavior exactly: markdown link
+extraction, the GitHub heading-slug algorithm, <a name/id> anchors,
+absolute-URL skipping, and realpath --relative-to semantics (including
+its parent-missing fallback). Verified byte-for-byte identical output to
+the previous bash script over the full docs scope, scoped file lists,
+HTML-anchor files, the no-files early exit, and GITHUB_OUTPUT.
+
+- workflow step now runs: python3 .github/workflows/scripts/check-md-links.py
+  (gh aw compile added a Setup Python step in the lock)
+- @md-link-checker agent doc updated to invoke the Python script, with a
+  PowerShell note for Windows.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address PR review feedback on md-link-checker
+
+check-md-links.py:
+- Restrict relative-link checking to .md targets, matching the documented
+  scope (non-.md targets like images and source files are skipped).
+- Emit broken_count/working_count to GITHUB_OUTPUT on the no-files and
+  no-links early-exit paths so downstream steps always see defined values.
+- Remove an unreachable rel_path=="""" && anchor branch (same-file anchors
+  are already handled earlier).
+- Clear all-links.txt/unique-links.txt at startup so stale intermediates
+  from a prior run sharing OUT_DIR cannot be mistaken as current.
+
+Docs:
+- md-link-checker.md (workflow): clarify that extraction/testing is done
+  by the shared script and only the fixing rules are delegated to the agent.
+- md-link-checker.md (agent): document the expected broken-links.md format
+  (header, line-per-broken-link prefixed with the cross mark, summary) for
+  delegated mode.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* resolving comments
+
+* remove python setup
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",azat-msft,User,2026-06-19T13:54:17Z,2026-06-19T13:54:17Z,1,4,637,234,"["".github/agents/md-link-checker.md"", "".github/workflows/md-link-checker.lock.yml"", "".github/workflows/md-link-checker.md"", "".github/workflows/scripts/check-md-links.py""]",16131,Add local md-link-checker agent and dedupe link-checking rules,"## Summary
+
+Adds a repo-specific **`@md-link-checker` agent** that runs the same documentation link-checking and fixing logic **locally**. Today that logic only runs in the weekly `md-link-checker` pipeline, so a contributor who edits a `.md` file has to push and wait for CI to learn whether a relative link or heading anchor is broken. With this agent they can validate (and auto-fix) changed docs on their machine first.
+
+It also **removes duplicated instructions and logic**: the link extraction/testing bash is now a single shared script, and the agent is the single source of the fixing rules that the pipeline workflow delegates to.
+
+## What changed
+
+- **`.github/workflows/scripts/check-md-links.py`** (new) — the one shared implementation of link extraction + testing, factored out of the workflow's previously-inlined ~130-line bash block. It accepts an explicit file list (fast local runs over changed docs) or, with no args, scans the pipeline default scope (`docs/` + `README.md`). It writes `broken-links.md` and `link-check-results.md` under `OUT_DIR` (default `/tmp/gh-aw/agent`) and prints a working/broken summary.
+- **`.github/agents/md-link-checker.md`** (new) — canonical, authoritative rules for checking and fixing broken relative `.md` links and heading anchors. The agent **runs the shared script** to produce the broken-links list (so it genuinely extracts links, not just describes them), then applies the fix rules. Two modes:
+  - **Local (default)** — picks changed/untracked docs, runs the script, fixes in-place, and reports to the console. No PR/issue/commit.
+  - **Delegated** — consumes the pipeline's `broken-links.md` (already produced by the same script) and only applies the fix rules.
+  - Rules: scope is relative `.md` links + heading anchors only (absolute URLs ignored); GitHub heading-slug + `<a name/id>` anchor matching; strict ≤2-`grep`-per-anchor token budget, never read a whole target file.
+- **`.github/workflows/md-link-checker.md`** — the bash step now calls `check-md-links.py` instead of the inlined block; Step 3 delegates fixing to `@md-link-checker` rather than restating the rules.
+- **`.github/workflows/md-link-checker.lock.yml`** — recompiled so the workflow invokes the shared script.
+
+## Pattern followed
+
+This mirrors the existing `pr-expert-reviewer` workflow, which delegates its deep review rules to the `@expert-reviewer` agent rather than duplicating them. The result: the link-checking logic lives in exactly one place (the shared script + the agent) and is reused both locally and by CI.
+
+## Notes
+
+- Docs-tooling only; no source/product code is touched.
+- Incidental gh-aw compiler-version churn (`actions-lock.json`, unrelated `.lock.yml` files, generated maintenance workflow) was intentionally excluded to keep the change scoped.
+",closed,azat-msft,User,[],dev/azatm/link-checker-agent,main,2026-06-18T14:03:11Z,2026-06-19T13:54:18Z,https://github.com/microsoft/vstest/pull/16131,2026-11-25T01:54:04Z
+microsoft/vstest,2fe0d54589289400c71c0701e56418cf75abb43d,ok,"Add gh-aw secrets gotcha to AGENTS.md (#15749)
+
+* Add gh-aw secrets gotcha to AGENTS.md
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix daily digest: allow all bash commands in sandbox
+
+The restricted bash allowlist prevented ./build.sh and ./test.sh from
+running. Switch to bash: true since the gh-aw sandbox already provides
+the security boundary.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-12T11:09:52Z,2026-05-12T11:09:52Z,1,5,46,78,"["".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/pr-expert-reviewer.lock.yml"", "".github/workflows/pr-expert-reviewer.md"", ""AGENTS.md""]",15749,Add gh-aw secrets gotcha to AGENTS.md,"Two follow-up fixes for the agentic workflows (#15746):
+
+1. **Fix daily digest bash sandbox** — the restricted bash allowlist (`""./build.sh *""`) didn't match bare `./build.sh` invocations. Switched to `bash: true` since the gh-aw sandbox already provides the security boundary.
+
+2. **Add gh-aw secrets gotcha to AGENTS.md** — document that `gh aw secrets set` must be used instead of `gh secret set`. Also documents the two required secrets and other gh-aw tips.
+
+Also adds `workflow_dispatch` to the PR Expert Reviewer so it can be triggered manually.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-12T10:45:31Z,2026-05-12T11:09:53Z,https://github.com/microsoft/vstest/pull/15749,2026-11-25T01:54:05Z
+microsoft/vstest,4d2e3b6df48b0e1e0eb7c4e24b23e8f22a278f14,ok,"Add push-to-pull-request-branch to PR iteration agent (#15761)
+
+* Add PR iteration workflow + register auto-fix PRs in cache-memory
+
+The issue triage now registers PRs it creates in cache-memory.
+The new PR iteration workflow reads that cache to know which PRs
+it owns, then addresses review feedback, fixes CI failures, and
+rebases on main — driving PRs to green without human intervention.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix daily digest: run at 6 AM Prague time, fix table formatting
+
+Schedule changed from 'daily' (random) to '0 4 * * *' (4 AM UTC = 6 AM CEST).
+Added explicit instruction about table column consistency to prevent
+malformed markdown in the Drafts section.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Jareš <me@jakubjares.com>
+
+* Add [fix] prefix fallback to PR iteration ownership check
+
+Cache-memory is primary, but PRs created before cache registration
+was merged won't be tracked. Now also scans for open PRs with [fix]
+title prefix as a fallback, and adds them to cache for future runs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add push-to-pull-request-branch safe output to PR iteration
+
+Enable PR iteration agent to push commits to PR branches via safe-outputs
+instead of direct git push. Also adds reply-to and resolve-thread capabilities
+for addressing review comments.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-13T10:44:19Z,2026-05-13T10:44:19Z,1,2,151,21,"["".github/workflows/pr-iteration.lock.yml"", "".github/workflows/pr-iteration.md""]",15761,Add push-to-pull-request-branch to PR iteration agent,"The PR iteration agent was finding PRs and writing fixes but couldn't push — gh-aw enforces strict mode where `contents: write` is blocked. Pushes must go through `safe-outputs`.
+
+Adds `push-to-pull-request-branch` safe output to PR iteration so it can actually deliver its fixes. Also adds `reply-to-pull-request-review-comment` and `resolve-pull-request-review-thread` for addressing review feedback properly.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-13T10:43:37Z,2026-05-13T10:44:20Z,https://github.com/microsoft/vstest/pull/15761,2026-11-25T01:54:07Z
+microsoft/vstest,4ff37cdc827fed30d7c76862fe48925c848bb851,ok,[link-checker] Fix broken documentation links (#16107),azat-msft,User,2026-06-10T18:34:35Z,2026-06-10T18:34:35Z,1,6,26,27,"["".github/workflows/md-link-checker.lock.yml"", "".github/workflows/md-link-checker.md"", ""README.md"", ""docs/RFCs/0009-Editors-API-RevisionUpdate.md"", ""docs/RFCs/0012-Editors-API-RevisionUpdate-15.4.md"", ""docs/extensions/datacollector-migration.md""]",16107,[link-checker] Fix broken documentation links,Closes #16105,closed,azat-msft,User,[],fix/broken-doc-links-2026-06-10-df9e9c10f5ee866f,main,2026-06-10T18:03:41Z,2026-06-10T18:34:36Z,https://github.com/microsoft/vstest/pull/16107,2026-11-25T01:54:08Z
+microsoft/vstest,61f0fe22c58db56787b9fa41e8cbc9571ef02e40,ok,"Fix /iterate handling in Process section (#15782)
+
+* Fix /iterate handling in Process section
+
+The process step 1 still said to noop if not in cache-memory or [fix],
+which would skip /iterate comments. Update to check for /iterate too.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Recompile issue-repro-triage after allowed-base-branches change
+
+The frontmatter change in #15780 was not compiled, causing lock file
+mismatch and blocking the triage workflow.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-14T11:32:44Z,2026-05-14T11:32:44Z,1,2,18,18,"["".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/pr-iteration.md""]",15782,Fix /iterate handling in Process section,"The Process section step 1 still said to noop if not in cache-memory or [fix] prefix, which would skip /iterate comments. Caught by PR reviewer on #15781.",closed,nohwnd,User,[],fix-iterate-process,main,2026-05-14T11:29:17Z,2026-05-14T11:32:45Z,https://github.com/microsoft/vstest/pull/15782,2026-11-25T01:54:09Z
+microsoft/vstest,64580f55bb75ba1ea468fd41dc7123de63401566,ok,"Disallow APPROVE from the Expert Code Reviewer workflow (#16063)
+
+* Disallow APPROVE from the Expert Code Reviewer workflow
+
+The pr-expert-reviewer agentic workflow uses my PAT (GH_AW_GITHUB_TOKEN),
+so any review it submits posts under my identity. Without an allowed-events
+restriction, the agent could (and did, on #16062) submit an APPROVE review,
+which then looks like a human approval and can satisfy branch protection
+review requirements.
+
+Restrict submit-pull-request-review to [COMMENT, REQUEST_CHANGES] so the
+agent can still post deep-review feedback and request changes, but cannot
+approve. Only human maintainers approve PRs in this repo.
+
+Also update the Decision Framework prose so the agent stops trying to emit
+APPROVE (the safe-output handler would reject it at runtime regardless,
+verified by gh-aw's own test ""should block APPROVE when allowed_events is
+[COMMENT, REQUEST_CHANGES]"").
+
+Lock file regenerated with the pinned compiler (gh aw v0.72.1); only the
+safe-outputs handler config changed meaningfully — llowed_events is now
+present in both the safeoutputs config.json and GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG
+env var.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-25T15:15:19Z,2026-05-25T15:15:19Z,1,2,22,17,"["".github/workflows/pr-expert-reviewer.lock.yml"", "".github/workflows/pr-expert-reviewer.md""]",16063,Disallow APPROVE from the Expert Code Reviewer workflow,"## Why
+
+On #16062 the Expert Code Reviewer 🧠 agentic workflow submitted an `APPROVED` review under my account. The review's body openly says it was the workflow (linked to the run), but GitHub shows the state as a real human approval because the workflow authenticates with my PAT (`GH_AW_GITHUB_TOKEN`). That bypasses the only intentional gate this repo has: a human read.
+
+I dismissed the bad review on #16062. This PR closes the loophole.
+
+## What changed
+
+`submit-pull-request-review` in `pr-expert-reviewer.md` now restricts the agent to `[COMMENT, REQUEST_CHANGES]`. The agent keeps every useful capability — deep-review comments, inline review comments at file:line, requesting changes — but the `APPROVE` event is off the table.
+
+gh-aw enforces this both at parse time (`pkg/workflow/submit_pr_review.go`) and at runtime in the safe-outputs handler (`actions/setup/js/submit_pr_review.cjs`), which has a regression test named *""""should block APPROVE when allowed_events is [COMMENT, REQUEST_CHANGES]""""*, so we get the behavior we want even if the agent insists on emitting APPROVE.
+
+I also updated the Decision Framework prose so the agent doesn't waste a turn trying APPROVE and then getting rejected.
+
+## Lock file
+
+Recompiled with `gh aw v0.72.1` (the version the existing lock was compiled with) to avoid drift noise. The only meaningful change in `pr-expert-reviewer.lock.yml` is `""allowed_events"":[""COMMENT"",""REQUEST_CHANGES""]` appearing in the safe-outputs config in two places; the rest is heredoc-marker hashes that always change on recompile.
+
+## Other workflows scanned
+
+- `pr-iteration.md` — no review submission, only comments and `[fix]` commits. ✅
+- `daily-qa.md`, `issue-repro-triage.md` — no review submission. ✅
+- `enable-auto-merge.yml` — sets auto-merge on maestro PRs. It relies on branch protection's required-review count, so cutting off bot approvals on the same identity also closes that chain.
+- The built-in `copilot-pull-request-reviewer` cannot approve, only comment. ✅
+
+So this PR covers the only path a bot had to approve under my name.",closed,nohwnd,User,[],restrict-bot-approvals,main,2026-05-25T13:18:59Z,2026-05-25T15:15:20Z,https://github.com/microsoft/vstest/pull/16063,2026-11-25T01:54:11Z
+microsoft/vstest,6d5b7e53cfd3d21ddf2d8676f60435e38ffa4de3,ok,"Add daily backlog processing to drive open issues to zero (#15763)
+
+* Add PR iteration workflow + register auto-fix PRs in cache-memory
+
+The issue triage now registers PRs it creates in cache-memory.
+The new PR iteration workflow reads that cache to know which PRs
+it owns, then addresses review feedback, fixes CI failures, and
+rebases on main — driving PRs to green without human intervention.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix daily digest: run at 6 AM Prague time, fix table formatting
+
+Schedule changed from 'daily' (random) to '0 4 * * *' (4 AM UTC = 6 AM CEST).
+Added explicit instruction about table column consistency to prevent
+malformed markdown in the Drafts section.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Jareš <me@jakubjares.com>
+
+* Add [fix] prefix fallback to PR iteration ownership check
+
+Cache-memory is primary, but PRs created before cache registration
+was merged won't be tracked. Now also scans for open PRs with [fix]
+title prefix as a fallback, and adds them to cache for future runs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add push-to-pull-request-branch safe output to PR iteration
+
+Enable PR iteration agent to push commits to PR branches via safe-outputs
+instead of direct git push. Also adds reply-to and resolve-thread capabilities
+for addressing review comments.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add daily backlog processing to drive open issues to zero
+
+Issue triage now picks one backlog issue per day on schedule: untriaged first,
+then oldest actionable bugs. Daily digest adds Issues Backlog section with
+counts and trend so the maintainer sees burn-down progress.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-13T12:45:32Z,2026-05-13T12:45:32Z,1,2,26,4,"["".github/workflows/daily-qa.md"", "".github/workflows/issue-repro-triage.md""]",15763,Add daily backlog processing to drive open issues to zero,"Two changes to the agentic workflows:
+
+**Issue Repro Triage** — added daily backlog processing. On schedule, picks one open issue per day (untriaged first, then oldest actionable bugs) to reproduce and fix. Goal: drive open bugs to zero with steady daily progress.
+
+**Daily Digest** — added Issues Backlog section with counts by category and weekly trend, so the maintainer sees burn-down progress.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-13T11:50:59Z,2026-05-13T12:45:33Z,https://github.com/microsoft/vstest/pull/15763,2026-11-25T01:54:12Z
+microsoft/vstest,7832b64bd9c7f70ccb74d57a98d2aa12c971bc35,ok,"[fix] Update HTTP link extractor to exclude duplicates (#16114)
+
+* removed duplicate links
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* resolving copilot comments
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",azat-msft,User,2026-06-12T11:31:28Z,2026-06-12T11:31:28Z,1,2,18,18,"["".github/workflows/http-link-checker.lock.yml"", "".github/workflows/http-link-checker.md""]",16114,[fix] Update HTTP link extractor to exclude duplicates,"## Description
+
+Fixes https://github.com/microsoft/vstest/issues/16112
+
+The initial script was extracting inlined http links (i.e. `[text](url)`) twice: once correctly and once with a trailing `)` sign.  This resulted in each inlined http link being extracted twice and being reported as broken once. 
+So many broken links burnt the token budget easily. 
+
+## Related issue
+
+Fixes https://github.com/microsoft/vstest/issues/16112
+",closed,azat-msft,User,[],fix/http-link-checker,main,2026-06-12T11:13:44Z,2026-06-12T11:31:28Z,https://github.com/microsoft/vstest/pull/16114,2026-11-25T01:54:14Z
+microsoft/vstest,8a00e10c87e21cdb3830daaa58216b84bb8f9d41,ok,"workflow: require acceptance tests in auto-fix PRs (#16039)
+
+The triage workflow was producing PRs with only unit tests (mocks),
+missing end-to-end coverage that would catch integration failures.
+Add explicit testing requirements: every fix must include an acceptance
+test unless the scenario is already covered by an existing one.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-18T09:19:29Z,2026-05-18T09:19:29Z,1,1,22,1,"["".github/workflows/issue-repro-triage.md""]",16039,workflow: require acceptance tests in auto-fix PRs,"The triage workflow was producing PRs with only unit tests (mocks), missing end-to-end coverage. For example, #16033 has good unit tests but no acceptance test proving the data-driven scenario works through the real pipeline.
+
+Adds explicit testing requirements to Step 4b: every fix **must** include an acceptance test unless the scenario is already covered by an existing one. Includes guidance on where acceptance tests live, how to decide if one is needed, and a checklist.",closed,nohwnd,User,[],workflow-acceptance-tests,main,2026-05-18T09:17:31Z,2026-05-18T09:19:29Z,https://github.com/microsoft/vstest/pull/16039,2026-11-25T01:54:15Z
+microsoft/vstest,964a0b46e38f66a8c7ca445d5b54958671701f32,ok,"Fix lock-file-out-of-sync for pr-iteration workflow (#15756) (#15759)
+
+The committed pr-iteration.lock.yml was generated from a version of pr-iteration.md with read-only permissions, but the .md was later edited to request 'contents/pull-requests/issues: write' without rerunning 'gh aw compile'. The runtime stale-check then refused to start the workflow.
+
+Strict mode also rejects 'contents: write' in favor of safe-outputs, which is the pattern the workflow already uses (add-comment, noop). Aligning the .md back to read-only permissions matches the deployed lock and lets 'gh aw compile' regenerate cleanly.
+
+Co-authored-by: Jakub Jares <jakub@jares.cz>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-13T07:55:56Z,2026-05-13T07:55:56Z,1,2,4,4,"["".github/workflows/pr-iteration.lock.yml"", "".github/workflows/pr-iteration.md""]",15759,Fix lock-file-out-of-sync for pr-iteration workflow,"Fixes #15756.
+
+The committed `pr-iteration.lock.yml` was generated from a version of `pr-iteration.md` whose top-level `permissions:` block was read-only. After PR #15754 merged, the `.md` was edited to request `contents/pull-requests/issues: write` without rerunning `gh aw compile`, so the runtime stale-check refuses to start the workflow (computed hash `2de5a4a3…` vs committed `7a95995e…`).
+
+Strict mode in gh-aw also rejects `contents: write` and steers writes through `safe-outputs`, which is the pattern this workflow already uses (`add-comment`, `noop`) — same as sibling `issue-repro-triage.md`. Reverting the permissions to read-only:
+
+- matches the deployed lock's hash (no behavior change for jobs already running),
+- lets `gh aw compile` regenerate cleanly under strict mode,
+- keeps the diff to two files.
+
+The one-line cron drift in the lock is gh-aw's per-compile fuzzy scattering and is not part of the frontmatter hash, so the stale-check is unaffected.",closed,nohwnd,User,[],fix/15756-aw-compile,main,2026-05-13T07:40:16Z,2026-05-13T07:55:56Z,https://github.com/microsoft/vstest/pull/15759,2026-11-25T01:54:17Z
+microsoft/vstest,97309688eff455de68e50e0d955b27ed818f5cda,ok,"Split the link checker workflow into HTTP and Relative link checker (#16104)
+
+* link-checker.md fixes
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* copilot comments fixes
+
+* bash indent fixes
+
+* explicit check for relative links is added
+
+* reduce token load
+
+* minor change
+
+* Initial plan
+
+* Fix link checker anchor validation
+
+Co-authored-by: azat-msft <290065318+azat-msft@users.noreply.github.com>
+
+* skipping domain on 429, fixing trailing parens in https links
+
+* token-wise cautious prompt for broken anchors
+
+* removed testing http links
+
+* separate http link checker added
+
+* changed names of checkers
+
+* compiled old link checker removed
+
+* resolving copilot comments
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: azat-msft <290065318+azat-msft@users.noreply.github.com>",azat-msft,User,2026-06-10T13:26:11Z,2026-06-10T13:26:11Z,1,4,2003,173,"["".github/workflows/http-link-checker.lock.yml"", "".github/workflows/http-link-checker.md"", "".github/workflows/md-link-checker.lock.yml"", "".github/workflows/md-link-checker.md""]",16104,Split the link checker workflow into HTTP and Relative link checker,"## Description
+
+Follow-up on https://github.com/microsoft/vstest/pull/16102
+
+This PR splits previously added `link-checker.md` agentic workflow into 2 independent workflows: `http-link-checker.md` and `md-link-checker.md`.
+The reason for splitting is that there are too many links in the repository for the LLM step to process them all in a single run. 
+The LLM step ended up burning the budget before it could create an issue or a PR with detected broken links and their fixes.
+
+Both workflows run weekly on Fridays.",closed,azat-msft,User,[],fix/link-checker-workflow,main,2026-06-10T12:47:43Z,2026-06-10T13:26:12Z,https://github.com/microsoft/vstest/pull/16104,2026-11-25T01:54:18Z
+microsoft/vstest,9ee02e813a2ff32c1137ec57860367cc20095c66,ok,"Add GH_AW_GITHUB_TOKEN to issue-repro-triage create-pull-request (#15764)
+
+The create-pull-request safe output needs the PAT to have write access.
+Without it, uses default GITHUB_TOKEN which only has contents:read.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-13T14:42:46Z,2026-05-13T14:42:46Z,1,2,23,19,"["".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/issue-repro-triage.md""]",15764,Add GH_AW_GITHUB_TOKEN to issue-repro-triage workflow,"The create-pull-request safe output in issue-repro-triage needs the PAT to have write access. Without it, the workflow can't push branches or create PRs for auto-fixes.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-13T14:34:57Z,2026-05-13T14:42:47Z,https://github.com/microsoft/vstest/pull/15764,2026-11-25T01:54:20Z
+microsoft/vstest,a40a34a3de0545dba71ff2c20c3fbe7deebded20,ok,"Add /iterate slash command to PR iteration workflow (#15781)
+
+Comment /iterate on any PR to have the iterator adopt it and drive
+it to green CI. Registers the PR in cache-memory so subsequent
+scheduled runs continue iterating on it.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-14T11:25:49Z,2026-05-14T11:25:49Z,1,1,12,1,"["".github/workflows/pr-iteration.md""]",15781,Add /iterate slash command to PR iteration workflow,"Comment `/iterate` on any PR to have the PR iteration agent adopt it and drive it to green CI. The agent registers the PR in cache-memory so subsequent scheduled runs keep iterating.
+
+No rename needed — cache-memory registration is the ownership mechanism.",closed,nohwnd,User,[],add-iterate-command,main,2026-05-14T11:23:27Z,2026-05-14T11:25:50Z,https://github.com/microsoft/vstest/pull/15781,2026-11-25T01:54:22Z
+microsoft/vstest,b0423b103e605ecec6f985c8552fc676be9d9814,ok,"Add PR iteration workflow to close the agent loop (#15754)
+
+* Add gh-aw secrets gotcha to AGENTS.md
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix daily digest: allow all bash commands in sandbox
+
+The restricted bash allowlist prevented ./build.sh and ./test.sh from
+running. Switch to bash: true since the gh-aw sandbox already provides
+the security boundary.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add PR iteration workflow + register auto-fix PRs in cache-memory
+
+The issue triage now registers PRs it creates in cache-memory.
+The new PR iteration workflow reads that cache to know which PRs
+it owns, then addresses review feedback, fixes CI failures, and
+rebases on main — driving PRs to green without human intervention.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Jareš <me@jakubjares.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-12T15:02:20Z,2026-05-12T15:02:20Z,1,4,1694,17,"["".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/issue-repro-triage.md"", "".github/workflows/pr-iteration.lock.yml"", "".github/workflows/pr-iteration.md""]",15754,Add PR iteration workflow to close the agent loop,"Add PR Iteration workflow that closes the loop on agent-created fix PRs:
+
+- Issue Repro Triage creates fix PRs and registers them in cache-memory
+- PR Expert Reviewer reviews them
+- **PR Iteration** (new) reads cache-memory to know which PRs it owns, then addresses review feedback, fixes CI failures, rebases on main — drives PRs to green
+
+Also adds `cache-memory` to issue triage so it can register the PRs it creates.
+
+The iteration agent gives up after 3 push attempts per day and leaves a comment for human intervention.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-12T12:28:06Z,2026-05-12T15:02:21Z,https://github.com/microsoft/vstest/pull/15754,2026-11-25T01:54:23Z
+microsoft/vstest,b325a010e89b7e1eb12baf443af9c336770e1b95,ok,"Fix workflow config gaps: enable @nohwnd mentions, fix PR description instruction (#15770)
+
+- daily-qa: Enable mentions and allow @nohwnd reference so digest notifications work
+- pr-iteration: Change PR description instruction from 'rewrite it' to 'flag in comment' (workflow lacks write permission to update PR body)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-14T08:35:21Z,2026-05-14T08:35:21Z,1,3,21,21,"["".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/pr-iteration.md""]",15770,Fix workflow config gaps: mentions and PR description,"- Enable @nohwnd mentions in daily-qa so the digest actually sends email notifications
+- Fix pr-iteration PR description check: can't rewrite (no write permission), so flag in a comment instead",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-14T08:31:06Z,2026-05-14T08:35:22Z,https://github.com/microsoft/vstest/pull/15770,2026-11-25T01:54:25Z
+microsoft/vstest,c7d441765c028e2ecf08d90cf643cabc698bc984,ok,"Improve triage throughput and fix workflow bugs (#15769)
+
+- Increase issue-repro-triage schedule from daily to every 12h
+- Process up to 3 backlog issues per run (was 1)
+- Add explicit step to triage external contributor issues on schedule
+- Bump safe-output limits (comments 3→10, labels 5→15, PRs 2→3)
+- Bump timeout 30→45 min for increased workload
+- Add PR description validation to pr-iteration
+- Fix duplicate reviewer footer in pr-expert-reviewer
+- Add @nohwnd mention and label counting to daily-qa
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-14T08:26:54Z,2026-05-14T08:26:54Z,1,5,74,44,"["".github/workflows/daily-qa.md"", "".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/issue-repro-triage.md"", "".github/workflows/pr-expert-reviewer.md"", "".github/workflows/pr-iteration.md""]",15769,Improve triage throughput and fix workflow bugs,"Bunch of workflow improvements:
+
+- Triage runs every 12h instead of daily, processes up to 3 issues per run (was 1). External contributor issues get explicitly picked up on schedule since they're skipped on \issues.opened\ by the gh-aw permission gate.
+- PR description validation added to pr-iteration (flags + fixes stale descriptions).
+- Fixed duplicate reviewer footer, broken label counting, missing @nohwnd mention in daily digest.",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-14T08:22:07Z,2026-05-14T08:26:54Z,https://github.com/microsoft/vstest/pull/15769,2026-11-25T01:54:26Z
+microsoft/vstest,cf5b364850ca4231771be6dd521639f8db8392b7,ok,"Add expert-reviewer agent with 16 review dimensions extracted from review history (#15775)
+
+* Add expert-reviewer agent, skill, and folder instructions
+
+Extract review expertise from 5,313 comments across 1,903 PRs/issues
+into Copilot-compatible artifacts:
+
+- .github/agents/expert-reviewer.md: 16 review dimensions with 79 CHECK
+  items, 10 overarching principles, 5-wave review workflow, and voice
+  personality instructions
+- .github/skills/expert-review/SKILL.md: folder-to-dimension routing
+  table mapping 15 code hotspots to their top review dimensions
+- .github/instructions/*.instructions.md: 8 folder-scoped instruction
+  files for the highest-feedback areas (CrossPlatEngine, ObjectModel,
+  CommunicationUtilities, BlameDataCollector, eng/, testhost, vstest
+  console, acceptance tests)
+- .github/workflows/pr-expert-reviewer.md: updated to delegate deep
+  analysis to @expert-reviewer, passing 5 supplemental generic
+  dimensions (algorithmic correctness, performance, resources, security,
+  defensive coding) that complement the agent's 16 vstest-specific ones
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Apply suggestions from code review
+
+Co-authored-by: Jakub Jareš <me@jakubjares.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Jareš <me@jakubjares.com>",T-Gro,User,2026-05-14T10:54:06Z,2026-05-14T10:54:06Z,1,11,682,52,"["".github/agents/expert-reviewer.md"", "".github/instructions/acceptance-tests.instructions.md"", "".github/instructions/blame-datacollector.instructions.md"", "".github/instructions/communicationutilities.instructions.md"", "".github/instructions/crossplatengine.instructions.md"", "".github/instructions/eng.instructions.md"", "".github/instructions/objectmodel.instructions.md"", "".github/instructions/testhost.instructions.md"", "".github/instructions/vstest-console.instructions.md"", "".github/skills/expert-review/SKILL.md"", "".github/workflows/pr-expert-reviewer.md""]",15775,Add expert-reviewer agent with 16 review dimensions extracted from review history,"## Expert Reviewer Agent — extracted from 5,313 comments across 1,903 PRs/issues
+
+### What this adds
+
+**Three layers of Copilot artifacts**, each triggering automatically at the right scope:
+
+| Layer | File(s) | When it activates |
+|-------|---------|-------------------|
+| **Instructions** (8 files) | `.github/instructions/*.instructions.md` | Auto-loaded when editing files matching the `applyTo` glob (e.g., editing anything under `src/Microsoft.TestPlatform.CrossPlatEngine/` loads the crossplatengine instructions) |
+| **Skill** | `.github/skills/expert-review/SKILL.md` | Discovered by Copilot when the user's task matches the `description` keywords (e.g., ""review this PR"", ""check code quality"") — provides folder-to-dimension routing |
+| **Agent** | `.github/agents/expert-reviewer.md` | Invoked explicitly via `@expert-reviewer` or by the `pr-expert-reviewer` workflow — runs the full 5-wave review with 16 dimensions |
+
+### How the workflow delegates
+
+The existing `pr-expert-reviewer` workflow now delegates deep analysis to `@expert-reviewer`:
+
+1. Workflow handles scaffolding (context loading, dedup check, PR description alignment, cache memory, edge cases for doc-only/maestro PRs)
+2. Workflow passes 5 **supplemental generic dimensions** (algorithmic correctness, performance, resources, security, defensive coding) that the agent evaluates alongside its own 16 vstest-specific dimensions
+3. Agent runs its 5-wave process: briefing → find → validate → post inline at file:line → summary
+4. Agent owns the decision framework (APPROVE/COMMENT/REQUEST_CHANGES)
+
+### The 16 vstest-specific dimensions (with 79 CHECK items)
+
+Dependency & Package Integrity · Cross-TFM & Framework Resolution · Process Architecture & Host Resolution · Parallel Execution & Scheduling Safety · IPC Transport & Protocol Stability · Crash & Hang Dump Reliability · Error Reporting & Diagnostic Clarity · Environment Variable & Feature Flag Contracts · RunSettings Validation & Inference · Backward Compatibility & Rollback Safety · Public API Surface Protection · Acceptance Test Coverage Design · Testhost Assembly Loading & Resolution · Build Script & Infrastructure Hygiene · Null Safety & Boundary Validation · Source Build & Cross-Platform Compliance
+
+### Extraction methodology
+
+Produced by the [extraction pipeline](https://github.com/dotnet/fsharp/blob/main/.github/agents/extraction-pipeline.md):
+
+- **Phase 1**: Indexed 1,903 items (881 PRs reviewed, 644 PRs authored, 614 issues commented, 145 issues authored). Collected 5,313 comments with full diff context. Validated 486 file paths against current repo (361 exist, 73 moved, 52 deleted).
+- **Phase 2**: Bootstrapped a 25-category taxonomy from 305 stratified comments (Opus). Classified all 5,177 comments → 2,982 substantive. Deduplicated into 3,975 PR-rule votes. Synthesized into 16 dimensions, 10 principles, 15 folder hotspots.
+- **Phase 3**: Generated agent (315 lines), skill (93 lines), 8 instruction files (31–37 lines each). Anonymized, polished per Anthropic best practices, deduplicated against existing `copilot-instructions.md` and `pr-expert-reviewer.md`.
+- **Phase 5**: Quality gate — all checks pass. Codebase verification: 95% grade A (75/79 CHECK items verified against live repo via grep). Zero overfitting, zero anonymization leaks, zero trigger overlap with existing skills.
+
+### Voice
+
+The agent's personality instructions capture the reviewer's authentic communication style: terse and direct by default, rhetorical questions to challenge design decisions, `suggestion` blocks for concrete fixes, `:)` on approvals, `imho` for opinions, firm but non-hostile disagreement.",closed,T-Gro,User,[],agentics/expert-review,main,2026-05-14T09:32:25Z,2026-05-14T10:54:07Z,https://github.com/microsoft/vstest/pull/15775,2026-11-25T01:54:28Z
+microsoft/vstest,cfe59578dfcfc2ceb6b95639620943ff4a623c79,ok,"Add agentic workflows ported from testfx (#16136)
+
+Ports 8 agentic-workflow families from microsoft/testfx, applying vstest
+adaptation tweaks (vstest labels, trimmed network, no AI-credits footer,
+v4 action pins):
+
+- build-failure-analysis (+ /analyze-build-failure command)
+- code-simplifier
+- daily-file-diet
+- efficiency-improver
+- markdown-linter
+- malicious-code-scan
+- msbuild-quality-review
+- repository-quality-improver
+
+Includes shared imports (formatting, reporting, build-failure-analysis-shared,
+msbuild-review-shared) and the build-failure-analyst / msbuild-reviewer agents.
+All workflows compiled with `gh aw compile` (0 errors, 0 warnings).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Evangelink,User,2026-06-19T12:08:15Z,2026-06-19T12:08:15Z,1,27,18674,6,"["".github/agents/build-failure-analyst.agent.md"", "".github/agents/msbuild-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentic_commands.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/build-failure-analysis-command.lock.yml"", "".github/workflows/build-failure-analysis-command.md"", "".github/workflows/build-failure-analysis.lock.yml"", "".github/workflows/build-failure-analysis.md"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md"", "".github/workflows/daily-file-diet.lock.yml"", "".github/workflows/daily-file-diet.md"", "".github/workflows/efficiency-improver.lock.yml"", "".github/workflows/efficiency-improver.md"", "".github/workflows/malicious-code-scan.lock.yml"", "".github/workflows/malicious-code-scan.md"", "".github/workflows/markdown-linter.lock.yml"", "".github/workflows/markdown-linter.md"", "".github/workflows/msbuild-quality-review.lock.yml"", "".github/workflows/msbuild-quality-review.md"", "".github/workflows/repository-quality-improver.lock.yml"", "".github/workflows/repository-quality-improver.md"", "".github/workflows/shared/build-failure-analysis-shared.md"", "".github/workflows/shared/formatting.md"", "".github/workflows/shared/msbuild-review-shared.md"", "".github/workflows/shared/reporting.md""]",16136,Add agentic workflows ported from testfx,"## What
+
+Ports 8 agentic-workflow families from [microsoft/testfx](https://github.com/microsoft/testfx) into this repo, applying the same vstest adaptation tweaks already used for the existing `daily-qa` / link-checker workflows.
+
+### Workflows added (source `.md` + compiled `.lock.yml`)
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `build-failure-analysis` (+ `-command`) | PR / `/analyze-build-failure` | Analyzes build binlog on failure and posts inline suggestions |
+| `code-simplifier` | daily | PRs that simplify recently changed code |
+| `daily-file-diet` | weekdays | Flags oversized source files |
+| `efficiency-improver` | daily | Energy/efficiency improvement PRs |
+| `markdown-linter` | weekdays | Super-Linter markdown report issues |
+| `malicious-code-scan` | daily | Security scan -> code-scanning alerts |
+| `msbuild-quality-review` | weekly | Reviews MSBuild authoring quality |
+| `repository-quality-improver` | weekdays | Rotating repo-quality analysis issues |
+
+Plus shared imports (`formatting`, `reporting`, `build-failure-analysis-shared`, `msbuild-review-shared`) and the `build-failure-analyst` / `msbuild-reviewer` agents.
+
+## vstest tweaks applied
+
+- Removed `source: githubnext/...` lines and the long Copilot AI-credits `messages.footer` blocks.
+- Remapped labels to real vstest labels: `type/automation`->`agentic-workflows`, `type/tech-debt`->dropped, `area/performance`->`Area: Performance`, `area/documentation`->`Area: Documentation`, `area/mtp-msbuild`->`Area: Engineering`.
+- Trimmed `network.allowed` to `[defaults, dotnet]`.
+- Pinned custom-step actions to `@v4`.
+
+## Security review note
+
+Compilation introduced two new (official, trusted) actions, now recorded in `.github/aw/actions-lock.json`:
+- `super-linter/super-linter` (markdown-linter)
+- `github/codeql-action/upload-sarif` (malicious-code-scan)
+
+Both are first-party/official actions used for their documented purpose (markdown linting; SARIF upload). No new secrets beyond the standard gh-aw set.
+
+## Verification
+
+`gh aw compile` -> **0 errors, 0 warnings** for all 9 workflows; all actions pinned to SHAs.
+
+> Note: the `build-failure-analysis-command` slash command uses `strategy: centralized`, which in testfx is routed by a central `agentic_commands.yml` dispatcher not present here. The auto `build-failure-analysis` workflow is self-contained and unaffected.
+",closed,Evangelink,User,[],dev/copilot/port-agentic-workflows,main,2026-06-19T11:15:32Z,2026-06-19T12:08:16Z,https://github.com/microsoft/vstest/pull/16136,2026-11-25T01:54:29Z
+microsoft/vstest,d6a493dce5917433becf80b6be25b577ef32a1c9,ok,"Add agentic workflows for automated maintenance (#15746)
+
+- PR Expert Reviewer: deep code review on every PR (correctness,
+  threading, API compat, IPC protocol, binding redirects)
+- Issue Repro Triage: labels issues by completeness/reproducibility,
+  marks copilot-ready issues for automated fixing
+- PR Attention Router: labels stale/conflicting/failing PRs,
+  separate policies for human vs bot PRs
+- Add Tests: /add-tests slash command generates tests for PR changes
+- Daily QA: daily build/test/doc verification
+- AGENTS.md: repo knowledge base for all agents
+- Improved copilot-instructions.md with vstest tribal knowledge
+  (Assert.Contains, binding redirects, package verification, etc.)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-12T10:14:48Z,2026-05-12T10:14:48Z,1,13,5533,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/issue-repro-triage.md"", "".github/workflows/pr-expert-reviewer.lock.yml"", "".github/workflows/pr-expert-reviewer.md"", "".github/workflows/shared/repo-build-setup.md"", ""AGENTS.md"", ""azure-pipelines.yml""]",15746,Add agentic workflows for automated maintenance,"Add 3 agentic workflows (gh-aw) to automate maintenance I keep doing manually:
+
+- **PR Expert Reviewer** — deep code review on every PR. Knows vstest-specific pitfalls (binding redirects, IPC protocol, package verification, Assert.Contains arg order). Also checks that PR descriptions actually match the diff.
+- **Issue Repro Triage & Auto-Fix** — triages new issues, validates repro steps, reproduces bugs, and creates draft fix PRs for scoped bugs. Uses existing repo labels only (`Needs: Additional Info`, `State: Can't Reproduce`, etc.).
+- **Daily Maintenance Digest** — single daily issue with repo health (build, tests, vstest-specific checks) and PR status table telling me exactly what to do with each open PR (merge, review, nudge author, wait).
+
+Also adds `AGENTS.md` with repo knowledge base (architecture, build commands, known gotchas) and updates `copilot-instructions.md` with tribal knowledge section.
+
+Zero new labels. All workflows have anti-noise rules (max comments, edit-over-append, never override human labels, never comment if human commented in last 48h).",closed,nohwnd,User,[],users-jajares-agentic-workflows,main,2026-05-12T10:01:21Z,2026-05-12T10:14:49Z,https://github.com/microsoft/vstest/pull/15746,2026-11-25T01:54:31Z
+microsoft/vstest,dca0705689e3ccd9ce572c87c20f46322e489217,ok,"Agentic workflows: declare security analysis out of scope (#16038)
+
+Following @Youssef1313's feedback, none of our agentic workflows should
+assess, discuss, or recommend on potential security implications. Security
+assessment goes through separate processes (SECURITY.md).
+
+This is the same posture aspnetcore's issue-triage-agent adopts:
+https://github.com/dotnet/aspnetcore/blob/42c33fdc22cae1d114066ae9cfad5ebe6e4d8ead/.github/workflows/issue-triage-agent.md#security-concerns-are-out-of-scope
+
+Changes to each of the four agentic workflow source files (.md):
+
+- `issue-repro-triage.md` - add 'Security Concerns Are Out of Scope'
+  section after Anti-Noise Rules.
+- `daily-qa.md` - same section, scoped to digest output.
+- `pr-iteration.md` - same section, scoped to PR replies/commits.
+- `pr-expert-reviewer.md` - same section AND drop 'security' from
+  the frontmatter description, the 'You MUST review for' list, and the
+  supplemental dimensions passed to @expert-reviewer. Keep 'IPC contract
+  safety' (wire compatibility, deserialization edge cases that affect
+  protocol correctness) since that is correctness, not security analysis.
+
+`.lock.yml` files regenerated via `gh aw compile`.
+
+Co-authored-by: Jakub Jares <jakub.jares@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-18T08:39:31Z,2026-05-18T08:39:31Z,1,4,20,5,"["".github/workflows/daily-qa.md"", "".github/workflows/issue-repro-triage.md"", "".github/workflows/pr-expert-reviewer.md"", "".github/workflows/pr-iteration.md""]",16038,Agentic workflows: declare security analysis out of scope,"Per @Youssef1313's feedback (and consistent with the posture aspnetcore's [`issue-triage-agent.md`](https://github.com/dotnet/aspnetcore/blob/42c33fdc22cae1d114066ae9cfad5ebe6e4d8ead/.github/workflows/issue-triage-agent.md#security-concerns-are-out-of-scope) takes), none of our agentic workflows should assess, discuss, or recommend on potential security implications. Security assessment goes through separate processes (`SECURITY.md`).
+
+Adds a `## Security Concerns Are Out of Scope` section to each of the four agentic workflow sources:
+
+- `issue-repro-triage.md` — scoped to the triage report and fix attempt.
+- `daily-qa.md` — scoped to the digest and PR comments.
+- `pr-iteration.md` — scoped to reply comments and follow-up commits.
+- `pr-expert-reviewer.md` — same section, **and** drop `security` from:
+  - the frontmatter `description`,
+  - the ""You MUST review for"" list (item 7 changed from ""Security & IPC contract safety"" to ""IPC contract safety"", keeping wire compatibility / deserialization edge cases that affect protocol correctness — that's correctness, not security analysis),
+  - the supplemental dimensions passed to `@expert-reviewer` in step 4.
+
+`.lock.yml` files regenerated via `gh aw compile`.
+
+If a security-sensitive issue or PR shows up, the agent will now stay silent on the security angle and leave it to the documented `SECURITY.md` process.
+",closed,nohwnd,User,[],agents/security-out-of-scope,main,2026-05-18T08:37:37Z,2026-05-18T08:39:32Z,https://github.com/microsoft/vstest/pull/16038,2026-11-25T01:54:33Z
+microsoft/vstest,ee3eeaad07f3c7011183cd92502ce14e37489739,ok,"Stop issue-repro-triage workflow from doom-looping (#16037)
+
+* Stop issue-repro-triage workflow from doom-looping
+
+The triage workflow was creating ~10 issues/hour against itself. Root cause:
+
+1. `safe-outputs.create-pull-request` was set to `draft: true`. The triage
+   agent then tried to call a non-existent `mark_pull_request_as_ready_for_review`
+   tool, the call failed, the run reported the failure, which then re-triggered
+   the workflow on the resulting issue, and so on.
+
+2. The triggers were `on: issues: types: [opened]` and
+   `on: issue_comment: types: [created]` with no filter, so every issue the
+   workflow itself created (via the `fallback-to-issue` safe-output when the
+   PR push to a protected file failed) re-triggered another run. Every comment
+   it left also re-triggered. 244 duplicate `[fix] fix: set draft: false ...`
+   issues were filed in ~3 days from this self-amplifying loop.
+
+Changes:
+- `draft: true` -> `draft: false` in `safe-outputs.create-pull-request`
+- Remove `issues: opened` and `issue_comment: created` triggers; keep
+  `schedule: every 12h` and `workflow_dispatch` so the agent still
+  processes the backlog and can be invoked on demand, but no longer reacts
+  to its own outputs.
+- Remove the `### On issues.opened` and `### On issue_comment` sections
+  from the prompt since those trigger paths no longer exist.
+
+The 244 self-generated issues have been bulk-closed manually as duplicates.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Drop stale issue_comment reference in Anti-Noise Rules
+
+Addresses Copilot reviewer feedback: the workflow no longer triggers on
+issue_comment events, so the 'unless triggered BY that maintainer comment'
+exception described an impossible code path.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Jakub Jares <jakub.jares@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-18T08:35:30Z,2026-05-18T08:35:30Z,1,2,27,104,"["".github/workflows/issue-repro-triage.lock.yml"", "".github/workflows/issue-repro-triage.md""]",16037,Stop issue-repro-triage workflow from doom-looping,"Stops the `issue-repro-triage` workflow from creating ~10 issues/hour against itself.
+
+Root cause: two compounding bugs in `.github/workflows/issue-repro-triage.md`.
+
+1. `safe-outputs.create-pull-request` was set to `draft: true`. The triage agent then tried to call a non-existent `mark_pull_request_as_ready_for_review` tool, the call failed, the run reported failure, the failure surfaced as an issue, and that issue re-triggered the workflow.
+
+2. Triggers were `on: issues: types: [opened]` and `on: issue_comment: types: [created]` with no filter. Every issue the workflow itself created (via the `fallback-to-issue` safe-output when the PR push to `.github/workflows/*` failed — `GITHUB_TOKEN` can't modify workflow files) re-triggered another run. Every comment it left also re-triggered. 244 duplicate `[fix] fix: set draft: false ...` issues piled up from this self-amplifying loop in ~3 days.
+
+Changes:
+- `draft: true` → `draft: false` in `safe-outputs.create-pull-request`.
+- Remove `issues: opened` and `issue_comment: created` triggers. Keep `schedule: every 12h` and `workflow_dispatch`, so the agent still processes the backlog and can be invoked on demand, but no longer reacts to its own outputs.
+- Remove the `### On issues.opened` and `### On issue_comment` sections from the prompt since those trigger paths no longer exist.
+- Regenerate `issue-repro-triage.lock.yml` via `gh aw compile`.
+
+The 244 self-generated issues have been bulk-closed manually as duplicates of #15779.
+
+If you want the reactive `issues.opened` / `issue_comment` triggers back later, they need a filter that skips bot-authored events (e.g. `if: github.actor != 'nohwnd' || !startsWith(github.event.issue.title, '[fix]')`). Did not add that here to keep the PR focused.
+",closed,nohwnd,User,[],fix/triage-workflow-doom-loop,main,2026-05-18T07:57:21Z,2026-05-18T08:35:30Z,https://github.com/microsoft/vstest/pull/16037,2026-11-25T01:54:34Z
+microsoft/vstest,f8aa579ee3c99358dbca94c755ac607b3a2d15bc,ok,"Allow issue triage workflow to PR against rel/* branches (#15780)
+
+The auto-fix workflow correctly identified the DiagnosticSource binding
+redirect bug (#15765) and tried to create fix PRs on rel/18.6 and
+rel/18.7, but was blocked because allowed-base-branches only permitted
+main. PRs are still draft-only and require human review.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nohwnd,User,2026-05-14T11:12:11Z,2026-05-14T11:12:11Z,1,1,1,0,"["".github/workflows/issue-repro-triage.md""]",15780,Allow issue triage workflow to create PRs on release branches,"The auto-fix workflow independently reproduced #15765 and tried to create fix PRs targeting rel/18.6 and rel/18.7, but was blocked because `allowed-base-branches` wasn't configured for release branches.
+
+Add `rel/*` to `allowed-base-branches` so the triage workflow can land fixes on release branches too. PRs are still draft-only and need human review.",closed,nohwnd,User,[],allow-rel-base-branches,main,2026-05-14T11:11:24Z,2026-05-14T11:12:12Z,https://github.com/microsoft/vstest/pull/15780,2026-11-25T01:54:36Z

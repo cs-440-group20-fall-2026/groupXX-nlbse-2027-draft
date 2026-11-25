@@ -1,0 +1,12 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dgreif/ring,62119ba1b23730da34f4de735af82ead93e623af,ok,Add issue triage workflow for automated issue management (#1757),dgreif,User,2026-06-06T11:44:57Z,2026-06-06T11:44:57Z,1,4,1693,22,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",1757,Add initial issue triage workflow for automated issue management,"Introduce an automated workflow for triaging newly opened issues. This workflow utilizes Copilot to categorize issues, provide relevant wiki links, and manage issue states based on predefined criteria. It aims to streamline issue handling and improve response efficiency.",closed,dgreif,User,[],agents/automated-issue-triage-action,main,2026-06-06T11:27:47Z,2026-06-06T11:44:57Z,https://github.com/dgreif/ring/pull/1757,2026-11-25T01:22:08Z
+dgreif/ring,bda12b2e6b922decbc8328470d227fa9b7295c61,ok,"fix(workflow): allow all users to trigger issue triage workflow on issue open (#1785)
+
+Remove role-based access restriction on issues trigger. The issue-triage
+workflow was gated to admin/maintainer/write roles by default GitHub
+Agentic Workflows permission policy. This prevented regular users from
+triggering the workflow when opening issues.
+
+Add 'roles: all' to the trigger configuration to allow unrestricted
+execution. Recompile with gh-aw v0.80.9, which removes the pre-activation
+role check job entirely and updates all container/action versions.",dgreif,User,2026-06-25T12:46:56Z,2026-06-25T12:46:56Z,1,3,349,198,"["".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",1785,Allow all users to trigger issue triage workflow,"Remove role-based access restrictions on the issue triage workflow, enabling all users to trigger it when opening issues. Update dependencies to the latest versions to support this change.",closed,dgreif,User,[],agents/issue-triage-trigger-fix,main,2026-06-25T12:46:19Z,2026-06-25T12:46:56Z,https://github.com/dgreif/ring/pull/1785,2026-11-25T01:22:09Z

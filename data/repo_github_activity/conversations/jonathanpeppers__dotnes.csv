@@ -1,0 +1,19 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+jonathanpeppers/dotnes,483,review,4213598808,copilot-pull-request-reviewer[bot],Bot,2026-05-01T22:04:44Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Copilot workflow to perform PR code reviews when a maintainer comments `/review`, leveraging the existing `.github/skills/code-reviewer` methodology and rule packs.
+
+**Changes:**
+- Introduces `.github/workflows/dotnes-reviewer.md` defining a `/review` slash-command trigger and Copilot engine configuration.
+- Loads review rule references conditionally based on the PR’s changed file types and posts inline comments + a review summary.
+- Restricts review submission to `COMMENT` or `REQUEST_CHANGES` (no `APPROVE`).
+
+
+
+",2026-11-25T02:38:05Z
+jonathanpeppers/dotnes,483,review_comment,3175389202,Copilot,Bot,2026-05-01T22:04:43Z,,.github/workflows/dotnes-reviewer.md,"`pull-requests` permission is set to `read`, but this workflow is intended to create inline review comments and submit a PR review (see `safe-outputs`). Those operations require write access, so the workflow will likely fail at runtime. Consider setting `pull-requests: write` (and any additional required scopes for review comments, if applicable).
+",2026-11-25T02:38:05Z
+jonathanpeppers/dotnes,483,review_comment,3175389225,Copilot,Bot,2026-05-01T22:04:43Z,,.github/workflows/dotnes-reviewer.md,"The roles list includes `maintainer`, but GitHub repository permission levels use `maintain` (not `maintainer`). If this field is validated against GitHub roles, the trigger restriction may not work as intended. Consider changing `maintainer` to `maintain` (or whatever the agentic workflow schema expects).
+",2026-11-25T02:38:05Z
+jonathanpeppers/dotnes,483,review_comment,3175389241,Copilot,Bot,2026-05-01T22:04:43Z,,.github/workflows/dotnes-reviewer.md,"`tools.github.min-integrity: none` disables integrity enforcement for the GitHub toolset. Unless there's a specific need for this, it weakens the workflow’s safety posture (especially since it can write review comments once permissions are fixed). Consider using the default integrity level or a stricter setting.
+",2026-11-25T02:38:05Z

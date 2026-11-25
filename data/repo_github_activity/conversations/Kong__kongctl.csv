@@ -1,0 +1,1383 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Kong/kongctl,376,review,3799877310,copilot-pull-request-reviewer[bot],Bot,2026-02-13T22:18:51Z,COMMENTED,,"## Pull request overview
+
+This pull request converts a daily repository status reporting workflow to a weekly schedule. The workflow now creates GitHub Discussions instead of Issues for weekly status reports, and includes an auto-expiration mechanism that closes discussions after 7 days.
+
+**Changes:**
+- Changed workflow schedule from daily to weekly (Mondays at 3:43 AM)
+- Switched from creating GitHub Issues to GitHub Discussions for status reports
+- Added 7-day auto-expiration for created discussions with corresponding maintenance workflow
+- Updated labels from ""daily-status"" to ""weekly-status""
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/weekly-repo-status.md` | Updated workflow definition from daily to weekly schedule, changed output from issues to discussions, added 7-day expiration |
+| `.github/workflows/weekly-repo-status.lock.yml` | Auto-generated lock file with updated cron schedule, tool configurations for discussions instead of issues, and workflow metadata |
+| `.github/workflows/agentics-maintenance.yml` | New auto-generated maintenance workflow to close expired discussions, issues, and pull requests daily |
+| `.github/aw/actions-lock.json` | New lock file for GitHub Actions dependencies used by the maintenance workflow |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (3)</summary>
+
+**.github/workflows/weekly-repo-status.lock.yml:981**
+* Multiple GH_AW_WORKFLOW_SOURCE environment variables throughout the workflow still reference ""githubnext/agentics/workflows/daily-repo-status.md@69b5e3ae5fa7f35fa555b0a22aee14c36ab57ebb"". These should be updated to reference the weekly workflow source for consistency with the renamed workflow.
+**.github/workflows/weekly-repo-status.md:31**
+* The source reference still points to the original ""daily-repo-status.md"" file. Since this workflow has been renamed to ""weekly-repo-status"", this reference should either be updated to point to a corresponding ""weekly-repo-status.md"" in the githubnext/agentics repository, or this field may need to remain as-is if it references the upstream template. Please verify whether this is intentional or needs to be updated.
+**.github/workflows/weekly-repo-status.lock.yml:27**
+* The Source reference still points to ""daily-repo-status.md"" which is inconsistent with the workflow being renamed to ""weekly-repo-status"". This reference appears multiple times in the file and should either be updated to point to a corresponding weekly workflow source, or if this is an intentional reference to the upstream template, it should be clarified in documentation.
+</details>
+
+
+
+---
+
+💡 <a href=""/Kong/kongctl/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:31Z
+Kong/kongctl,384,review,3802279470,copilot-pull-request-reviewer[bot],Bot,2026-02-14T18:09:40Z,COMMENTED,,"## Pull request overview
+
+This pull request improves the GitHub Actions triage workflows by adding slash command support and refactoring the workflow structure for better modularity and reusability.
+
+**Changes:**
+- Adds new slash command workflow (/triage) that allows manual triggering of issue triage
+- Refactors the original issue triage workflow into modular components (shared frontmatter and content)
+- Upgrades gh-aw tooling from v0.43.20 to v0.43.23 and awf from v0.16.4 to v0.17.0
+- Updates temporary_id validation regex to allow 3-8 characters instead of 4-8
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.lock.yml | Updated gh-aw versions, awf versions, and action versions; modified temporary_id regex; removed pull-requests permission from conclusion job |
+| .github/workflows/slash-cmd-issue-triage.md | New workflow manifest for slash command triggered issue triage |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | New auto-generated workflow file for slash command triage with full job definitions |
+| .github/workflows/shared/issue-triage.md | Refactored content-only workflow file (frontmatter moved to separate file) with improved instructions |
+| .github/workflows/shared/issue-triage-fm.md | New shared frontmatter file extracted from issue-triage.md |
+| .github/workflows/opened-issue-triage.md | New workflow manifest for automatic triage on opened/reopened issues |
+| .github/workflows/opened-issue-triage.lock.yml | Updated auto-generated workflow file with new naming and structure |
+| .github/workflows/agentics-maintenance.yml | Updated gh-aw version reference and documentation URLs |
+| .github/aw/actions-lock.json | Added lock entry for new gh-aw actions version v0.43.23 |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/Kong/kongctl/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:34Z
+Kong/kongctl,384,review_comment,2807762291,Copilot,Bot,2026-02-14T18:09:40Z,,.github/workflows/weekly-repo-status.lock.yml,"The permission 'pull-requests: write' has been removed from the 'conclusion' job. This may prevent the workflow from performing operations on pull requests that it could previously do. Please verify that this removal is intentional and that all necessary operations can still be performed without this permission.
+```suggestion
+      issues: write
+      pull-requests: write
+```",2026-11-25T02:11:34Z
+Kong/kongctl,404,review,3805802108,copilot-pull-request-reviewer[bot],Bot,2026-02-15T23:38:05Z,COMMENTED,,"## Pull request overview
+
+This PR adds an automated ""Code Simplifier"" agentic workflow that runs daily to analyze recently modified code and create pull requests with simplifications that improve clarity, consistency, and maintainability while preserving functionality.
+
+**Changes:**
+- Adds a new daily scheduled workflow that analyzes code changes from the last 24 hours
+- Implements automated code refactoring with quality gates (test, lint, build)
+- Creates pull requests with simplified code when improvements are found
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/code-simplifier.md | Workflow definition with instructions for the AI agent to identify recent changes, apply simplifications, validate changes through tests/linting/builds, and create PRs |
+| .github/workflows/code-simplifier.lock.yml | Auto-generated compiled workflow file (1193 lines) that implements the agentic workflow infrastructure |
+
+
+
+",2026-11-25T02:11:36Z
+Kong/kongctl,404,review_comment,2810115995,Copilot,Bot,2026-02-15T23:38:04Z,,.github/workflows/code-simplifier.md,"The workflow excludes test files from simplification (line 72), but this may not align with the repository's comprehensive testing approach. According to AGENTS.md, this repository has extensive test coverage including unit tests, integration tests (with -tags=integration), and E2E tests (with -tags=e2e).
+
+While it's reasonable to be cautious with test simplifications, completely excluding them means missed opportunities to improve test clarity and maintainability. Consider whether test files should be excluded entirely, or if the workflow should handle them with extra validation (e.g., ensuring all tests still pass and coverage doesn't decrease).
+
+The current blanket exclusion might leave technical debt in test code that could benefit from the same simplification principles applied to production code.
+```suggestion
+- Exclude lock files, generated files, and vendored dependencies
+- Include test files in scope, but handle them cautiously: prioritize clarity and maintainability, and ensure that
+  all affected tests still pass (including unit tests and, when relevant, tests with `-tags=integration` and
+  `-tags=e2e`) and that test coverage is not reduced
+```",2026-11-25T02:11:36Z
+Kong/kongctl,404,review_comment,2810116003,Copilot,Bot,2026-02-15T23:38:04Z,,.github/workflows/code-simplifier.md,"The PR description template doesn't align with the repository's standard PR template format. The repository's .github/PULL_REQUEST_TEMPLATE.md expects sections like:
+
+- Summary
+- Full changelog
+- Issues resolved
+- Documentation
+- Testing
+
+The workflow's PR template (lines 221-265) uses a different structure with ""Code Simplification - [Date]"", ""Files Simplified"", ""Improvements Made"", etc. While this custom format may be appropriate for automated simplification PRs, it might be confusing for reviewers who expect the standard format.
+
+Consider either:
+1. Adapting the workflow's PR template to match the repository format more closely
+2. Adding a note in the PR description explaining why it uses a different format
+3. Verifying that automated PR formats are acceptable as an exception to the template",2026-11-25T02:11:36Z
+Kong/kongctl,404,review_comment,2810116012,Copilot,Bot,2026-02-15T23:38:04Z,,.github/workflows/code-simplifier.md,"The Testing section in the PR description template is missing ""Format passes"", which is a required quality gate for this repository according to AGENTS.md:90-95. The template should include:
+
+- ✅ Format passes (make format produces no changes)
+- ✅ Build succeeds
+- ✅ Linting passes
+- ✅ All tests pass
+
+The current template only mentions ""Linting passes"" and ""Build succeeds"" but omits the formatting step, which is the first required quality gate before build and lint.
+```suggestion
+- ✅ Format passes (make format produces no changes)
+- ✅ Build succeeds (or indicate if no build step)
+- ✅ Linting passes (or indicate if no linter configured)
+- ✅ All tests pass (or indicate if no tests exist)
+```",2026-11-25T02:11:36Z
+Kong/kongctl,404,review_comment,2810116014,Copilot,Bot,2026-02-15T23:38:05Z,,.github/workflows/code-simplifier.md,"The workflow instructions should reference the repository's AGENTS.md file when reviewing project standards. The AGENTS.md file contains comprehensive coding guidelines specific to this repository, including:
+
+- Required quality gates (format, build, lint, test)
+- Go-specific conventions and patterns
+- CGO_ENABLED=0 requirement for builds
+- Use of gofumpt and golines for formatting with 120-char line limit
+- Error handling patterns (never log errors in functions, return them)
+- Testing requirements and build tags
+
+The workflow currently lists generic documentation files (STYLE.md, CONTRIBUTING.md, README.md) but misses the primary source of coding guidelines for AI agents in this repository. Consider adding AGENTS.md to the list of files to check, or making it the primary reference since it's specifically designed for AI agent guidance.
+```suggestion
+- Start with `AGENTS.md` in the repository root; this is the primary guide for AI agents and coding standards
+- Check for additional style guides, coding conventions, or contribution guidelines in the repository
+- Look for language-specific conventions (e.g., `STYLE.md`, `CONTRIBUTING.md`, `README.md`) and keep them consistent with `AGENTS.md`
+```",2026-11-25T02:11:36Z
+Kong/kongctl,404,review_comment,2810116024,Copilot,Bot,2026-02-15T23:38:05Z,,.github/workflows/code-simplifier.md,"The workflow is missing the required ""make format"" command for this Go repository. According to AGENTS.md:90-95, the quality gates require running ""make format"" before build and lint. The format command uses gofumpt and golines with a 120-character line limit, and is a mandatory step before any PR.
+
+The workflow currently lists linting commands but doesn't include the format step. For this repository specifically, the test validation should include:
+
+1. make format (REQUIRED - must produce no changes)
+2. make build
+3. make lint
+4. make test
+
+Without running format, the agent might create PRs with code that doesn't meet the project's formatting standards, causing CI failures.",2026-11-25T02:11:36Z
+Kong/kongctl,426,issue_comment,3915553141,rspurgeon,User,2026-02-17T15:59:10Z,,,"@copilot 
+
+- Leave the title-prefix as `[repo-status]`
+- Extend the auto-close to 1 month
+- max: 3?  Is this related to how many discussions the automation can make? It should be able to make many over the course of weeks. Extend this to 15 or so",2026-11-25T02:11:38Z
+Kong/kongctl,426,issue_comment,3915560396,Copilot,Bot,2026-02-17T16:00:24Z,,,"
+> @copilot 
+> 
+> - Leave the title-prefix as `[repo-status]`...
+
+Updated in c90cce0:
+- Kept title-prefix as `[repo-status]`
+- Extended auto-close to 30 days (1 month)
+- Increased max to 15 discussions",2026-11-25T02:11:38Z
+Kong/kongctl,426,review,3814910951,copilot-pull-request-reviewer[bot],Bot,2026-02-17T16:13:56Z,COMMENTED,,"## Pull request overview
+
+This PR updates the weekly repository status workflow to categorize discussions as ""Announcements"" instead of general discussions. The changes configure the `gh aw` (GitHub Agentic Workflows) automation to use the announcements category with extended retention periods and higher volume limits. Additionally, the PR includes auto-generated updates to several workflow lock files from the gh-aw CLI upgrade to v0.45.4, plus two new files that appear unrelated to the main PR objective.
+
+**Changes:**
+- Updated weekly repo status workflow configuration to use announcements category with 30-day retention (up from 7 days) and max 15 discussions (up from 1)
+- Regenerated multiple workflow lock files with gh-aw v0.45.4 (upgraded from v0.44.0)
+- Added new copilot-setup-steps workflow and agentic-workflows agent documentation (not mentioned in PR description)
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/weekly-repo-status.md` | Updated safe-outputs configuration: added category ""announcements"", extended expires to 30 days, increased max to 15, added fallback-to-issue, removed labels field |
+| `.github/workflows/weekly-repo-status.lock.yml` | Auto-generated lock file reflecting the source changes, upgraded to gh-aw v0.45.4 with 720-hour expiration (30 days) |
+| `.github/workflows/slash-cmd-issue-triage.lock.yml` | Auto-regenerated with gh-aw v0.45.4, includes workflow improvements like early prompt creation and artifact downloads |
+| `.github/workflows/opened-issue-triage.lock.yml` | Auto-regenerated with gh-aw v0.45.4, parallel changes to slash-cmd workflow |
+| `.github/workflows/code-simplifier.lock.yml` | Auto-regenerated with gh-aw v0.45.4, updated to remove assignees field and related logic |
+| `.github/workflows/agentics-maintenance.yml` | Version comment updated to v0.45.4 |
+| `.github/aw/actions-lock.json` | Updated to track v0.45.4 action version, removed intermediate v0.43.23 and v0.44.0 entries |
+| `.github/workflows/copilot-setup-steps.yml` | New workflow file using outdated v0.43.20; not mentioned in PR description |
+| `.github/agents/agentic-workflows.agent.md` | New agent documentation file with v0.43.20 references; not mentioned in PR description |
+</details>
+
+
+
+
+",2026-11-25T02:11:38Z
+Kong/kongctl,426,review_comment,2817869639,Copilot,Bot,2026-02-17T16:13:54Z,,.github/workflows/copilot-setup-steps.yml,"This appears to be a new file that was not mentioned in the PR description. The PR is described as updating the weekly repo status workflow configuration, but this file appears to be unrelated to that change. Consider whether this file should be part of this PR or should be submitted separately. If it's intentionally included, please update the PR description to explain its purpose and relationship to the main changes.",2026-11-25T02:11:38Z
+Kong/kongctl,426,review_comment,2817869690,Copilot,Bot,2026-02-17T16:13:55Z,,.github/agents/agentic-workflows.agent.md,"This appears to be a new file that was not mentioned in the PR description. The PR is described as updating the weekly repo status workflow configuration, but this agent file appears to be unrelated to that change. Consider whether this file should be part of this PR or should be submitted separately. If it's intentionally included, please update the PR description to explain its purpose and relationship to the main changes.",2026-11-25T02:11:38Z
+Kong/kongctl,426,review_comment,2817869726,Copilot,Bot,2026-02-17T16:13:55Z,,.github/workflows/copilot-setup-steps.yml,"The version used in this workflow file (v0.43.20) is outdated compared to the version used in the regenerated lock files (v0.45.4). This workflow should either be updated to use v0.45.4 or removed if it's not meant to be part of this PR.
+```suggestion
+      uses: github/gh-aw/actions/setup-cli@v0.45.4
+      with:
+        version: v0.45.4
+```",2026-11-25T02:11:38Z
+Kong/kongctl,426,review_comment,2817869761,Copilot,Bot,2026-02-17T16:13:56Z,,.github/agents/agentic-workflows.agent.md,"All references to version v0.43.20 in this agent file are outdated. The rest of the PR upgrades workflows to v0.45.4, so these references should be updated to match for consistency.",2026-11-25T02:11:38Z
+Kong/kongctl,472,review,3850505953,copilot-pull-request-reviewer[bot],Bot,2026-02-24T21:02:29Z,COMMENTED,,"## Pull request overview
+
+This PR modernizes the kongctl release workflow by transitioning from a VERSION file-based versioning system to git tag-based versioning and replacing the previous release automation with a GitHub Agentic Workflows (gh-aw) system.
+
+**Changes:**
+- Removed VERSION file and migrated to git tag-based versioning using `git describe --tags`
+- Replaced legacy release workflows (`release.yml`, `bump-version.yml`) with a new GitHub Agentic Workflows system (`release.md`, `release.lock.yml`)
+- Added Kong brand assets (logos in SVG format) for use in release notes
+- Updated build configuration in Makefile to derive version from git tags
+- Removed VERSION file path triggers from e2e workflow
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 12 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| VERSION | Removed - versioning now derived from git tags |
+| Makefile | Updated VERSION variable to use `git describe --tags` instead of reading VERSION file |
+| .github/workflows/release.yml | Removed - replaced with new gh-aw based system |
+| .github/workflows/release.md | New gh-aw workflow definition with release highlights generation |
+| .github/workflows/release.lock.yml | Compiled workflow from release.md (auto-generated) |
+| .github/workflows/bump-version.yml | Removed - version bumping now handled by release workflow |
+| .github/workflows/e2e.yaml | Removed VERSION file from path triggers |
+| .github/aw/actions-lock.json | Added action version locks for new release workflow |
+| brand/logo/light/Kong-Logotype.svg | Added light theme Kong logo |
+| brand/logo/light/Kong-Logomark.svg | Added light theme Kong logomark |
+| brand/logo/dark/Kong-Logotype.svg | Added dark theme Kong logo |
+| brand/logo/dark/Kong-Logomark.svg | Added dark theme Kong logomark |
+</details>
+
+
+
+
+",2026-11-25T02:11:41Z
+Kong/kongctl,472,review_comment,2849527326,Copilot,Bot,2026-02-24T21:02:29Z,,.github/workflows/release.md,"The `docker run` step uses the external image `goreleaser/goreleaser-cross:v1.25.3` pinned only by a mutable tag while passing in sensitive tokens via `-e GITHUB_TOKEN` and `-e TAP_GITHUB_TOKEN`. If this third-party image or its tag is compromised upstream, an attacker could execute arbitrary code in your CI context and exfiltrate these secrets or tamper with release artifacts. To reduce supply-chain risk, use a trusted/first‑party tool where possible or pin the container image to an immutable digest (and update it deliberately) before running it with repository secrets.",2026-11-25T02:11:41Z
+Kong/kongctl,473,review,3850768807,copilot-pull-request-reviewer[bot],Bot,2026-02-24T22:01:56Z,COMMENTED,,"## Pull request overview
+
+This PR enhances supply chain security in the release workflow by pinning external dependencies to specific commit or digest hashes. The changes address the GitHub Actions security best practice of avoiding mutable references like branch names (`@master`) or tags that can be moved.
+
+**Changes:**
+- Added SHA256 digest hash to goreleaser/goreleaser-cross Docker image reference (v1.25.3)
+- Replaced mutable branch reference `@master` with commit SHA for Homebrew/actions/setup-homebrew action
+
+
+
+",2026-11-25T02:11:43Z
+Kong/kongctl,473,review_comment,2849765636,Copilot,Bot,2026-02-24T22:01:56Z,,.github/workflows/release.md,"After updating the workflow markdown file, the corresponding lock file needs to be regenerated. Run `gh aw compile release` to update `.github/workflows/release.lock.yml` with these pinned versions. The lock file (line 1280 and 1284) currently still uses unpinned versions that don't match the updated markdown source.",2026-11-25T02:11:43Z
+Kong/kongctl,476,review,3855050120,copilot-pull-request-reviewer[bot],Bot,2026-02-25T15:33:54Z,COMMENTED,,"## Pull request overview
+
+This pull request updates GitHub Actions agentic workflows with version bumps (gh-aw v0.45.4/v0.50.1 → v0.50.3, Copilot CLI 0.0.410 → 0.0.417) and introduces a significant simplification to the release notes workflow by changing from a ""prepend"" operation to a ""replace"" operation. This means the agent will now generate complete, self-contained release notes rather than adding highlights to existing auto-generated content.
+
+**Changes:**
+- Simplified release notes generation from prepend-mode to replace-mode for cleaner, more maintainable release documentation
+- Consolidated threat detection from separate jobs into inline steps within the agent job to reduce workflow complexity and overhead
+- Enhanced security by pinning Docker images and GitHub actions to specific SHA digests
+- Updated multiple workflow dependencies and added cross-platform git configuration improvements
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/release.md` | Updated instructions to use ""replace"" operation for release notes instead of ""prepend"", removing reference to appending to existing changelog |
+| `.github/workflows/release.lock.yml` | Version bumps, SHA-pinned Docker images and Homebrew action, updated to match release.md changes |
+| `.github/workflows/weekly-repo-status.lock.yml` | Version bumps, detection job moved inline, new outputs for detection status and code push failures, git config updates |
+| `.github/workflows/slash-cmd-issue-triage.lock.yml` | Version bumps, detection job moved inline, API descriptions clarified, new safe-output tracking |
+| `.github/workflows/opened-issue-triage.lock.yml` | Version bumps, detection job moved inline, consistent with other triage workflows |
+| `.github/workflows/code-simplifier.lock.yml` | Version bumps, detection job moved inline, consistent workflow structure updates |
+| `.github/workflows/agentics-maintenance.yml` | Version bump to v0.50.3 (but uses tag format instead of SHA-pinned format) |
+| `.github/aw/actions-lock.json` | Added lock entry for new gh-aw actions version v0.50.3 with corresponding SHA |
+</details>
+
+
+
+
+",2026-11-25T02:11:45Z
+Kong/kongctl,476,review,3855119430,rspurgeon,User,2026-02-25T15:44:30Z,COMMENTED,,,2026-11-25T02:11:45Z
+Kong/kongctl,476,review,3855119670,rspurgeon,User,2026-02-25T15:44:33Z,COMMENTED,,,2026-11-25T02:11:45Z
+Kong/kongctl,476,review,3855120558,rspurgeon,User,2026-02-25T15:44:40Z,COMMENTED,,,2026-11-25T02:11:45Z
+Kong/kongctl,476,review,3855120820,rspurgeon,User,2026-02-25T15:44:43Z,COMMENTED,,,2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853764552,Copilot,Bot,2026-02-25T15:33:53Z,,.github/workflows/release.md,"The instruction text still references ""prepend to the existing release notes"" on line 447, but this change updates the operation to ""replace"". This creates an inconsistency where the instruction says to prepend but the actual implementation replaces. The instruction should be updated to reflect that the agent should generate complete release notes that replace the existing content.",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853764607,Copilot,Bot,2026-02-25T15:33:54Z,,.github/workflows/release.md,"The removal of the reference to ""generated changelog entries below"" is appropriate since the operation changed from prepend to replace. However, ending with just ""---"" seems abrupt. Consider whether a brief closing statement would be more user-friendly, though this is a minor style preference.
+```suggestion
+End with a divider and a brief closing note, for example:
+
+```markdown
+---
+_Release notes generated by kongctl._
+```",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853764640,Copilot,Bot,2026-02-25T15:33:54Z,,.github/workflows/release.lock.yml,"The Homebrew setup action reference has been changed from ""@master"" to a pinned SHA. While pinning SHAs is generally a security best practice, the comment still shows the SHA twice (both in the uses statement and as a comment). Consider whether this redundancy is intentional or if the comment should indicate what version/release this SHA corresponds to for better maintainability.
+```suggestion
+        uses: Homebrew/actions/setup-homebrew@cced187498280712e078aaba62dc13a3e9cd80bf # Pinned SHA for reproducible Homebrew setup
+```",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853764689,Copilot,Bot,2026-02-25T15:33:55Z,,.github/workflows/agentics-maintenance.yml,"This action reference uses the tag format ""@v0.50.3"" without a SHA pin, while all other workflow files in this PR use the format with SHA pins (e.g., ""@b70143d20a8292a3180986fa71533fdb8acb79e3 # v0.50.3""). For consistency and security best practices, consider using the SHA-pinned format here as well.
+```suggestion
+        uses: github/gh-aw/actions/setup@b70143d20a8292a3180986fa71533fdb8acb79e3 # v0.50.3
+```",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853827064,rspurgeon,User,2026-02-25T15:44:30Z,,.github/workflows/release.md,"Fixed — updated the Objective section to say ""Generate complete release notes that replace the existing release content"" to match the `replace` operation.",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853827298,rspurgeon,User,2026-02-25T15:44:33Z,,.github/workflows/release.md,Keeping as-is. The gh-aw system automatically appends attribution to every agent output — specifically the `> Generated by [Release](...)` line and `<!-- gh-aw-agentic-workflow: ... -->` comment. Adding a manual closing statement in the agent body would be redundant with that auto-appended content.,2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853828078,rspurgeon,User,2026-02-25T15:44:40Z,,.github/workflows/release.lock.yml,"Not addressing. Both `release.lock.yml` and `agentics-maintenance.yml` carry a `DO NOT EDIT` header — they are auto-generated by `gh aw compile` and any manual edits would be overwritten on the next compile. If the comment style needs improving, the fix belongs upstream in the gh-aw compiler, not in these files.",2026-11-25T02:11:45Z
+Kong/kongctl,476,review_comment,2853828299,rspurgeon,User,2026-02-25T15:44:43Z,,.github/workflows/agentics-maintenance.yml,"Not addressing. `agentics-maintenance.yml` is auto-generated by `gh aw compile` (`DO NOT EDIT` header on line 16) — same as `release.lock.yml`. Manual edits would be overwritten on the next compile. The SHA-pinning format is a compiler output concern, not something to fix in the generated file directly.",2026-11-25T02:11:45Z
+Kong/kongctl,498,review,3862603220,copilot-pull-request-reviewer[bot],Bot,2026-02-26T17:45:14Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s Go toolchain version targeting Go 1.26 and adjusts the release workflow definition to run GoReleaser directly via GitHub Actions rather than via the `goreleaser-cross` Docker image.
+
+**Changes:**
+- Bump `.go-version` to `1.26.0`.
+- Update the release workflow source (`release.md`) to set up Go and run `goreleaser/goreleaser-action` in “full” mode.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.go-version` | Updates the pinned Go version used by local/dev tooling. |
+| `.github/workflows/release.md` | Changes the release workflow source to use `actions/setup-go` + `goreleaser/goreleaser-action` for full releases. |
+
+
+
+",2026-11-25T02:11:48Z
+Kong/kongctl,498,review_comment,2860448280,Copilot,Bot,2026-02-26T17:45:14Z,,.github/workflows/release.md,"This change updates the gh-aw source workflow (.github/workflows/release.md), but the compiled workflow that GitHub actually runs (.github/workflows/release.lock.yml) is still using the old `Run GoReleaser (goreleaser-cross)` docker step (and therefore won’t pick up Go 1.26 / the new GoReleaser action). Please re-run `gh aw compile` (or the repo’s equivalent workflow compilation step) and commit the updated `release.lock.yml` so the release pipeline behavior matches this PR’s intent.",2026-11-25T02:11:48Z
+Kong/kongctl,504,review,3863010954,copilot-pull-request-reviewer[bot],Bot,2026-02-26T19:03:21Z,COMMENTED,,"## Pull request overview
+
+Updates the Docker image publish pipeline to build images from already-released `kongctl` binaries (instead of compiling during the Docker build), aligning Docker images with the exact release artifacts.
+
+**Changes:**
+- Added `Dockerfile.release` that selects the correct released binary based on `TARGETARCH`.
+- Updated the Docker publish workflow to resolve a release tag, download the corresponding release ZIP assets, and build/push images using `Dockerfile.release`.
+- Adjusted image tagging to use the resolved tag/version values.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| Dockerfile.release | New release-focused Dockerfile that packages prebuilt binaries into a minimal Alpine runtime image. |
+| .github/workflows/docker-publish.yml | Downloads release artifacts and builds multi-arch images from those binaries; updates tag input/metadata and uses `Dockerfile.release`. |
+
+
+
+",2026-11-25T02:11:50Z
+Kong/kongctl,504,review,3863443256,copilot-pull-request-reviewer[bot],Bot,2026-02-26T20:43:15Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 3 comments.
+
+
+
+",2026-11-25T02:11:50Z
+Kong/kongctl,504,review,3863909823,rspurgeon,User,2026-02-26T22:36:52Z,COMMENTED,,,2026-11-25T02:11:50Z
+Kong/kongctl,504,review_comment,2860803943,Copilot,Bot,2026-02-26T19:03:21Z,,.github/workflows/docker-publish.yml,"The tag validation regex only allows strict `vMAJOR.MINOR.PATCH` tags. This will make the workflow fail for prerelease tags like `v1.2.3-rc.1`, even though later logic explicitly checks `github.event.release.prerelease` (implying prerelease releases are expected). Consider expanding the validation to allow SemVer prerelease/build metadata (and adjust `RESOLVED_VERSION`/`RESOLVED_MAJOR_MINOR` derivation accordingly) so prerelease images can still be published (without `latest`).",2026-11-25T02:11:50Z
+Kong/kongctl,504,review_comment,2861201508,Copilot,Bot,2026-02-26T20:43:15Z,,Dockerfile,"`COPY $TARGETPLATFORM/kongctl /kongctl` requires the build context to contain platform-named directories like `linux/amd64/kongctl` and `linux/arm64/kongctl`. That layout is created by the manual `docker-publish` workflow and `make build-docker`, but GoReleaser’s `dockers_v2` build context typically contains artifacts under `dist/` (and not under `$TARGETPLATFORM/`). Unless GoReleaser is explicitly configured to stage binaries into `$TARGETPLATFORM/`, Docker image builds during `goreleaser release` are likely to fail with a missing file. Suggest aligning the Dockerfile to the artifact path GoReleaser provides (or updating `dockers_v2` config to place files under `$TARGETPLATFORM/`).
+```suggestion
+COPY kongctl /kongctl
+```",2026-11-25T02:11:50Z
+Kong/kongctl,504,review_comment,2861201540,Copilot,Bot,2026-02-26T20:43:15Z,,.goreleaser.yml,"`dockers_v2` publishes the `latest` tag unconditionally. If the project produces prereleases (e.g. `-rc`/`-beta`) and `release.prerelease: auto` marks them as prereleases, this configuration can still overwrite the `latest` Docker tag with a prerelease image. Consider removing `latest` here or making it conditional on non-prerelease builds (if supported by GoReleaser templates).
+```suggestion
+      - '{{ if not .Prerelease }}latest{{ end }}'
+```",2026-11-25T02:11:50Z
+Kong/kongctl,504,review_comment,2861201558,Copilot,Bot,2026-02-26T20:43:15Z,,Makefile,"`build-docker` uses `set -euo pipefail`, but Make runs recipes under `/bin/sh` by default and `pipefail` is not supported by some `/bin/sh` implementations (e.g., dash). This can cause `make build-docker` to fail on common Linux distros. Consider either setting `SHELL := bash` (and appropriate `.SHELLFLAGS`) for the Makefile, or rewriting this recipe to avoid `pipefail`/bash-specific flags.",2026-11-25T02:11:50Z
+Kong/kongctl,504,review_comment,2861616238,rspurgeon,User,2026-02-26T22:36:52Z,,Dockerfile," GoReleaser’s own dockers_v2 docs explicitly show this pattern (COPY $TARGETPLATFORM/myprogram ...), so keeping COPY $TARGETPLATFORM/kongctl /kongctl is correct for that flow.
+     Source: https://goreleaser.com/customization/dockers_v2/",2026-11-25T02:11:50Z
+Kong/kongctl,511,review,3868322210,copilot-pull-request-reviewer[bot],Bot,2026-02-27T18:08:37Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s GitHub Actions workflows to correct secret-access patterns in expressions and align generated/locked workflows with the newer `gh-aw` compiler/action release.
+
+**Changes:**
+- Bump `github/gh-aw/actions/setup` references and workflow metadata from `v0.50.5` to `v0.50.6`.
+- Fix PR-branch checkout guards to work for both `pull_request` events and `issue_comment` events on PRs (`github.event.issue.pull_request`).
+- Fix Docker Hub login gating in the release workflow by checking an exported env var (`env.DOCKER_USERNAME`) instead of referencing `secrets.*` in the `if:` expression; propagate related env into lock workflows where needed.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.lock.yml | Updates gh-aw setup pin/version and improves PR checkout condition; adds env needed by safe-outputs processing. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Updates gh-aw setup pin/version and improves PR checkout condition; adds env needed by safe-outputs processing. |
+| .github/workflows/opened-issue-triage.lock.yml | Updates gh-aw setup pin/version and improves PR checkout condition; adds env needed by safe-outputs processing. |
+| .github/workflows/code-simplifier.lock.yml | Updates gh-aw setup pin/version and improves PR checkout condition; adds env needed by safe-outputs processing. |
+| .github/workflows/release.md | Exports `DOCKER_USERNAME` to env for later `if:` checks; adjusts Docker Hub login condition accordingly. |
+| .github/workflows/release.lock.yml | Compiled equivalent of the release workflow changes + gh-aw pin/version updates and safe-outputs env additions. |
+| .github/workflows/agentics-maintenance.yml | Updates gh-aw setup pin/version to `v0.50.6`. |
+| .github/aw/actions-lock.json | Adds the `v0.50.6` entry for `github/gh-aw/actions/setup` with the corresponding SHA. |
+</details>
+
+
+
+
+",2026-11-25T02:11:52Z
+Kong/kongctl,543,review,3884285087,copilot-pull-request-reviewer[bot],Bot,2026-03-03T18:07:38Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s GitHub Agentic Workflows (gh-aw) assets to a newer compiler/runtime version, refreshing the generated `.lock.yml` workflows and related metadata/config.
+
+**Changes:**
+- Upgrade generated workflow lockfiles from gh-aw `v0.51.6` to `v0.52.1` (including updated setup action SHAs and related metadata).
+- Adjust workflow prompt imports and workflow metadata/env wiring (e.g., `runtime-import` paths, caller workflow IDs, new inference-access-error detection plumbing).
+- Update the weekly repo status workflow source markdown to the new `expires` duration format (`30d`).
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.md | Updates safe-output discussion expiry format (`30d`). |
+| .github/workflows/weekly-repo-status.lock.yml | Regenerated lockfile for gh-aw v0.52.1 (imports, action refs, new detection step/outputs). |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerated lockfile for gh-aw v0.52.1 (imports, action refs, new detection step/outputs). |
+| .github/workflows/release.lock.yml | Regenerated lockfile for gh-aw v0.52.1; also updates `actions/setup-go` pin. |
+| .github/workflows/opened-issue-triage.lock.yml | Regenerated lockfile for gh-aw v0.52.1 (imports, action refs, new detection step/outputs). |
+| .github/workflows/copilot-setup-steps.yml | Updates gh-aw setup-cli usage/version for Copilot setup workflow. |
+| .github/workflows/code-simplifier.lock.yml | Regenerated lockfile for gh-aw v0.52.1 (imports, action refs, new detection step/outputs). |
+| .github/aw/actions-lock.json | Refreshes the action lock manifest to the updated action versions/SHAs used by workflows. |
+| .github/agents/agentic-workflows.agent.md | Updates agent configuration and references/links to gh-aw v0.52.1 docs/prompts. |
+</details>
+
+
+
+
+",2026-11-25T02:11:54Z
+Kong/kongctl,543,review_comment,2879777157,Copilot,Bot,2026-03-03T18:07:38Z,,.github/workflows/copilot-setup-steps.yml,"`github/gh-aw/actions/setup-cli` is referenced by tag (`@v0.52.1`) rather than a commit SHA. This weakens workflow supply-chain security and is inconsistent with the rest of the repo (most actions are pinned to SHAs). Pin this action to the specific commit SHA for v0.52.1 (and optionally keep the version comment) so updates are explicit and reviewable.
+```suggestion
+      uses: github/gh-aw/actions/setup-cli@27b7a93b0402e1eee7bcddc3e39fb8bcbac2b33a # v0.52.1
+```",2026-11-25T02:11:54Z
+Kong/kongctl,583,review,3950408663,copilot-pull-request-reviewer[bot],Bot,2026-03-15T17:13:09Z,COMMENTED,,"## Pull request overview
+
+Adds a new agentic workflow to incrementally scan `test/e2e/scenarios` for coverage gaps and file a small number of actionable issues, and upgrades existing agentic workflows to the latest `gh-aw` compilation output.
+
+**Changes:**
+- Introduce the new **E2E Coverage Scanner** workflow (`.md` source + compiled `.lock.yml`) with cache-backed round-robin slice selection.
+- Upgrade existing agentic workflow lock files and supporting metadata to `gh-aw v0.58.3` / `awf v0.24.1`.
+- Update agentic workflow documentation and action pin metadata accordingly.
+
+### Reviewed changes
+
+Copilot reviewed 10 out of 10 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/e2e-coverage-scanner.md | New workflow prompt/frontmatter defining the coverage-slice scanning behavior and issue-filing requirements. |
+| .github/workflows/e2e-coverage-scanner.lock.yml | Compiled workflow implementing the scheduled agent run, cache-memory handling, and safe-outputs issue creation. |
+| .github/workflows/code-simplifier.lock.yml | Recompiled lock file for updated gh-aw schema/tools and runtime behavior. |
+| .github/workflows/weekly-repo-status.lock.yml | Recompiled lock file (gh-aw upgrade), including updated runtime-import path and tool wiring. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Recompiled lock file (gh-aw upgrade) with updated safe-outputs schema/tool definitions and artifact handling. |
+| .github/workflows/opened-issue-triage.lock.yml | Recompiled lock file (gh-aw upgrade) with updated safe-outputs schema/tool definitions and artifact handling. |
+| .github/workflows/release.lock.yml | Recompiled lock file (gh-aw upgrade) plus minor env/artifact handling adjustments. |
+| .github/workflows/copilot-setup-steps.yml | Update setup-cli action pin/version to `v0.58.3`. |
+| .github/aw/actions-lock.json | Update pinned action versions/shas used by gh-aw compilation output. |
+| .github/agents/agentic-workflows.agent.md | Update documentation links to the new gh-aw version. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/code-simplifier.lock.yml:275**
+* This workflow’s prompt asks the agent to enumerate commits from the last 24 hours via `git log --since=...`, but the checkout uses the default shallow clone (fetch-depth=1). In shallow mode, `git log` won’t reliably include the last 24 hours of commits/merges and the agent may incorrectly conclude there were no recent changes. Consider increasing `fetch-depth` (or fetching a bounded amount of history) in the agent job checkout step so the git-history portion of the prompt can execute accurately.
+```
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+```
+</details>
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:11:57Z
+Kong/kongctl,583,review_comment,2937029812,Copilot,Bot,2026-03-15T17:13:09Z,,.github/workflows/e2e-coverage-scanner.lock.yml,"The E2E Coverage Scanner prompt instructs the agent to inspect default-branch changes from the last ~72 hours using `git` history, but this checkout uses the default shallow clone (fetch-depth=1). With a shallow checkout, `git log --since=...` and similar commands won’t have enough history to reliably select a slice based on recent changes. Consider increasing the checkout `fetch-depth` (e.g., 0 for full history, or a bounded depth that reliably covers 72h) for this workflow’s agent job.
+",2026-11-25T02:11:57Z
+Kong/kongctl,720,review,4045245230,copilot-pull-request-reviewer[bot],Bot,2026-04-01T15:57:49Z,COMMENTED,,"## Pull request overview
+
+Updates the E2E Coverage Scanner workflow prompt to enforce stricter stop conditions and avoid agent drift/timeouts during scheduled runs.
+
+**Changes:**
+- Adds “Execution Discipline” rules to commit to a single slice per run and stop after 1–2 validated findings.
+- Extends the analysis process with explicit “finalize before timeout” guidance (cache-memory + safe outputs).
+- Ignores a local `.codex` artifact in `.gitignore`.
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.gitignore` | Adds `.codex` to ignored local artifacts. |
+| `.github/workflows/e2e-coverage-scanner.md` | Tightens the scanner prompt with slice fixation, stop conditions, and finalization rules. |
+
+
+
+",2026-11-25T02:11:59Z
+Kong/kongctl,720,review_comment,3023031802,Copilot,Bot,2026-04-01T15:57:48Z,,.github/workflows/e2e-coverage-scanner.md,"The workflow header defines the safe output as `create-issue`, but this instruction tells the agent to emit `create_issue`. If the safe output name must match exactly, the agent may fail to emit the intended output. Align the instruction with the configured safe output key (`create-issue`).
+```suggestion
+   - Emit `create-issue` for each approved finding, or `noop` if none qualify
+```",2026-11-25T02:11:59Z
+Kong/kongctl,756,review,4059599278,copilot-pull-request-reviewer[bot],Bot,2026-04-05T15:56:26Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s generated GitHub Agentic Workflows artifacts to `gh-aw v0.67.0` and adjusts the Code Simplifier workflow’s safe-output issue creation expiration to reduce churn in maintenance.
+
+**Changes:**
+- Bump generated `.lock.yml` agentic workflows to `gh-aw v0.67.0` (and related AWF/MCPG versions), including new trace-id plumbing and token-usage summarization.
+- Extend Code Simplifier safe-output issue creation expiration from `1d` to `5d` (and regenerate its lock file accordingly).
+- Refresh agentic workflow maintenance/support files (maintenance workflow schedule + new `create_labels` operation, actions lock entries, agent docs links).
+
+### Reviewed changes
+
+Copilot reviewed 11 out of 11 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.lock.yml | Regenerated lock workflow for `gh-aw v0.67.0` with new setup/trace plumbing and summaries. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerated lock workflow for `gh-aw v0.67.0` and updated agent/reporting steps. |
+| .github/workflows/release.lock.yml | Regenerated release lock workflow for `gh-aw v0.67.0` and updated related tool versions. |
+| .github/workflows/opened-issue-triage.lock.yml | Regenerated lock workflow for `gh-aw v0.67.0` and updated setup/summary steps. |
+| .github/workflows/e2e-coverage-scanner.lock.yml | Regenerated lock workflow for `gh-aw v0.67.0` and updated setup/summary steps. |
+| .github/workflows/copilot-setup-steps.yml | Update gh-aw setup-cli action + version to `v0.67.0`. |
+| .github/workflows/code-simplifier.md | Extend safe-output issue expiration to `5d`. |
+| .github/workflows/code-simplifier.lock.yml | Regenerated lock workflow reflecting the new `expires: 5d` (120h) and `gh-aw v0.67.0`. |
+| .github/workflows/agentics-maintenance.yml | Update generated maintenance workflow version, adjust schedule, add `create_labels` dispatch operation/job. |
+| .github/aw/actions-lock.json | Refresh locked action versions/SHAs for updated gh-aw tooling. |
+| .github/agents/agentic-workflows.agent.md | Update gh-aw documentation links to `v0.67.0` and add network configuration guidance. |
+</details>
+
+
+
+
+",2026-11-25T02:12:01Z
+Kong/kongctl,756,review,4059958262,rspurgeon,User,2026-04-05T23:51:54Z,COMMENTED,,,2026-11-25T02:12:01Z
+Kong/kongctl,756,review,4059959063,copilot-swe-agent[bot],Bot,2026-04-05T23:53:07Z,COMMENTED,,,2026-11-25T02:12:01Z
+Kong/kongctl,756,review,4060280423,rspurgeon,User,2026-04-06T04:10:05Z,COMMENTED,,,2026-11-25T02:12:01Z
+Kong/kongctl,756,review,4060283773,copilot-swe-agent[bot],Bot,2026-04-06T04:12:00Z,COMMENTED,,,2026-11-25T02:12:01Z
+Kong/kongctl,756,review_comment,3037027599,Copilot,Bot,2026-04-05T15:56:26Z,,.github/aw/actions-lock.json,"`actions/setup-go@v6` is still referenced in `.github/workflows/release.md`, but this lock file no longer includes an `actions/setup-go@v6` entry (only `actions/setup-go@v6.4.0`). If tooling expects the lock key to match the `uses:` version string, this will either fail validation or leave `@v6` unpinned. Consider restoring an `actions/setup-go@v6` entry (pointing at the same SHA) or keeping both keys (`@v6` and `@v6.4.0`) to cover both reference styles used in the repo.",2026-11-25T02:12:01Z
+Kong/kongctl,756,review_comment,3037511879,rspurgeon,User,2026-04-05T23:51:54Z,,.github/aw/actions-lock.json,@copilot apply changes based on [this feedback](https://github.com/Kong/kongctl/pull/756#discussion_r3037027599),2026-11-25T02:12:01Z
+Kong/kongctl,756,review_comment,3037513010,Copilot,Bot,2026-04-05T23:53:07Z,,.github/aw/actions-lock.json,"Added `actions/setup-go@v6` entry to `.github/aw/actions-lock.json` pointing to the same SHA (`4a3601121dd01d1626a1e23e37211e3254c1c06c`) as `actions/setup-go@v6.4.0`, so both reference styles used in the repo are now covered. (556ff92)",2026-11-25T02:12:01Z
+Kong/kongctl,756,review_comment,3037870046,rspurgeon,User,2026-04-06T04:10:05Z,,.github/aw/actions-lock.json,"@copilot revert the change the ations-lock.json file, that is a compiled file so changes to it need to be made via the markdown equivalent input file. ",2026-11-25T02:12:01Z
+Kong/kongctl,756,review_comment,3037873467,Copilot,Bot,2026-04-06T04:12:00Z,,.github/aw/actions-lock.json,Reverted the direct edit to `actions-lock.json` in d603acb. Could you point me to which markdown input file should be updated so the tooling can regenerate the lock with the `actions/setup-go@v6` entry?,2026-11-25T02:12:01Z
+Kong/kongctl,784,issue_comment,4218211200,CLAassistant,User,2026-04-09T22:47:43Z,,,[![CLA assistant check](https://cla-assistant.io/pull/badge/signed)](https://cla-assistant.io/Kong/kongctl?pullRequest=784) <br/>All committers have signed the CLA.,2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4085834610,copilot-pull-request-reviewer[bot],Bot,2026-04-09T22:27:58Z,COMMENTED,,"## Pull request overview
+
+Updates the Code Simplifier agentic workflow prompt to ensure scheduled runs always emit a structured safe-output item on the “no code changes” path (addressing “No Safe Outputs Generated”), and adjusts the compiled lockfile’s schedule.
+
+**Changes:**
+- Require emitting a `noop` safe output (with a specific message) when no files changed in the last 24 hours.
+- Clarify that issue creation should be done by emitting the `create-issue` safe-output action.
+- Update the workflow lockfile cron schedule time.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/code-simplifier.md` | Prompt updates to make no-change runs emit `noop` and to standardize issue creation via `create-issue`. |
+| `.github/workflows/code-simplifier.lock.yml` | Updates the scheduled cron time for the compiled workflow. |
+
+
+
+",2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4085910807,rspurgeon,User,2026-04-09T22:42:44Z,COMMENTED,,,2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4085911460,rspurgeon,User,2026-04-09T22:42:56Z,COMMENTED,,,2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4085912113,rspurgeon,User,2026-04-09T22:43:06Z,COMMENTED,,,2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4085987236,copilot-pull-request-reviewer[bot],Bot,2026-04-09T22:59:05Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+
+
+",2026-11-25T02:12:03Z
+Kong/kongctl,784,review,4086049105,rspurgeon,User,2026-04-09T23:13:36Z,COMMENTED,,,2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3060998247,Copilot,Bot,2026-04-09T22:27:57Z,,.github/workflows/code-simplifier.md,"This section now requires `noop`, but the later ""Output Requirements"" section still allows a plain status message for the same condition. That conflicting guidance can lead the agent to emit only prose again (and produce zero safe outputs). Update the ""Output Requirements"" / exit-condition guidance to explicitly require emitting the `noop` safe output for the no-changes path (and ideally other no-op exits) for consistency.",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3060998295,Copilot,Bot,2026-04-09T22:27:58Z,,.github/workflows/code-simplifier.md,"With this change, runs that hit the no-change path will now emit `noop`. In the compiled workflow, `noop` is currently configured with `report-as-issue: true`, which can create a GitHub issue for every no-op run. If the intent is only to record a safe-output item (not open an issue), add `safe-outputs: noop: report-as-issue: false` in the frontmatter (as done in `.github/workflows/e2e-coverage-scanner.md`).",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3060998313,Copilot,Bot,2026-04-09T22:27:58Z,,.github/workflows/code-simplifier.md,"This workflow generates issues (via `create-issue`), not PRs. The instruction ""exit gracefully without creating a PR"" is misleading here; please reword to ""without creating an issue"" (or ""without emitting create-issue"").
+```suggestion
+If **no files were changed in the last 24 hours**, exit gracefully without creating an issue:
+```",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3061059689,rspurgeon,User,2026-04-09T22:42:44Z,,.github/workflows/code-simplifier.md,"Updated the later no-op exit guidance to require `noop` as well, so both no-change and no-improvement paths now emit a safe-output item instead of prose-only output.",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3061060289,rspurgeon,User,2026-04-09T22:42:56Z,,.github/workflows/code-simplifier.md,"Added `safe-outputs.noop.report-as-issue: false` and updated the compiled lock config to match, so no-op runs are recorded without opening issues.",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3061060909,rspurgeon,User,2026-04-09T22:43:06Z,,.github/workflows/code-simplifier.md,"Reworded that instruction to say `without creating an issue`, which matches the workflow’s `create-issue` output model.",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3061118348,Copilot,Bot,2026-04-09T22:59:05Z,,.github/workflows/code-simplifier.md,"The later ""## Output Requirements"" section still says to ""Output a brief status message"" for the two no-op paths. That conflicts with the new requirement here to emit a `noop` safe-output, and could lead the agent to follow the later guidance and output prose only (reintroducing the ""No Safe Outputs Generated"" failure). Update the Output Requirements bullets to require emitting `noop` for both no-change and no-simplification cases (and ideally remove/replace the plain-status wording).
+```suggestion
+
+This rule applies to **all no-op outcomes in this workflow**. If there are no code changes to review, or if later analysis finds
+no meaningful simplification to make, emit a `noop` safe output instead of only outputting a brief status message.
+```",2026-11-25T02:12:03Z
+Kong/kongctl,784,review_comment,3061164812,rspurgeon,User,2026-04-09T23:13:36Z,,.github/workflows/code-simplifier.md,"Updated the `## Output Requirements` block so both no-op outcomes now explicitly emit `noop`, and added a shared rule stating that all no-op paths in this workflow must use the `noop` safe output instead of prose-only status text.",2026-11-25T02:12:03Z
+Kong/kongctl,793,review,4091242263,copilot-pull-request-reviewer[bot],Bot,2026-04-10T16:57:04Z,COMMENTED,,"## Pull request overview
+
+Updates the weekly repo status agentic workflow to reliably emit a safe output (including a `noop` fallback) so runs don’t finish without outputs, and refreshes the generated lock workflow accordingly.
+
+**Changes:**
+- Add `noop` safe-output configuration (with `report-as-issue: true`) and explicit finalization instructions to always emit exactly one safe output.
+- Regenerate the compiled `.lock.yml` workflow to include updated safe-outputs configuration (and updated schedule output).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.md | Adds `noop` safe output and finalization guidance to prevent runs with no safe outputs. |
+| .github/workflows/weekly-repo-status.lock.yml | Regenerated compiled workflow reflecting safe-output changes (and updated cron). |
+
+
+
+",2026-11-25T02:12:06Z
+Kong/kongctl,793,review_comment,3065656072,Copilot,Bot,2026-04-10T16:57:03Z,,.github/workflows/weekly-repo-status.lock.yml,"The workflow schedule cron changed from ""42 20 * * 4"" to ""26 20 * * 6"" (Thu → Sat). This is an operational behavior change that isn’t called out in the PR title/description; please confirm it’s intentional. If the intent is only to fix safe outputs, consider preserving the previous cron or pinning the desired weekly day/time in the source workflow so recompiles don’t shift the run day.",2026-11-25T02:12:06Z
+Kong/kongctl,802,review,4102286415,copilot-pull-request-reviewer[bot],Bot,2026-04-13T22:20:44Z,COMMENTED,,"## Pull request overview
+
+Upgrades the repository’s gh-aw managed workflow assets to `v0.68.1` and updates the issue-triage workflow prompts to use GitHub MCP tools for reads and safe-output tools for writes, addressing prior safe-output generation failures.
+
+**Changes:**
+- Bumped gh-aw compiler/runtime references across generated workflow lockfiles to `v0.68.1` (including `actions/github-script@v9` adoption and new runtime wiring like `getOctokit`).
+- Updated `.github/aw/actions-lock.json` to newer pinned action versions/shas.
+- Updated issue triage prompt files to avoid unauthenticated `gh` CLI usage and to use safe-output tools for label/comment writes.
+
+### Reviewed changes
+
+Copilot reviewed 12 out of 12 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/weekly-repo-status.lock.yml` | Regenerated lockfile for v0.68.1 runtime/actions and updated safe-output tooling integration. |
+| `.github/workflows/release.lock.yml` | Regenerated lockfile for v0.68.1 runtime/actions and updated safe-output tooling integration. |
+| `.github/workflows/code-simplifier.lock.yml` | Regenerated lockfile for v0.68.1 runtime/actions and updated safe-output tooling integration. |
+| `.github/workflows/opened-issue-triage.lock.yml` | Regenerated triage lockfile for v0.68.1 runtime/actions and updated safe-output tooling integration. |
+| `.github/workflows/opened-issue-triage.md` | Updated triage prompt to use MCP read tools and safe-output write tools (no `gh` CLI). |
+| `.github/workflows/slash-cmd-issue-triage.md` | Updated triage prompt to use MCP read tools and safe-output write tools (no `gh` CLI). |
+| `.github/workflows/copilot-setup-steps.yml` | Updated gh-aw setup-cli action pin/version for v0.68.1. |
+| `.github/workflows/agentics-maintenance.yml` | Updated generated maintenance workflow action pins/runtime hooks for v0.68.1. |
+| `.github/aw/actions-lock.json` | Updated pinned action versions/shas used by gh-aw compilation/locking. |
+| `.github/agents/agentic-workflows.agent.md` | Updated referenced gh-aw documentation links to v0.68.1. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/opened-issue-triage.md:120**
+* The instructions contradict themselves: step 7 says “DO NOT communicate directly with users”, but later step 8 suggests asking the filing user for more information and tagging them in a comment. This ambiguity can lead the agent to either avoid necessary clarification or violate the “no direct comms” rule. Please clarify the policy (e.g., allow public clarifying questions on the issue, or remove the tagging guidance).
+```
+   - IMPORTANT **APPLY THE `triaged` LABEL** after completing the triage work,
+     even if you don't have any other specific labels to apply
+   - DO NOT communicate directly with users
+
+8. Use the `add_comment` safe-output tool to add an issue comment with your
+   analysis:
+   - Start with ""🎯 Agentic Issue Triage""
+   - Provide a brief summary of the issue
+   - Mention any relevant details that might help the team understand the
+     issue better
+   - Include any debugging strategies or reproduction steps if applicable
+   - Suggest resources or links that might be helpful for resolving the issue
+     or learning skills related to the issue or the particular area of the
+     codebase affected by it
+   - Mention any nudges or ideas that could help the team in addressing the
+     issue
+   - If you have possible reproduction steps, include them in the comment
+   - If you have any debugging strategies, include them in the comment
+   - If appropriate break the issue down to sub-tasks and write a checklist
+     of things to do.
+   - Use collapsed-by-default sections in the GitHub markdown to keep the
+     comment tidy. Collapse all sections except the short main summary at
+     the top.
+   - If it would be helpful, ask the filing user for more information or
+     clarification, and tag them in the comment to get their attention.
+
+```
+</details>
+
+",2026-11-25T02:12:08Z
+Kong/kongctl,802,review_comment,3076136910,Copilot,Bot,2026-04-13T22:20:44Z,,.github/aw/actions-lock.json,"`.github/aw/actions-lock.json` no longer contains entries for some action SHAs referenced by the updated workflow lockfiles (e.g., `actions/github-script@3a2844...` and `actions/upload-artifact@bbbca2...` still appear in `.lock.yml` manifests/usages). This makes the action pinning set inconsistent and can cause `gh aw compile/upgrade` to repeatedly churn lockfiles or fail validation. Regenerate the lockfile pins using the updated actions-lock, or add/adjust entries so all action SHAs used by the generated workflows are represented consistently (including `actions/github-script` and `actions/upload-artifact`).",2026-11-25T02:12:08Z
+Kong/kongctl,802,review_comment,3076136937,Copilot,Bot,2026-04-13T22:20:44Z,,.github/workflows/slash-cmd-issue-triage.md,"The instructions contradict themselves: step 7 says “DO NOT communicate directly with users”, but step 8 suggests asking the filing user for more information and tagging them in a comment. This ambiguity can confuse the agent’s behavior. Please clarify which behavior is intended (e.g., allow public clarification questions on the issue, or remove the “do not communicate” line).",2026-11-25T02:12:08Z
+Kong/kongctl,813,review,4114331845,copilot-pull-request-reviewer[bot],Bot,2026-04-15T14:18:07Z,COMMENTED,,"## Pull request overview
+
+This PR hardens several agentic workflow prompts to consistently direct agents toward GitHub MCP tools for reads and safe-output tools for writes, avoiding unauthenticated `gh` CLI fallbacks.
+
+**Changes:**
+- Added explicit “tool usage notes” blocks to multiple workflow prompts to steer agents to MCP/safe-output tooling.
+- Clarified that release note generation must rely on pre-fetched local data and only write via `update_release`.
+- Standardized safe-output tool naming in prompts (e.g., `create_issue`, `create_discussion`).
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.md | Adds explicit MCP read / safe-output write guidance and standardizes `create_discussion` naming. |
+| .github/workflows/release.md | Adds explicit “local pre-fetched data only” guidance and “write once via `update_release`” direction. |
+| .github/workflows/e2e-coverage-scanner.md | Adds MCP read + dedup guidance and standardizes `create_issue` naming. |
+| .github/workflows/code-simplifier.md | Adds MCP read / safe-output write guidance and standardizes `create_issue` naming. |
+
+
+
+",2026-11-25T02:12:11Z
+Kong/kongctl,813,review_comment,3087144046,Copilot,Bot,2026-04-15T14:18:06Z,,.github/workflows/code-simplifier.md,"Typo/formatting: use the standard ""CI/CD"" capitalization instead of ""cicd"" for readability.
+```suggestion
+- Ignore changes that are purely documentation, CI/CD, workflows, configuration, or non-code files (non .go or non go related files).
+```",2026-11-25T02:12:11Z
+Kong/kongctl,850,review,4149057411,copilot-pull-request-reviewer[bot],Bot,2026-04-21T15:46:50Z,COMMENTED,,"## Pull request overview
+
+Updates the release-note authoring instructions to avoid using an HTML `<img>` logo in release bodies, since the safe-output publishing path sanitizes the content.
+
+**Changes:**
+- Removes the requirement to start release highlights with an HTML `<img>` logo.
+- Adds guidance explaining that raw HTML will be sanitized/escaped/stripped in the published release body.
+
+
+
+",2026-11-25T02:12:13Z
+Kong/kongctl,850,review_comment,3118680916,Copilot,Bot,2026-04-21T15:46:49Z,,.github/workflows/release.md,"The new guidance references the tool as `update_release` (""safe-output tool""), but this section above requires calling `safeoutputs/update_release` exactly once. To avoid confusion/mis-invocation, please use a single consistent tool name here (ideally matching the required `safeoutputs/update_release` identifier).
+```suggestion
+Do not emit raw HTML in the release body. The `safeoutputs/update_release`
+safe-output tool sanitizes the `body` field before publishing, so tags like
+`<img>` will be escaped or stripped instead of rendered.
+```",2026-11-25T02:12:13Z
+Kong/kongctl,909,review,4178801166,copilot-pull-request-reviewer[bot],Bot,2026-04-27T07:08:56Z,COMMENTED,,"## Pull request overview
+
+This PR tightens GitHub Actions workflow `GITHUB_TOKEN` permissions across CI and agentic issue-triage workflows to reduce default privilege and align with least-privilege recommendations.
+
+**Changes:**
+- Add explicit workflow-level `permissions: contents: read` to CI workflows that previously relied on inherited defaults.
+- Establish a deny-by-default baseline in `copilot-setup-steps.yml` and narrow agent-job permissions in the agentic issue triage workflows.
+- Update generated `gh-aw` lock files to reflect the permission/frontmatter changes.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/test.yaml | Adds workflow-level `contents: read` permissions. |
+| .github/workflows/checks.yaml | Adds workflow-level `contents: read` permissions. |
+| .github/workflows/copilot-setup-steps.yml | Adds workflow-level deny-all (`permissions: {}`) with job-level override. |
+| .github/workflows/declarative-benchmark.yaml | Removes `issues: write` from workflow permissions. |
+| .github/workflows/opened-issue-triage.md | Narrows permissions from `read-all` to `contents: read` + `issues: read`. |
+| .github/workflows/opened-issue-triage.lock.yml | Regenerates lock file to match updated frontmatter/permissions. |
+| .github/workflows/slash-cmd-issue-triage.md | Narrows permissions from `read-all` to `contents: read` + `issues: read`. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerates lock file to match updated frontmatter/permissions. |
+</details>
+
+
+
+
+",2026-11-25T02:12:15Z
+Kong/kongctl,909,review,4182589556,rspurgeon,User,2026-04-27T16:28:18Z,COMMENTED,,,2026-11-25T02:12:15Z
+Kong/kongctl,909,review,4182608279,rspurgeon,User,2026-04-27T16:31:02Z,COMMENTED,,,2026-11-25T02:12:15Z
+Kong/kongctl,909,review,4182617725,rspurgeon,User,2026-04-27T16:32:26Z,COMMENTED,,,2026-11-25T02:12:15Z
+Kong/kongctl,909,review,4183941564,rspurgeon,User,2026-04-27T20:21:18Z,APPROVED,,,2026-11-25T02:12:15Z
+Kong/kongctl,909,review_comment,3145448249,Copilot,Bot,2026-04-27T07:08:55Z,,.github/workflows/declarative-benchmark.yaml,"`declarative-benchmark.yaml` still performs issue/label operations (e.g., `gh label create`, `gh issue create/edit/comment` in the “Open or update regression issue” step). Removing `issues: write` from workflow/job permissions will cause those steps to fail with permission errors. Please add `issues: write` back (either at workflow level or at least for the job that runs the `gh issue`/label commands).
+```suggestion
+  discussions: write
+  issues: write
+```",2026-11-25T02:12:15Z
+Kong/kongctl,909,review_comment,3148777557,rspurgeon,User,2026-04-27T16:28:18Z,,.github/workflows/opened-issue-triage.md,"@Prashansa-K can you verify this is valid, as the issue triage workflows write comments back to issues after they triage them.",2026-11-25T02:12:15Z
+Kong/kongctl,909,review_comment,3148794476,rspurgeon,User,2026-04-27T16:31:02Z,,.github/workflows/slash-cmd-issue-triage.md,"Same as the other triage workflow, this will write values back to issues.   These may be correct based on the safe-outputs permission model in the gh-aw project but i'm not certain",2026-11-25T02:12:15Z
+Kong/kongctl,909,review_comment,3148802720,rspurgeon,User,2026-04-27T16:32:26Z,,.github/workflows/opened-issue-triage.md,I see you covered this in the PR description... thank you @Prashansa-K ,2026-11-25T02:12:15Z
+Kong/kongctl,916,issue_comment,4333321346,Prashansa-K,User,2026-04-28T07:50:03Z,,,Here's a network log for the e2e runs: https://app.stepsecurity.io/github/Kong/kongctl/actions/runs/25038934154?tab=network-events,2026-11-25T02:12:17Z
+Kong/kongctl,916,review,4186543219,github-advanced-security[bot],Bot,2026-04-28T07:07:05Z,COMMENTED,,,2026-11-25T02:12:17Z
+Kong/kongctl,916,review,4186565341,copilot-pull-request-reviewer[bot],Bot,2026-04-28T07:11:26Z,COMMENTED,,"## Pull request overview
+
+This PR adds CI security hardening by introducing StepSecurity runner hardening (egress auditing mode) across multiple workflows and adding a workflow to enforce SHA-pinned GitHub Actions usage.
+
+**Changes:**
+- Add `step-security/harden-runner` with `egress-policy: audit` to key CI and release-related workflows.
+- Introduce a new `Security` workflow that runs `github-actions-ensure-sha-pinned-actions`.
+- Extend egress auditing coverage to additional workflows (checks, e2e, docker publish, benchmarks, prerelease staging).
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/test.yaml | Adds runner hardening/egress audit to CI test job. |
+| .github/workflows/security.yaml | New workflow to enforce SHA-pinned actions (plus runner hardening). |
+| .github/workflows/sdk-prerelease-preview.yml | Adds runner hardening/egress audit to prerelease staging workflow. |
+| .github/workflows/release.md | Adds runner hardening/egress audit to agentic release source workflow. |
+| .github/workflows/e2e.yaml | Adds runner hardening/egress audit to multiple E2E jobs. |
+| .github/workflows/docker-publish.yml | Adds runner hardening/egress audit to docker publish workflow. |
+| .github/workflows/declarative-benchmark.yaml | Adds runner hardening/egress audit to benchmark workflow. |
+| .github/workflows/copilot-setup-steps.yml | Adds runner hardening/egress audit to Copilot setup workflow. |
+| .github/workflows/checks.yaml | Adds runner hardening/egress audit to checks workflow jobs. |
+</details>
+
+
+
+
+",2026-11-25T02:12:17Z
+Kong/kongctl,916,review,4186707836,Prashansa-K,User,2026-04-28T07:37:33Z,COMMENTED,,,2026-11-25T02:12:17Z
+Kong/kongctl,916,review,4188889111,rspurgeon,User,2026-04-28T12:49:05Z,APPROVED,,,2026-11-25T02:12:17Z
+Kong/kongctl,916,review_comment,3152177384,github-advanced-security[bot],Bot,2026-04-28T07:07:05Z,,.github/workflows/security.yaml,"## CodeQL / Workflow does not contain permissions
+
+Actions job or workflow does not limit the permissions of the GITHUB_TOKEN. Consider setting an explicit permissions block, using the following as a minimal starting point: {{contents: read}}
+
+[Show more details](https://github.com/Kong/kongctl/security/code-scanning/24)",2026-11-25T02:12:17Z
+Kong/kongctl,916,review_comment,3152197694,Copilot,Bot,2026-04-28T07:11:25Z,,.github/workflows/security.yaml,"This workflow doesn’t declare `permissions`, so on `push` it will run with the repository’s default GITHUB_TOKEN permissions (often broader than needed). Since this job only checks repository files, explicitly set minimal permissions (e.g., `contents: read`) at the workflow or job level.",2026-11-25T02:12:17Z
+Kong/kongctl,916,review_comment,3152197728,Copilot,Bot,2026-04-28T07:11:25Z,,.github/workflows/copilot-setup-steps.yml,"The `steps` list items are not indented under `steps:` (they’re at the same indentation level), which makes this workflow YAML invalid and will prevent the job from running. Indent the `- name: Harden Runner` / `- name: Checkout repository` entries so they are children of `steps:`.",2026-11-25T02:12:17Z
+Kong/kongctl,916,review_comment,3152197747,Copilot,Bot,2026-04-28T07:11:26Z,,.github/workflows/release.md,"This file is a gh-aw source (`release.lock.yml` is the generated workflow). Adding steps here without recompiling leaves `release.lock.yml` out of sync (it currently has no `step-security/harden-runner` step), so the egress auditing change won’t actually apply and may trigger the stale lock-file check. Run `gh aw compile` and commit the updated `release.lock.yml`.
+```suggestion
+
+```",2026-11-25T02:12:17Z
+Kong/kongctl,916,review_comment,3152325242,Prashansa-K,User,2026-04-28T07:37:33Z,,.github/workflows/copilot-setup-steps.yml,Added indentation here for all steps as per copilot review comment: https://github.com/Kong/kongctl/pull/916#discussion_r3152197728,2026-11-25T02:12:17Z
+Kong/kongctl,968,review,4216386570,copilot-pull-request-reviewer[bot],Bot,2026-05-03T13:58:42Z,COMMENTED,,"## Pull request overview
+
+This PR adds a second-stage “benchmark regression analysis” pipeline for declarative benchmarks by generating a compact analysis context artifact, publishing it to the `benchmark-results` branch, and invoking a gh-aw agentic workflow to post a human-readable interpretation onto the rolling regression issue.
+
+**Changes:**
+- Generate and persist `analysis-context.json` from declarative benchmark runs (with artifact-relative paths and per-phase samples).
+- Add a new `Benchmark Regression Analysis` gh-aw workflow (source + compiled lockfile) and wire the benchmark workflow to invoke it on regressions.
+- Extend docs and add a focused test to ensure regression contexts include expected artifact-relative paths.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| test/benchmarks/declarative/report.go | Builds and writes `analysis-context.json`, including regression rows and per-phase sample/artifact context. |
+| test/benchmarks/declarative/main_test.go | Adds test coverage asserting artifact-relative paths and route context are present in analysis context. |
+| docs/declarative-benchmarks.md | Documents the new analysis-context artifact and the analyzer workflow behavior. |
+| .github/workflows/declarative-benchmark.yaml | Publishes `analysis-context.json`, exports benchmark-results paths as job outputs, and calls the analyzer workflow when regressions occur. |
+| .github/workflows/benchmark-regression-analysis.md | Introduces the gh-aw analyzer workflow definition and prompt/data preparation steps. |
+| .github/workflows/benchmark-regression-analysis.lock.yml | Adds the compiled/locked gh-aw workflow implementation generated from the `.md` source. |
+</details>
+
+
+
+
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review,4216424465,copilot-pull-request-reviewer[bot],Bot,2026-05-03T14:38:30Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 1 comment.
+
+
+
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review,4216462254,copilot-pull-request-reviewer[bot],Bot,2026-05-03T15:17:21Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 2 comments.
+
+
+
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178215368,Copilot,Bot,2026-05-03T13:58:42Z,,docs/declarative-benchmarks.md,"The text refers to ""benchmark-result files"", but elsewhere (and in this paragraph) the branch/name is `benchmark-results`. Please align the wording to the actual `benchmark-results` branch to avoid confusion when readers go looking for the files.
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178215377,Copilot,Bot,2026-05-03T13:58:42Z,,.github/workflows/declarative-benchmark.yaml,"The `benchmark-regression-analysis` job grants `pull-requests: write`, but the called workflow is configured to use the GitHub MCP `issues` toolset only and is commenting on an issue number. Consider dropping `pull-requests: write` (and any other unused write scopes) from the caller/workflow to follow least-privilege permissions.
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178215382,Copilot,Bot,2026-05-03T13:58:42Z,,.github/workflows/benchmark-regression-analysis.md,"`git fetch --depth=1 origin benchmark-results` will hard-fail the workflow if the `benchmark-results` branch does not exist yet (e.g., first-ever run, or a manual workflow_dispatch in a fresh fork). Consider making this fetch tolerant (as the benchmark workflow does) and treating the missing branch as missing data so the workflow can `noop` rather than failing outright.",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178215385,Copilot,Bot,2026-05-03T13:58:42Z,,test/benchmarks/declarative/report.go,"The new `phaseFailed` helper duplicates the existing inline failure condition used elsewhere in this file (`phase.ExitCode != 0 || phase.TimedOut || strings.TrimSpace(phase.Error) != """"`). To avoid the two definitions drifting over time, refactor the existing inline check to call `phaseFailed(phase)` (or remove the helper if you prefer the inline form).",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178264980,Copilot,Bot,2026-05-03T14:38:30Z,,.github/workflows/declarative-benchmark.yaml,"The workflow-level `permissions` now grant `actions: read` to all jobs, including `declarative-benchmark`, even though only the downstream analyzer job appears to require it (and already declares its own job-level permissions). To keep least-privilege, consider removing `actions: read` from the top-level and scoping it only to the `benchmark-regression-analysis` job (or any specific job/step that actually needs Actions read access).
+",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178313785,Copilot,Bot,2026-05-03T15:17:20Z,,.github/workflows/declarative-benchmark.yaml,"`gh issue create` output is being captured and parsed to derive `issue_number` via `${issue_url##*/}`. This is brittle because the CLI output format can change or include extra stdout text, which would break the number extraction and propagate a bad `issue_number`/`issue_url` into job outputs. Prefer using `gh issue create --json` and extracting `number`/`url` with `--jq` (or an API call) so the outputs are structured and stable.",2026-11-25T02:12:20Z
+Kong/kongctl,968,review_comment,3178313791,Copilot,Bot,2026-05-03T15:17:21Z,,.github/workflows/benchmark-regression-analysis.md,"The step exports `GH_TOKEN`, but the script doesn't reference it. If the intent is to authenticate the `git fetch`/`git show` against `benchmark-results`, consider configuring the git remote to use the token before fetching; otherwise, drop `GH_TOKEN` from the environment to avoid implying it's used.",2026-11-25T02:12:20Z
+Kong/kongctl,978,review,4229335356,copilot-pull-request-reviewer[bot],Bot,2026-05-05T15:12:23Z,COMMENTED,,"## Pull request overview
+
+This PR updates the requested issue triage agentic workflow so maintainers can explicitly allow triage of otherwise filtered external issues by applying a `triage-approved` label, while keeping the stricter approved-only integrity guard in place.
+
+**Changes:**
+- Replaced the GitHub tool's permissive public-repo access setting with `min-integrity: approved`.
+- Added `triage-approved` as an approval label in the workflow source.
+- Recompiled the generated lock workflow so the MCP guard policy includes approval labels and related guard-list parsing.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/slash-cmd-issue-triage.md` | Updates workflow frontmatter to require approved integrity and allow the `triage-approved` override label. |
+| `.github/workflows/slash-cmd-issue-triage.lock.yml` | Regenerated workflow applies the new guard-policy configuration in the compiled workflow. |
+
+
+
+",2026-11-25T02:12:22Z
+Kong/kongctl,984,review,4231851438,copilot-pull-request-reviewer[bot],Bot,2026-05-05T21:53:00Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic “Requested Issue Triage” workflow so maintainers can trigger triage by applying the `triage-approved` label, in addition to the existing `/triage` slash-command trigger, while keeping the label on the issue as a persistent MCP approval signal.
+
+**Changes:**
+- Add a `label_command` trigger for `triage-approved` (without removing the label after activation).
+- Recompile the generated lock workflow to include `issues.labeled` and gate execution on `github.event.label.name == 'triage-approved'`.
+- Extend the activation job to capture label-trigger metadata via an added “Get trigger label name” step.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/slash-cmd-issue-triage.md | Adds `label_command` configuration for `triage-approved` and keeps the label after activation. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerates the compiled workflow to run on `issues.labeled` and activate when the applied label is `triage-approved`. |
+
+
+
+",2026-11-25T02:12:24Z
+Kong/kongctl,985,review,4231995557,copilot-pull-request-reviewer[bot],Bot,2026-05-05T22:28:26Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic slash-command issue triage workflow so the GitHub MCP server can read repository metadata in addition to issues, which aligns the workflow configuration with the guard behavior described in the PR rationale.
+
+**Changes:**
+- Expands the workflow's GitHub MCP toolsets from `issues` to `repos, issues` in the source manifest.
+- Recompiles the generated lock file so the runtime MCP gateway config exports `GITHUB_TOOLSETS=repos,issues`.
+- Refreshes generated prompt/config sentinel identifiers and metadata hashes in the lock file as part of recompilation.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/slash-cmd-issue-triage.md` | Updates the source workflow manifest to grant the GitHub MCP `repos` toolset alongside `issues`. |
+| `.github/workflows/slash-cmd-issue-triage.lock.yml` | Regenerated lock file reflecting the new toolset and associated generated metadata/config blocks. |
+
+
+
+",2026-11-25T02:12:26Z
+Kong/kongctl,987,review,4232101389,copilot-pull-request-reviewer[bot],Bot,2026-05-05T22:59:18Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic `/triage` issue triage workflow configuration to make maintainer/write/admin gating explicit and to allow maintainers to triage issues authored by non-members by lowering the GitHub MCP integrity requirement.
+
+**Changes:**
+- Adds an explicit role gate to the triage command workflow (`roles: [admin, maintainer, write]`), enforced via the pre-activation membership check.
+- Lowers the GitHub MCP `min-integrity` threshold from `approved` to `none` for this workflow.
+- Removes the workflow-specific `triage-approved` “approval-label promotion” configuration and recompiles the generated lock workflow accordingly.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/slash-cmd-issue-triage.md | Adds explicit `roles` gating and lowers GitHub MCP `min-integrity` to allow maintainer-triggered triage on public issues. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerated compiled workflow reflecting role gating, updated MCP config, and removal of the extra approval-label promotion path. |
+
+
+
+",2026-11-25T02:12:29Z
+Kong/kongctl,1084,review,4303812139,copilot-pull-request-reviewer[bot],Bot,2026-05-16T15:13:38Z,COMMENTED,,"## Pull request overview
+
+Adds a manual gh-aw agentic workflow that performs a feature-user evaluation of `kongctl` against a disposable Konnect org and files actionable friction issues only.
+
+**Changes:**
+- New manifest `kongctl-feature-user-agent.md` defining the gh-aw workflow (network allowlist, pre/post steps, safe-output redaction rules, agent guidance).
+- Pre-agent step builds `kongctl` via `make build-ci` and resets the eval org via `make reset-org`, writing PAT/base URL into an auth env file.
+- Post steps validate sanitized artifacts (size + regex for secrets/UUIDs/emails) and upload them; new generated lock file pins actions/images.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/kongctl-feature-user-agent.md` | gh-aw source manifest defining the manual feature-user evaluation workflow. |
+| `.github/workflows/kongctl-feature-user-agent.lock.yml` | Autogenerated gh-aw lock file with pinned action SHAs and image digests. |
+
+
+
+
+",2026-11-25T02:12:31Z
+Kong/kongctl,1085,review,4303846517,copilot-pull-request-reviewer[bot],Bot,2026-05-16T15:44:24Z,COMMENTED,,"## Pull request overview
+
+This PR pins the Kongctl Feature User Agent agentic workflow to Claude Opus 4.6 by setting an explicit Copilot engine model and updating the generated gh-aw lockfile.
+
+**Changes:**
+- Converts the workflow `engine` setting from a scalar to an object with `id` and `model`.
+- Regenerates the lockfile so Copilot-related model environment values use `claude-opus-4.6`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/kongctl-feature-user-agent.md` | Adds the explicit Copilot model selection in the gh-aw source workflow. |
+| `.github/workflows/kongctl-feature-user-agent.lock.yml` | Reflects the compiled workflow changes generated from the updated source manifest. |
+
+
+
+
+",2026-11-25T02:12:34Z
+Kong/kongctl,1110,review,4320325703,copilot-pull-request-reviewer[bot],Bot,2026-05-19T15:15:34Z,COMMENTED,,"## Pull request overview
+
+Adds an automated weekday-evening schedule to the existing “User Agent Eval” agentic workflow while keeping manual dispatch, and synchronizes the generated lock workflow to match the source manifest.
+
+**Changes:**
+- Add a weekday-evening (US/Central) cron schedule trigger for the User Agent Eval workflow.
+- Update the workflow description text to reflect scheduled + manual execution.
+- Update the generated `.lock.yml` trigger block and gh-aw frontmatter hash to align with the source workflow.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/kongctl-feature-user-agent.md | Adds cron schedule trigger and updates workflow description text. |
+| .github/workflows/kongctl-feature-user-agent.lock.yml | Mirrors the new schedule/description in the compiled lock workflow and updates frontmatter hash metadata. |
+
+
+
+
+",2026-11-25T02:12:36Z
+Kong/kongctl,1110,review,4320385662,rspurgeon,User,2026-05-19T15:22:00Z,COMMENTED,,,2026-11-25T02:12:36Z
+Kong/kongctl,1110,review,4320387384,rspurgeon,User,2026-05-19T15:22:10Z,COMMENTED,,,2026-11-25T02:12:36Z
+Kong/kongctl,1110,review_comment,3267432273,Copilot,Bot,2026-05-19T15:15:32Z,,.github/workflows/kongctl-feature-user-agent.md,"The cron expression uses `2-6` (Tue–Sat) because the run happens at 01:00 UTC, which is the prior evening in US/Central. The current comment says “Monday–Friday evenings” but doesn’t explicitly call out the UTC day-of-week shift, which is easy to misread later and ‘fix’ incorrectly. Consider updating the comment to state the UTC schedule explicitly (e.g., “01:00 UTC Tue–Sat == Mon–Fri evening US/Central”).
+",2026-11-25T02:12:36Z
+Kong/kongctl,1110,review_comment,3267432391,Copilot,Bot,2026-05-19T15:15:33Z,,.github/workflows/kongctl-feature-user-agent.lock.yml,"The workflow comment describes “Monday–Friday evenings in US/Central”, but the cron day-of-week is `2-6` (Tue–Sat) because it’s expressed in UTC. To reduce future confusion, consider adjusting this comment to explicitly mention the UTC schedule (01:00 UTC Tue–Sat) and why it maps to Mon–Fri evenings in US/Central.
+",2026-11-25T02:12:36Z
+Kong/kongctl,1110,review_comment,3267475172,rspurgeon,User,2026-05-19T15:22:00Z,,.github/workflows/kongctl-feature-user-agent.md,"Addressed in `a5dba442`. The source workflow comment now states that `01:00 UTC Tuesday-Saturday` maps to Monday-Friday evenings in US/Central, including the daylight/standard time mapping.",2026-11-25T02:12:36Z
+Kong/kongctl,1110,review_comment,3267476457,rspurgeon,User,2026-05-19T15:22:10Z,,.github/workflows/kongctl-feature-user-agent.lock.yml,Addressed in `a5dba442`. The lock workflow comment now explicitly calls out `01:00 UTC Tuesday-Saturday` and why that maps to Monday-Friday evenings in US/Central. I also refreshed the generated frontmatter hash to match the source workflow comment change.,2026-11-25T02:12:36Z
+Kong/kongctl,1112,review,4323951759,copilot-pull-request-reviewer[bot],Bot,2026-05-19T23:07:23Z,COMMENTED,,"Copilot wasn't able to review this pull request because it exceeds the maximum number of lines (20,000). Try reducing the number of changed lines and requesting a review from Copilot again.",2026-11-25T02:12:38Z
+Kong/kongctl,1114,review,4320977060,copilot-pull-request-reviewer[bot],Bot,2026-05-19T16:30:55Z,COMMENTED,,"## Pull request overview
+
+Updates the user-agent eval workflow prompt to record agent runtime details and require a sanitized selected-use-case replay prompt artifact, with the corresponding gh-aw lock file regenerated.
+
+**Changes:**
+- Adds agent runtime metadata (engine, model, `GH_AW_VERSION`) to the prompt and required issue body.
+- Requires writing a sanitized replay prompt artifact before workflow execution and referencing it in evidence/issue output.
+- Regenerates the lock file (compiler v0.71.5) including a new version-check step and concurrency group.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/kongctl-feature-user-agent.md | Adds runtime metadata, replay-prompt step, renumbers procedure, and adds new section + issue requirements. |
+| .github/workflows/kongctl-feature-user-agent.lock.yml | Regenerated lock file reflecting source changes and gh-aw v0.71.5. |
+
+
+
+
+",2026-11-25T02:12:40Z
+Kong/kongctl,1116,review,4321948294,copilot-pull-request-reviewer[bot],Bot,2026-05-19T18:29:10Z,COMMENTED,,"## Pull request overview
+
+Adds a CI post-step that hydrates the sanitized replay prompt into `create_issue` safe-output bodies before the issue is filed, so filed eval issues contain enough replay context inline (with the artifact still attached as evidence). Workflow instructions are tightened to require an inline prompt excerpt rather than an artifact-only pointer.
+
+**Changes:**
+- Adds a new ""Hydrate replay prompt into created issue safe output"" post-step that runs a Node script over `/tmp/gh-aw/agent_output.json`, locating `create_issue` items and injecting a fenced, length-capped excerpt of the sanitized replay prompt.
+- Reruns sanitization regex over the replay prompt file before injection to avoid leaking unsafe values into issue bodies.
+- Updates workflow instructions in the `.md` source to require a compact replay-prompt excerpt and forbid artifact-only sections; the `.lock.yml` is regenerated accordingly.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/kongctl-feature-user-agent.md | Adds hydration post-step and tightens replay-prompt instructions in the source manifest. |
+| .github/workflows/kongctl-feature-user-agent.lock.yml | Regenerated lock file reflecting the new post-step and updated frontmatter hash. |
+
+
+
+
+",2026-11-25T02:12:43Z
+Kong/kongctl,1126,review,4329199061,copilot-pull-request-reviewer[bot],Bot,2026-05-20T14:01:32Z,COMMENTED,,"## Pull request overview
+
+This PR upgrades the repository’s agentic workflow tooling and generated workflow artifacts to a newer `gh-aw` release, refreshing pinned actions/containers and related workflow runtime logic.
+
+**Changes:**
+- Bump `gh-aw` compiler/runtime versions across multiple generated `*.lock.yml` workflows and refresh their embedded scripts/config.
+- Update workflow setup tooling (`copilot-setup-steps.yml`) and agent documentation to reference the new `gh-aw` version.
+- Refresh `.github/aw/actions-lock.json` entries for updated action/container pins.
+
+### Reviewed changes
+
+Copilot reviewed 12 out of 12 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/weekly-repo-status.lock.yml | Regenerated lock workflow with updated `gh-aw`/AWF/MCP versions and runtime script adjustments. |
+| .github/workflows/slash-cmd-issue-triage.lock.yml | Regenerated lock workflow with updated `gh-aw`/AWF/MCP versions and runtime script adjustments. |
+| .github/workflows/opened-issue-triage.lock.yml | Regenerated lock workflow with updated `gh-aw`/AWF/MCP versions and runtime script adjustments. |
+| .github/workflows/code-simplifier.lock.yml | Regenerated lock workflow with updated `gh-aw`/AWF/MCP versions and safe-outputs schema updates. |
+| .github/workflows/release.md | Minor workflow source tweak to use an env var for `github.repository` in `gh api` paths. |
+| .github/workflows/copilot-setup-steps.yml | Bump `gh-aw` setup action and installed extension version to `v0.74.4`. |
+| .github/aw/actions-lock.json | Update pinned action versions and add new container digest pins (but currently incomplete vs referenced images). |
+| .github/agents/agentic-workflows.agent.md | Update referenced `gh-aw` docs URLs to `v0.74.4` and add new routing guidance entries. |
+</details>
+
+
+
+
+
+",2026-11-25T02:12:45Z
+Kong/kongctl,1126,review,4329387223,rspurgeon,User,2026-05-20T14:24:23Z,COMMENTED,,,2026-11-25T02:12:45Z
+Kong/kongctl,1126,review_comment,3274548344,Copilot,Bot,2026-05-20T14:01:31Z,,.github/aw/actions-lock.json,"`actions-lock.json` is missing a pinned container entry for `ghcr.io/github/gh-aw-mcpg:v0.3.9` (including its digest), even though the updated workflow lock files reference that image. Add the `gh-aw-mcpg:v0.3.9` container (with digest + pinned_image) to keep the actions/container lock in sync and avoid integrity/staleness checks failing.",2026-11-25T02:12:45Z
+Kong/kongctl,1126,review_comment,3274715822,rspurgeon,User,2026-05-20T14:24:23Z,,.github/aw/actions-lock.json,"Fixed in d1560cf by adding the missing `.github/aw/actions-lock.json` container entry for `ghcr.io/github/gh-aw-mcpg:v0.3.9` with digest `sha256:64828b42a4482f58fab16509d7f8f495a6d97c972a98a68aff20543531ac0388` and `pinned_image` `ghcr.io/github/gh-aw-mcpg:v0.3.9@sha256:64828b42a4482f58fab16509d7f8f495a6d97c972a98a68aff20543531ac0388`.
+
+Validation: manifest/cache comparison now has no missing container entries; `gh aw validate` passes with 8 workflows compiled, 0 errors, 0 warnings.
+
+Note: gh-aw v0.74.4 can emit this pin from embedded fallback pins, which explains how the compiled lock files were already digest-pinned while the repo-local `actions-lock.json` cache missed the entry. The repo-local pin inventory is now back in sync.",2026-11-25T02:12:45Z
+Kong/kongctl,1131,review,4330189937,copilot-pull-request-reviewer[bot],Bot,2026-05-20T16:04:42Z,COMMENTED,,"## Pull request overview
+
+Fixes the generated release workflow so `DOCKER_USERNAME` is reliably available at the `release` job scope (rather than being dependent on a step-level env that can be rewritten during `gh aw compile`), preventing early failures under `set -u`.
+
+**Changes:**
+- Move `DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}` to the `release` job `env` in the source manifest.
+- Remove the `DOCKER_USERNAME` passthrough to `$GITHUB_ENV` in the “Export release variables” step.
+- Recompile the generated `.github/workflows/release.lock.yml` to reflect the manifest change.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/release.md | Sets `DOCKER_USERNAME` at the `release` job level and removes the brittle step-env passthrough. |
+| .github/workflows/release.lock.yml | Regenerated compiled workflow reflecting the job-level `DOCKER_USERNAME` env and removal of the echo line. |
+
+
+
+
+",2026-11-25T02:12:47Z
+Kong/kongctl,1131,review_comment,3275393720,Copilot,Bot,2026-05-20T16:04:42Z,,.github/workflows/release.md,"The `release` job already sets `RELEASE_TAG` and `RELEASE_VERSION` at the job `env:` level, so echoing them again into `$GITHUB_ENV` in ""Export release variables"" is redundant and creates an extra place to keep these values in sync. Consider dropping this step entirely (or at least removing the two `echo` lines) and rely on the job-level `env` instead.",2026-11-25T02:12:47Z
+Kong/kongctl,1168,review,4365424291,copilot-pull-request-reviewer[bot],Bot,2026-05-26T16:06:41Z,COMMENTED,,"## Pull request overview
+
+This PR updates the benchmark regression analysis agentic workflow to run on a UTC schedule (Sunday–Thursday) and to be more self-sufficient by defaulting to the latest `benchmark-results` artifacts and discovering the rolling benchmark regression issue when inputs are missing.
+
+**Changes:**
+- Add a scheduled trigger for the regression analysis workflow (Sun–Thu at 06:00 UTC).
+- Make the workflow preparation step default to `latest/*` benchmark-results paths and attempt to discover the open regression issue + run metadata.
+- Regenerate the compiled `gh-aw` lock workflow to reflect the manifest changes.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/benchmark-regression-analysis.md` | Adds schedule trigger and enhances the “prepare data” step to infer missing inputs (latest paths, metadata, and issue discovery), plus updates the agent prompt. |
+| `.github/workflows/benchmark-regression-analysis.lock.yml` | Regenerated compiled workflow reflecting the new schedule, prep logic, concurrency, and updated safe-outputs configuration. |
+
+
+
+
+",2026-11-25T02:12:50Z
+Kong/kongctl,1168,review,4365820838,rspurgeon,User,2026-05-26T16:59:13Z,COMMENTED,,,2026-11-25T02:12:50Z
+Kong/kongctl,1168,review,4365821577,rspurgeon,User,2026-05-26T16:59:18Z,COMMENTED,,,2026-11-25T02:12:50Z
+Kong/kongctl,1168,review_comment,3305164677,Copilot,Bot,2026-05-26T16:06:40Z,,.github/workflows/benchmark-regression-analysis.md,"`run-context.json` will always include an `issue_number` key because it's set via `--arg issue_number ""${ISSUE_NUMBER}""` in the jq template, even when `ISSUE_NUMBER` is empty (it becomes `""""`). The prompt text says to `noop` when `run-context.json` ""does not contain"" an `issue_number`, but that condition will never be true; the safer check is whether `issue_number` is empty/null. Consider either (a) changing the prompt to instruct `noop` when `issue_number` is empty, or (b) emitting `issue_number: null` / omitting the key when unresolved so the instruction matches reality.
+",2026-11-25T02:12:50Z
+Kong/kongctl,1168,review_comment,3305164732,Copilot,Bot,2026-05-26T16:06:41Z,,.github/workflows/benchmark-regression-analysis.md,"The `safe-outputs.add-comment` configuration no longer constrains the comment target (previously it was pinned to `inputs.issue_number`). With the current setup, the agent can potentially direct `add_comment` at any issue number it chooses. If the intent is still to only ever comment on the rolling benchmark regression issue, consider restoring a target constraint by resolving the issue number in the prep step and wiring that resolved value into the safe-outputs config (or otherwise validating the target).",2026-11-25T02:12:50Z
+Kong/kongctl,1168,review_comment,3305484993,rspurgeon,User,2026-05-26T16:59:12Z,,.github/workflows/benchmark-regression-analysis.md,"Addressed in 9e01fcd0. `run-context.json` now emits `issue_number: null` when the issue cannot be resolved, and the prompt now tells the agent to noop when the issue number is empty, null, or missing.",2026-11-25T02:12:50Z
+Kong/kongctl,1168,review_comment,3305485588,rspurgeon,User,2026-05-26T16:59:18Z,,.github/workflows/benchmark-regression-analysis.md,"Addressed in 9e01fcd0. The workflow now uses explicit dynamic issue targeting with `target: ""*""`, disables discussion and pull-request comment permissions, and adds a post-agent validation step that strips any `add_comment` output whose target does not match the resolved benchmark regression issue.",2026-11-25T02:12:50Z
+Kong/kongctl,1205,review,4410356735,copilot-pull-request-reviewer[bot],Bot,2026-06-02T14:02:15Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic release-notes prompt used by the release workflow so generated GitHub release notes start with a “kongctl Release Highlights” heading that includes the Kong logo, and adjusts the guidance around allowing that specific HTML tag.
+
+**Changes:**
+- Adds an inline `<img>` logo to the `kongctl Release Highlights` heading in the release-notes body template.
+- Replaces the prior “avoid raw HTML” warning with explicit guidance to preserve the heading image tag and otherwise avoid HTML.
+
+
+
+
+",2026-11-25T02:12:52Z
+Kong/kongctl,1205,review,4412709375,rspurgeon,User,2026-06-02T18:49:01Z,COMMENTED,,,2026-11-25T02:12:52Z
+Kong/kongctl,1205,review,4412787488,copilot-swe-agent[bot],Bot,2026-06-02T19:01:05Z,COMMENTED,,,2026-11-25T02:12:52Z
+Kong/kongctl,1205,review_comment,3341764746,Copilot,Bot,2026-06-02T14:02:14Z,,.github/workflows/release.md,The heading hard-codes the `brand/logo/dark` logomark. The repo README uses a theme-aware `<picture>` element to select light/dark variants; mirroring that here would keep the logo consistent across GitHub light/dark themes.,2026-11-25T02:12:52Z
+Kong/kongctl,1205,review_comment,3343651443,rspurgeon,User,2026-06-02T18:49:01Z,,.github/workflows/release.md,"Thanks @Copilot. I agree the theme-aware logo is preferable if it survives the full release path.
+
+My concern is that this release body is written through the gh-aw `safeoutputs/update_release` tool, and the generated lock file marks the `body` field with `sanitize: true`. GitHub Markdown itself renders `<picture>`/`<source>` correctly, but I have not confirmed that gh-aw safe-output sanitization preserves those tags before the release is updated.
+
+Do you know whether `safeoutputs/update_release` allows `<picture>` and `<source>` through for release bodies? If not, I think the safer theme-aware variant may be two plain `<img>` tags with `#gh-dark-mode-only` / `#gh-light-mode-only`, since `<img>` is the tag this change already relies on.",2026-11-25T02:12:52Z
+Kong/kongctl,1205,review_comment,3343719330,Copilot,Bot,2026-06-02T19:01:05Z,,.github/workflows/release.md,"I couldn’t find evidence in this workflow config that `safeoutputs/update_release` explicitly allows `<picture>`/`<source>` through sanitization beyond the generic `sanitize: true` field handling, so I switched to the safer `<img>`-only approach. Updated in commit `769fc64` to use two theme-aware image tags with `#gh-light-mode-only` / `#gh-dark-mode-only` in the heading.",2026-11-25T02:12:52Z
+Kong/kongctl,1233,review,4437195988,copilot-pull-request-reviewer[bot],Bot,2026-06-05T14:45:36Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the E2E coverage scanner workflow prompt to explicitly bias recommendations toward expanding existing scenarios before proposing new ones, and aligns issue templates to reflect that preference.
+
+**Changes:**
+- Add a new “Scenario Expansion Preference” section describing the decision order (assertions → step → new scenario).
+- Update the analysis checklist to require identifying the best existing scenario to expand when possible.
+- Adjust the issue title and “Proposed Scenario Work” instructions to default toward scenario expansion guidance.
+
+
+
+
+",2026-11-25T02:12:54Z
+Kong/kongctl,1233,review,4437518298,rspurgeon,User,2026-06-05T15:34:49Z,COMMENTED,,,2026-11-25T02:12:54Z
+Kong/kongctl,1233,review,4437528677,rspurgeon,User,2026-06-05T15:36:37Z,COMMENTED,,,2026-11-25T02:12:54Z
+Kong/kongctl,1233,review,4437528904,rspurgeon,User,2026-06-05T15:36:39Z,COMMENTED,,,2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363421129,Copilot,Bot,2026-06-05T14:45:35Z,,.github/workflows/e2e-coverage-scanner.md,"This introduces normative decision-order rules but doesn’t define what constitutes an existing “scenario” vs “step” (e.g., file boundary, named scenario block, harness concept). Add a short definition (even a single sentence or link to the repository’s scenario structure section) so the scanner and issue authors apply the hierarchy consistently, especially across multiple scenario formats.",2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363421170,Copilot,Bot,2026-06-05T14:45:36Z,,.github/workflows/e2e-coverage-scanner.md,“Smallest scenario change” can conflict with the earlier preference for keeping added steps tied to a scenario’s purpose (and could encourage tiny but scattered expansions across unrelated scenarios). Consider clarifying that “smallest” is within the best-fitting existing scenario (or within the minimal new scenario when required) to reduce ambiguous guidance.,2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363421186,Copilot,Bot,2026-06-05T14:45:36Z,,.github/workflows/e2e-coverage-scanner.md,"The title format change removes the explicit signal of whether the work is a new scenario vs an expansion. Since the body now encodes that choice, consider adding a lightweight qualifier in the title pattern (e.g., including “(expand scenario)” / “(new scenario)” or “via <scenario name>”) to improve triage and reduce back-and-forth when scanning issue lists.",2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363694401,rspurgeon,User,2026-06-05T15:34:49Z,,.github/workflows/e2e-coverage-scanner.md,"Addressed in `66953ea` by defining the terms used in this section: a scenario is one `scenario.yaml` under `test/e2e/scenarios`, a scenario step is one entry in that file's `steps` list, and an assertion is one `assertions` entry under a step command. I also pointed the prompt to `test/e2e/scenarios/README.md` for the schema and terminology.",2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363703489,rspurgeon,User,2026-06-05T15:36:36Z,,.github/workflows/e2e-coverage-scanner.md,"Addressed in `66953ea` by tightening this from the generic ""smallest scenario change"" to the ""smallest coherent change inside the best-fitting existing scenario."" The new wording also says that when a new scenario is required, it should stay limited to the distinct workflow or resource gap that made existing scenarios insufficient.",2026-11-25T02:12:54Z
+Kong/kongctl,1233,review_comment,3363703706,rspurgeon,User,2026-06-05T15:36:39Z,,.github/workflows/e2e-coverage-scanner.md,"Addressed in `66953ea` by changing the title guidance to use explicit title styles with `(expand scenario)` or `(new scenario)` qualifiers, plus follow-up text explaining when each qualifier should be used.",2026-11-25T02:12:54Z
+Kong/kongctl,1235,review,4439266655,copilot-pull-request-reviewer[bot],Bot,2026-06-05T20:02:44Z,COMMENTED,,"## Pull request overview
+
+This PR strengthens the `kongctl-feature-user-agent` agentic workflow so runs more consistently produce evaluable output, while keeping execution bounded and maintaining read-only constraints for safe outputs.
+
+**Changes:**
+- Adds cache-backed, JSON-only persistent state to bias feature selection toward recently-touched default-branch areas before falling back to seeded selection.
+- Introduces a stable feature matrix, a bounded “depth probe” after a successful happy path, and a command budget with a structured command ledger artifact.
+- Regenerates the `gh-aw` lockfile to wire up cache-memory restore/save and a follow-up job to persist the updated cache state.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/kongctl-feature-user-agent.md` | Updates the agent guidance to use cache-memory state + recent-code signal, and adds depth probe/budget + new evidence artifact requirements. |
+| `.github/workflows/kongctl-feature-user-agent.lock.yml` | Regenerated `gh-aw` lockfile to include cache-memory restore/commit/upload and a dedicated job to save cache state. |
+
+
+
+
+",2026-11-25T02:12:57Z
+Kong/kongctl,1235,review,4439397623,rspurgeon,User,2026-06-05T20:21:19Z,COMMENTED,,,2026-11-25T02:12:57Z
+Kong/kongctl,1235,review_comment,3365062627,Copilot,Bot,2026-06-05T20:02:44Z,,.github/workflows/kongctl-feature-user-agent.lock.yml,"The template literal here has an extra `$` (`$${...}`), which will render an error message like `Found $3 file(s)...` instead of `Found 3 file(s)...`. This looks like an accidental typo and is inconsistent with the same validation step in `update_cache_memory` later in the file.",2026-11-25T02:12:57Z
+Kong/kongctl,1235,review_comment,3365161196,rspurgeon,User,2026-06-05T20:21:19Z,,.github/workflows/kongctl-feature-user-agent.lock.yml,"Thanks. I checked this against the source workflow and the regenerated lockfile.
+
+This is a valid observation about the rendered JavaScript in the generated lockfile: `$${result.invalidFiles.length}` would render as `$3` rather than `3` in the cache-memory file-extension validation failure message.
+
+I’m leaving it unchanged here because `.github/workflows/kongctl-feature-user-agent.lock.yml` is generated by `gh aw compile`; the editable source only sets `allowed-extensions: ["".json""]`. Manually patching the lockfile would be overwritten by the next compile with the same gh-aw version. The impact is also limited to the wording of an error message if cache-memory contains an invalid file extension; the validation still fails correctly.
+
+This should be fixed upstream in the gh-aw generated template, or picked up by a future gh-aw compiler upgrade.",2026-11-25T02:12:57Z
+Kong/kongctl,1275,review,4458905345,copilot-pull-request-reviewer[bot],Bot,2026-06-09T13:15:52Z,COMMENTED,,"## Pull request overview
+
+This PR addresses false-negative failures in the `User Agent Eval` workflow by ensuring UUID-shaped values cannot remain in sanitized feature-user artifacts before the existing unsafe-pattern validation runs.
+
+**Changes:**
+- Added a defensive post-step to rewrite UUID-shaped values in sanitized evidence files to `[REDACTED_ID]` before validation.
+- Tightened the feature-user agent prompt to require UUID redaction (including in `command-ledger.json` command shapes) at evidence write time.
+- Regenerated the compiled `kongctl-feature-user-agent.lock.yml` workflow from the `.md` manifest.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/kongctl-feature-user-agent.md | Adds a UUID redaction post-step before the unsafe scan and strengthens prompt requirements to prevent UUIDs in sanitized evidence. |
+| .github/workflows/kongctl-feature-user-agent.lock.yml | Regenerated compiled workflow to include the new redaction step and updated prompt content. |
+
+
+
+
+",2026-11-25T02:12:59Z
+Kong/kongctl,1276,review,4459559055,copilot-pull-request-reviewer[bot],Bot,2026-06-09T14:24:58Z,COMMENTED,,"## Pull request overview
+
+Updates the `User Agent Eval` gh-aw workflow so that successful, meaningful feature-user evaluations are published as expiring GitHub Discussions (while actionable friction still creates issues), making positive eval signal durable and browsable beyond Actions artifacts.
+
+**Changes:**
+- Add a `create-discussion` safe output (with expiry) and update completion guidance to prefer `create_discussion` for successful eval reports.
+- Expand/clarify the success-report requirements (runtime, selected use case, replay prompt excerpt, command table, adaptation/recovery, probes, observed result, cleanup, artifacts, rationale).
+- Regenerate the compiled gh-aw lockfile to include `discussions: write` and the new safe-output tool wiring.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/kongctl-feature-user-agent.md | Adds `create-discussion` safe output and updates the agent prompt + hydration logic to publish successful evals as expiring discussions. |
+| .github/workflows/kongctl-feature-user-agent.lock.yml | Regenerated gh-aw lockfile to include `create_discussion` safe output support and `discussions: write` permissions. |
+
+
+
+
+",2026-11-25T02:13:01Z
+Kong/kongctl,1276,review,4459592568,rspurgeon,User,2026-06-09T14:28:57Z,COMMENTED,,,2026-11-25T02:13:01Z
+Kong/kongctl,1276,review,4459594576,rspurgeon,User,2026-06-09T14:29:09Z,COMMENTED,,,2026-11-25T02:13:01Z
+Kong/kongctl,1276,review_comment,3381406315,Copilot,Bot,2026-06-09T14:24:57Z,,.github/workflows/kongctl-feature-user-agent.md,"The discussion category is configured as ""General"" (capitalized). In this repo, other gh-aw workflows document using the lowercase category slug (e.g., weekly-repo-status.md uses `category: ""announcements""` with an explicit note to use lowercase). Using the lowercase slug here improves consistency and avoids any case-sensitivity surprises in the safe-output tooling.",2026-11-25T02:13:01Z
+Kong/kongctl,1276,review_comment,3381406388,Copilot,Bot,2026-06-09T14:24:58Z,,.github/workflows/kongctl-feature-user-agent.md,"The truncation notice says the full replay prompt is available at a local runner path (`/tmp/gh-aw/...`), which won’t be accessible to readers of the created issue/discussion. It should instead point to the workflow run artifacts (and/or the run URL) so maintainers can actually find the full sanitized prompt.",2026-11-25T02:13:01Z
+Kong/kongctl,1276,review_comment,3381434758,rspurgeon,User,2026-06-09T14:28:57Z,,.github/workflows/kongctl-feature-user-agent.md,Taken in 0a462bc4: changed the source workflow category to the lowercase `general` slug and regenerated the lockfile so the safe-output config remains consistent.,2026-11-25T02:13:01Z
+Kong/kongctl,1276,review_comment,3381436412,rspurgeon,User,2026-06-09T14:29:09Z,,.github/workflows/kongctl-feature-user-agent.md,"Taken in 0a462bc4: the truncation notice now points maintainers to the `kongctl-feature-user-agent-sanitized` workflow run artifact and includes the run URL when available, with the full prompt identified as `selected-use-case-prompt.md`. The inline replay prompt section also describes the artifact location instead of only a runner-local path.",2026-11-25T02:13:01Z
+Kong/kongctl,1290,review,4464262943,copilot-pull-request-reviewer[bot],Bot,2026-06-10T03:38:44Z,COMMENTED,,"## Pull request overview
+
+This PR updates the “User Agent Eval” GitHub Actions workflow to run twice per US/Central business day by adding a weekday morning schedule while retaining the existing weekday-evening run, and mirrors the change into the generated lock workflow.
+
+**Changes:**
+- Add a new weekday cron trigger at `13:00 UTC` (morning US/Central) for the workflow.
+- Keep the existing weekday-evening trigger at `01:00 UTC Tue–Sat` (prior Mon–Fri evening US/Central).
+- Mirror the schedule update into the generated `.lock.yml` workflow file.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/kongctl-feature-user-agent.md` | Adds a second scheduled cron entry and updates the UTC↔US/Central mapping comment. |
+| `.github/workflows/kongctl-feature-user-agent.lock.yml` | Regenerates/updates the compiled workflow to include the new scheduled cron entry. |
+
+
+
+
+",2026-11-25T02:13:04Z
+Kong/kongctl,1377,review,4565998601,copilot-pull-request-reviewer[bot],Bot,2026-06-24T21:07:44Z,COMMENTED,,"## Pull request overview
+
+This PR updates the `kongctl-feature-user-agent` agentic workflow guidance to reduce token burn and avoid incorrectly advancing cache-memory state when final reporting fails, then recompiles the generated workflow lock with `gh-aw v0.77.5`.
+
+**Changes:**
+- Require the agent to submit its final safe output immediately via `safeoutputs` (no staged payload for a later model turn).
+- Defer persistent cache-memory state updates until after the safe-output submission succeeds.
+- Regenerate `.lock.yml` to reflect the updated prompt content (updated hashes/pinning metadata).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/kongctl-feature-user-agent.md` | Tightens “final action” guidance (direct `safeoutputs` submission) and moves state updates to occur only after successful safe-output submission. |
+| `.github/workflows/kongctl-feature-user-agent.lock.yml` | Recompiled lock file metadata/hashes matching the updated workflow source. |
+
+
+
+
+",2026-11-25T02:13:06Z
+Kong/kongctl,1377,review,4566267063,rspurgeon,User,2026-06-24T21:55:06Z,COMMENTED,,,2026-11-25T02:13:06Z
+Kong/kongctl,1377,review_comment,3470321017,Copilot,Bot,2026-06-24T21:07:44Z,,.github/workflows/kongctl-feature-user-agent.md,The new guidance to stage the next state at `/tmp/gh-aw/agent/next-state.json` conflicts with the earlier rule that the agent should “Read and write only JSON files under `/tmp/gh-aw/cache-memory/`”. This could cause the agent to treat the staging path as disallowed and skip the intended staging workflow. Clarify that the staging file is an explicit exception and that only the *persistent* state lives under cache-memory.,2026-11-25T02:13:06Z
+Kong/kongctl,1377,review_comment,3470548127,rspurgeon,User,2026-06-24T21:55:06Z,,.github/workflows/kongctl-feature-user-agent.md,"Resolved in 5547ff3b by clarifying that `/tmp/gh-aw/agent/next-state.json` is an explicit temporary staging exception, while persistent state remains limited to JSON files under `/tmp/gh-aw/cache-memory/`. Recompiled the workflow lock with gh-aw v0.77.5.",2026-11-25T02:13:06Z

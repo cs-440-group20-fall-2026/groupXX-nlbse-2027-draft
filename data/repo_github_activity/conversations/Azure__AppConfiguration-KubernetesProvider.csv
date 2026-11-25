@@ -1,0 +1,60 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Azure/AppConfiguration-KubernetesProvider,162,review,3859396844,copilot-pull-request-reviewer[bot],Bot,2026-02-26T08:47:12Z,COMMENTED,,"## Pull request overview
+
+This pull request introduces GitHub Copilot-powered agentic workflow automation for triaging new issues in the Azure App Configuration Kubernetes Provider repository. The workflow leverages the gh-aw framework (v0.50.4) to automatically classify, prioritize, detect duplicates, request clarifications, and assign incoming issues based on intelligent analysis.
+
+**Changes:**
+- Adds `.github/workflows/issue-triage.md` defining the workflow configuration and agent instructions
+- Adds `.github/workflows/issue-triage.lock.yml` as the compiled GitHub Actions workflow (auto-generated, not to be edited manually)
+- Updates `.gitattributes` to mark `*.lock.yml` files as generated with `merge=ours` strategy
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Defines workflow triggers, permissions, safe-outputs configuration, and comprehensive agent instructions for issue triage (classification, priority assignment, duplicate detection, clarification requests, team assignment) |
+| `.github/workflows/issue-triage.lock.yml` | Auto-generated GitHub Actions workflow compiled from the .md file by gh-aw v0.50.4; implements multi-job architecture with activation, agent execution, threat detection, and safe-outputs processing |
+| `.gitattributes` | Configures Git to treat `*.lock.yml` files as linguist-generated with merge=ours strategy to prevent merge conflicts on regenerated files |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/issue-triage.md:12**
+* The `roles: all` configuration appears to be at the wrong indentation level in the YAML frontmatter. It should be nested under the `on:` section, not at the root level. While the gh-aw compiler seems to handle this by commenting it out in the generated lock.yml file (line 34), this creates inconsistent YAML structure in the source file.
+
+The correct structure should be:
+```yaml
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      issue-number:
+        description: Issue number to triage
+        required: true
+        type: number
+  roles: all
+```
+
+Or if `roles` is a top-level gh-aw configuration (not standard GitHub Actions syntax), verify this is the intended format according to gh-aw documentation.
+```
+  roles: all
+```
+**.github/workflows/issue-triage.md:106**
+* The workflow instructions reference a CODEOWNERS file at line 105, but no such file exists in the repository (verified by searching the codebase). The agent will be unable to use this as a source for determining issue assignments. Consider either creating a CODEOWNERS file or removing this reference from the instructions to avoid confusion when the agent attempts to follow these guidelines.
+```
+- The `CODEOWNERS` file if present
+- Existing assignees on similar past issues
+```
+</details>
+
+
+
+---
+
+💡 <a href=""/Azure/AppConfiguration-KubernetesProvider/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:06:00Z
+Azure/AppConfiguration-KubernetesProvider,162,review,3893446928,RichardChen820,User,2026-03-05T03:43:04Z,APPROVED,,,2026-11-25T02:06:00Z
+Azure/AppConfiguration-KubernetesProvider,162,review,3894171587,linglingye001,User,2026-03-05T06:34:10Z,APPROVED,,,2026-11-25T02:06:00Z

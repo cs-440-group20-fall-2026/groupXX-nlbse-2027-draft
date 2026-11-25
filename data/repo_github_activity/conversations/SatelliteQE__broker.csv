@@ -1,0 +1,72 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+SatelliteQE/broker,490,review,4132092191,copilot-pull-request-reviewer[bot],Bot,2026-04-17T21:04:01Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Actions workflow intended to periodically review recent commits for documentation relevance and synchronize updates into the project wiki, with both “analysis (issue-only)” and “apply (push changes)” modes.
+
+**Changes:**
+- Added an Agentic Workflows definition (`wiki-sync.md`) describing the weekly wiki sync agent behavior and a safe job for pushing updates to the wiki.
+- Added the compiled workflow lock file (`wiki-sync.lock.yml`) and an actions lock file to pin referenced actions to specific SHAs.
+- Updated `.gitattributes` to treat generated lock workflows as linguist-generated and resolve merges via `ours`.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 6 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/aw/actions-lock.json` | Adds pinned SHAs for actions used by the workflow toolchain. |
+| `.github/agentic-workflows/wiki-sync.md` | Defines the weekly wiki-sync agent prompt and the wiki push safe-job steps. |
+| `.github/agentic-workflows/wiki-sync.lock.yml` | Compiled workflow intended to run on a weekly cron / manual dispatch. |
+| `.gitattributes` | Attempts to mark lock workflows as generated and force `merge=ours`. |
+
+
+
+
+
+---
+
+💡 <a href=""/SatelliteQE/broker/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review,4137309421,copilot-pull-request-reviewer[bot],Bot,2026-04-20T04:52:20Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+
+
+
+
+---
+
+💡 <a href=""/SatelliteQE/broker/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103242911,Copilot,Bot,2026-04-17T21:03:59Z,,.github/workflows/wiki-sync.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (the repo’s other workflows use `ubuntu-latest`). Unless there is a self-hosted runner labeled `ubuntu-slim`, this job will never start. Use a supported runner label (e.g., `ubuntu-latest`/`ubuntu-24.04`) or switch to `self-hosted` with the appropriate labels.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103242972,Copilot,Bot,2026-04-17T21:03:59Z,,.github/workflows/wiki-sync.lock.yml,"`push_to_wiki` is gated only on the agent producing a `push_to_wiki` output type. That means a scheduled run could still push to the wiki if the agent outputs that type unexpectedly. Add an explicit guard so this job can run only for `workflow_dispatch` runs where `inputs.apply == true` (and keep scheduled runs analysis-only).
+```suggestion
+    if: (!cancelled()) && github.event_name == 'workflow_dispatch' && inputs.apply == true && needs.agent.result != 'skipped' && contains(needs.agent.outputs.output_types, 'push_to_wiki')
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103243003,Copilot,Bot,2026-04-17T21:04:00Z,,.github/agentic-workflows/wiki-sync.md,"The PAT is embedded directly in the clone URL. If `git` emits the remote URL in an error message, the token can end up in Actions logs. Prefer using a credential helper / `http.extraHeader` with an auth header, or otherwise ensure the URL cannot be printed (and consider masking the token explicitly) to reduce accidental secret exposure.",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103243035,Copilot,Bot,2026-04-17T21:04:00Z,,.github/workflows/wiki-sync.md,"The workflow prompt defines hard limits (max 3 pages / 100 net lines), but the apply script writes whatever the agent outputs without enforcing those limits. To make the safety guarantees reliable, add validation in this script (e.g., reject if `changes` touches >3 filenames or exceeds a line-count threshold) before writing/committing.",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103243060,Copilot,Bot,2026-04-17T21:04:00Z,,.gitattributes,"The linguist/merge attributes target `.github/workflows/*.lock.yml`, but the new generated lock file is under `.github/agentic-workflows/`. As written, this won’t mark the generated file as linguist-generated or apply `merge=ours`. Update the pattern to match the actual lock-file location (or move the lock file into `.github/workflows`).
+```suggestion
+.github/agentic-workflows/*.lock.yml linguist-generated=true merge=ours
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3103243090,Copilot,Bot,2026-04-17T21:04:00Z,,.github/workflows/wiki-sync.lock.yml,"This workflow YAML is stored under `.github/agentic-workflows/`, but GitHub Actions only loads workflow definitions from `.github/workflows/`. If the intent is for the cron/dispatch triggers to run, the compiled workflow file needs to live in `.github/workflows/` (or there needs to be a workflow in `.github/workflows/` that calls into this).",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3108300429,Copilot,Bot,2026-04-20T04:52:19Z,,.github/workflows/wiki-sync.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label. Unless a self-hosted runner with this label exists, the conclusion job (which creates the final issue/noop reports) will never run. Use a supported runner label or ensure a self-hosted runner label is configured and documented.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3108300462,Copilot,Bot,2026-04-20T04:52:19Z,,.github/workflows/wiki-sync.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label. If a self-hosted runner with this label isn't present, safe-outputs processing (issue creation/cleanup) will fail to execute. Prefer `ubuntu-latest`/`ubuntu-22.04`/`ubuntu-24.04` or document the required runner label.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3108300484,Copilot,Bot,2026-04-20T04:52:20Z,,.github/workflows/wiki-sync.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label. If this job can't run, cache-memory state won't be persisted between executions, which breaks the ""base_sha/head_sha"" continuity. Consider using a supported runner label or documenting the self-hosted runner requirement.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:16:01Z
+SatelliteQE/broker,490,review_comment,3108300505,Copilot,Bot,2026-04-20T04:52:20Z,,.github/workflows/wiki-sync.md,"The setup instructions mention a ""classic or fine-grained"" PAT with `Contents:write`, but `Contents` permissions are only applicable to fine-grained PATs. For classic PATs the required scope would be `repo` (or `public_repo` for public repos). Please clarify the required permissions separately for classic vs fine-grained tokens to avoid misconfiguration.
+```suggestion
+# 1. Create a GitHub PAT for wiki access:
+#    - classic PAT: grant `repo` scope (or `public_repo` if only public repos are involved)
+#    - fine-grained PAT: grant `Contents: write` on the SatelliteQE/broker.wiki repository
+```",2026-11-25T02:16:01Z

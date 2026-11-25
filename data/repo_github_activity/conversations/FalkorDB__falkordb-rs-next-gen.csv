@@ -1,0 +1,1130 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+FalkorDB/falkordb-rs-next-gen,552,issue_comment,4594561479,coderabbitai[bot],Bot,2026-06-01T16:35:30Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/FalkorDB/falkordb-rs-next-gen/pull/552?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This PR implements a flaky test root-cause analysis (RCA) workflow system. It adds GitHub Actions infrastructure configuration, a human-readable RCA procedure specification, and a generated multi-job locked workflow that orchestrates agent-driven log analysis, failure classification, and issue creation with safe-output handling.
+
+## Changes
+
+**Flaky Test RCA Workflow System**
+
+| Layer / File(s) | Summary |
+|---|---|
+| **Configuration and infrastructure** <br> `.gitattributes`, `.github/aw/actions-lock.json`, `.github/dependabot.yml` | Marks generated `.lock.yml` workflow files as linguist-generated, adds an actions lockfile pinning `actions/github-script@v9.0.0`, `github/gh-aw-actions/setup@v0.77.5`, and `github/gh-aw/actions/setup-cli@v0.77.5`, and reformats Dependabot configuration to maintain weekly checks for github-actions and cargo ecosystems. |
+| **RCA workflow specification and procedure** <br> `.github/workflows/flaky-test-rca.md` | Adds the human-readable RCA procedure triggered on `Rust Push` failure (workflow_run) or manual dispatch, configures Copilot/agentic-workflows integration, defines safe-output capabilities for creating/updating `[Flaky]` prefixed issues and emitting missing-data, and embeds the RCA analysis steps: enumerate failed jobs, collect ANSI-stripped logs/whitelisted artifacts, classify failures into flaky-instrumented/timing/real-regression/flaky-network/infrastructure, match or create deterministic issues by title and error line, and re-engage the agent for recurrence after 7 days of inactivity. |
+| **Generated locked workflow implementation** <br> `.github/workflows/flaky-test-rca.lock.yml` | Implements the compiled multi-job workflow with gh-aw metadata, triggers (workflow_run + workflow_dispatch), and six jobs: activation (builds context-aware prompts, uploads artifact), agent (installs tools, restores sub-agents, starts MCP gateway, runs Copilot harness, uploads artifacts), detection (prepares threat-detection, runs harness with fallback), conclusion (processes messages, records missing tools/failures), pre_activation (validates team membership gating), and safe_outputs (processes issues/comments via constrained handler). |
+
+## Estimated code review effort
+
+🎯 2 (Simple) | ⏱️ ~12 minutes
+
+## Poem
+
+> 🐰 A workflow born to catch the flaky test,
+> With agents sifting logs to find the best,
+> Root causes traced and issues raised with care,
+> No random failures left without a prayer! 🔍✨
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                                              |
+| :------------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                                              |
+|         Title check        | ✅ Passed | The title accurately summarizes the main change: adding a flaky-test RCA agentic workflow using gh-aw, which is the primary objective of this pull request.                                              |
+|     Linked Issues check    | ✅ Passed | The PR implements all core requirements from issue `#548`: an automated agent analyzes failing test logs, performs RCA, classifies failures, and creates or comments on Flaky Test issues accordingly.     |
+| Out of Scope Changes check | ✅ Passed | All changes directly support the flaky-test RCA workflow implementation: the workflow files, lockfile, and configuration updates are all necessary for the agent functionality and GitHub Actions setup. |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                                               |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `dvirdukhan/flaky-test-agent-flow`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=FalkorDB/falkordb-rs-next-gen&utm_content=552)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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= -->
+
+<!-- internal state end -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,issue_comment,4594595187,codecov[bot],Bot,2026-06-01T16:40:11Z,,,"## [Codecov](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/552?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 59.71%. Comparing base ([`2be1060`](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/commit/2be106000db09dbc29c73ca17825e7c23f4b18d4?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB)) to head ([`55b17e7`](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/commit/55b17e71d40486ab150e727d1429807ae4b6ef2c?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB)).
+> :exclamation:  There is a different number of reports uploaded between BASE (2be1060) and HEAD (55b17e7). Click for more details.
+> 
+> <details><summary>HEAD has 96 uploads less than BASE</summary>
+>
+>| Flag | BASE (2be1060) | HEAD (55b17e7) |
+>|------|------|------|
+>||105|9|
+></details>
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@             Coverage Diff             @@
+##             main     #552       +/-   ##
+===========================================
+- Coverage   85.40%   59.71%   -25.70%     
+===========================================
+  Files         140      140               
+  Lines       41486    41486               
+===========================================
+- Hits        35432    24774    -10658     
+- Misses       6054    16712    +10658     
+```
+
+| [Flag](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/552/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) | Coverage Δ | |
+|---|---|---|
+| [fuzz](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/552/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) | `38.23% <ø> (-0.22%)` | :arrow_down: |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB#carryforward-flags-in-the-pull-request-comment) to find out more.
+</details>
+
+[:umbrella: View full report in Codecov by Harness](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/552?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review,4403005322,coderabbitai[bot],Bot,2026-06-01T16:43:16Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/flaky-test-rca.lock.yml:
+- Around line 1079-1082: The concurrency block uses a non-standard key `queue`,
+which should be removed; update the `concurrency` block so it only contains the
+supported keys (`group` and `cancel-in-progress`) by deleting the `queue: max`
+entry and leaving `concurrency:`, `group: ""gh-aw-conclusion-flaky-test-rca""`,
+and `cancel-in-progress: false` intact.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: defaults
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `2ebf8948-e4ce-4c8f-8176-00064a53ae93`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 6d1b74257fcf5ae0d5d52de00f5ef5fbe0f760e0 and a6502ced7cf47076d2929093d33433d86de81af3.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (5)</summary>
+
+* `.gitattributes`
+* `.github/aw/actions-lock.json`
+* `.github/dependabot.yml`
+* `.github/workflows/flaky-test-rca.lock.yml`
+* `.github/workflows/flaky-test-rca.md`
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review,4426062783,github-advanced-security[bot],Bot,2026-06-04T08:16:54Z,COMMENTED,,,2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review,4426101730,coderabbitai[bot],Bot,2026-06-04T08:22:14Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/flaky-test-reproduce.yml:
+- Around line 75-81: The SHA validation currently only checks the first
+character and length separately, allowing non-hex chars to pass; replace the
+two-step check with a single strict hex-40 validation for SHA_IN (e.g., use grep
+-Eq or bash regex) so only strings matching ^[0-9a-fA-F]{40}$ are accepted, and
+on failure call the same echo ""::error::sha must be a 40-hex commit id"" and exit
+1; ensure this check happens before the value reaches actions/checkout (ref: ${{
+inputs.sha }}) and update the case/length checks around SHA_IN accordingly.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: defaults
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `ada1e82f-a277-460c-b4f8-7845ee03e042`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between a6502ced7cf47076d2929093d33433d86de81af3 and 18a623f0cbff8d43094df177a6630ba938884830.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (3)</summary>
+
+* `.github/workflows/flaky-test-rca.lock.yml`
+* `.github/workflows/flaky-test-rca.md`
+* `.github/workflows/flaky-test-reproduce.yml`
+
+</details>
+
+<details>
+<summary>✅ Files skipped from review due to trivial changes (1)</summary>
+
+* .github/workflows/flaky-test-rca.lock.yml
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review,4428223512,AviAvni,User,2026-06-04T13:30:18Z,APPROVED,,,2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review,4428269285,coderabbitai[bot],Bot,2026-06-04T13:36:44Z,COMMENTED,,"**Actionable comments posted: 1**
+
+> [!CAUTION]
+> Some comments are outside the diff and can’t be posted inline due to platform limitations.
+> 
+> 
+> 
+> <details>
+> <summary>⚠️ Outside diff range comments (1)</summary><blockquote>
+> 
+> <details>
+> <summary>.github/workflows/flaky-test-rca.md (1)</summary><blockquote>
+> 
+> `65-66`: _⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+> 
+> **Manual replay path lacks a stable run URL, breaking dedupe/comment checks**
+> 
+> For `workflow_dispatch`, `github.event.workflow_run.html_url` is empty, but later logic relies on `<RUN_URL>` to decide whether an issue already references this occurrence. Please require the agent to resolve run metadata (including URL) from `run_id` before step 7, so replay behavior remains deterministic and dedupe-safe.
+> 
+>   
+> 
+> 
+> Also applies to: 142-160
+> 
+> <details>
+> <summary>🤖 Prompt for AI Agents</summary>
+> 
+> ```
+> Verify each finding against current code. Fix only still-valid issues, skip the
+> rest with a brief reason, keep changes minimal, and validate.
+> 
+> In @.github/workflows/flaky-test-rca.md around lines 65 - 66, The manual replay
+> path can leave RUN_URL empty for workflow_dispatch because
+> github.event.workflow_run.html_url is not set; update the workflow so that
+> before step 7 you fetch and resolve run metadata by using the workflow run_id
+> (github.event.workflow_run.id) via the GitHub REST API (GET
+> /repos/{owner}/{repo}/actions/runs/{run_id}) and populate RUN_URL (and other run
+> metadata) from that response, with a safe fallback if the API call fails;
+> reference and update uses of RUN_URL and any dedupe/comment logic that checks
+> <RUN_URL> so they operate deterministically for manual replays.
+> ```
+> 
+> </details>
+> 
+> </blockquote></details>
+> 
+> </blockquote></details>
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+````
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/flaky-test-rca.md:
+- Around line 186-191: The fenced code blocks inside the markdown (e.g., the
+nested triple-backtick blocks under the ""## Log excerpt"" section and the other
+inner fenced blocks that currently show ""<≤30 lines of surrounding context>"" and
+similar log snippets) lack language identifiers; update those backticks to
+include appropriate language tags (e.g., ```text, ```markdown or ```bash) so
+markdownlint MD040 is satisfied, and apply the same change to the other inner
+fenced blocks referenced in the review.
+
+---
+
+Outside diff comments:
+In @.github/workflows/flaky-test-rca.md:
+- Around line 65-66: The manual replay path can leave RUN_URL empty for
+workflow_dispatch because github.event.workflow_run.html_url is not set; update
+the workflow so that before step 7 you fetch and resolve run metadata by using
+the workflow run_id (github.event.workflow_run.id) via the GitHub REST API (GET
+/repos/{owner}/{repo}/actions/runs/{run_id}) and populate RUN_URL (and other run
+metadata) from that response, with a safe fallback if the API call fails;
+reference and update uses of RUN_URL and any dedupe/comment logic that checks
+<RUN_URL> so they operate deterministically for manual replays.
+````
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: defaults
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `e836414e-e55c-442d-8a45-dc677eb6e14d`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 18a623f0cbff8d43094df177a6630ba938884830 and 55b17e71d40486ab150e727d1429807ae4b6ef2c.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/flaky-test-rca.lock.yml`
+* `.github/workflows/flaky-test-rca.md`
+
+</details>
+
+<details>
+<summary>✅ Files skipped from review due to trivial changes (1)</summary>
+
+* .github/workflows/flaky-test-rca.lock.yml
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review_comment,3335738143,coderabbitai[bot],Bot,2026-06-01T16:43:15Z,,.github/workflows/flaky-test-rca.lock.yml,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+**Invalid concurrency key `queue` may be ignored or cause errors.**
+
+The `queue: max` key is not a standard GitHub Actions concurrency option. Since `cancel-in-progress: false` is already set (which allows jobs to queue), the `queue` key is likely redundant or incorrect.
+
+
+
+
+<details>
+<summary>♻️ Proposed fix</summary>
+
+Remove the non-standard `queue` key:
+
+```diff
+     concurrency:
+       group: ""gh-aw-conclusion-flaky-test-rca""
+       cancel-in-progress: false
+-      queue: max
+```
+
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+    concurrency:
+      group: ""gh-aw-conclusion-flaky-test-rca""
+      cancel-in-progress: false
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.12)</summary>
+
+[error] 1082-1082: unexpected key ""queue"" for ""concurrency"" section. expected one of ""cancel-in-progress"", ""group""
+
+(syntax-check)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/flaky-test-rca.lock.yml around lines 1079 - 1082, The
+concurrency block uses a non-standard key `queue`, which should be removed;
+update the `concurrency` block so it only contains the supported keys (`group`
+and `cancel-in-progress`) by deleting the `queue: max` entry and leaving
+`concurrency:`, `group: ""gh-aw-conclusion-flaky-test-rca""`, and
+`cancel-in-progress: false` intact.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:puma -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review_comment,3354513826,github-advanced-security[bot],Bot,2026-06-04T08:16:54Z,,.github/workflows/flaky-test-reproduce.yml,"## CodeQL / Checkout of untrusted code in trusted context
+
+Potential unsafe checkout of untrusted pull request on privileged workflow.
+
+[Show more details](https://github.com/FalkorDB/falkordb-rs-next-gen/security/code-scanning/92)",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review_comment,3354545831,coderabbitai[bot],Bot,2026-06-04T08:22:13Z,,.github/workflows/flaky-test-reproduce.yml,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+echo ""Current validation block:""
+sed -n '73,82p' .github/workflows/flaky-test-reproduce.yml
+
+validate_current() {
+  local SHA_IN=""$1""
+  if case ""${SHA_IN}"" in [0-9a-fA-F]*) true ;; *) false ;; esac && [ ""${`#SHA_IN`}"" -eq 40 ]; then
+    echo ""ACCEPTED_BY_CURRENT_CHECK: $SHA_IN""
+  else
+    echo ""REJECTED_BY_CURRENT_CHECK: $SHA_IN""
+  fi
+}
+
+validate_current ""0123456789abcdef0123456789abcdef01234567""   # expected accept
+validate_current ""aZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ""   # expected reject, currently accepted
+```
+
+Repository: FalkorDB/falkordb-rs-next-gen
+
+Length of output: 686
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+FILE="".github/workflows/flaky-test-reproduce.yml""
+echo ""== SHA validation context ==""
+nl -ba ""$FILE"" | sed -n '50,120p'
+
+echo
+echo ""== All SHA_IN references ==""
+rg -n ""SHA_IN"" ""$FILE"" || true
+
+echo
+echo ""== Any other hex/sha regex checks nearby ==""
+rg -n ""40-hex|hex commit|sha must|[!0-9a-fA-F]|[0-9a-fA-F]{40}|[[:xdigit:]]"" ""$FILE"" || true
+```
+
+Repository: FalkorDB/falkordb-rs-next-gen
+
+Length of output: 163
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+FILE="".github/workflows/flaky-test-reproduce.yml""
+
+echo ""== SHA validation context (lines 50-120) ==""
+awk 'NR>=50 && NR<=120 {printf ""%d:%s\n"", NR, $0}' ""$FILE"" | sed -n '1,120p'
+
+echo
+echo ""== All SHA_IN references ==""
+rg -n ""SHA_IN"" ""$FILE"" || true
+
+echo
+echo ""== Any other sha/hex checks in file ==""
+rg -n ""(sha must|40-hex|40 hex|hex commit|xdigit|\\[!0-9a-fA-F\\]|\\{40\\}|[0-9a-fA-F]{40}|[0-9a-fA-F])"" ""$FILE"" || true
+```
+
+Repository: FalkorDB/falkordb-rs-next-gen
+
+Length of output: 17386
+
+---
+
+
+
+</details>
+
+**Fix SHA validation to require all 40 characters are hex**
+
+The workflow only checks that `SHA_IN` starts with a hex character, then only verifies length is 40; non-hex characters later in the 40-char string pass and the value reaches `actions/checkout` (`ref: ${{ inputs.sha }}`).
+
+<details>
+<summary>🔧 Proposed fix</summary>
+
+```diff
+-          case ""${SHA_IN}"" in
+-            [0-9a-fA-F]*) ;;
+-            *) echo ""::error::sha must be a 40-hex commit id""; exit 1 ;;
+-          esac
+-          if [ ""${`#SHA_IN`}"" -ne 40 ]; then
++          case ""${SHA_IN}"" in
++            ''|*[!0-9a-fA-F]*)
++              echo ""::error::sha must be a 40-hex commit id""; exit 1 ;;
++          esac
++          if [ ""${`#SHA_IN`}"" -ne 40 ]; then
+             echo ""::error::sha must be exactly 40 hex chars""; exit 1
+           fi
+```
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/flaky-test-reproduce.yml around lines 75 - 81, The SHA
+validation currently only checks the first character and length separately,
+allowing non-hex chars to pass; replace the two-step check with a single strict
+hex-40 validation for SHA_IN (e.g., use grep -Eq or bash regex) so only strings
+matching ^[0-9a-fA-F]{40}$ are accepted, and on failure call the same echo
+""::error::sha must be a 40-hex commit id"" and exit 1; ensure this check happens
+before the value reaches actions/checkout (ref: ${{ inputs.sha }}) and update
+the case/length checks around SHA_IN accordingly.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:poseidon:hawk -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->
+
+✅ Addressed in commit 224d0b7",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,552,review_comment,3356378724,coderabbitai[bot],Bot,2026-06-04T13:36:43Z,,.github/workflows/flaky-test-rca.md,"_⚠️ Potential issue_ | _🟡 Minor_ | _⚡ Quick win_
+
+**Add language tags to fenced code blocks to satisfy markdownlint MD040**
+
+The inner fenced blocks currently omit language identifiers. Adding `text`/`markdown`/`bash` where appropriate removes lint noise and keeps docs checks clean.
+
+  
+
+
+Also applies to: 242-242, 258-258
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 markdownlint-cli2 (0.22.1)</summary>
+
+[warning] 186-186: Fenced code blocks should have a language specified
+
+(MD040, fenced-code-language)
+
+---
+
+[warning] 191-191: Fenced code blocks should have a language specified
+
+(MD040, fenced-code-language)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+````
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/flaky-test-rca.md around lines 186 - 191, The fenced code
+blocks inside the markdown (e.g., the nested triple-backtick blocks under the
+""## Log excerpt"" section and the other inner fenced blocks that currently show
+""<≤30 lines of surrounding context>"" and similar log snippets) lack language
+identifiers; update those backticks to include appropriate language tags (e.g.,
+```text, ```markdown or ```bash) so markdownlint MD040 is satisfied, and apply
+the same change to the other inner fenced blocks referenced in the review.
+````
+
+</details>
+
+<!-- fingerprinting:phantom:triton:hawk -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:10:56Z
+FalkorDB/falkordb-rs-next-gen,554,issue_comment,4594905902,coderabbitai[bot],Bot,2026-06-01T17:22:53Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/FalkorDB/falkordb-rs-next-gen/pull/554?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This PR introduces two complementary GitHub Copilot automation workflows: a **test migration workflow** that mirrors upstream FalkorDB flow test changes into this repository as draft PRs, and an **RCA triage workflow** that diagnoses and reassigns failures when those mirrored tests fail CI. Both workflows employ multi-job pipelines with agent activation, execution, threat detection, and safe-output handling, secured by membership checks and constrained tool allowlists.
+
+## Changes
+
+**Flow Tests Migration Workflow**
+
+|Layer / File(s)|Summary|
+|---|---|
+|**Migration workflow configuration and policy** <br> `.github/workflows/flow-tests-migration.md` (lines 1–124)|Configures the workflow to trigger on schedule (hourly), repository dispatch (upstream merge notifications), or manual workflow dispatch. Sets read-only permissions, defines tool allowlist (bash only), and establishes safe-outputs policy: up to 5 draft PRs per run with `flow-migration/` title prefix, focusing only on `tests/flow/` changes, excluding infrastructure files and non-test code.|
+|**Migration agent instructions and logic** <br> `.github/workflows/flow-tests-migration.md` (lines 125–523)|Specifies multi-step agent workflow: enumerate candidate upstream PRs, filter to those touching `tests/flow/`, dedupe against existing mirrors by deterministic branch naming, reconstruct merged file changes (added/modified/removed/renamed), implement cluster-vs-non-cluster splitting heuristics for Python test modules, enforce rules forbidding edits to non-`tests/flow/` files or infrastructure, and generate downstream PR title/body with required HTML-comment markers for RCA coordination. Includes extensive input validation, control-character stripping, and security guardrails against prompt injection.|
+|**Migration workflow execution pipeline** <br> `.github/workflows/flow-tests-migration.lock.yml` (lines 1–1568)|Generated multi-job GitHub Actions workflow executing: pre-activation membership check → activation (secret validation, sparse checkout, lock file verification, prompt rendering) → agent job (repo/PR context, Copilot CLI + AWF setup, MCP gateway with Safe Outputs server, error detection, secret redaction, log parsing) → detection (threat analysis on agent outputs and patches) → conclusion (artifact aggregation, error logging) → safe-outputs job (PR creation with git/enterprise compatibility handling, artifact uploads).|
+
+**Flow Migration RCA Triage Workflow**
+
+|Layer / File(s)|Summary|
+|---|---|
+|**RCA workflow configuration and triggers** <br> `.github/workflows/flow-migration-rca.md` (lines 1–63)|Configures the workflow to trigger on `flow-migration/**` workflow failures (detecting `Rust PR` test runs) and manual dispatch with `pr_number`. Sets permissions, defines Copilot engine configuration, allows bash/gh tooling, and establishes safe-outputs policy for agent assignment with optional cool-down comments and missing-data handling.|
+|**RCA triage agent instructions and steps** <br> `.github/workflows/flow-migration-rca.md` (lines 66–407)|Specifies six-step triage procedure: (1) resolve the migration PR and validate gating (label presence, author, state), (2) extract upstream PR number and merge SHA from HTML markers in PR body with fallback to branch-name parsing, (3) fetch upstream PR metadata and file list via GitHub API with payload truncation, (4) gather failing CI job logs and ANSI-stripped error summaries, (5) check for recent Copilot-authored comments to gate re-engagement, (6) emit single `assign-to-agent` output with `custom-instructions` markdown containing migration PR details, upstream context, files JSON, and CI failure summary. Enforces validation regexes, forbids secrets/token embedding, and specifies output exclusivity (assign/cool-down/missing-data/noop).|
+|**RCA workflow execution pipeline** <br> `.github/workflows/flow-migration-rca.lock.yml` (lines 1–1511)|Generated multi-job GitHub Actions workflow executing: pre-activation membership check → activation (tooling setup, secret validation, workflow lock verification, prompt rendering with runtime context) → agent job (repo/PR checkout, AWF/Copilot CLI setup, MCP gateway configuration, agent execution, log redaction, firewall/token summarization) → detection (threat analysis on outputs and patches) → conclusion (artifact downloads, noop/detection handling, failure-report generation with token/rate-limit/policy error signals) → safe-outputs job (handler processing, counters output, artifact uploads).|
+
+## Sequence Diagram(s)
+
+```mermaid
+sequenceDiagram
+    participant Upstream as Upstream FalkorDB<br/>PR Merged
+    participant Migration as Migration<br/>Workflow
+    participant Agent1 as Copilot<br/>Agent
+    participant Repo as This Repo
+    participant Tests as CI Tests<br/>(Rust PR)
+    participant RCA as RCA<br/>Workflow
+    participant Agent2 as Copilot<br/>RCA Agent
+
+    Upstream->>Migration: Dispatch Event
+    Migration->>Migration: Activation<br/>(validate secrets)
+    Migration->>Agent1: Run Copilot CLI
+    Agent1->>Upstream: Fetch PR details,<br/>changed files
+    Agent1->>Agent1: Dedupe vs<br/>existing mirrors
+    Agent1->>Repo: Create draft PR<br/>with test changes
+    Repo->>Tests: Run Rust PR workflow
+    alt Tests Pass
+        Tests->>Repo: Mark passing
+    else Tests Fail
+        Tests->>RCA: Trigger on workflow_run
+        RCA->>RCA: Activation<br/>(validate secrets)
+        RCA->>Agent2: Run Copilot CLI
+        Agent2->>Repo: Fetch migration PR,<br/>upstream context
+        Agent2->>Tests: Gather failing<br/>CI job logs
+        Agent2->>Agent2: Check for recent<br/>agent sessions
+        Agent2->>Repo: Emit assign-to-agent<br/>with failure details
+        Repo->>Repo: Process safe output<br/>action
+    end
+```
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~25 minutes
+
+## Suggested reviewers
+
+- AviAvni
+
+## Poem
+
+> A rabbit hops through workflows grand,  
+> With agents tending this flowery land,  
+> Tests mirror swift when upstream flows,  
+> And when they stumble, triage knows,  
+> Safe guards on guard, with secrets tight—  
+> Automation done just right! 🐰✨
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                           |
+| :------------------------: | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                            |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                              |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                              |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                           |
+|         Title check        | ✅ Passed | The title clearly and specifically describes the main changes: adding flow-tests migration via upstream-PR mirroring and a Coding Agent RCA workflow. |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>📝 Generate docstrings</summary>
+
+- [ ] <!-- {""checkboxId"": ""7962f53c-55bc-4827-bfbf-6a18da830691""} --> Create stacked PR
+- [ ] <!-- {""checkboxId"": ""3e1879ae-f29b-4d0d-8e06-d12b7ba33d98""} --> Commit on current branch
+
+</details>
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `dvirdukhan/issue-553-flow-tests-migration-workflow`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=FalkorDB/falkordb-rs-next-gen&utm_content=554)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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= -->
+
+<!-- internal state end -->",2026-11-25T02:10:59Z
+FalkorDB/falkordb-rs-next-gen,554,issue_comment,4595013753,codecov[bot],Bot,2026-06-01T17:37:36Z,,,"## [Codecov](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/554?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 60.06%. Comparing base ([`f96a0cd`](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/commit/f96a0cd12860164df7d65977c146b5b30ecb03e0?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB)) to head ([`f810a74`](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/commit/f810a74d24b99ab6910271b20ff601cae57fd4d0?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB)).
+:warning: Report is 7 commits behind head on main.
+> :exclamation:  There is a different number of reports uploaded between BASE (f96a0cd) and HEAD (f810a74). Click for more details.
+> 
+> <details><summary>HEAD has 97 uploads less than BASE</summary>
+>
+>| Flag | BASE (f96a0cd) | HEAD (f810a74) |
+>|------|------|------|
+>||106|9|
+></details>
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@             Coverage Diff             @@
+##             main     #554       +/-   ##
+===========================================
+- Coverage   85.61%   60.06%   -25.55%     
+===========================================
+  Files         138      139        +1     
+  Lines       41733    41748       +15     
+===========================================
+- Hits        35728    25077    -10651     
+- Misses       6005    16671    +10666     
+```
+
+| [Flag](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/554/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) | Coverage Δ | |
+|---|---|---|
+| [fuzz](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/554/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB) | `38.33% <ø> (?)` | |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB#carryforward-flags-in-the-pull-request-comment) to find out more.
+</details>
+
+[:umbrella: View full report in Codecov by Harness](https://app.codecov.io/gh/FalkorDB/falkordb-rs-next-gen/pull/554?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=FalkorDB).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:10:59Z
+FalkorDB/falkordb-rs-next-gen,554,review,4429228014,coderabbitai[bot],Bot,2026-06-04T15:39:36Z,COMMENTED,,"**Actionable comments posted: 2**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/flow-migration-rca.lock.yml:
+- Around line 351-354: Remove the invalid concurrency.queue entry causing
+actionlint/YAML schema errors: delete the ""queue: max"" lines under the
+concurrency block so only ""group: \""gh-aw-copilot-${{ github.workflow }}\"""" (and
+optionally ""cancel-in-progress"") remain; update the concurrency section where
+""concurrency.group"" and ""concurrency.queue"" appear to drop the queue key
+entirely.
+
+In @.github/workflows/flow-migration-rca.md:
+- Around line 120-123: Several fenced code blocks in the document are missing
+language identifiers which triggers markdownlint warnings; update each
+triple-backtick block that surrounds the snippets ""<!-- upstream-pr-NNNN -->"" /
+""<!-- upstream-merge-sha: <40-hex> -->"", ""<aggregated failing-jobs excerpt, ≤64
+KB>"", ""<upstream_title>"", ""<upstream_body, truncated to 8 KB if larger>"" and the
+explanatory paragraph block to include appropriate language tags (e.g., use
+""text"" for plain snippets and ""markdown"" for the paragraph block), and apply the
+same additions to the other occurrences noted (around the other listed ranges)
+so every fenced block has a language identifier.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: defaults
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `a5f97b09-5214-41e7-ad5c-76597c15f290`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 979b42b2be50caf12dd3ccd6d0ea050343c19ceb and a68f679944d7cf477a8b12e581cd0d15b89c492f.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (4)</summary>
+
+* `.github/workflows/flow-migration-rca.lock.yml`
+* `.github/workflows/flow-migration-rca.md`
+* `.github/workflows/flow-tests-migration.lock.yml`
+* `.github/workflows/flow-tests-migration.md`
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:10:59Z
+FalkorDB/falkordb-rs-next-gen,554,review,4475847360,AviAvni,User,2026-06-11T10:28:40Z,APPROVED,,,2026-11-25T02:10:59Z
+FalkorDB/falkordb-rs-next-gen,554,review_comment,3357182208,coderabbitai[bot],Bot,2026-06-04T15:39:35Z,,.github/workflows/flow-migration-rca.lock.yml,"_⚠️ Potential issue_ | _🔴 Critical_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+actionlint -color \
+  .github/workflows/flow-migration-rca.lock.yml
+```
+
+Repository: FalkorDB/falkordb-rs-next-gen
+
+Length of output: 501
+
+---
+
+
+
+</details>
+
+**Remove invalid `concurrency.queue` from the workflow to prevent YAML/schema parsing failure.**
+
+`actionlint` reports `unexpected key ""queue"" for ""concurrency"" section` at `.github/workflows/flow-migration-rca.lock.yml:353` and `:1020`. Remove the `queue: max` lines under `concurrency` (keep only `group` and optional `cancel-in-progress`).
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.12)</summary>
+
+[error] 353-353: unexpected key ""queue"" for ""concurrency"" section. expected one of ""cancel-in-progress"", ""group""
+
+(syntax-check)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/flow-migration-rca.lock.yml around lines 351 - 354, Remove
+the invalid concurrency.queue entry causing actionlint/YAML schema errors:
+delete the ""queue: max"" lines under the concurrency block so only ""group:
+\""gh-aw-copilot-${{ github.workflow }}\"""" (and optionally ""cancel-in-progress"")
+remain; update the concurrency section where ""concurrency.group"" and
+""concurrency.queue"" appear to drop the queue key entirely.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:hawk -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:10:59Z
+FalkorDB/falkordb-rs-next-gen,554,review_comment,3357182219,coderabbitai[bot],Bot,2026-06-04T15:39:35Z,,.github/workflows/flow-migration-rca.md,"_⚠️ Potential issue_ | _🟡 Minor_ | _⚡ Quick win_
+
+**Add language identifiers to fenced code blocks to satisfy markdown linting.**
+
+Several fenced blocks are missing language tags, which will keep markdownlint warnings active and can reduce readability in rendered docs.
+
+<details>
+<summary>Suggested patch</summary>
+
+```diff
+-```
++```text
+ <!-- upstream-pr-NNNN -->
+ <!-- upstream-merge-sha: <40-hex> -->
+ ```
+
+-```
++```text
+ <aggregated failing-jobs excerpt, ≤64 KB>
+ ```
+
+-```
++```text
+ <upstream_title>
+ ```
+
+-```
++```text
+ <upstream_body, truncated to 8 KB if larger>
+ ```
+
+-```
++```markdown
+ If after a reasonable investigation you cannot port the test without
+ violating one of the rules in (5), **leave the PR draft, post a comment
+ summarising what you tried and what's blocking, and stop.** A draft PR
+ with a thorough investigation comment is more useful than a green PR
+ that masks the bug.
+ 
+ If you need maintainer input (ambiguous behaviour, feature gap that
+ needs a design decision, missing context), say so explicitly in a PR
+ comment and stop.
+ ```
+```
+</details>
+
+
+
+
+
+
+Also applies to: 288-290, 298-300, 303-305, 356-356
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 markdownlint-cli2 (0.22.1)</summary>
+
+[warning] 120-120: Fenced code blocks should have a language specified
+
+(MD040, fenced-code-language)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/flow-migration-rca.md around lines 120 - 123, Several
+fenced code blocks in the document are missing language identifiers which
+triggers markdownlint warnings; update each triple-backtick block that surrounds
+the snippets ""<!-- upstream-pr-NNNN -->"" / ""<!-- upstream-merge-sha: <40-hex>
+-->"", ""<aggregated failing-jobs excerpt, ≤64 KB>"", ""<upstream_title>"",
+""<upstream_body, truncated to 8 KB if larger>"" and the explanatory paragraph
+block to include appropriate language tags (e.g., use ""text"" for plain snippets
+and ""markdown"" for the paragraph block), and apply the same additions to the
+other occurrences noted (around the other listed ranges) so every fenced block
+has a language identifier.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:hawk -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:10:59Z

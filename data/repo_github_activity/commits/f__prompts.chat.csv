@@ -1,0 +1,26 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+f/prompts.chat,9e9053cb090a65df7c76f8b5b9850ce7062b1e92,ok,"Add spam-check agentic workflow (.md + .lock.yml)
+
+Co-authored-by: f <196477+f@users.noreply.github.com>",Copilot,Bot,2026-02-18T17:29:04Z,2026-02-18T17:29:04Z,1,4,1357,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/spam-check.lock.yml"", "".github/workflows/spam-check.md""]",1027,[WIP] Add workflow to check PR and issue spam,"- [x] Understand gh-aw (GitHub Agentic Workflows) format - workflows are `.md` files with YAML frontmatter that get compiled to `.lock.yml`
+- [x] Remove incorrect GitHub Actions workflow YAML file
+- [x] Install `gh aw` CLI extension (v0.46.0)
+- [x] Create `.github/workflows/spam-check.md` agentic workflow with:
+  - Triggers on issues (opened/edited) and PRs (opened/edited, including forks)
+  - Detects direct `prompts.csv` edits (prompts should be submitted via website)
+  - Detects spam patterns (crypto, gambling, SEO, financial scams, etc.)
+  - Detects self-promotion (social media, affiliate links, etc.)
+  - Detects prompt submissions via issues (should use prompts.chat/prompts/new)
+  - Adds `wontfix` label and closes with explanatory comment
+  - Skips bots and repo owner
+  - Uses safe-outputs for all write operations
+- [x] Compile workflow to `.lock.yml` using `gh aw compile` (0 errors, 0 warnings)
+- [x] `.gitattributes` created with lock file merge strategy
+- [x] `.github/aw/actions-lock.json` created with SHA-pinned actions
+- [x] CodeQL security check passed (0 alerts)
+- [x] Code review completed
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/add-spam-checking-workflow,main,2026-02-18T17:21:44Z,2026-02-18T17:32:06Z,https://github.com/f/prompts.chat/pull/1027,2026-11-25T01:33:32Z

@@ -1,0 +1,898 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+carlkidcrypto/ezsnmp,19844f004f7cca38c3d0ebe859f56870e6907d2e,ok,"chore: remove tox, run pytest directly (#858)
+
+* chore: remove tox, replace with direct pytest invocation
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/35b1c79f-5359-440a-b585-75231e19da2a
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: remove orphaned pip cache steps and invalid PIP_CACHE_DIR from docker workflow
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/35b1c79f-5359-440a-b585-75231e19da2a
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* style: run black and clang-format 20 formatters
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/01478026-1e9c-4774-a6c1-702402f67a0b
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* ci: split docker Python tests into parallel test groups (session/netsnmp/misc)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/1e188df9-ab44-4ff3-8730-5b5abf48cbfb
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* ci: per-test timeout, sequential mode, always-collect artifacts, split to 4 test groups
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/ce9ef20f-63a7-43f1-b28c-1741eb869468
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: snmpd readiness wait, USM all-entries removal, raise test timeout to 120s
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/02e6df56-a77f-4180-a01a-7bf992e65e0e
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* revert: undo helpers.cpp USM changes and workflow modifications
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: set per-test timeout to 300s (5 minutes) for docker python tests
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/e57757b3-1121-45a4-9f68-518c07bf571c
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-19T14:16:18Z,2026-04-19T14:16:18Z,1,16,324,179,"["".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/tests_docker_cpp_tests.yml"", "".github/workflows/tests_docker_python_tests.yml"", "".github/workflows/tests_native.yml"", "".gitignore"", ""docker/README.rst"", ""docker/archlinux_netsnmp_5.7/Dockerfile"", ""docker/archlinux_netsnmp_5.8/Dockerfile"", ""docker/archlinux_netsnmp_5.9/Dockerfile"", ""docker/centos7_netsnmp_5.7/README.rst"", ""docker/run_python_tests_in_all_dockers.sh"", ""docker/run_tests_inside_container.sh"", ""python_tests/README.rst"", ""python_tests/requirements.txt"", ""sphinx_docs_build/source/development.rst"", ""tox.ini""]",858,"chore: remove tox, run pytest directly",- [x] Set `--timeout=300` (5 minutes) in `tests_docker_python_tests.yml` to reduce test failures caused by slow docker containers,closed,Copilot,Bot,[],copilot/remove-tox-from-docker,main,2026-04-16T14:07:54Z,2026-04-19T14:16:18Z,https://github.com/carlkidcrypto/ezsnmp/pull/858,2026-11-25T01:20:05Z
+carlkidcrypto/ezsnmp,1e8968a889f9f93efe2168b805badab34be25e60,ok,"chore(docs): update CHANGELOG.md for v2.3.0a0 release (#821)
+
+* Initial plan
+
+* chore(docs): update changelog for v2.3.0a0 release
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/d071f91d-4a3b-4d6a-9fd1-3c9928f67aa5
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* chore(docs): update changelog for v2.3.0a0 - fix duplicate section headings
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/d071f91d-4a3b-4d6a-9fd1-3c9928f67aa5
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: speed up auto_change_log workflow - pre-built binary, no per-commit git show
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/27ff7ab0-cc52-4d5c-9d25-82b889568bc2
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-09T18:05:14Z,2026-04-09T18:05:14Z,1,2,92,261,"["".github/workflows/auto_change_log.md"", ""CHANGELOG.md""]",821,chore(docs): update CHANGELOG.md for v2.3.0a0 release,"- [x] Investigate root cause: agent ran full 30-min timeout; bottlenecks are slow `go install` + per-commit `git show` loops
+- [x] Update `auto_change_log.md` instructions:
+  - [x] Step 1: Replace `go install` (compiles 30+ packages) with pre-built binary download via `curl` (3.4 MB, no compilation); keep `go install` as fallback
+  - [x] Step 1: Explicitly prohibit falling back to custom Python/shell scripts to re-implement git-chglog
+  - [x] Step 3: Replace per-commit `git show --name-only` loop (44 subprocess calls) with a single `git log --pretty=format:""%s""` command
+  - [x] PR body: Remove ""Grouped themes"" section (relied on per-commit file path data that is no longer collected)
+  - [x] Constraints: Add explicit prohibition on re-implementing git-chglog",closed,Copilot,Bot,[],copilot/fix-update-changelog-failure,main,2026-04-09T15:08:06Z,2026-04-09T18:05:14Z,https://github.com/carlkidcrypto/ezsnmp/pull/821,2026-11-25T01:20:07Z
+carlkidcrypto/ezsnmp,24bd98de08605bbb03ffd3c479351790f2845a1c,ok,"Release/prep for v2.2.0 (#767)
+
+* V2.2.0
+
+Bumping to the next stable release.
+
+* Update tests_docker_cpp_tests.yml
+
+Making docker cpp tests workflow not run steps if no files have changed.
+
+* Update setup.cfg
+
+Update email address.
+
+* Another Attempt to Fix: Sync Open Prs with Main
+
+trying again to fix the sync open Prs with main.",carlkidcrypto,User,2026-03-26T03:08:22Z,2026-03-26T03:08:22Z,1,6,55,14,"["".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/tests_docker_cpp_tests.yml"", ""cpp_tests/meson.build"", ""setup.cfg"", ""sphinx_docs_build/source/conf.py""]",767,Release/prep for v2.2.0,,closed,carlkidcrypto,User,[],release/prep_for_v2.2.0,main,2026-03-24T14:30:26Z,2026-03-26T03:08:22Z,https://github.com/carlkidcrypto/ezsnmp/pull/767,2026-11-25T01:20:09Z
+carlkidcrypto/ezsnmp,2d18ec45aa7b4b4fde385c86bdcfc2d73be5ad0a,ok,"fix: explicitly call `noop` safe output tool when no Net-SNMP updates are needed (#838)
+
+* Initial plan
+
+* initial plan for fix
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/b3d72a24-94ca-4fb2-b092-4d0f9658fb31
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: update agentic workflow to explicitly call noop safe output tool
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/b3d72a24-94ca-4fb2-b092-4d0f9658fb31
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-12T03:27:36Z,2026-04-12T03:27:36Z,1,2,484,363,"["".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md""]",838,fix: explicitly call `noop` safe output tool when no Net-SNMP updates are needed,"The ""Update Docker Net-SNMP Versions"" agentic workflow completed its analysis without calling any safe output tool, producing no outputs and triggering a failure issue. The prompt used vague ""stop with a no-op summary"" language that the agent interpreted as simply ending its response rather than invoking the `noop` tool.
+
+## Changes
+
+- **`.github/workflows/update_docker_netsnmp_versions.md`** — Two prompt instructions updated to explicitly name the `noop` safe output tool:
+  - Step 4 (no version bumps detected): `""stop with a no-op summary""` → `""call the \`noop\` safe output tool with a message summarizing the current pinned versions and confirming they are already up to date""`
+  - Scope section (ambiguous/unavailable upstream data): `""stop with no-op and explain why""` → `""call the \`noop\` safe output tool with an explanation of why no action was taken""`
+
+- **`.github/workflows/update_docker_netsnmp_versions.lock.yml`** — Recompiled with gh-aw v0.68.1 (upgraded from previous version).
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/graphql`
+>   - Triggering command: `/usr/bin/gh gh auth status` (http block)
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v9`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/carlkidcrypto/ezsnmp/actions/runs/24281680845`
+>   - Triggering command: `/usr/bin/gh gh api repos/{owner}/{repo}/actions/runs/24281680845 --jq {databaseId: .id, number: .run_number, url: .html_url, status: .status, conclusion: .conclusion, workflowName: .name, workflowPath: .path, createdAt: .created_at, startedAt: .run_started_at, updatedAt: .updated_at, event: .event, headBranch: .head_branch,` (http block)
+> - `https://api.github.com/repos/github/gh-aw-actions/git/ref/tags/v0.68.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.68.1 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/carlkidcrypto/ezsnmp/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/aw-update-docker-net-snmp-versions,main,2026-04-12T03:15:58Z,2026-04-12T03:27:37Z,https://github.com/carlkidcrypto/ezsnmp/pull/838,2026-11-25T01:20:10Z
+carlkidcrypto/ezsnmp,3c006c4f3ed587dbd4faaca274da4256560673de,ok,"Fix agentic workflows: replace inaccessible `gpt-5.3-codex` model with `auto` (#908)
+
+* Initial plan
+
+* Fix agentic workflows: replace inaccessible gpt-5.3-codex model with auto
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/4fd27416-c6b9-4e86-881f-3be4fdd52814
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-04T02:05:24Z,2026-05-04T02:05:24Z,1,16,140,140,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/docs_continuous_improvement_every_3_days.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/triage_incoming_bug_reports.md"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md"", "".github/workflows/update_docker_python_versions.lock.yml"", "".github/workflows/update_docker_python_versions.md""]",908,Fix agentic workflows: replace inaccessible `gpt-5.3-codex` model with `auto`,"All scheduled agentic workflows were failing with `400 model ""gpt-5.3-codex"" is not accessible via the /chat/completions endpoint`. Changed all 8 affected workflow definitions to `model: auto` and recompiled their lock files.
+
+## Changes
+
+- **`.github/workflows/*.md`** — Changed `model: gpt-5.3-codex` → `model: auto` in all 8 agentic workflow definitions:
+  - `docs_continuous_improvement_every_3_days.md`
+  - `auto_change_log.md`, `auto_release_notes.md`
+  - `coverage_autofix_every_3_days.md`
+  - `sync_open_prs_with_main.md`
+  - `triage_incoming_bug_reports.md`
+  - `update_docker_netsnmp_versions.md`, `update_docker_python_versions.md`
+
+- **`.github/workflows/*.lock.yml`** — Recompiled all 8 lock files via `gh aw compile` (v0.71.1); `agent_model` now reads `auto` in each file's metadata header.
+
+```yaml
+# Before
+engine:
+  id: copilot
+  model: gpt-5.3-codex
+
+# After
+engine:
+  id: copilot
+  model: auto
+```
+
+`python_version_watcher.md` already used `model: auto` and was unaffected.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v9`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq [.object.sha, .object.type] | @tsv` (http block)
+> - `https://api.github.com/repos/github/gh-aw-actions/git/ref/tags/v0.71.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.71.1 --jq [.object.sha, .object.type] | @tsv -main/dist/indexgpg.program` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.71.1 --jq [.object.sha, .object.type] | @tsv` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.71.1 --jq [.object.sha, .object.type] | @tsv .md md` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/carlkidcrypto/ezsnmp/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/aw-fix-docs-continuous-improvement,main,2026-05-04T02:01:03Z,2026-05-04T02:05:25Z,https://github.com/carlkidcrypto/ezsnmp/pull/908,2026-11-25T01:20:12Z
+carlkidcrypto/ezsnmp,49f0d79d0874436b62955546099dab9155a7b776,ok,"fix(workflow): configure base-branch for Update Changelog safe-outputs (#879)
+
+* Initial plan
+
+* fix: add base-branch: main to Update Changelog safe-outputs config
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/25ad5330-66e7-46e4-8697-b837a9c920c6
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-26T02:53:53Z,2026-04-26T02:53:53Z,1,2,102,75,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md""]",879,fix(workflow): configure base-branch for Update Changelog safe-outputs,"- [x] Analyzed the failing workflow run (run ID: 24813955920)
+- [x] Identified root cause: `safe-outputs.create-pull-request` was missing `base-branch: main`
+- [x] Added `base-branch: main` to `safe-outputs.create-pull-request` in `auto_change_log.md`
+- [x] Recompiled `auto_change_log.lock.yml` using `gh aw compile` (v0.68.3)
+- [x] Resolved merge conflict with main (round 1): updated `gh-aw-actions/setup` from `v0.68.3` to `v0.70.0` (from PR #880) while keeping the `base_branch: main` fix
+- [x] Resolved merge conflict with main (round 2): updated `gh-aw-actions/setup` from `v0.70.0` to `v0.71.1` (from PR #882) and `os-specific-runner` from `v2.2.0` to `v2.3.0` (from PR #883) while keeping the `base_branch: main` fix",closed,Copilot,Bot,[],copilot/update-changelog-failure-fix,main,2026-04-23T14:21:51Z,2026-04-26T02:53:53Z,https://github.com/carlkidcrypto/ezsnmp/pull/879,2026-11-25T01:20:13Z
+carlkidcrypto/ezsnmp,677215443b9dbde65c4bff51a747824611983d96,ok,"Add docs CI workflows and update bug template (#755)
+
+Add workflow sources and compiled workflow artifacts for periodic docs improvements and PR sync (docs_continuous_improvement_every_3_days and sync_open_prs_with_main). Also clarify the bug report template's ""Additional context"" section to suggest including stack traces, debugger output, or log files to improve reports.",carlkidcrypto,User,2026-03-22T04:23:00Z,2026-03-22T04:23:00Z,1,5,2268,1,"["".github/ISSUE_TEMPLATE/bug_report.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/docs_continuous_improvement_every_3_days.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md""]",755,Add docs CI workflows and update bug template,"Add workflow sources and compiled workflow artifacts for periodic docs improvements and PR sync (docs_continuous_improvement_every_3_days and sync_open_prs_with_main). Also clarify the bug report template's ""Additional context"" section to suggest including stack traces, debugger output, or log files to improve reports.",closed,carlkidcrypto,User,[],feature/gh_aw_2,main,2026-03-22T04:22:43Z,2026-03-22T04:23:00Z,https://github.com/carlkidcrypto/ezsnmp/pull/755,2026-11-25T01:20:15Z
+carlkidcrypto/ezsnmp,776cdc74296aa573777d5c793ca10ea5c16f62ec,ok,"Fix configuration for Coverage Autofix every 3 days (#899)
+
+* Initial plan
+
+* fix: change agentic workflow model from 'auto' to 'gpt-4.1' to resolve model not supported error
+
+The 'auto' model is not supported for Copilot Pro/Education subscription
+tiers, causing all 8 agentic workflows to fail with:
+  '400 The requested model is not supported.'
+
+Updated all 8 workflow .md files to use 'model: gpt-4.1' and recompiled
+with 'gh aw compile' to regenerate the corresponding .lock.yml files.
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/4a24e0a9-4a15-4262-9d63-b0690da6d459
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* docs: update flow manager agent to handle agentic workflows (gh-aw)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/d5bfa435-94c8-415c-b1ad-0c3dc5b6df2c
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* feat: upgrade agentic workflow model from gpt-4.1 to gpt-5.2-codex
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/6479fe3a-f553-41b4-959c-d45d97257f16
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* chore: switch agentic workflow model from gpt-5.2-codex to gpt-5.3-codex
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/23a6a6e1-02a2-4d44-99ab-64880e618ddf
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-02T16:05:56Z,2026-05-02T16:05:56Z,1,17,186,141,"["".github/agents/the_flow_manager.md"", "".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/docs_continuous_improvement_every_3_days.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/triage_incoming_bug_reports.md"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md"", "".github/workflows/update_docker_python_versions.lock.yml"", "".github/workflows/update_docker_python_versions.md""]",899,Fix configuration for Coverage Autofix every 3 days,"- [x] Confirm all 8 `.md` files use `gpt-5.2-codex`
+- [x] Update all `.md` files to `gpt-5.3-codex`
+- [x] Recompile `.lock.yml` files via `gh aw compile` (0 errors, 0 warnings)
+- [x] Update flow manager agent docs to reference `gpt-5.3-codex`",closed,Copilot,Bot,[],copilot/fix-coverage-autofix-issue,main,2026-05-01T14:07:07Z,2026-05-02T16:05:56Z,https://github.com/carlkidcrypto/ezsnmp/pull/899,2026-11-25T01:20:16Z
+carlkidcrypto/ezsnmp,8adcf304c340b0f7ddd7daf6943c5e6ced029c3f,ok,"feat: add additional_context input to auto_release_notes workflow (#918)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/420f55da-b670-4f4d-94f7-bd2082f403ed
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-04T14:41:42Z,2026-05-04T14:41:42Z,1,2,12,1,"["".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md""]",918,fix(auto-release-notes): add `additional_context` input; fix `workflow_dispatch` fallback,"Users were pasting plain-text instructions into the internal `aw_context` field (which expects JSON), triggering `Failed to parse aw_context input as JSON` warnings. Additionally, manually dispatching without `backfill_all: true` hard-stopped with an unhelpful error instead of doing useful work.
+
+## Changes
+
+- **New `additional_context` input** — dedicated free-text field for supplemental instructions (e.g. `""PyPI link format was fixed in this push""`); the agent incorporates it when generating notes without echoing it verbatim
+- **Smarter `workflow_dispatch` fallback** — when `backfill_all` is `false`/unset, processes the single most-recently published release instead of stopping with an error; `backfill_all: true` still processes all releases as before
+- Both `auto_release_notes.md` and `auto_release_notes.lock.yml` updated in sync",closed,Copilot,Bot,[],copilot/fix-pypi-link-issue,main,2026-05-04T14:39:53Z,2026-05-04T14:41:43Z,https://github.com/carlkidcrypto/ezsnmp/pull/918,2026-11-25T01:20:18Z
+carlkidcrypto/ezsnmp,95f651bf46e6b7a538a3450169be7c519234c3e1,ok,"Fedora 42 (#982)
+
+* Fedora 42
+
+Switching to fedora 42 for test containers.
+
+* MAIL
+
+Addressing MAIL from Copilot.",carlkidcrypto,User,2026-06-08T04:41:35Z,2026-06-08T04:41:35Z,1,24,138,138,"["".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/integration_tests_docker.yml"", "".github/workflows/tests_docker_cpp_tests.yml"", "".github/workflows/tests_docker_python_tests.yml"", ""docker/README.rst"", ""docker/fedora42_netsnmp_5.7/Dockerfile"", ""docker/fedora42_netsnmp_5.7/README.rst"", ""docker/fedora42_netsnmp_5.7/dnf-requirements.txt"", ""docker/fedora42_netsnmp_5.7/docker-compose.yml"", ""docker/fedora42_netsnmp_5.7/go_docker.sh"", ""docker/fedora42_netsnmp_5.8/Dockerfile"", ""docker/fedora42_netsnmp_5.8/README.rst"", ""docker/fedora42_netsnmp_5.8/dnf-requirements.txt"", ""docker/fedora42_netsnmp_5.8/docker-compose.yml"", ""docker/fedora42_netsnmp_5.8/go_docker.sh"", ""docker/fedora42_netsnmp_5.9/Dockerfile"", ""docker/fedora42_netsnmp_5.9/README.rst"", ""docker/fedora42_netsnmp_5.9/dnf-requirements.txt"", ""docker/fedora42_netsnmp_5.9/docker-compose.yml"", ""docker/fedora42_netsnmp_5.9/go_docker.sh"", ""docs/html_v2.3.0/_sources/development.rst.txt"", ""docs/html_v2.3.0/development.html"", ""docs/html_v2.3.0/searchindex.js"", ""sphinx_docs_build/source/development.rst""]",982,Fedora 42,Switching to fedora 42 for test containers.,closed,carlkidcrypto,User,[],feature/fedora_42,main,2026-06-08T04:21:37Z,2026-06-08T04:41:35Z,https://github.com/carlkidcrypto/ezsnmp/pull/982,2026-11-25T01:20:19Z
+carlkidcrypto/ezsnmp,9e377be0c54e45803747822f32b2138c8fcf94ab,ok,"[coverage-autofix] tests: add branch coverage for Session.__del__ and to_dict() edge cases (#885)
+
+* tests: add branch coverage for Session.__del__ and to_dict() edge cases
+
+Cover three previously untested branches in session.py:
+1. __del__: hasattr(self, '_closed') returns False (attribute deleted before GC)
+2. __del__: close() raises Exception (must be swallowed, not propagated)
+3. to_dict(): optional property getter raises AttributeError (set value to None)
+
+All three tests use unittest.mock and do not require a running SNMP daemon.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Update python_tests/test_session.py
+
+Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+
+* fix(tests): fix broken test indentation, run black formatter, add formatting step to workflow
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/ff21199b-9e42-4440-8555-b23de0ae26f7
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Carlos <27721404+carlkidcrypto@users.noreply.github.com>
+Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",github-actions[bot],Bot,2026-04-26T03:29:32Z,2026-04-26T03:29:32Z,1,2,66,0,"["".github/workflows/coverage_autofix_every_3_days.md"", ""python_tests/test_session.py""]",885,[coverage-autofix] tests: add branch coverage for Session.__del__ and to_dict() edge cases,"## Summary
+
+Static analysis of `ezsnmp/session.py` identified three branches with no test coverage. This PR adds targeted mock-based unit tests to cover them — no SNMP daemon required.
+
+---
+
+## Coverage Measurements
+
+> **Environment note:** Native test execution was not possible in this runner environment (net-snmp not installed, C++ extension cannot be built). Docker daemon was also unavailable (no-new-privileges container restriction). Coverage numbers below are based on static analysis rather than measured runs.
+
+| Metric | Before | After (expected) |
+|---|---|---|
+| Native Python branch coverage | n/m | +3 branches covered |
+| Native C++ coverage | n/m | No change |
+| Dockerized Python coverage | n/m | All distros: +3 branches |
+| Dockerized C++ coverage | n/m | No change |
+
+---
+
+## Branches Covered
+
+### `session.py` — `__del__` method
+
+```python
+if hasattr(self, ""_closed"") and not self._closed:
+    try:
+        self.close()
+    except Exception:   # ← branch 2: was uncovered
+        pass
+```
+
+| Test | Branch covered |
+|---|---|
+| `test_session_del_safe_when_no_closed_attr` | `hasattr(self, ""_closed"")` → False (attribute was deleted before GC) |
+| `test_session_del_swallows_close_exception` | `except Exception: pass` (close() raises during finalization) |
+
+### `session.py` — `to_dict()` method
+
+```python
+for prop in optional_props:
+    try:
+        result[prop] = getattr(self, prop)
+    except AttributeError:   # ← was uncovered
+        result[prop] = None
+```
+
+| Test | Branch covered |
+|---|---|
+| `test_session_to_dict_optional_prop_attribute_error` | `except AttributeError` — patches `load_mibs` property to raise, confirms `None` is returned |
+
+---
+
+## Tests Added
+
+**File: `python_tests/test_session.py`**
+
+- `test_session_del_safe_when_no_closed_attr` — `del s._closed` then call `__del__()`, must not raise
+- `test_session_del_swallows_close_exception` — patch `close()` to raise, call `__del__()`, must not propagate
+- `test_session_to_dict_optional_prop_attribute_error` — patch `load_mibs` property to raise `AttributeError`, verify `to_dict()[""load_mibs""] is None`
+
+All three tests use `unittest.mock` and do not require a running SNMP daemon.
+
+---
+
+## Limitations & Follow-up
+
+- Coverage numbers could not be measured before/after (no net-snmp, no Docker in this environment). CI should provide actual before/after percentages when this PR runs.
+- The `except Exception: pass` branch in `__del__` is genuinely difficult to reach in a real SNMP session — it's a safety net for extremely unusual GC scenarios, but the test confirms the contract is upheld.
+- The `except AttributeError` in `to_dict()` is a forward-compatibility guard for C++ properties that may not be implemented yet; the test confirms new optional props won't break serialization.
+
+
+
+
+> Generated by [Coverage Autofix Every 3 Days](https://github.com/carlkidcrypto/ezsnmp/actions/runs/24927566119/agentic_workflow) · ● 5.2M · [◷](https://github.com/search?q=repo%3Acarlkidcrypto%2Fezsnmp+%22gh-aw-workflow-id%3A+coverage_autofix_every_3_days%22&type=pullrequests)
+
+<!-- gh-aw-agentic-workflow: Coverage Autofix Every 3 Days, engine: copilot, model: auto, id: 24927566119, workflow_id: coverage_autofix_every_3_days, run: https://github.com/carlkidcrypto/ezsnmp/actions/runs/24927566119 -->
+
+<!-- gh-aw-workflow-id: coverage_autofix_every_3_days -->",closed,github-actions[bot],Bot,"[""python"", ""automated-pr"", ""coverage"", ""tests""]",automation/coverage-autofix-every-3-days,main,2026-04-25T09:26:45Z,2026-04-26T03:29:33Z,https://github.com/carlkidcrypto/ezsnmp/pull/885,2026-11-25T01:20:21Z
+carlkidcrypto/ezsnmp,b6731941775ba6cfeb47222abc0e9408c32c0274,ok,"fix(aw): call noop explicitly when no PRs need syncing (#839)
+
+* Initial plan
+
+* fix: update sync_open_prs_with_main to call noop when no PRs need updating
+
+- Update step 5 to explicitly call the `noop` tool when no open PRs
+  have the `auto-sync` label or all qualifying PRs are already up to
+  date with main. Previously the instruction said ""emit a no-op result""
+  which was too vague for the agent to understand it should call the
+  noop safe output tool.
+- Recompile sync_open_prs_with_main.lock.yml with gh aw v0.68.1
+  (previously compiled with v0.62.5)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/ca87cf09-aa05-4314-998d-456bad9074b3
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-12T03:33:22Z,2026-04-12T03:33:22Z,1,1,2,2,"["".github/workflows/sync_open_prs_with_main.md""]",839,fix(aw): call noop explicitly when no PRs need syncing,"The `Sync Open PRs With Main` agentic workflow was producing a failure issue on every run where no `auto-sync`-labeled PRs exist, because the agent exited without calling any safe output tool — leaving `agent_output.json` uncreated and triggering the ""no safe outputs generated"" error path.
+
+## Changes
+
+- **`sync_open_prs_with_main.md`**: Replaced the vague step 5 (""emit a no-op result"") with an explicit instruction to call the `noop` safe output tool, covering both the ""no qualifying PRs"" and ""all PRs already up to date"" cases
+- **`sync_open_prs_with_main.lock.yml`**: Recompiled via `gh aw compile` (compiler v0.62.5 → v0.68.1); prompt content is injected at runtime from the `.md` file
+
+**Before:**
+```markdown
+5. If no PR branches can be updated, emit a no-op result.
+```
+
+**After:**
+```markdown
+5. If no open PRs have the `auto-sync` label, or no PR branches can be updated
+   (all are already up to date or all have merge conflicts), call the `noop` tool
+   with a brief explanation such as ""No open PRs with auto-sync label found"" or
+   ""All qualifying PRs are already up to date with main"".
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v9`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw-actions/git/ref/tags/v0.68.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.68.1 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/carlkidcrypto/ezsnmp/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/aw-fix-sync-open-prs-failure,main,2026-04-12T03:16:21Z,2026-04-12T03:33:22Z,https://github.com/carlkidcrypto/ezsnmp/pull/839,2026-11-25T01:20:22Z
+carlkidcrypto/ezsnmp,c086dee2bc99a13492d4eb1342d69a10c00c647b,ok,"Improve changelog and release note workflows
+
+Update changelog and release-notes workflow docs to make generation resilient to missing external commit APIs by relying on local git history and commands. Add explicit base-selection priority (explicit override, stable-vs-prerelease logic, semantic fallback, repo root) and validation to avoid equal base/current tags and to never pick a prerelease base for a stable release when an earlier stable exists. Enhance commit extraction to include changed file paths for better categorization, prefer path-based classification when conflicting, log the selected base/range, and fall back gracefully if tags/history are unavailable. Update release notes template and guidance to emphasize user-facing changes, include a ""Compared to:"" line, and prefer concise runtime/API summaries over CI/dependency churn.",carlkidcrypto,User,2026-03-26T14:43:25Z,2026-03-28T03:21:24Z,1,2,61,15,"["".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.md""]",786,Feature/gh aw 5,,closed,carlkidcrypto,User,[],feature/gh_aw_5,main,2026-03-28T03:12:38Z,2026-03-28T03:21:24Z,https://github.com/carlkidcrypto/ezsnmp/pull/786,2026-11-25T01:20:24Z
+carlkidcrypto/ezsnmp,d29ca1c39e395003c8083ac465e7c4da3bafb8cd,ok,"Feature/gh aw (#750)
+
+* Add coverage-autofix workflow and gitattributes
+
+Add a new repository automation spec (.github/workflows/coverage_autofix_every_3_days.md) that schedules a coverage health check every 3 days (and via workflow_dispatch). The workflow describes end-to-end coverage checks for Python and C++ (native and Dockerized across several distro images), failure handling, targeted minimal fixes, and PR creation rules using branch automation/coverage-autofix-every-3-days with labels and reporting requirements. Also update .gitattributes to mark .github/workflows/*.lock.yml as linguist-generated and use merge=ours for those files.
+
+* Add generated workflow lock and docs; remove source YAML
+
+Replace the original update_docker_python_versions workflow with its compiled artifacts. This commit adds .github/workflows/update_docker_python_versions.lock.yml (auto-generated by gh-aw v0.62.5) and .github/workflows/update_docker_python_versions.md, and removes the original .github/workflows/update_docker_python_versions.yml. The lock file is the compiled, immutable workflow; edit the .md source and run gh aw compile to regenerate.
+
+* Simplify workflow schedule to weekly Saturday
+
+Consolidate the Update Docker Python Versions workflow schedule and docs: replace the two exact-cron entries with a single cron and add a friendly comment in the workflow lock; update the markdown to describe weekly Saturday fuzzy scheduling and remove the previous America/Los_Angeles local-time guard. Also updated gh-aw metadata hash in the lock file.",carlkidcrypto,User,2026-03-21T21:31:27Z,2026-03-21T21:31:27Z,1,6,2364,87,"["".gitattributes"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/update_docker_python_versions.lock.yml"", "".github/workflows/update_docker_python_versions.md"", "".github/workflows/update_docker_python_versions.yml""]",750,Feature/gh aw,,closed,carlkidcrypto,User,[],feature/gh_aw,main,2026-03-21T21:00:53Z,2026-03-21T21:31:27Z,https://github.com/carlkidcrypto/ezsnmp/pull/750,2026-11-25T01:20:25Z
+carlkidcrypto/ezsnmp,d4443d8762125fd61b428aae4b1c95ddb834a480,ok,"Add Auto Release Notes workflow; update changelog (#766)
+
+Add a compiled Auto Update Release Notes workflow (auto_release_notes.lock.yml and accompanying markdown) to enable automated release-note updates on published releases. Update the Auto Change Log workflow: refresh gh-aw metadata, remove push/workflow_dispatch triggers from the .md/lock variants so it runs only on release published events, and add a concurrency group to the lock file. The added lock file is generated by gh-aw (do not edit directly); edit the corresponding .md and recompile with `gh aw compile` to change behavior.",carlkidcrypto,User,2026-03-24T14:21:04Z,2026-03-24T14:21:04Z,1,6,1185,19,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md""]",766,Add Auto Release Notes workflow; update changelog,"Add a compiled Auto Update Release Notes workflow (auto_release_notes.lock.yml and accompanying markdown) to enable automated release-note updates on published releases. Update the Auto Change Log workflow: refresh gh-aw metadata, remove push/workflow_dispatch triggers from the .md/lock variants so it runs only on release published events, and add a concurrency group to the lock file. The added lock file is generated by gh-aw (do not edit directly); edit the corresponding .md and recompile with `gh aw compile` to change behavior.",closed,carlkidcrypto,User,[],feature/gh_aw_4,main,2026-03-24T14:20:41Z,2026-03-24T14:21:04Z,https://github.com/carlkidcrypto/ezsnmp/pull/766,2026-11-25T01:20:27Z
+carlkidcrypto/ezsnmp,e287dfbca9030c2898a6caa745bda7e775f98212,ok,"fix: use explicit gpt-4o model in all agentic workflows (Copilot Pro compatibility) (#912)
+
+* Initial plan
+
+* fix: change agentic workflow model from auto to gpt-4o for Copilot Pro compatibility
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/abce78e8-8550-4901-8251-dfcbd3b50589
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-04T02:29:33Z,2026-05-04T02:29:33Z,1,18,158,158,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/docs_continuous_improvement_every_3_days.md"", "".github/workflows/python_version_watcher.lock.yml"", "".github/workflows/python_version_watcher.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/triage_incoming_bug_reports.md"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md"", "".github/workflows/update_docker_python_versions.lock.yml"", "".github/workflows/update_docker_python_versions.md""]",912,fix: use explicit gpt-4o model in all agentic workflows (Copilot Pro compatibility),"`model: auto` in the `engine:` block was resolving to a model unavailable on Copilot Pro/Education tiers, causing all agentic workflows to fail with `400 The requested model is not supported`. `gpt-4o` is explicitly supported across all Copilot subscription tiers.
+
+## Changes
+
+- Changed `model: auto` → `model: gpt-4o` in all 9 agentic workflow `.md` files:
+  - `auto_change_log`, `auto_release_notes`, `coverage_autofix_every_3_days`, `docs_continuous_improvement_every_3_days`, `python_version_watcher`, `sync_open_prs_with_main`, `triage_incoming_bug_reports`, `update_docker_netsnmp_versions`, `update_docker_python_versions`
+- Recompiled all 9 corresponding `.lock.yml` files via `gh aw compile` (0 errors, 0 warnings)
+
+```yaml
+# Before
+engine:
+  id: copilot
+  model: auto  # resolves to unavailable model on Pro/Education
+
+# After
+engine:
+  id: copilot
+  model: gpt-4o  # explicitly supported across all subscription tiers
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v9`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq [.object.sha, .object.type] | @tsv` (http block)
+> - `https://api.github.com/repos/carlkidcrypto/ezsnmp/actions/runs/25297701112`
+>   - Triggering command: `/usr/bin/gh gh api repos/{owner}/{repo}/actions/runs/25297701112 --jq {databaseId: .id, number: .run_number, url: .html_url, status: .status, conclusion: .conclusion, workflowName: .name, workflowPath: .path, createdAt: .created_at, startedAt: .run_started_at, updatedAt: .updated_at, event: .event, headBranch: .head_branch,` (http block)
+> - `https://api.github.com/repos/carlkidcrypto/ezsnmp/actions/workflows`
+>   - Triggering command: `/usr/bin/gh gh run list --json databaseId,number,url,status,conclusion,workflowName,createdAt,startedAt,updatedAt,event,headBranch,headSha,displayTitle --workflow Update Changelog --limit 30` (http block)
+> - `https://api.github.com/repos/github/gh-aw-actions/git/ref/tags/v0.71.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.71.1 --jq [.object.sha, .object.type] | @tsv` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/carlkidcrypto/ezsnmp/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/fix-changelog-update-error,main,2026-05-04T02:20:43Z,2026-05-04T02:29:33Z,https://github.com/carlkidcrypto/ezsnmp/pull/912,2026-11-25T01:20:28Z
+carlkidcrypto/ezsnmp,e410b3194ba1540fbff95213a3ffd483e90808ad,ok,"Feature/gh aw 3 (#763)
+
+* Add protected-files fallback handling to workflow
+
+Update sync_open_prs_with_main workflow to avoid pushing changes to protected files. Adds protected_files_policy: ""fallback-to-issue"" to GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG in the lock file, and documents the new protected-files: fallback-to-issue option and fallback behavior in the workflow README. Also updates the workflow lock metadata (frontmatter hash). This ensures merges that would modify protected files create an issue instead of force-pushing changes to PR branches.
+
+* Add triage_incoming_bug_reports workflow lockfile
+
+Add a new GitHub Actions workflow for triaging incoming bug reports (.github/workflows/triage_incoming_bug_reports.md) and its compiled lockfile (.github/workflows/triage_incoming_bug_reports.lock.yml). The lockfile was auto-generated by gh-aw (v0.62.5) and provisions a full agent pipeline using the GitHub Copilot CLI: setup, safe-outputs MCP server, MCP gateway, agent execution, threat detection, artifact upload, and conclusion steps (comments/labels/discussions). DO NOT EDIT the lockfile directly — update the .md source and run `gh aw compile` as noted in the generated header.
+
+* Add changelog workflow documentation
+
+Remove the existing auto_change_log.yml workflow and add auto_change_log.md documenting the changelog automation. The new markdown describes goals and step-by-step behavior for generating CHANGELOG.md with git-chglog, smart diff detection to avoid timestamp-only PR noise, branch/PR conventions, required PR body content, triggers (release, push on main, workflow_dispatch), permissions, and constraints. This commit moves the workflow implementation details into a readable spec for the automation and documents installation/usage notes and expected behavior.
+
+* Add update_docker_netsnmp_versions workflow
+
+Add a new gh-aw-generated workflow (update_docker_netsnmp_versions.md/.lock.yml) that schedules and runs an agent to update Docker Net-SNMP versions, including safe-outputs config (title prefix [docker-netsnmp-update]) and full activation/agent/detection/conclusion steps. Also trim automated PR labels for the coverage-autofix workflow: remove the additional labels (coverage, tests, cpp, python) in both the .md and the compiled .lock.yml, and update the gh-aw metadata hash in the compiled coverage lock file.",carlkidcrypto,User,2026-03-22T21:51:05Z,2026-03-22T21:51:05Z,1,11,3655,133,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_change_log.yml"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/triage_incoming_bug_reports.md"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md""]",763,Feature/gh aw 3,,closed,carlkidcrypto,User,[],feature/gh_aw_3,main,2026-03-22T21:50:52Z,2026-03-22T21:51:06Z,https://github.com/carlkidcrypto/ezsnmp/pull/763,2026-11-25T01:20:30Z
+carlkidcrypto/ezsnmp,ee43dc770fdf78c1c922b9d9cf9f0ecebf92e37e,ok,"fix: change agentic workflow model from gpt-4o to claude-sonnet-4.6 (#913)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/068ee58e-38a4-4ded-b663-f5b3f8a4c583
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-04T03:23:17Z,2026-05-04T03:23:17Z,1,18,36,36,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_change_log.md"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/docs_continuous_improvement_every_3_days.md"", "".github/workflows/python_version_watcher.lock.yml"", "".github/workflows/python_version_watcher.md"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/triage_incoming_bug_reports.md"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.md"", "".github/workflows/update_docker_python_versions.lock.yml"", "".github/workflows/update_docker_python_versions.md""]",913,fix: switch agentic workflows from gpt-4o to claude-sonnet-4.6,"All 9 agentic workflow `.md` files specified `model: gpt-4o`, which is not available on this Copilot subscription tier. The CLI now returns `400 The requested model is not supported` and exits with code 1 (previously it silently fell back to `claude-sonnet-4.6`).
+
+## Changes
+
+- **All `.md` files** — `model: gpt-4o` → `model: claude-sonnet-4.6` in the `engine:` block
+- **All `.lock.yml` files** — `COPILOT_MODEL: gpt-4o` → `COPILOT_MODEL: claude-sonnet-4.6` and `agent_model` metadata updated to match
+
+`claude-sonnet-4.6` is the confirmed supported default for this subscription, verified from successful workflow run artifacts (April 2026).
+
+Affected workflows: `auto_release_notes`, `auto_change_log`, `coverage_autofix_every_3_days`, `docs_continuous_improvement_every_3_days`, `python_version_watcher`, `sync_open_prs_with_main`, `triage_incoming_bug_reports`, `update_docker_netsnmp_versions`, `update_docker_python_versions`.",closed,Copilot,Bot,[],copilot/fix-different-failure-reason,main,2026-05-04T03:23:04Z,2026-05-04T03:23:18Z,https://github.com/carlkidcrypto/ezsnmp/pull/913,2026-11-25T01:20:31Z
+carlkidcrypto/ezsnmp,f7442ad4df884f35b9344efdbc85fa7035928ff8,ok,"[Docker] Add Fedora 41 containers for net-snmp 5.7, 5.8, and 5.9 (#734)
+
+* Initial plan
+
+* feat(docker): add Fedora 41 container (fedora41_netsnmp_5.9)
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* feat(docker): add Fedora 41 containers for net-snmp 5.6, 5.7, and 5.8
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* Mac/Linuz
+
+adding better support for macos
+fixed things for linux.
+
+* fix(docker): broaden GCC 14 compat CFLAGS for net-snmp 5.6.4 and 5.7.3 on Fedora 41
+
+net-snmp 5.6.4 failed to compile (exit code 2) with only 3 suppressed warnings.
+Use -Wno-error (disables all warning-to-error promotions) plus -fno-strict-aliasing
+and the full set of -Wno-* flags, and pass CFLAGS explicitly to `make` as well as
+to configure to ensure they are applied during compilation.
+
+Same -Wno-error/-fno-strict-aliasing treatment applied proactively to 5.7.3 which
+is similarly old C code and has no CFLAGS at all in the previous commit.
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix(docker/cache): detect and re-download corrupt tarballs in download_build_cache.sh
+
+The fedora41_netsnmp_5.9 build failed with ""gzip: stdin: unexpected end of
+file"" because net-snmp-5.9.4.tar.gz was truncated/corrupt in the local cache.
+The previous download() function used wget -c (resume mode) and would never
+re-download an already-present but corrupt file.
+
+Changes:
+- Remove wget -c / curl -C- resume flags to always do a clean fresh download
+- Remove leftover .part files before each download attempt
+- Add is_valid_tarball() helper (gzip -t) to check archive integrity
+- Add fetch_tarball() wrapper that: skips valid cached files, removes and
+  re-downloads corrupt ones, and fails loudly if the fresh download is also bad
+- Replace all inline if-file-exists / download patterns with fetch_tarball()
+  for all .tar.gz / .tgz files (Python, OpenSSL, SQLite, Net-SNMP, GoogleTest)
+- Keep the old inline pattern for Archlinux .pkg.tar.xz/.zst which gzip -t
+  cannot validate
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix(docker/cache): restore resume flags + keep gzip validation in download_build_cache.sh
+
+The previous commit dropped -c (wget) and -C - (curl) resume flags, which
+caused SourceForge downloads to stall/hang because mirror redirects that were
+partially transferred could no longer be resumed.
+
+This commit restores those flags while keeping all validation and retry logic:
+- Restore wget -c and curl -C - resume flags in download()
+- Keep --tries=8 / --retry 8 retry counts and all timeout flags unchanged
+- When fetch_tarball() detects a corrupt output file it now removes BOTH the
+  corrupt output and any stale .part file before re-downloading, preventing
+  wget/curl from resuming from garbage data
+- gzip -t integrity check and loud failure on bad downloads are preserved
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix(docker/cache): only use resume flags when a .part file already exists
+
+curl -C - (and wget -c) unconditionally send Range: bytes=0- to the server
+even for brand-new downloads.  SourceForge CDN mirrors can respond to that
+request with an HTML redirect/error page instead of the actual binary, which
+downloads cleanly (100% progress bar) but then fails the gzip -t integrity
+check — the exact failure seen on macOS.
+
+Fix: check whether the .part file exists before deciding to pass the resume
+flag.  Fresh downloads get no Range header (reliable on all CDNs including
+SourceForge).  Interrupted downloads that left a .part file still get -c /
+-C - so already-transferred bytes are not re-downloaded.
+
+All retry counts, timeouts, and gzip validation logic are preserved.
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix(docker/cache): replace array-based resume flags with if/else for bash 3.x compat
+
+macOS ships with bash 3.2 (GPL v3 constraint).  Under `set -u`, bash 3.2
+raises ""unbound variable"" when expanding an empty array with `[@]`, e.g.
+`""${curl_resume[@]}""`.  This caused the download to abort immediately on
+macOS with:
+
+  ./cache/download_build_cache.sh: line 90: curl_resume[@]: unbound variable
+
+Fix: replace the `local curl_resume=()` / `local wget_resume=()` array
+pattern with explicit if/else branches that either include or omit the
+resume flag (-c / -C -).  The logic is identical — resume only when a
+.part file already exists — but no arrays are used, so the code works on
+bash 3.x (macOS), bash 4.x/5.x (Linux), and any POSIX sh.
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* Main
+
+Revert scripts back to main, but add curl for mac support.
+
+* Update download_build_cache.sh
+
+add net-snmp 5.6 back.
+
+* Use matrix.distro and add Fedora/CentOS8 targets
+
+Rename the GitHub Actions matrix key from distribution to distro for consistency across workflows and update all references (cache keys, tar paths, image tags, container names, log/artifact names, and entry script paths). Also add new test targets: centos8_netsnmp_5.8 and multiple fedora41_netsnmp_* variants across the integration, C++ and Python Docker workflows, and extend the python coverage results mapping to include the new Fedora entries.
+
+* Update download_build_cache.sh
+
+adding retry support and fallback to github URLS.
+
+* Add GitHub fallback for net-snmp downloads
+
+Add robust GitHub fallback logic for net-snmp tarball downloads: introduce resolve_netsnmp_github_tag() to find exact or nearest v<major>.<minor> tags (with caching of remote tags), try tag-based GitHub archive and codeload URLs, and provide clearer error/warning messages when fallbacks are used. Also update the NETSNMP_VERSIONS entry from 5.6.4 to 5.6.2.1.
+
+* MacOS
+
+Continuing to work on MacOS Docker builds.
+
+* Update Dockerfile
+
+keep USM for Fedora net-snmp 5.6 builds
+
+* Fedora Net-snmp 5.6
+
+trying to fix net-snmp 5.6 fedora builds
+
+* Update build_and_publish_images.sh
+
+Tagging, immutable tags have been enabled.
+
+* fix(workflows): add fedora41 containers to coverage_autofix distro set
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/1138d315-fc80-40e2-9c1d-c94aa81d8b16
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* remove fedora41_netsnmp_5.6 container and all workflow references (handled by PR #719)
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/672973ea-9f3e-47b4-ac99-59e117b9694f
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix(docker/fedora41): address Gemini review comments - Python versions, net-snmp 5.9.5.2, OpenSSL ./config, dynamic pkgconfig paths
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/cbe84c57-3d5e-44a1-ac23-3b25fa494660
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-07T15:08:43Z,2026-04-07T15:08:43Z,1,26,1265,49,"["".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/integration_tests_docker.yml"", "".github/workflows/tests_docker_cpp_tests.yml"", "".github/workflows/tests_docker_python_tests.yml"", ""docker/README.rst"", ""docker/build_and_publish_images.sh"", ""docker/cache/download_build_cache.sh"", ""docker/cache/verify_cache.sh"", ""docker/fedora41_netsnmp_5.7/Dockerfile"", ""docker/fedora41_netsnmp_5.7/README.rst"", ""docker/fedora41_netsnmp_5.7/dnf-requirements.txt"", ""docker/fedora41_netsnmp_5.7/docker-compose.yml"", ""docker/fedora41_netsnmp_5.7/go_docker.sh"", ""docker/fedora41_netsnmp_5.8/Dockerfile"", ""docker/fedora41_netsnmp_5.8/README.rst"", ""docker/fedora41_netsnmp_5.8/dnf-requirements.txt"", ""docker/fedora41_netsnmp_5.8/docker-compose.yml"", ""docker/fedora41_netsnmp_5.8/go_docker.sh"", ""docker/fedora41_netsnmp_5.9/Dockerfile"", ""docker/fedora41_netsnmp_5.9/README.rst"", ""docker/fedora41_netsnmp_5.9/dnf-requirements.txt"", ""docker/fedora41_netsnmp_5.9/docker-compose.yml"", ""docker/fedora41_netsnmp_5.9/go_docker.sh"", ""docker/macos.docker_build"", ""docker/run_cpp_tests_in_all_dockers.sh"", ""docker/run_python_tests_in_all_dockers.sh""]",734,"[Docker] Add Fedora 41 containers for net-snmp 5.7, 5.8, and 5.9","- [x] Remove fedora41_netsnmp_5.6 (done in prior commit)
+- [x] Fix Python version ARGs and COPY lines in all 3 fedora Dockerfiles (3.10.16→3.10.20, 3.11.11→3.11.15, 3.12.8→3.12.13, 3.13.7→3.13.12, 3.14.2→3.14.3)
+- [x] Fix net-snmp version in fedora41_netsnmp_5.9 Dockerfile (5.9.4 → 5.9.5.2)
+- [x] Fix OpenSSL configure in fedora41_netsnmp_5.7 Dockerfile (use ./config instead of ./Configure linux-x86_64)
+- [x] Fix pkg-config creation in all 3 Dockerfiles (use net-snmp-config --libdir/--prefix/--exec-prefix/--includedir for dynamic paths)
+- [x] Fix README.rst (remove fedora41_netsnmp_5.6 entry, update 5.9.4 → 5.9.5.2)
+- [x] Fix per-container README.rst files (Python version lists and net-snmp version)
+- [x] Merge up from main (already up to date)
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[Docker] - Add A 'Fedora' Container</issue_title>
+> <issue_description>Operating System and Version
+> OS: Fedora
+> Version: 41
+> 
+> To aid in testing issues for Fedora - https://github.com/carlkidcrypto/ezsnmp/issues/723</issue_description>
+> 
+> <agent_instructions>Create a new container for 
+> 
+> Operating System and Version
+> 
+> OS: Fedora
+> Version: 41
+> 
+> Python 3 Versions: 3.10-3.14</agent_instructions>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: Harbor Guide**
+> Agent specializing in creating and improving Docker containers under `docker/`.
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes carlkidcrypto/ezsnmp#733
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+📍 Connect Copilot coding agent with [Jira](https://gh.io/cca-jira-docs), [Azure Boards](https://gh.io/cca-azure-boards-docs) or [Linear](https://gh.io/cca-linear-docs) to delegate work to Copilot in one click without leaving your project management tool.",closed,Copilot,Bot,"[""auto-sync""]",copilot/add-fedora-container,main,2026-03-16T03:02:36Z,2026-04-07T15:08:43Z,https://github.com/carlkidcrypto/ezsnmp/pull/734,2026-11-25T01:20:33Z
+carlkidcrypto/ezsnmp,fa1bd54950a6da12a5fc2f364e948b0dcb2c928b,ok,"fix: handle push_to_pull_request_branch tool failures gracefully in sync workflow (#856)
+
+* Initial plan
+
+* fix: improve sync_open_prs_with_main workflow to handle push tool failures gracefully
+
+- Add explicit git checkout instructions for PR branches (not just fetch)
+  to ensure branch exists locally before the push tool runs
+- Add step to skip PR and NOT call report_incomplete when push tool fails
+  for technical reasons (branch not found, patch generation error, etc.)
+- Expand noop condition to also cover push tool failure scenarios
+- Recompile with latest gh-aw v0.68.3 (updated action SHAs + containers)""
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/40c1f289-5736-4630-9afa-926ae84a4802
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-04-16T02:55:59Z,2026-04-16T02:55:59Z,1,2,103,68,"["".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/sync_open_prs_with_main.md""]",856,fix: handle push_to_pull_request_branch tool failures gracefully in sync workflow,"The `sync_open_prs_with_main` workflow was creating spurious failure issues when the `push_to_pull_request_branch` tool failed for technical reasons (e.g., branch not checked out locally), causing the agent to call `report_incomplete` instead of `noop`.
+
+## Changes
+
+**`sync_open_prs_with_main.md`**
+- **Explicit local checkout**: Replaced vague ""Fetch main and the PR branch"" with precise `git checkout` instructions — `git checkout <branch>` if local exists, `git checkout -b <branch> origin/<branch>` if not. The push tool requires the branch to exist locally to generate an incremental patch.
+- **Push failure = skip, not incomplete**: Added explicit step instructing the agent to skip the PR and continue (never call `report_incomplete`) when the push tool fails for any technical reason.
+- **Expanded `noop` condition**: `noop` now covers the case where all PRs were skipped due to push tool failures, in addition to conflicts and up-to-date branches.
+
+**`sync_open_prs_with_main.lock.yml`**
+- Recompiled with `gh-aw v0.68.3` (was v0.68.1); picks up updated action SHAs and container image versions.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v9`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq .object.sha` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v9 --jq .object.sha in.lock.yml` (http block)
+> - `https://api.github.com/repos/carlkidcrypto/ezsnmp/actions/workflows`
+>   - Triggering command: `/usr/bin/gh gh workflow list --all --json id,name,path,state` (http block)
+> - `https://api.github.com/repos/github/gh-aw-actions/git/ref/tags/v0.68.3`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.68.3 --jq .object.sha` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw-actions/git/ref/tags/v0.68.3 --jq .object.sha in.lock.yml` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/carlkidcrypto/ezsnmp/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/aw-sync-open-prs-with-main-failed,main,2026-04-16T02:44:57Z,2026-04-16T02:56:00Z,https://github.com/carlkidcrypto/ezsnmp/pull/856,2026-11-25T01:20:35Z
+carlkidcrypto/ezsnmp,fe3dce046958014d05e9712f8d206099fe1d812a,ok,"feat: add Python Version Watcher agentic workflow (#906)
+
+* feat: add Python Version Watcher agentic workflow
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* fix: correct workflow file count description (four files, five occurrences)
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-03T22:02:58Z,2026-05-03T22:02:58Z,1,2,1519,0,"["".github/workflows/python_version_watcher.lock.yml"", "".github/workflows/python_version_watcher.md""]",906,feat: add Python Version Watcher agentic workflow,"Adds a monthly agentic workflow mirroring [carlkidcrypto/purpleair_api#241](https://github.com/carlkidcrypto/purpleair_api/pull/241) to keep supported Python versions in sync across the repo automatically.
+
+## What it does
+- Runs on the 1st of every month (`cron: ""0 9 1 * *""`) + `workflow_dispatch`
+- Fetches https://devguide.python.org/versions/, parses `bugfix`/`security`/`prerelease` versions; stops cleanly on fetch failure or < 3 parsed versions
+- No-ops if current repo state already matches; otherwise updates:
+  - `setup.cfg` — `python_requires`, `target-version`, and `Programming Language :: Python :: 3.x` classifiers
+  - `tests_native.yml`, `tests_homebrew.yml` (×2), `tests_macports.yml`, `integration_tests.yml` — all `python-version: [...]` matrix lines
+- Opens a draft PR on `automation/python-version-watcher`; skips if one already exists
+
+## Files
+- `.github/workflows/python_version_watcher.md` — workflow source (`model: auto`, `network: defaults`)
+- `.github/workflows/python_version_watcher.lock.yml` — compiled output (`gh aw compile`, 0 errors/warnings)",closed,Copilot,Bot,[],copilot/align-agentic-workflow,main,2026-05-03T22:02:05Z,2026-05-03T22:02:59Z,https://github.com/carlkidcrypto/ezsnmp/pull/906,2026-11-25T01:20:36Z
+carlkidcrypto/ezsnmp,fe692d197ee8928ad92df377a49ba9612375b5a9,ok,"🛠️ Update workflow model to claude-opus-4.8 (#989)
+
+Co-authored-by: Clawbot <clawbot@example.com>",carlkidcrypto,User,2026-06-11T04:17:21Z,2026-06-11T04:17:21Z,1,10,1597,650,"["".github/workflows/auto_change_log.lock.yml"", "".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.lock.yml"", "".github/workflows/coverage_autofix_every_3_days.md"", "".github/workflows/docs_continuous_improvement_every_3_days.lock.yml"", "".github/workflows/python_version_watcher.lock.yml"", "".github/workflows/sync_open_prs_with_main.lock.yml"", "".github/workflows/triage_incoming_bug_reports.lock.yml"", "".github/workflows/update_docker_netsnmp_versions.lock.yml"", "".github/workflows/update_docker_python_versions.lock.yml""]",989,🛠️ Update workflow model to claude-opus-4.8,Closes #980 #988 ,closed,carlkidcrypto,User,[],auto_aw_opus_4.8_20260611040717,main,2026-06-11T04:12:58Z,2026-06-11T04:17:22Z,https://github.com/carlkidcrypto/ezsnmp/pull/989,2026-11-25T01:20:37Z
+carlkidcrypto/ezsnmp,ff1d231f7a35a7acdc36de67a824edf8d75621cb,ok,"fix: allow pypi.org in auto_release_notes agentic workflow firewall (#915)
+
+* fix: add pypi.org to allowed network domains in auto_release_notes workflow
+
+Agent-Logs-Url: https://github.com/carlkidcrypto/ezsnmp/sessions/95fe5762-111b-4976-a46a-11d93f3e2df8
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+* chore: recompile auto_release_notes.lock.yml via gh aw compile
+
+Properly regenerate the lock file from auto_release_notes.md after
+pypi.org was added to the network.allowed list. Updates:
+- frontmatter_hash to reflect current .md content
+- GH_AW_INFO_ALLOWED_DOMAINS to include pypi.org
+- heredoc sentinel strings (normal compiler output)
+
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: carlkidcrypto <27721404+carlkidcrypto@users.noreply.github.com>",Copilot,Bot,2026-05-04T04:31:21Z,2026-05-04T04:31:21Z,1,2,16,16,"["".github/workflows/auto_release_notes.lock.yml"", "".github/workflows/auto_release_notes.md""]",915,fix: allow pypi.org in auto_release_notes agentic workflow firewall,"The agentic workflow firewall was redacting `pypi.org` URLs in generated release notes, producing `(pypi.org/redacted)` for the PyPI install link because the domain wasn't on the allowlist.
+
+## Changes
+
+- **`auto_release_notes.md`**: Added `pypi.org` to `network.allowed`
+- **`auto_release_notes.lock.yml`**: Recompiled via `gh aw compile` (v0.71.1) — `pypi.org` now present in `--allow-domains`, `GH_AW_ALLOWED_DOMAINS`, and `GH_AW_INFO_ALLOWED_DOMAINS`; `frontmatter_hash` updated to match new frontmatter",closed,Copilot,Bot,[],copilot/fix-pypi-link-in-release-notes,main,2026-05-04T04:30:56Z,2026-05-04T04:31:21Z,https://github.com/carlkidcrypto/ezsnmp/pull/915,2026-11-25T01:20:39Z

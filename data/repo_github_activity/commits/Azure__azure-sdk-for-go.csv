@@ -1,0 +1,136 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/azure-sdk-for-go,6280b33c44442c55015a9302f19cfa0e4c4b38c9,ok,"Add management PR review agentic workflow (#26553)
+
+* Add mgmt review aw
+
+* update
+
+* refine mgmt-review: simplify to go-pullrequest only, add concurrency, tighten perms
+
+* add checkenforcer override when all CI passes but PR blocked
+
+* update
+
+* fix
+
+* remove auto-fix, provide fix commands in comment instead
+
+* revert omit lock file change
+
+* remove check enforcer override
+
+* upgrade to 0.68.1
+
+* update ignore link
+
+* fix ignore-links: use URL-encoded form for {run_url} placeholder
+
+---------
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-20T21:02:57Z,2026-04-20T21:02:57Z,1,5,1534,2,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", ""eng/ignore-links.txt""]",26553,Add management PR review agentic workflow,"## What this PR does
+
+Adds a GitHub Agentic Workflow (`mgmt-review.md`) that analyzes management-plane Go SDK pull requests and provides merge guidance.
+
+Resolves #26554
+
+### Workflow behavior
+When the `mgmt-review-needed` label is added to a PR, the workflow:
+
+1. **Converts draft PRs** to ready-for-review so CI checks are triggered
+2. **Checks CI status** — fetches `go - pullrequest` pipeline results (Build/Test, Analyze, etc.)
+3. **Overrides checkenforcer** — if all CI passes but `checkenforcer` is stuck blocking merge, posts `/check-enforcer override` to unblock
+4. **Posts a comment** with actionable next steps — each failure includes the exact fix command the service team should run locally, plus links to ADO logs
+
+### Files
+- `.github/workflows/mgmt-review.md` — workflow source
+- `.github/workflows/mgmt-review.lock.yml` — compiled GitHub Actions YAML",closed,tadelesh,User,[],review_aw,main,2026-04-10T08:46:14Z,2026-04-20T21:02:58Z,https://github.com/Azure/azure-sdk-for-go/pull/26553,2026-11-25T01:09:33Z
+Azure/azure-sdk-for-go,b516e28823cc182123d4936e43fae2ea3409309e,ok,"Add Issue triage (#26633)
+
+* Add Issue triage",RickWinter,User,2026-04-21T00:08:02Z,2026-04-21T00:08:02Z,1,4,2004,8,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",26633,Add Issue triage,,closed,RickWinter,User,[],aw_actions,main,2026-04-20T17:50:53Z,2026-04-21T00:08:03Z,https://github.com/Azure/azure-sdk-for-go/pull/26633,2026-11-25T01:09:34Z
+Azure/azure-sdk-for-go,b8b4be6e4437394231753d8338ba493c9487e46b,ok,"Add prepare-pipelines guidance for first on-board services in mgmt-review workflow (#26678)
+
+* Initial plan
+
+* Add prepare-pipelines step for first on-board services and ensure pipeline checks complete before analysis
+
+- Add Step 2: Detect first on-board services and trigger /azp run prepare-pipelines
+- Add Step 3: Wait for all pipeline checks to complete before analyzing results
+- Update step numbering and cross-references throughout the workflow
+- Increase add-comment max to 2 to allow the prepare-pipelines trigger comment
+- Add prepare-pipelines failure template to the comment section
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/80d6a861-848d-4239-b13e-79671e104b76
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Address code review feedback: add timeout guidance for polling steps
+
+- Add 10-minute timeout for prepare-pipelines check polling
+- Add 20-minute timeout for pipeline check completion polling
+- Remove misleading statement about comment not counting toward limit
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/80d6a861-848d-4239-b13e-79671e104b76
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Update timeouts: prepare-pipelines to 20min, pipeline checks to 30min
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/102e3bd0-c783-428c-a89b-4b453dad2ed5
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Change prepare-pipelines from auto-trigger to Step 6 instruction for service team
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/c37a28ab-4f66-4475-9244-e1cb699c8b7d
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Apply suggestion from @tadelesh
+
+* Apply suggestion from @tadelesh
+
+* Apply suggestion from @tadelesh
+
+* Remove Step 3 (pipeline polling) and renumber steps
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/54897a12-074d-4935-badb-bd43d8e60db5
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Revert last change; remove Step 2 (Note first on-board) instead of polling step
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/7fe3e166-c9ef-48ba-8748-bac9b3044f62
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Clarify Step 5 precedence: first on-board block appended even when PR is ready
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/963816ef-da87-4372-9c14-b330c4b37178
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* Replace polling LRO with one-shot pipeline status check
+
+Agent-Logs-Url: https://github.com/Azure/azure-sdk-for-go/sessions/239ed98f-9e96-4620-b92e-e3c49f111bb1
+
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+
+* fix wrong tool usage
+
+* update
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+Co-authored-by: Chenjie Shi <tadelesh.shi@live.cn>
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",Copilot,Bot,2026-05-16T00:36:55Z,2026-05-16T00:36:55Z,1,1,42,15,"["".github/workflows/mgmt-review.md""]",26678,Add prepare-pipelines guidance for first on-board services in mgmt-review workflow,"The mgmt-review agent workflow was missing handling for first on-board ARM services: it didn't detect new services or instruct the service team to run `/azp run prepare-pipelines`. It also didn't check pipeline completion before analyzing results.
+
+### Changes to `.github/workflows/mgmt-review.md`
+
+- **Step 1**: Detect first on-board services by checking if `ci.yml` is newly added in the PR's changed files, and record for the Step 5 comment
+- **Step 2**: One-shot check of `go - pullrequest` pipeline status — if checks are not present or still running, skip analysis and post a comment asking the user to re-trigger after pipelines finish (no polling/LRO)
+- **Step 3**: Check for manual edits to auto-generated files
+- **Step 4**: Identify gaps to merge (classify blocking checks using the reference table)
+- **Step 5**: Post comment with explicit branches: ready to merge, first on-board service instruction (telling the service team to comment `/azp run prepare-pipelines`), pipeline checks incomplete, and/or failure details
+- Renumbered steps with updated cross-references (Steps 0–5)",closed,Copilot,Bot,[],copilot/enhancement-first-onboard-arm-service,main,2026-04-27T03:03:41Z,2026-05-16T00:36:55Z,https://github.com/Azure/azure-sdk-for-go/pull/26678,2026-11-25T01:09:36Z

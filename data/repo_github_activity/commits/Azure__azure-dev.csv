@@ -1,0 +1,87 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/azure-dev,b7994778e5cd2f994344052b04ad8ecbf76d8603,ok,"Use `copilot-requests: write` permission instead of PAT for agentic workflows (#8717)
+
+* Use `copilot-requests: write` permission instead of PAT for agentic workflows
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",JeffreyCA,User,2026-06-19T21:35:52Z,2026-06-19T21:35:52Z,1,6,127,134,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/extension-pr-labeler.lock.yml"", "".github/workflows/extension-pr-labeler.md"", "".github/workflows/update-instructions-from-pr-reviews.lock.yml"", "".github/workflows/update-instructions-from-pr-reviews.md""]",8717,Use `copilot-requests: write` permission instead of PAT for agentic workflows,"Fixes https://github.com/Azure/azure-dev/issues/8272
+
+This PR updates the agentic workflows to use the GitHub Actions token for Copilot inference via the `copilot-requests: write` permission instead of requiring a long-lived `COPILOT_GITHUB_TOKEN` secret.
+
+This is based on [updated guidance](https://github.github.com/gh-aw/reference/auth/#copilot-default) now that org-wide billing is now supported for agent workflows.
+
+It also refreshes the generated gh-aw lock and maintenance workflows and slightly improves the extension labeler prompt so registry-only PRs can infer the target extension from PR metadata.",closed,JeffreyCA,User,"[""area/extensions""]",jeffreyca/aw-remove-token,main,2026-06-19T01:18:52Z,2026-06-19T21:35:53Z,https://github.com/Azure/azure-dev/pull/8717,2026-11-25T01:09:27Z
+Azure/azure-dev,e295e38a40a1858c98d86f025b4c9f8deeb1a572,ok,"Add agentic workflow for labelling azd extension PRs (#8192)
+
+* Add extension PR labeler workflow
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",JeffreyCA,User,2026-05-20T17:36:39Z,2026-05-20T17:36:39Z,1,7,1701,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/mcp.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/extension-pr-labeler.lock.yml"", "".github/workflows/extension-pr-labeler.md""]",8192,Add agentic workflow for labelling azd extension PRs,"This PR introduces a GitHub Agentic Workflow and adds an extension-focused PR labeler for first-party azd extensions under `cli/azd/extensions/**` and closely related Azure AI design docs.
+
+> [!NOTE]
+> This workflow uses `safe-outputs.add-labels.allowed: [area/extensions, ext-*]` so new extension labels can be picked up without editing the workflow each time. Runtime glob matching for `allowed` was added in https://github.com/github/gh-aw/pull/32027, and this PR now pins and compiles with gh-aw v0.74.4 to pick up that fix.
+
+- [x] Recompiled workflow with gh-aw v0.74.4 after https://github.com/github/gh-aw/pull/32027 was released
+
+## What changes
+
+- Adds an Agentic Workflow that runs for PRs touching `cli/azd/extensions/**` or `cli/azd/docs/**`.
+- Infers related extension IDs from extension folder names, explicit IDs in docs, and strongly related doc topics.
+- Applies the matching `ext-*` label for mapped extension IDs.
+- Applies multiple `ext-*` labels when a PR relates to multiple mapped extension IDs.
+- Falls back to `area/extensions` when extension-related changes do not match a current `ext-*` mapping.
+
+## Agentic Workflow setup
+
+Because this is the first Agentic Workflow in the repository, this PR also includes the required gh-aw setup artifacts generated from [`gh aw init`](https://github.github.com/gh-aw/setup/creating-workflows/#initialize-the-repository):
+
+- Agent instructions/configuration
+- MCP configuration
+- Action pin metadata
+- Lock-file Git attributes
+- Copilot setup changes to install the gh-aw CLI
+
+These files support compiling and maintaining the generated workflow lock file and make future Agentic Workflow changes reproducible for reviewers and agents.
+
+## Safety and references
+
+The workflow follows gh-aw guidance for Markdown-based workflows, compiled lock files, read-only agent permissions, and GitHub writes through `safe-outputs.add-labels`:
+
+- https://raw.githubusercontent.com/github/gh-aw/main/create.md
+- https://raw.githubusercontent.com/github/gh-aw/main/.github/aw/github-agentic-workflows.md
+- https://raw.githubusercontent.com/github/gh-aw/main/.github/aw/safe-outputs.md
+- https://raw.githubusercontent.com/github/gh-aw/main/.github/aw/triggers.md
+
+Operational note: the default Copilot engine uses the `COPILOT_GITHUB_TOKEN` GitHub Actions secret for Copilot CLI authentication. The current PAT expires on August 12, 2026 and should be renewed/rotated before then using the gh-aw AI engine secret guidance:
+
+- https://github.github.com/gh-aw/reference/auth/#github-actions-secrets-for-ai-engines
+
+## Validation
+
+Tested and verified on [fork repo PR](https://github.com/JeffreyCA/azure-dev/pull/43)
+
+<img width=""664"" height=""479"" alt=""image"" src=""https://github.com/user-attachments/assets/6ae757e5-0315-4f8e-8f99-091432975dbb"" />
+
+<img width=""980"" height=""891"" alt=""image"" src=""https://github.com/user-attachments/assets/34fc0ebb-d278-4432-aa30-93f74f92ea8b"" />
+
+
+
+
+",closed,JeffreyCA,User,[],agentic-extension-pr-labeler,main,2026-05-14T21:52:17Z,2026-05-20T17:36:40Z,https://github.com/Azure/azure-dev/pull/8192,2026-11-25T01:09:29Z
+Azure/azure-dev,fad27e20af8049ae4ddaebd14e6e8a141e81d4e4,ok,"Adding in several bits to make copilot code reviewers more effective (#8693)
+
+Making copilot code reviews more effective boils down to a few things:
+- Having better instructions. I've added in a new GitHub agentic workflow that will mine PR comments and look for items that could be in our copilot-instructions or code reviewer skill. This should give us a nice low-effort way to keep our instructions current, based on things reviewers are already finding.
+- Adding in Ted's (modified) code reviewer skill into azd-code-reviewer. CCR can use this skill to be more picky and look for more azd specific things more throughly. These review items get added as inline comments, just like normal CCR feedback, which is a nice UX improvements for anyone contributing to azd. You can see an example of how that looks here: https://github.com/Azure/azure-dev/pull/8694#discussion_r3429920017. 
+- There are some instructions updates as well, those were from the first pass of running the agentic workflow in a separate repo, but against azd.
+
+(Also, I had to 'gh aw compile', which added in two more workflows that didn't have proper lock files.)
+
+Fixes #8695",richardpark-msft,User,2026-06-17T20:00:51Z,2026-06-17T20:00:51Z,1,12,3331,92,"["".github/aw/actions-lock.json"", "".github/instructions/documentation.instructions.md"", "".github/instructions/extensions.instructions.md"", "".github/instructions/go.instructions.md"", "".github/skills/azd-code-reviewer/SKILL.md"", "".github/skills/azd-code-reviewer/findings.md"", "".github/skills/azd-code-reviewer/reviewers.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/extension-pr-labeler.lock.yml"", "".github/workflows/update-instructions-from-pr-reviews.lock.yml"", "".github/workflows/update-instructions-from-pr-reviews.md"", ""cli/azd/AGENTS.md""]",8693,Adding in several bits to make copilot code reviewers more effective,"Making copilot code reviews more effective boils down to a few things:
+- Having better instructions. I've added in a new GitHub agentic workflow that will mine PR comments and look for items that could be in our copilot-instructions or code reviewer skill. This should give us a nice low-effort way to keep our instructions current, based on things reviewers are already finding.
+- Adding in Ted's (modified) code reviewer skill into azd-code-reviewer. CCR can use this skill to be more picky and look for more azd specific things more throughly. These review items get added as inline comments, just like normal CCR feedback, which is a nice UX improvements for anyone contributing to azd. You can see an example of how that looks here: https://github.com/Azure/azure-dev/pull/8694#discussion_r3429920017. 
+- There are some instructions updates as well, those were from the first pass of running the agentic workflow in a separate repo, but against azd.
+
+(Also, I had to 'gh aw compile', which added in two more workflows that didn't have proper lock files.)
+
+Fixes #8695",closed,richardpark-msft,User,[],azd-add-in-all-of-it,main,2026-06-17T16:33:45Z,2026-06-17T20:00:52Z,https://github.com/Azure/azure-dev/pull/8693,2026-11-25T01:09:30Z

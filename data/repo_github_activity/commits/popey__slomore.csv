@@ -1,0 +1,95 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+popey/slomore,554d5ace7e21ada73c839b7f4a64ccd614089c41,ok,Fix Repo Assist scheduled PR check auth,minnielove2026,User,2026-06-04T08:03:59Z,2026-06-04T08:03:59Z,1,2,22,18,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",12,Fix Repo Assist scheduled PR check auth,"## Summary
+
+- set `GH_TOKEN` for the Repo Assist pre-activation `gh pr list` check
+- update the compiled workflow metadata so the lock file stays current
+
+## Validation
+
+- `gh aw compile --no-emit`
+- parsed `.github/workflows/repo-assist.lock.yml` with Python YAML
+- reproduced the formerly failing `gh pr list` command locally with `GH_TOKEN` set
+
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Fixes authentication for the Repo Assist scheduled PR check so the `gh pr list` pre-activation step runs on cron without failing. This ensures the job only opens new PRs when under the limit.
+
+- **Bug Fixes**
+  - Set `GH_TOKEN: ${{ github.token }}` for the pre-activation check in `.github/workflows/repo-assist.md` and the compiled `.github/workflows/repo-assist.lock.yml`.
+  - Regenerated compiled workflow metadata to keep the lock file up to date.
+
+<sup>Written for commit 554d5ace7e21ada73c839b7f4a64ccd614089c41. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/slomore/pull/12?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,minnielove2026,User,[],fix/repo-assist-gh-token,main,2026-06-04T08:04:18Z,2026-06-04T09:22:10Z,https://github.com/popey/slomore/pull/12,2026-11-25T01:58:19Z
+popey/slomore,da5d6eb89570bd1c5ad38b7ee12026ff01257bf8,ok,"Fix repo-assist model: specify gpt-5-mini in engine frontmatter
+
+Workflow was defaulting to an unsupported model for this subscription
+tier. Adding explicit engine/model config and recompiling resolves the
+400 error seen in run 26955293641 (issue #13).
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",popey,User,2026-06-04T20:34:29Z,2026-06-04T20:34:29Z,1,3,29,25,"["".github/dependabot.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",14,Fix repo-assist model not supported error,"## Summary
+
+- Adds `engine: { id: copilot, model: gpt-5-mini }` frontmatter to `repo-assist.md` (matching the pattern used in popey/grummage)
+- Recompiles the lock file — `agent_model: gpt-5-mini` is now embedded in the metadata
+- Also updates `dependabot.yml` (compiler-managed: adds ignore rule for `github/gh-aw-actions/**`)
+
+Fixes #13 — workflow was defaulting to a model unsupported by this subscription tier, causing `400 The requested model is not supported` on every run.
+
+## Test plan
+
+- [ ] Merge and verify next scheduled run completes without a model error
+- [ ] Check issue #13 auto-closes on merge
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Set the repo-assist workflow to use the Copilot `gpt-5-mini` model to stop 400 “model not supported” errors on scheduled runs. Recompiled the workflow lock and added an actions lock file plus a Dependabot ignore to keep compiler-managed actions pinned. Fixes #13.
+
+- **Bug Fixes**
+  - Added engine frontmatter in `repo-assist.md`: `engine: { id: copilot, model: gpt-5-mini }`.
+  - Embedded `agent_model: gpt-5-mini` in `repo-assist.lock.yml` and set `GH_AW_INFO_MODEL`/`COPILOT_MODEL` to `gpt-5-mini` for agent and detection steps.
+
+- **Dependencies**
+  - Added `.github/aw/actions-lock.json` to pin `actions/github-script@v9.0.0` and `github/gh-aw-actions/setup@v0.77.5`.
+  - Updated `.github/dependabot.yml` to ignore `github/gh-aw-actions/**` (compiler-managed and version-locked).
+
+<sup>Written for commit 2ce8ba8affeeeab9491838f42cf310e0ac7e9c3d. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/slomore/pull/14?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,[],fix/repo-assist-model,main,2026-06-04T20:36:53Z,2026-06-04T21:05:57Z,https://github.com/popey/slomore/pull/14,2026-11-25T01:58:20Z
+popey/slomore,e4e55e55f4db3379045dea74f76086bf7b54653d,ok,Add agentic workflow repo-assist,popey,User,2026-06-02T16:08:18Z,2026-06-02T16:08:18Z,1,3,2538,0,"["".gitattributes"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",11,Add agentic workflow repo-assist,"
+
+<!-- This is an auto-generated description by cubic. -->
+## Summary by cubic
+Adds a scheduled GitHub Action “Repo Assist” that triages issues, proposes draft PRs, and posts a monthly activity summary. Also adds a lockfile and `.gitattributes` rule to treat it as generated and avoid merge conflicts.
+
+- **New Features**
+  - Runs every 12 hours and on `/repo-assist <instructions>`; caps open `[repo-assist]` PRs to avoid noise.
+  - Labels and comments on issues, creates minimal draft fix PRs, and proposes engineering/testing/perf improvements.
+  - Maintains memory across runs, updates its own PRs (CI fixes, conflicts), and nudges stale community PRs.
+  - Keeps a single monthly summary issue with “Suggested Actions” and a reverse-chronological run log.
+  - Adds `.gitattributes` to mark `*.lock.yml` as generated with `merge=ours`.
+
+- **Migration**
+  - No code changes needed; the workflow will run on schedule once merged.
+  - Trigger on-demand by commenting `/repo-assist <instructions>` or via “Run workflow”.
+  - Optional: tune schedule or `MAX_OPEN_PRS` in `.github/workflows/repo-assist.md`.
+
+<sup>Written for commit e4e55e55f4db3379045dea74f76086bf7b54653d. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/slomore/pull/11?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,[],add-workflow-repo-assist-1456,main,2026-06-02T16:09:21Z,2026-06-02T23:46:01Z,https://github.com/popey/slomore/pull/11,2026-11-25T01:58:22Z

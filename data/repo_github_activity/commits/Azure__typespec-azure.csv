@@ -1,0 +1,202 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/typespec-azure,14692f9213b6f0ae52bc73a1b5142921854396ee,ok,"Upgrade gh-aw to v0.80.9 and authenticate Copilot via GitHub Actions token (#4695)
+
+Upgrades the GitHub Agentic Workflows compiler from v0.68.1 to v0.80.9
+and switches Copilot inference from the `COPILOT_GITHUB_TOKEN` PAT to
+the built-in GitHub Actions token via the `copilot-requests: write`
+permission (org-billed Copilot).
+
+### Source workflows
+- Added `copilot-requests: write` to `permissions:` in `doc-update.md`
+and `docs-sync.md`.
+
+```yaml
+permissions:
+  contents: read
+  copilot-requests: write
+```
+
+### Regenerated artifacts (`gh aw compile`)
+- `doc-update.lock.yml` / `docs-sync.lock.yml`: `compiler_version` →
+v0.80.9, `gh-aw-actions/setup@v0.80.9`, pinned action/container digests
+refreshed. Inference now uses `COPILOT_GITHUB_TOKEN: ${{ github.token
+}}`; the `secrets.COPILOT_GITHUB_TOKEN` references and the ""Validate
+COPILOT_GITHUB_TOKEN secret"" step are removed.
+- `.github/aw/actions-lock.json`: refreshed.
+- `agentics-maintenance.yml`: **new**, auto-emitted by v0.80.9 (daily
+cleanup for expiring safe outputs). Disable via `aw.json {""maintenance"":
+false}` if undesired.
+
+### Tooling
+- Added `.github/workflows/agentics-maintenance.yml` to
+`.prettierignore` so the auto-generated maintenance file is excluded
+from the prettier format check (consistent with the existing
+`*.lock.yml` ignore entry).
+- Added `.github/workflows/agentics-maintenance.yml` to
+`.github/actionlint.yml` ignore list so the auto-generated maintenance
+file is excluded from the actionlint workflow lint check (consistent
+with the existing `*.lock.yml` ignore entry).
+
+### Notes
+- `.github/agents/agentic-workflows.agent.md` still references v0.68.1
+doc URLs; left untouched (out of scope / restricted path).
+- Org must have centralized Copilot billing enabled for token-based
+inference to work.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>",Copilot,Bot,2026-06-25T02:41:01Z,2026-06-25T02:41:01Z,1,8,1927,491,"["".github/actionlint.yml"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", "".github/workflows/docs-sync.lock.yml"", "".github/workflows/docs-sync.md"", "".prettierignore""]",4695,Upgrade gh-aw to v0.80.9 and authenticate Copilot via GitHub Actions token,"Upgrades the GitHub Agentic Workflows compiler from v0.68.1 to v0.80.9 and switches Copilot inference from the `COPILOT_GITHUB_TOKEN` PAT to the built-in GitHub Actions token via the `copilot-requests: write` permission (org-billed Copilot).
+
+### Source workflows
+- Added `copilot-requests: write` to `permissions:` in `doc-update.md` and `docs-sync.md`.
+
+```yaml
+permissions:
+  contents: read
+  copilot-requests: write
+```
+
+### Regenerated artifacts (`gh aw compile`)
+- `doc-update.lock.yml` / `docs-sync.lock.yml`: `compiler_version` → v0.80.9, `gh-aw-actions/setup@v0.80.9`, pinned action/container digests refreshed. Inference now uses `COPILOT_GITHUB_TOKEN: ${{ github.token }}`; the `secrets.COPILOT_GITHUB_TOKEN` references and the ""Validate COPILOT_GITHUB_TOKEN secret"" step are removed.
+- `.github/aw/actions-lock.json`: refreshed.
+- `agentics-maintenance.yml`: **new**, auto-emitted by v0.80.9 (daily cleanup for expiring safe outputs). Disable via `aw.json {""maintenance"": false}` if undesired.
+
+### Tooling
+- Added `.github/workflows/agentics-maintenance.yml` to `.prettierignore` so the auto-generated maintenance file is excluded from the prettier format check (consistent with the existing `*.lock.yml` ignore entry).
+- Added `.github/workflows/agentics-maintenance.yml` to `.github/actionlint.yml` ignore list so the auto-generated maintenance file is excluded from the actionlint workflow lint check (consistent with the existing `*.lock.yml` ignore entry).
+
+### Notes
+- `.github/agents/agentic-workflows.agent.md` still references v0.68.1 doc URLs; left untouched (out of scope / restricted path).
+- Org must have centralized Copilot billing enabled for token-based inference to work.",closed,Copilot,Bot,"[""eng""]",copilot/upgrade-gh-aw-version,main,2026-06-24T08:26:17Z,2026-06-25T03:01:25Z,https://github.com/Azure/typespec-azure/pull/4695,2026-11-25T01:12:06Z
+Azure/typespec-azure,22d08597a758a0a665a1a51ae4f647b3b4d73e20,ok,"Opt system prompt for doc updater (#4207)
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-08T02:02:44Z,2026-04-08T02:02:44Z,1,1,1,0,"["".github/workflows/doc-update.md""]",4207,Opt system prompt for doc updater,,closed,tadelesh,User,"[""eng""]",opt-prompt,main,2026-04-08T01:35:51Z,2026-04-08T02:33:35Z,https://github.com/Azure/typespec-azure/pull/4207,2026-11-25T01:12:08Z
+Azure/typespec-azure,391dd9ff629d27536574e05ae1ddb882402accf1,ok,"[doc-updater] Migrate to GitHub Agentic Workflow (#4093)
+
+Change to use aw to do the doc update work.
+
+---------
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-03-30T07:52:19Z,2026-03-30T07:52:19Z,1,20,2333,1359,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/doc-update-scheduler.yml"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", "".github/workflows/docs-sync.lock.yml"", ""cspell.yaml"", ""eng/scripts/doc-updater/configs/tcgc.yaml"", ""eng/scripts/doc-updater/flow.md"", ""eng/scripts/doc-updater/package.json"", ""eng/scripts/doc-updater/src/cli.ts"", ""eng/scripts/doc-updater/src/config.ts"", ""eng/scripts/doc-updater/src/index.ts"", ""eng/scripts/doc-updater/src/precompute.ts"", ""eng/scripts/doc-updater/src/print-allowed-paths.ts"", ""eng/scripts/doc-updater/src/prompts.ts"", ""eng/scripts/doc-updater/src/session.ts"", ""eng/scripts/doc-updater/src/state.ts"", ""eng/scripts/doc-updater/src/update-meta.ts""]",4093,[doc-updater] Migrate to GitHub Agentic Workflow,Change to use aw to do the doc update work.,closed,tadelesh,User,"[""eng""]",workaround_pr_create,main,2026-03-24T09:48:06Z,2026-03-30T08:17:53Z,https://github.com/Azure/typespec-azure/pull/4093,2026-11-25T01:12:09Z
+Azure/typespec-azure,74b7d744a952bec0267a6b75d942acbd3a5d94cf,ok,"[doc-updater] force not create pr in sub-agent and do once in main agent (#4265)
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-15T03:58:48Z,2026-04-15T03:58:48Z,1,1,2,1,"["".github/workflows/doc-update.md""]",4265,[doc-updater] force not create pr in sub-agent and do once in main agent,,closed,tadelesh,User,"[""eng""]",refine_aw,main,2026-04-15T02:47:36Z,2026-04-15T04:59:18Z,https://github.com/Azure/typespec-azure/pull/4265,2026-11-25T01:12:11Z
+Azure/typespec-azure,8ed74ba967b84a8c6256d522cea48aa26c1fed93,ok,"[Automated][tcgc] Comprehensive TCGC documentation update (#4268)
+
+- Fix incorrect @clientApiVersions param description (was copy-pasted
+from @apiVersion)
+- Fix confusing @paramAlias example comment in decorators.tsp
+- Fix typo '@clientLocaton' -> '@clientLocation' in 03client.mdx
+- Add @responseAsBool documentation to 04method.mdx
+- Add @markAsPageable, @disablePageable, @nextLinkVerb docs to
+05pagingOperations.mdx
+- Add @markAsLro documentation to 06longRunningOperations.mdx
+- Add @clientApiVersions documentation to 10versioning.mdx
+- Add UsageFlags reference table to guideline.md (all 13 flags)
+- Add InitializedByFlags documentation to guideline.md
+- Add Spector specs for @responseAsBool, @convenientAPI/@protocolAPI,
+@clientDoc
+- Create TCGC documentation knowledge base
+
+Resolve: https://github.com/Azure/typespec-azure/issues/4267
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: tadelesh <1726438+tadelesh@users.noreply.github.com>
+Co-authored-by: weidongxu-microsoft <53292327+weidongxu-microsoft@users.noreply.github.com>
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-16T09:10:40Z,2026-04-16T09:10:40Z,1,25,652,56,"["".chronus/changes/tcgc-docs-update-2026-4-15-7-2-10.md"", "".chronus/changes/tcgc-spector-specs-2026-4-15-11-32-0.md"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", ""cspell.yaml"", ""eng/scripts/doc-updater/knowledge/tcgc.md"", ""eng/scripts/doc-updater/knowledge/tcgc.meta.json"", ""eng/scripts/doc-updater/src/precompute.ts"", ""eng/scripts/doc-updater/src/update-meta.ts"", ""packages/azure-http-specs/spec-summary.md"", ""packages/azure-http-specs/specs/azure/client-generator-core/client-doc/main.tsp"", ""packages/azure-http-specs/specs/azure/client-generator-core/client-doc/mockapi.ts"", ""packages/azure-http-specs/specs/azure/client-generator-core/response-as-bool/main.tsp"", ""packages/azure-http-specs/specs/azure/client-generator-core/response-as-bool/mockapi.ts"", ""packages/typespec-client-generator-core/README.md"", ""packages/typespec-client-generator-core/generated-defs/Azure.ClientGenerator.Core.ts"", ""packages/typespec-client-generator-core/lib/decorators.tsp"", ""website/src/content/docs/docs/howtos/Generate client libraries/03client.mdx"", ""website/src/content/docs/docs/howtos/Generate client libraries/04method.mdx"", ""website/src/content/docs/docs/howtos/Generate client libraries/05pagingOperations.mdx"", ""website/src/content/docs/docs/howtos/Generate client libraries/06longRunningOperations.mdx"", ""website/src/content/docs/docs/howtos/Generate client libraries/08types.mdx"", ""website/src/content/docs/docs/howtos/Generate client libraries/10versioning.mdx"", ""website/src/content/docs/docs/libraries/typespec-client-generator-core/guideline.md"", ""website/src/content/docs/docs/libraries/typespec-client-generator-core/reference/decorators.md""]",4268,[Automated][tcgc] Comprehensive TCGC documentation update,"- Fix incorrect @clientApiVersions param description (was copy-pasted from @apiVersion)
+- Fix confusing @paramAlias example comment in decorators.tsp
+- Fix typo '@clientLocaton' -> '@clientLocation' in 03client.mdx
+- Add @responseAsBool documentation to 04method.mdx
+- Add @markAsPageable, @disablePageable, @nextLinkVerb docs to 05pagingOperations.mdx
+- Add @markAsLro documentation to 06longRunningOperations.mdx
+- Add @clientApiVersions documentation to 10versioning.mdx
+- Add UsageFlags reference table to guideline.md (all 13 flags)
+- Add InitializedByFlags documentation to guideline.md
+- Add Spector specs for @responseAsBool, @convenientAPI/@protocolAPI, @clientDoc
+- Create TCGC documentation knowledge base
+
+Resolve: https://github.com/Azure/typespec-azure/issues/4267",closed,tadelesh,User,"[""lib:tcgc"", ""eng"", ""lib:azure-http-specs"", ""meta:website""]",copilot/tcgc-docs-full-update-39bd88a14dcbd993,main,2026-04-15T06:17:32Z,2026-04-16T09:32:47Z,https://github.com/Azure/typespec-azure/pull/4268,2026-11-25T01:12:12Z
+Azure/typespec-azure,addb4213dcca81324c5f9d5b018a6517e467d901,ok,"Refine doc update prompt (#4178)
+
+Tested in fork:
+https://github.com/tadelesh/typespec-azure/actions/runs/23884486942
+Created PR: https://github.com/tadelesh/typespec-azure/pull/66
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-02T09:01:08Z,2026-04-02T09:01:08Z,1,4,146,144,"["".github/workflows/doc-update.md"", ""eng/scripts/doc-updater/configs/tcgc.yaml"", ""eng/scripts/doc-updater/prompts/tcgc.md"", ""eng/scripts/doc-updater/prompts/tcgc/doc-update.md""]",4178,Refine doc update prompt,"Tested in fork: https://github.com/tadelesh/typespec-azure/actions/runs/23884486942
+Created PR: https://github.com/tadelesh/typespec-azure/pull/66",closed,tadelesh,User,"[""eng""]",refine_doc_updater,main,2026-04-02T05:54:01Z,2026-04-02T09:28:32Z,https://github.com/Azure/typespec-azure/pull/4178,2026-11-25T01:12:14Z
+Azure/typespec-azure,aeecf69814fc0af0241dd3ccb8f90047cfb146f6,ok,"upgrade agentic workflow version (#4245)
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-13T07:19:20Z,2026-04-13T07:19:20Z,1,5,462,441,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", "".github/workflows/docs-sync.lock.yml""]",4245,upgrade agentic workflow version,,closed,tadelesh,User,"[""eng""]",upgrade_aw,main,2026-04-13T06:54:23Z,2026-04-13T07:38:51Z,https://github.com/Azure/typespec-azure/pull/4245,2026-11-25T01:12:15Z
+Azure/typespec-azure,b0070a42b438b2e608aa92a4da3f7635767388ce,ok,"fix(gh-aw): update doc-update workflow model to claude-opus-4.8 (#4700)
+
+## Problem
+The `doc-update` agentic workflow (gh-aw) was failing with:
+
+```
+Error: model 'claude-opus-4.6' is retired or unsupported. Did you mean 'claude-opus-4.8'?
+```
+
+## Fix
+- Update the engine model in `.github/workflows/doc-update.md` from
+`claude-opus-4.6` to `claude-opus-4.8`.
+- Recompile the workflow with `gh aw compile` (v0.80.9), regenerating
+`doc-update.lock.yml`.
+
+The recompile also pins `github/gh-aw-actions/setup` (and `setup-cli`)
+to their resolved SHAs in the shared `actions-lock.json` and across the
+lock files, which is the standard, security-recommended output of a
+fresh compile.
+
+## Files
+- `.github/workflows/doc-update.md` — model `4.6` → `4.8`
+- `.github/workflows/doc-update.lock.yml` — regenerated (model + SHA
+pin)
+- `.github/workflows/docs-sync.lock.yml`,
+`.github/workflows/agentics-maintenance.yml` — SHA pin only
+- `.github/aw/actions-lock.json` — resolved SHAs added
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",tadelesh,User,2026-06-25T03:57:50Z,2026-06-25T03:57:50Z,1,5,45,35,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", "".github/workflows/docs-sync.lock.yml""]",4700,fix(gh-aw): update doc-update workflow model to claude-opus-4.8,"## Problem
+The `doc-update` agentic workflow (gh-aw) was failing with:
+
+```
+Error: model 'claude-opus-4.6' is retired or unsupported. Did you mean 'claude-opus-4.8'?
+```
+
+## Fix
+- Update the engine model in `.github/workflows/doc-update.md` from `claude-opus-4.6` to `claude-opus-4.8`.
+- Recompile the workflow with `gh aw compile` (v0.80.9), regenerating `doc-update.lock.yml`.
+
+The recompile also pins `github/gh-aw-actions/setup` (and `setup-cli`) to their resolved SHAs in the shared `actions-lock.json` and across the lock files, which is the standard, security-recommended output of a fresh compile.
+
+## Files
+- `.github/workflows/doc-update.md` — model `4.6` → `4.8`
+- `.github/workflows/doc-update.lock.yml` — regenerated (model + SHA pin)
+- `.github/workflows/docs-sync.lock.yml`, `.github/workflows/agentics-maintenance.yml` — SHA pin only
+- `.github/aw/actions-lock.json` — resolved SHAs added
+",closed,tadelesh,User,"[""eng""]",tadelesh/fix-gh-aw-retired-model,main,2026-06-25T03:35:14Z,2026-06-25T04:17:38Z,https://github.com/Azure/typespec-azure/pull/4700,2026-11-25T01:12:17Z
+Azure/typespec-azure,b4b863c2499db7d4703ebea66df8a5c8c9cfe93a,ok,"gh aw doc sync workflow (#3969)
+
+Setup repo for gh workflow(`gh aw init`) and add the doc sample workflow",timotheeguerin,User,2026-02-26T21:34:27Z,2026-02-26T21:34:27Z,1,9,1417,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/docs-sync.lock.yml"", "".github/workflows/docs-sync.md"", "".prettierignore"", "".vscode/mcp.json"", ""cspell.yaml""]",3969,gh aw doc sync workflow,Setup repo for gh workflow(`gh aw init`) and add the doc sample workflow,closed,timotheeguerin,User,"[""eng""]",gh-aw-init,main,2026-02-24T19:39:31Z,2026-02-26T22:03:29Z,https://github.com/Azure/typespec-azure/pull/3969,2026-11-25T01:12:18Z
+Azure/typespec-azure,cc1e01e3fc7b2f71a0b2230017d1e64fd8fdc372,ok,"Fix doc-update workflow to create single PR with lib label (#4255)
+
+- Change label of doc updater PR/issue
+- Enforce max: 1 on create-pull-request to prevent multiple PRs
+- Add explicit prompt instruction to batch all edits into one PR
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-14T08:23:05Z,2026-04-14T08:23:05Z,1,2,5,3,"["".github/workflows/doc-update-scheduler.yml"", "".github/workflows/doc-update.md""]",4255,Fix doc-update workflow to create single PR with lib label,"- Change label of doc updater PR/issue
+- Enforce max: 1 on create-pull-request to prevent multiple PRs
+- Add explicit prompt instruction to batch all edits into one PR",closed,tadelesh,User,"[""eng""]",fix/doc-update-single-pr,main,2026-04-14T07:45:16Z,2026-04-14T08:49:58Z,https://github.com/Azure/typespec-azure/pull/4255,2026-11-25T01:12:20Z
+Azure/typespec-azure,e428821c0b74d728b470c70bf2e6d2435c193e27,ok,"Do not report issue when noop (#4280)
+
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",tadelesh,User,2026-04-17T05:15:58Z,2026-04-17T05:15:58Z,1,2,18,16,"["".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md""]",4280,Do not report issue when noop,,closed,tadelesh,User,"[""eng""]",fix_aw,main,2026-04-17T04:39:01Z,2026-04-17T05:40:29Z,https://github.com/Azure/typespec-azure/pull/4280,2026-11-25T01:12:21Z
+Azure/typespec-azure,f75210f68afd8ecd5d0b77eaf433dc4c38123279,ok,"Add action lint ci (#4139)
+
+Co-authored-by: Mark Cowlishaw <1054056+markcowl@users.noreply.github.com>
+Co-authored-by: Chenjie Shi <tadelesh.shi@live.cn>
+Co-authored-by: tadelesh <chenjieshi@microsoft.com>",timotheeguerin,User,2026-03-31T14:16:49Z,2026-03-31T14:16:49Z,1,6,61,27,"["".github/actionlint.yml"", "".github/matchers/actionlint.json"", "".github/workflows/consistency.yml"", "".github/workflows/doc-update.lock.yml"", "".github/workflows/doc-update.md"", "".github/workflows/merge-release-in-main.yml""]",4139,Add action lint ci,,closed,timotheeguerin,User,"[""eng""]",add-action-lint,main,2026-03-27T15:46:39Z,2026-03-31T14:41:28Z,https://github.com/Azure/typespec-azure/pull/4139,2026-11-25T01:12:23Z

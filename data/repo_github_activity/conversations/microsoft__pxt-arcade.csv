@@ -1,0 +1,100 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/pxt-arcade,7205,review,3536240807,abchatra,User,2025-12-03T17:47:37Z,APPROVED,,,2026-11-25T02:44:11Z
+microsoft/pxt-arcade,7205,review,3536250021,copilot-pull-request-reviewer[bot],Bot,2025-12-03T17:50:10Z,COMMENTED,,"## Pull request overview
+
+This pull request adds an automated issue triage system using GitHub Copilot CLI integrated via GitHub Actions. The workflow is triggered when the `ai-triage` label is added to an issue and generates a comprehensive triage analysis comment.
+
+### Key Changes:
+- Implements an AI-powered triage agent using GitHub Copilot CLI
+- Provides structured classification (bug/feature/question/documentation) with priority and complexity assessments
+- Includes security measures (XPIA protection, threat detection, permission checks)
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 3 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/triage.md` | Source workflow definition with prompt instructions for the Copilot CLI triage agent |
+| `.github/workflows/triage.lock.yml` | Auto-generated compiled workflow file (6177 lines) with full job definitions and scripts |
+| `.gitattributes` | Marks lock files as linguist-generated and sets merge strategy to prevent conflicts |
+
+
+
+",2026-11-25T02:44:11Z
+microsoft/pxt-arcade,7205,review_comment,2586083080,Copilot,Bot,2025-12-03T17:50:09Z,,.github/workflows/triage.md,"Inconsistent priority level casing in the output format: `P3` should be `p3` to maintain consistency with `p1` and `p2`. This same issue appears in line 187 of the classification section.
+```suggestion
+**Suggested Priority**: [p1 | p2 | p3]
+```",2026-11-25T02:44:11Z
+microsoft/pxt-arcade,7205,review_comment,2586083108,Copilot,Bot,2025-12-03T17:50:09Z,,.github/workflows/triage.md,"Inconsistent priority level casing: `P3` should be `p3` to match the pattern used for `p1` and `p2`. This appears in both the classification options (line 187 and 145) and the output format template (lines 206, 164, 2499, 2480).
+```suggestion
+- `p3` - Medium: minor functionality issues, cosmetic with some impact
+```",2026-11-25T02:44:11Z
+microsoft/pxt-arcade,7205,review_comment,2586083123,Copilot,Bot,2025-12-03T17:50:10Z,,.github/workflows/triage.md,"Typo in the workflow trigger configuration: `names` should be `labels`. The correct field for filtering by label names in GitHub Actions is `labels`, not `names`.
+```suggestion
+    labels: [ai-triage]
+```",2026-11-25T02:44:11Z
+microsoft/pxt-arcade,7206,review,3536333944,sarah-widder,User,2025-12-03T18:14:06Z,APPROVED,,,2026-11-25T02:44:14Z
+microsoft/pxt-arcade,7206,review,3536534382,abchatra,User,2025-12-03T19:11:03Z,APPROVED,,,2026-11-25T02:44:14Z
+microsoft/pxt-arcade,7208,review,3536630659,abchatra,User,2025-12-03T19:39:26Z,APPROVED,,,2026-11-25T02:44:16Z
+microsoft/pxt-arcade,7209,review,3537286701,jwunderl,User,2025-12-03T23:13:16Z,APPROVED,,,2026-11-25T02:44:18Z
+microsoft/pxt-arcade,7216,review,3541499355,srietkerk,User,2025-12-04T18:32:08Z,COMMENTED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review,3541511854,srietkerk,User,2025-12-04T18:34:49Z,COMMENTED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review,3541521281,vritant24,User,2025-12-04T18:36:53Z,COMMENTED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review,3541534867,srietkerk,User,2025-12-04T18:39:50Z,COMMENTED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review,3541543269,vritant24,User,2025-12-04T18:41:30Z,COMMENTED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review,3541579196,srietkerk,User,2025-12-04T18:49:33Z,APPROVED,,,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review_comment,2590148840,srietkerk,User,2025-12-04T18:32:08Z,,.github/workflows/triage.md,I thought this could be pretty helpful. Is there a reason for removing this part?,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review_comment,2590155659,srietkerk,User,2025-12-04T18:34:50Z,,.github/workflows/triage.md,"This is a bit nitpicky and might be better decided with user testing, but I think even this wording might be a bit forward.
+```suggestion
+**This issue might be better filed in a different repository.**
+```",2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review_comment,2590161101,vritant24,User,2025-12-04T18:36:53Z,,.github/workflows/triage.md,"I assumed that it was extraneous, I'll add it back, glad to know it's useful.",2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review_comment,2590169374,srietkerk,User,2025-12-04T18:39:50Z,,.github/workflows/triage.md,"Yeah, I feel like knowing where to look when starting an issue is one of the most time consuming things, so if copilot could suggest where to look off the bat, I think it could be a big time saver. 
+
+There could be an argument that location hints might be better as part of a separate agent, but I think it can help with triage.",2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7216,review_comment,2590174244,vritant24,User,2025-12-04T18:41:30Z,,.github/workflows/triage.md,added,2026-11-25T02:44:20Z
+microsoft/pxt-arcade,7217,review,3541845690,vritant24,User,2025-12-04T19:56:10Z,COMMENTED,,,2026-11-25T02:44:23Z
+microsoft/pxt-arcade,7217,review,3542159740,jwunderl,User,2025-12-04T21:24:48Z,APPROVED,,,2026-11-25T02:44:23Z
+microsoft/pxt-arcade,7217,review,3542160504,riknoll,User,2025-12-04T21:25:05Z,APPROVED,,,2026-11-25T02:44:23Z
+microsoft/pxt-arcade,7217,review_comment,2590387250,vritant24,User,2025-12-04T19:56:11Z,,.github/workflows/triage.md,this is not necessary but is needed as to make the gh-aw compiler happy,2026-11-25T02:44:23Z
+microsoft/pxt-arcade,7218,review,3542367000,abchatra,User,2025-12-04T22:25:15Z,APPROVED,,,2026-11-25T02:44:25Z
+microsoft/pxt-arcade,7220,review,3542419592,abchatra,User,2025-12-04T22:41:28Z,APPROVED,,,2026-11-25T02:44:27Z
+microsoft/pxt-arcade,7233,review,3553179918,abchatra,User,2025-12-08T17:21:21Z,APPROVED,,,2026-11-25T02:44:29Z
+microsoft/pxt-arcade,7235,review,3558848580,srietkerk,User,2025-12-09T18:07:50Z,COMMENTED,,Couple comments.,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559037702,vritant24,User,2025-12-09T18:33:52Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559044884,vritant24,User,2025-12-09T18:34:57Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559053387,vritant24,User,2025-12-09T18:36:03Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559159750,srietkerk,User,2025-12-09T18:49:29Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559268145,vritant24,User,2025-12-09T19:15:35Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559282609,srietkerk,User,2025-12-09T19:19:01Z,APPROVED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review,3559285809,vritant24,User,2025-12-09T19:20:05Z,COMMENTED,,,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603726644,srietkerk,User,2025-12-09T17:59:28Z,,.github/prompts/makecode-triage.prompt.md,"There is also the arcade sim repo, but that's private, so I'm not sure if that's accessible for an agent like this.",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603731166,srietkerk,User,2025-12-09T18:01:04Z,,.github/prompts/makecode-triage.prompt.md,"If the homescreen is part of the UI, it might also be good to have a separate classification for the editor.",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603745122,srietkerk,User,2025-12-09T18:05:13Z,,.github/prompts/makecode-triage.prompt.md,"These look good to me, but there might also be something missing as there are a lot of systems. @jwunderl is there anything else here that should be considered?",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603748194,srietkerk,User,2025-12-09T18:06:06Z,,.github/prompts/makecode-triage.prompt.md,"Not sure if this matters, but usually the command is pxt serve (I guess you would need the pxt cli installed, though, which might be an unnecessary added step.",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603852984,vritant24,User,2025-12-09T18:33:50Z,,.github/prompts/makecode-triage.prompt.md,"I don't think it will be accesible by the token as is, but addin ghte knowledge here is good. Will update the instructions",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603858046,vritant24,User,2025-12-09T18:34:55Z,,.github/prompts/makecode-triage.prompt.md,this was mostly generated by copilot on alanyzing the repo since I don't know enough. Can you elaborate what you mean by having a separate classification for the editor?,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603863270,vritant24,User,2025-12-09T18:36:02Z,,.github/prompts/makecode-triage.prompt.md,"hmm On second thought it doesn't need this info for triaging, I will remove this section. That will prevent the need for having more command descriptions",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2603931352,srietkerk,User,2025-12-09T18:49:29Z,,.github/prompts/makecode-triage.prompt.md,"Sure! So in terms of UI, the homescreen has some pretty different components/requirements than the editor.
+
+**Homescreen**
+<img width=""2531"" height=""1304"" alt=""image"" src=""https://github.com/user-attachments/assets/8aa771a4-537b-4f40-a615-e1e857656654"" />
+
+**Editor**
+<img width=""2538"" height=""1303"" alt=""image"" src=""https://github.com/user-attachments/assets/3a92e425-2576-453f-b09b-42f2155ef048"" />
+
+I know it has blocks as a category above, so that might suffice. It also is a bit different for the editor because, at least for the area that interacts with blocks, a lot of the UI has some involvement with blockly. Being that the homescreen and the editor views are a bit different, though, I wasn't sure if it would be good to make it a separate case.",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2604013318,vritant24,User,2025-12-09T19:15:34Z,,.github/prompts/makecode-triage.prompt.md,"discussed offline and resolved for now by adding ""editor"" to the UI/UX list. 
+Will iterate on classification as we see more triage comments ",2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7235,review_comment,2604025574,vritant24,User,2025-12-09T19:20:05Z,,.github/prompts/makecode-triage.prompt.md,going to let this merge for now and add more if there are suggestions in a follow up,2026-11-25T02:44:31Z
+microsoft/pxt-arcade,7242,review,3564061056,jwunderl,User,2025-12-10T18:58:16Z,APPROVED,,Looks good to try ~ a good amount of the changes are usually in pxt core repo for new features so would likely want it there as well (there's a common-docs folder that gets used when a target doesn't override the docs for that page),2026-11-25T02:44:34Z
+microsoft/pxt-arcade,7243,review,3564897169,srietkerk,User,2025-12-10T23:21:59Z,COMMENTED,,,2026-11-25T02:44:36Z
+microsoft/pxt-arcade,7243,review,3564899670,srietkerk,User,2025-12-10T23:23:11Z,APPROVED,,,2026-11-25T02:44:36Z
+microsoft/pxt-arcade,7243,review,3565076667,vritant24,User,2025-12-11T00:27:43Z,COMMENTED,,,2026-11-25T02:44:36Z
+microsoft/pxt-arcade,7243,review_comment,2608550237,srietkerk,User,2025-12-10T23:21:59Z,,.github/workflows/documentation.md,"Just curious, why is the list_pull_request_files action not helpful?",2026-11-25T02:44:36Z
+microsoft/pxt-arcade,7243,review_comment,2608688287,vritant24,User,2025-12-11T00:27:43Z,,.github/workflows/documentation.md,"Copilot hallucinated that tool, it doesn't exist :p",2026-11-25T02:44:36Z
+microsoft/pxt-arcade,7289,review,3632204062,srietkerk,User,2026-01-06T19:28:21Z,APPROVED,,,2026-11-25T02:44:38Z
+microsoft/pxt-arcade,7446,review,3794184942,vritant24,User,2026-02-12T23:12:45Z,COMMENTED,,,2026-11-25T02:44:40Z
+microsoft/pxt-arcade,7446,review,3794200319,abchatra,User,2026-02-12T23:18:19Z,APPROVED,,,2026-11-25T02:44:40Z
+microsoft/pxt-arcade,7446,review_comment,2801488587,vritant24,User,2026-02-12T23:12:45Z,,.github/workflows/documentation.md,"latest gh aw doesn't like this tool, so removed it for now",2026-11-25T02:44:40Z

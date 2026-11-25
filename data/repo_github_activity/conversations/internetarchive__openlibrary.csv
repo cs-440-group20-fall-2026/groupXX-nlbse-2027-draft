@@ -1,0 +1,136 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+internetarchive/openlibrary,11953,review,3869964563,copilot-pull-request-reviewer[bot],Bot,2026-02-28T02:41:12Z,COMMENTED,,"## Pull request overview
+
+Adds a new gh-aw / Copilot-driven “Issue Refinement Assistant” workflow intended to analyze newly opened issues, apply labels, and post a structured refinement comment, along with repository config to support generated workflow artifacts and action pinning.
+
+**Changes:**
+- Introduces `.github/workflows/issue_refinement.md` as the workflow/prompt source and adds the generated `.github/workflows/issue_refinement.lock.yml`.
+- Adds `.github/aw/actions-lock.json` to pin GitHub Action versions/SHAs used by the workflow tooling.
+- Updates `.gitattributes` to mark `*.lock.yml` as generated and apply a custom merge strategy.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 9 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue_refinement.md | Source prompt/frontmatter describing triggers, labeling rules, stakeholder mentions, and response format for issue refinement. |
+| .github/workflows/issue_refinement.lock.yml | Generated GitHub Actions workflow produced by gh-aw that runs Copilot CLI with safe-outputs handling. |
+| .github/aw/actions-lock.json | Action version/SHA lock entries to improve reproducibility/security for workflow action usage. |
+| .gitattributes | Marks workflow lock files as generated and configures merge behavior for `*.lock.yml`. |
+
+
+
+",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947398,Copilot,Bot,2026-02-28T02:41:10Z,,.github/workflows/issue_refinement.md,"Duplicate staff handle in the “blessed staff member” list (`@seabelis` appears twice). Deduplicate to avoid confusion and reduce future maintenance overhead.
+```suggestion
+1. An issue is created by a blessed staff member: @mekarpeles, @lokesh, @cdrini, @hornc, @seabelis, @jimchamp, @scottbarnes, @RayBB.
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947410,Copilot,Bot,2026-02-28T02:41:10Z,,.github/workflows/issue_refinement.md,"`safe-outputs.add-comment` is declared but has no configuration (e.g., a `max` value). Since this workflow is meant to post comments, it would be clearer/safer to explicitly set the intended limit (typically `max: 1`) to avoid relying on defaults that could change.
+```suggestion
+  add-comment:
+    max: 1
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947414,Copilot,Bot,2026-02-28T02:41:11Z,,.github/workflows/issue_refinement.lock.yml,"This generated workflow only triggers on `issues` opened. If the intended behavior includes running when staff adds an :eyes: reaction, this `on:` block will need to be expanded (or the design changed to use a supported trigger such as a `/refine` comment command or `workflow_dispatch`).
+```suggestion
+      - opened
+  issue_comment:
+    types:
+      - created
+  workflow_dispatch:
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947418,Copilot,Bot,2026-02-28T02:41:11Z,,.github/workflows/issue_refinement.md,"The frontmatter declares a `reaction: eyes` trigger, but the compiled workflow (`issue_refinement.lock.yml`) only triggers on `issues: opened`. As-is, adding an :eyes: reaction won’t start the workflow, which diverges from the PR description and the prompt’s “Trigger Conditions”. Consider switching to a supported GitHub Actions event (e.g., `issue_comment` command like `/refine`, `workflow_dispatch`, or another mechanism) and/or update the prompt/description to match the actual triggers.",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947420,Copilot,Bot,2026-02-28T02:41:11Z,,.github/workflows/issue_refinement.md,"The “Label Application Rules” table is malformed: the “JavaScript related” row is missing closing backticks/pipes, and the `API` condition is split onto a separate row. This will render incorrectly and may cause the agent to misread the mapping; please fix the table formatting and the intended label names for these rows.
+```suggestion
+| JavaScript related                                        | `Module: JavaScript`                               |
+| API                                                       | `Theme: Public-APIs`                               |
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947424,Copilot,Bot,2026-02-28T02:41:11Z,,.github/workflows/issue_refinement.md,"Typo in stakeholder description: “documentsion” → “documentation”.
+```suggestion
+- @RayBB is a volunteer lead for developer experience and documentation, fastapi
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947428,Copilot,Bot,2026-02-28T02:41:12Z,,.gitattributes,"`.gitattributes` sets `merge=ours` for `*.lock.yml`, but a custom `ours` merge driver usually must be defined in git config; otherwise this may be ignored or cause merge errors depending on the environment. Consider either documenting the required git config for contributors/CI, or using an approach GitHub reliably honors (e.g., keep lock files out of merges via regeneration in CI).
+```suggestion
+.github/workflows/*.lock.yml linguist-generated=true
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947434,Copilot,Bot,2026-02-28T02:41:12Z,,.github/workflows/issue_refinement.md,"The prompt describes specific reply behavior for non-staff issues (e.g., redirect questions to Discussions / defer feature requests), but the generated workflow only proceeds when `pre_activation` determines the actor is a collaborator (`activated == 'true'`). In practice, those non-staff replies will never be posted. Either adjust the workflow activation logic to run for non-staff issues too, or remove/clarify this section so the prompt matches runtime behavior.
+```suggestion
+2. Staff adds an eyes reaction (:eyes:) to an issue (including on issues opened by non-staff).
+
+For issues opened by non-staff which have **not** been activated by staff (e.g. no :eyes: reaction), this workflow will not run and you must not assume any automated reply will be posted.
+
+When this workflow **is** triggered by staff on an issue opened by a non-staff contributor:
+- If the issue is a `Type: Question`, include in your reply: ""Please consider posting questions to our [Discussions](https://github.com/internetarchive/openlibrary/discussions) board."" Do not otherwise engage in the thread unless staff prompts you with additional :eyes: reactions.
+- If the issue is a `Feature Request`, include in your reply: ""This feature request has not yet been reviewed or approved by staff. Please wait for staff to triage and appoint a `Lead` and a `Priority`.""
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,11953,review_comment,2866947436,Copilot,Bot,2026-02-28T02:41:12Z,,.github/workflows/issue_refinement.lock.yml,"`pre_activation` adds an :eyes: reaction unconditionally for every `issues` event (including issues opened by non-staff), even when `activated` will be false and no refinement comment will follow. This may create noise and imply staff attention on all new issues. Consider removing this reaction step or gating it so it only runs after confirming activation (e.g., check membership first, then react only when activated).
+```suggestion
+      - name: Check team membership for workflow
+        id: check_membership
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          GH_AW_REQUIRED_ROLES: admin,maintainer,write
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { setupGlobals } = require('/opt/gh-aw/actions/setup_globals.cjs');
+            setupGlobals(core, github, context, exec, io);
+            const { main } = require('/opt/gh-aw/actions/check_membership.cjs');
+            await main();
+      - name: Add eyes reaction for immediate feedback
+        id: react
+        if: (github.event_name == 'issues' || github.event_name == 'issue_comment' || github.event_name == 'pull_request_review_comment' || github.event_name == 'discussion' || github.event_name == 'discussion_comment' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.id == github.repository_id)) && steps.check_membership.outputs.is_team_member == 'true'
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          GH_AW_REACTION: ""eyes""
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { setupGlobals } = require('/opt/gh-aw/actions/setup_globals.cjs');
+            setupGlobals(core, github, context, exec, io);
+            const { main } = require('/opt/gh-aw/actions/add_reaction.cjs');
+```",2026-11-25T02:37:52Z
+internetarchive/openlibrary,12008,review,3891925112,copilot-pull-request-reviewer[bot],Bot,2026-03-04T20:47:46Z,COMMENTED,,"## Pull request overview
+
+This PR fixes a failing agentic workflow (Issue Refinement Assistant, issue #11982) by cleaning up the ""blessed staff member"" trigger list in the issue refinement prompt. The workflow was likely failing due to an invalid or unexpected condition caused by the duplicate `@seabelis` entry or the presence of handles that should no longer trigger the workflow automatically.
+
+**Changes:**
+- Removes `@hornc` and `@jimchamp` from the automatic trigger list for the Issue Refinement Assistant workflow
+- Removes the duplicate `@seabelis` entry from that same trigger list
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:37:54Z
+internetarchive/openlibrary,12029,review,3905575352,copilot-pull-request-reviewer[bot],Bot,2026-03-06T19:23:24Z,COMMENTED,,"## Pull request overview
+
+Updates the Issue Refinement Assistant’s gh-aw source workflow prompt to prevent self-triggering feedback loops and improve the assistant’s guidance and response templates.
+
+**Changes:**
+- Add skip conditions to ignore bot-authored / agentic-workflows-labeled issues.
+- Fix prompt content issues (duplicate staff mention, typo, broken label table rows) and adjust tone for non-staff replies.
+- Simplify the response comment template and scope spam detection to non-staff issues only.
+
+
+
+",2026-11-25T02:37:56Z
+internetarchive/openlibrary,12029,review_comment,2897460232,Copilot,Bot,2026-03-06T19:23:23Z,,.github/workflows/issue_refinement.md,"The label name here doesn’t match the repo’s actual feature request label (`Type: Feature Request` in `.github/ISSUE_TEMPLATE/feature_request.yaml`). If the workflow is checking labels by exact string, it won’t detect feature requests correctly; update the condition text to reference `Type: Feature Request` (and ensure the agent checks for that label).
+```suggestion
+- If the issue is a `Type: Feature Request`, reply, ""Thanks for the suggestion! A staff member will review this and follow up when they can."" Do not otherwise engage in the thread unless staff prompts you with :eyes:
+```",2026-11-25T02:37:56Z
+internetarchive/openlibrary,12029,review_comment,2897460265,Copilot,Bot,2026-03-06T19:23:24Z,,.github/workflows/issue_refinement.md,"Grammar: “this criteria” should be “these criteria”.
+```suggestion
+If an issue does not meet these criteria (i.e. the issue is by non-staff)...
+```",2026-11-25T02:37:56Z
+internetarchive/openlibrary,12029,review_comment,2897460283,Copilot,Bot,2026-03-06T19:23:24Z,,.github/workflows/issue_refinement.md,"“any bot account” is ambiguous and may be hard for the agent to implement consistently. Consider specifying an explicit rule (e.g., skip when `issue.user.type == Bot` and/or `issue.user.login` ends with `[bot]`) so the workflow reliably avoids bot-authored feedback loops.
+```suggestion
+- Issue was created by `github-actions[bot]` or by a user where `issue.user.type == 'Bot'` or `issue.user.login` ends with `[bot]`
+```",2026-11-25T02:37:56Z
+internetarchive/openlibrary,12029,review_comment,2897460301,Copilot,Bot,2026-03-06T19:23:24Z,,.github/workflows/issue_refinement.md,"This workflow is executed from `.github/workflows/issue_refinement.lock.yml` (the generated file). Updating only `issue_refinement.md` won’t change runtime behavior unless `gh aw compile` is run and the regenerated `.lock.yml` is committed in the same PR.
+```suggestion
+
+> NOTE: This file is the source for the generated workflow `.github/workflows/issue_refinement.lock.yml`. Updating only `issue_refinement.md` will **not** change the live GitHub Actions workflow. After editing this file, run `gh aw compile` and commit the regenerated `.lock.yml` in the **same PR** so that your changes take effect.
+```",2026-11-25T02:37:56Z

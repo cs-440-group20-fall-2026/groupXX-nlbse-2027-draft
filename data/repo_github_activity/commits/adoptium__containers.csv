@@ -1,0 +1,95 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+adoptium/containers,0d1c6220920aab3e36bbde6ef7982ae82e7cc642,ok,"Update Dockerfiles (#939)
+
+* dockerfile: automated nightly updates
+
+* improve agent workflow
+
+---------
+
+Co-authored-by: George Adams <georgeadams1995@gmail.com>",eclipse-temurin-bot,User,2026-05-05T11:55:44Z,2026-05-05T11:55:44Z,1,7,74,0,"["".github/workflows/dockerfile-readiness.md"", ""8/jdk/ubuntu/jammy/Dockerfile"", ""8/jdk/ubuntu/noble/Dockerfile"", ""8/jdk/ubuntu/resolute/Dockerfile"", ""8/jre/ubuntu/jammy/Dockerfile"", ""8/jre/ubuntu/noble/Dockerfile"", ""8/jre/ubuntu/resolute/Dockerfile""]",939,Update Dockerfiles,"This is an automatically generated pull request, it will be automatically merged if all the CI tests pass.",closed,eclipse-temurin-bot,User,"[""automerge""]",dockerfile_bot,main,2026-05-05T11:33:03Z,2026-05-05T11:55:44Z,https://github.com/adoptium/containers/pull/939,2026-11-25T01:18:02Z
+adoptium/containers,1ff6224590f190f2572fe1006cb97a7e77a95f04,ok,"add agentic workflow for checking dockerfile readiness (#911)
+
+* add agentic workflow for checking dockerfile readiness
+
+* skip building dockerfiles if we don't change them
+
+* add safe output",gdams,User,2026-04-24T09:28:42Z,2026-04-24T09:28:42Z,1,5,1456,2,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/dockerfile-readiness.lock.yml"", "".github/workflows/dockerfile-readiness.md"", "".github/workflows/test-pr.yml""]",911,add agentic workflow for checking dockerfile readiness,Adds an agentic reviewer that checks the readiness of dockerfile releases,closed,gdams,User,[],agent,main,2026-04-24T08:34:59Z,2026-04-24T09:28:42Z,https://github.com/adoptium/containers/pull/911,2026-11-25T01:18:03Z
+adoptium/containers,3bd13c0919ba2e562bb46aff9b5fc9948e9980b9,ok,"Add Ubuntu 26.04 (Resolute Ridgetail) support (#933)
+
+* Initial plan
+
+* Add Ubuntu 26.04 (plucky) support with EOL April 2031
+
+Agent-Logs-Url: https://github.com/adoptium/containers/sessions/a1e9cdf7-7cf8-47c5-b5e4-2ed27a81cba4
+
+Co-authored-by: gdams <20224954+gdams@users.noreply.github.com>
+
+* Rename ubuntu/plucky to ubuntu/resolute (correct codename for 26.04)
+
+Agent-Logs-Url: https://github.com/adoptium/containers/sessions/848e5de6-796c-43b2-9d60-f652f4c6c043
+
+Co-authored-by: gdams <20224954+gdams@users.noreply.github.com>
+
+* compile agentic workflow
+
+* ignore dependabot
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: gdams <20224954+gdams@users.noreply.github.com>
+Co-authored-by: George Adams <georgeadams1995@gmail.com>",Copilot,Bot,2026-05-05T08:05:40Z,2026-05-05T08:05:40Z,1,31,2880,99,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dockerfile-readiness.lock.yml"", "".github/workflows/dockerfile-readiness.md"", ""11/jdk/ubuntu/resolute/Dockerfile"", ""11/jdk/ubuntu/resolute/entrypoint.sh"", ""11/jre/ubuntu/resolute/Dockerfile"", ""11/jre/ubuntu/resolute/entrypoint.sh"", ""17/jdk/ubuntu/resolute/Dockerfile"", ""17/jdk/ubuntu/resolute/entrypoint.sh"", ""17/jre/ubuntu/resolute/Dockerfile"", ""17/jre/ubuntu/resolute/entrypoint.sh"", ""21/jdk/ubuntu/resolute/Dockerfile"", ""21/jdk/ubuntu/resolute/entrypoint.sh"", ""21/jre/ubuntu/resolute/Dockerfile"", ""21/jre/ubuntu/resolute/entrypoint.sh"", ""25/jdk/ubuntu/resolute/Dockerfile"", ""25/jdk/ubuntu/resolute/entrypoint.sh"", ""25/jre/ubuntu/resolute/Dockerfile"", ""25/jre/ubuntu/resolute/entrypoint.sh"", ""26/jdk/ubuntu/resolute/Dockerfile"", ""26/jdk/ubuntu/resolute/entrypoint.sh"", ""26/jre/ubuntu/resolute/Dockerfile"", ""26/jre/ubuntu/resolute/entrypoint.sh"", ""8/jdk/ubuntu/resolute/Dockerfile"", ""8/jdk/ubuntu/resolute/entrypoint.sh"", ""8/jre/ubuntu/resolute/Dockerfile"", ""8/jre/ubuntu/resolute/entrypoint.sh"", ""config/temurin.yml""]",933,Add Ubuntu 26.04 (Resolute Ridgetail) support,"Ubuntu 26.04 LTS has been released. This adds container support for it (EOL April 2031).
+
+- Added `ubuntu/resolute` entry to `config/temurin.yml` with same architecture set as noble (`aarch64, arm, ppc64le, riscv64, s390x, x64`)
+- Generated Dockerfiles for all supported JDK versions (8, 11, 17, 21, 25, 26) × (jdk, jre)",closed,Copilot,Bot,[],copilot/add-ubuntu-26-04-support,main,2026-05-01T10:44:55Z,2026-05-05T08:05:42Z,https://github.com/adoptium/containers/pull/933,2026-11-25T01:18:05Z
+adoptium/containers,5b99f76cdcee38fc6fb0025d2330031099c38438,ok,"Merge UBI9 and UBI10 Dockerfile templates into single ubi-minimal template (#918)
+
+- Combine ubi9-minimal.Dockerfile.j2 and ubi10-minimal.Dockerfile.j2 into ubi-minimal.Dockerfile.j2
+- Use base_image conditional for gnupg2 (only needed on UBI 10)
+- Set os: ubi-minimal for both UBI entries in temurin.yml
+- Add EOL date comments for UBI 9 (May 2032) and UBI 10 (May 2035)
+- Update os checks in entrypoint.sh.j2 and arch-variable.j2
+- Simplify template selection in generate_dockerfiles.py",gdams,User,2026-05-05T08:42:28Z,2026-05-05T08:42:28Z,1,7,25,53,"["".github/workflows/dockerfile-readiness.lock.yml"", "".github/workflows/dockerfile-readiness.md"", ""config/temurin.yml"", ""docker_templates/entrypoint.sh.j2"", ""docker_templates/partials/arch-variable.j2"", ""docker_templates/ubi-minimal.Dockerfile.j2"", ""docker_templates/ubi9-minimal.Dockerfile.j2""]",918,Merge UBI9 and UBI10 Dockerfile templates into single ubi-minimal template,"Combines the two separate UBI Dockerfile templates (`ubi9-minimal.Dockerfile.j2` and `ubi10-minimal.Dockerfile.j2`) into a single `ubi-minimal.Dockerfile.j2` template with a conditional for `gnupg2` (only needed on UBI 10).
+
+### Changes
+- Merge `ubi9-minimal.Dockerfile.j2` and `ubi10-minimal.Dockerfile.j2` into `ubi-minimal.Dockerfile.j2`
+- Use `base_image` conditional for `gnupg2` package (only required on UBI 10)
+- Set `os: ubi-minimal` for both UBI entries in `temurin.yml`
+- Add EOL date comments for UBI 9 (May 2032) and UBI 10 (May 2035)
+- Update `os` checks in `entrypoint.sh.j2` and `arch-variable.j2`
+- Simplify template selection in `generate_dockerfiles.py`
+
+### Verification
+Regenerated all Dockerfiles with `python generate_dockerfiles.py --force` — no output changes.",closed,gdams,User,[],ubi,main,2026-04-27T09:27:15Z,2026-05-05T08:42:29Z,https://github.com/adoptium/containers/pull/918,2026-11-25T01:18:06Z
+adoptium/containers,ba31976e9434a3bdb075fc92673615336ce4da80,ok,"Update Dockerfiles (#912)
+
+* dockerfile: automated nightly updates
+
+* improve agent to clarify no changes detected
+
+* agent: don't try blocking PR if it's not ready
+
+* catch stale updates
+
+* dockerfile: automated nightly updates
+
+* don't split JDK/JRE status
+
+* dockerfile: automated nightly updates
+
+---------
+
+Co-authored-by: George Adams <georgeadams1995@gmail.com>",eclipse-temurin-bot,User,2026-04-25T09:16:36Z,2026-04-25T09:16:36Z,1,41,239,220,"["".github/workflows/dockerfile-readiness.md"", ""17/jdk/alpine/3.21/Dockerfile"", ""17/jdk/alpine/3.22/Dockerfile"", ""17/jdk/alpine/3.23/Dockerfile"", ""17/jdk/ubi/ubi10-minimal/Dockerfile"", ""17/jdk/ubi/ubi9-minimal/Dockerfile"", ""17/jdk/ubuntu/jammy/Dockerfile"", ""17/jdk/ubuntu/noble/Dockerfile"", ""17/jre/alpine/3.21/Dockerfile"", ""17/jre/alpine/3.22/Dockerfile"", ""17/jre/alpine/3.23/Dockerfile"", ""17/jre/ubi/ubi10-minimal/Dockerfile"", ""17/jre/ubi/ubi9-minimal/Dockerfile"", ""17/jre/ubuntu/jammy/Dockerfile"", ""17/jre/ubuntu/noble/Dockerfile"", ""21/jdk/alpine/3.21/Dockerfile"", ""21/jdk/alpine/3.22/Dockerfile"", ""21/jdk/alpine/3.23/Dockerfile"", ""21/jdk/ubi/ubi10-minimal/Dockerfile"", ""21/jdk/ubi/ubi9-minimal/Dockerfile"", ""21/jdk/ubuntu/jammy/Dockerfile"", ""21/jdk/ubuntu/noble/Dockerfile"", ""21/jre/alpine/3.21/Dockerfile"", ""21/jre/alpine/3.22/Dockerfile"", ""21/jre/alpine/3.23/Dockerfile"", ""21/jre/ubi/ubi10-minimal/Dockerfile"", ""21/jre/ubi/ubi9-minimal/Dockerfile"", ""21/jre/ubuntu/jammy/Dockerfile"", ""21/jre/ubuntu/noble/Dockerfile"", ""25/jdk/alpine/3.21/Dockerfile"", ""25/jdk/alpine/3.22/Dockerfile"", ""25/jdk/alpine/3.23/Dockerfile"", ""25/jdk/ubi/ubi10-minimal/Dockerfile"", ""25/jdk/ubuntu/jammy/Dockerfile"", ""25/jdk/ubuntu/noble/Dockerfile"", ""25/jre/alpine/3.21/Dockerfile"", ""25/jre/alpine/3.22/Dockerfile"", ""25/jre/alpine/3.23/Dockerfile"", ""25/jre/ubi/ubi10-minimal/Dockerfile"", ""25/jre/ubuntu/jammy/Dockerfile"", ""25/jre/ubuntu/noble/Dockerfile""]",912,Update Dockerfiles,"This is an automatically generated pull request, it will be automatically merged if all the CI tests pass.",closed,eclipse-temurin-bot,User,"[""automerge""]",dockerfile_bot,main,2026-04-24T09:29:33Z,2026-04-25T09:16:37Z,https://github.com/adoptium/containers/pull/912,2026-11-25T01:18:08Z
+adoptium/containers,d16e9c8fa81e491677d171f7cb80cd8f19d7c499,ok,"Update Dockerfiles (#922)
+
+* dockerfile: automated nightly updates
+
+* dockerfile: automated nightly updates
+
+* fixes
+
+---------
+
+Co-authored-by: George Adams <georgeadams1995@gmail.com>",eclipse-temurin-bot,User,2026-04-29T08:51:12Z,2026-04-29T08:51:12Z,1,18,123,25,"["".github/workflows/dockerfile-readiness.md"", "".github/workflows/test-pr.yml"", ""11/jdk/alpine/3.21/Dockerfile"", ""11/jdk/alpine/3.22/Dockerfile"", ""11/jdk/alpine/3.23/Dockerfile"", ""11/jdk/ubi/ubi10-minimal/Dockerfile"", ""11/jdk/ubi/ubi9-minimal/Dockerfile"", ""11/jdk/ubuntu/jammy/Dockerfile"", ""11/jdk/ubuntu/noble/Dockerfile"", ""11/jre/alpine/3.21/Dockerfile"", ""11/jre/alpine/3.22/Dockerfile"", ""11/jre/alpine/3.23/Dockerfile"", ""11/jre/ubi/ubi10-minimal/Dockerfile"", ""11/jre/ubi/ubi9-minimal/Dockerfile"", ""11/jre/ubuntu/jammy/Dockerfile"", ""11/jre/ubuntu/noble/Dockerfile"", ""25/jdk/ubuntu/noble/Dockerfile"", ""25/jre/ubuntu/noble/Dockerfile""]",922,Update Dockerfiles,"This is an automatically generated pull request, it will be automatically merged if all the CI tests pass.",closed,eclipse-temurin-bot,User,"[""automerge""]",dockerfile_bot,main,2026-04-28T21:53:56Z,2026-04-29T08:51:12Z,https://github.com/adoptium/containers/pull/922,2026-11-25T01:18:09Z
+adoptium/containers,f5f587ade0706cb66f8bbe8a3b3ffb230f6f87dd,ok,upgrade agentic workflow and fix deprecated feature (#970),gdams,User,2026-06-14T22:09:26Z,2026-06-14T22:09:26Z,1,4,338,121,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/dockerfile-readiness.lock.yml"", "".github/workflows/dockerfile-readiness.md""]",970,upgrade agentic workflow and fix deprecated feature,,closed,gdams,User,[],agentic,main,2026-06-14T19:04:22Z,2026-06-14T22:09:27Z,https://github.com/adoptium/containers/pull/970,2026-11-25T01:18:11Z

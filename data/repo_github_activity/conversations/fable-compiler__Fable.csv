@@ -1,0 +1,31 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+fable-compiler/Fable,4399,review,3948964965,nojaf,User,2026-03-14T15:39:04Z,APPROVED,,I'm still very new to repo assist and my experience it is better to try stuff and adjust if you need to! Oh and this will make a lot of noise but eventually it gets better.,2026-11-25T02:34:06Z
+fable-compiler/Fable,4433,none,,,,,,,,2026-11-25T02:34:08Z
+fable-compiler/Fable,4484,none,,,,,,,,2026-11-25T02:34:11Z
+fable-compiler/Fable,4490,none,,,,,,,,2026-11-25T02:34:13Z
+fable-compiler/Fable,4493,issue_comment,4217430356,MangelMaxime,User,2026-04-09T20:57:43Z,,,"@dbrattli Could you please have a look at the setup I made ? Do you see anything that I could I miss?
+
+@ncave This PR goal is to ""automate"" Fable release process.
+
+It is based on [EasyBuild.ShipIt](https://github.com/easybuild-org/EasyBuild.ShipIt) tool which is able to generate the CHANGELOG.md based on the Git history.
+
+Instead of using our own format `[JS/TS] Add quotation`, we would be using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) format `feat(js): add quotation`.
+
+ShipIt will then know that this commit requires a minor bump and create a PR in preparation for the release. [Example of PR](https://github.com/easybuild-org/EasyBuild.ShipIt/pull/14)
+
+The PR will keep accumulating changes, until someone press the ""Squash and merge"" button. Which will then trigger a new CI workflow which will publish the packages to NuGet/NPM automatically.
+
+For now, I will still be the one pressing the button while we test the system (as I know the release process and have admin rights). But in the future, it means that any maintainers could make a release when they see fit.",2026-11-25T02:34:15Z
+fable-compiler/Fable,4493,issue_comment,4217437662,MangelMaxime,User,2026-04-09T20:59:03Z,,,"> [!NOTE]
+> For now, I kept the code for the manual release process in case I need to unblock something manually.
+>
+> We will be able to remove it later if we want",2026-11-25T02:34:15Z
+fable-compiler/Fable,4493,issue_comment,4239876949,dbrattli,User,2026-04-13T21:54:41Z,,,"Looks good. But we also need to update AGENTS.md with instructions not to update the changelogs, either as part of this PR or right after",2026-11-25T02:34:15Z
+fable-compiler/Fable,4493,issue_comment,4291550716,MangelMaxime,User,2026-04-21T20:25:46Z,,,"I am merging this branch as in order to explore if there are any issues it needs to be in `main`.
+
+Plus as I made a release today, it means that the CHANGELOG are clean so we can start using conventional commit for commit/PR titles.
+
+@dbrattli I tried to update Repo Assist. Hopefully I did it right 🙈",2026-11-25T02:34:15Z
+fable-compiler/Fable,4542,none,,,,,,,,2026-11-25T02:34:17Z
+fable-compiler/Fable,4589,none,,,,,,,,2026-11-25T02:34:20Z
+fable-compiler/Fable,4597,none,,,,,,,,2026-11-25T02:34:22Z

@@ -1,0 +1,30 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+githubnext/agentics,58,none,,,,,,,,2026-11-25T02:36:20Z
+githubnext/agentics,83,issue_comment,3632088643,pelikhan,User,2025-12-09T12:45:45Z,,,@copilot use create-branch or pill-to-pull-request safe outputs instead of custom job,2026-11-25T02:36:22Z
+githubnext/agentics,83,issue_comment,3632115320,Copilot,Bot,2025-12-09T12:52:16Z,,,"
+> @copilot use create-branch or pill-to-pull-request safe outputs instead of custom job
+
+Replaced custom safe output job with built-in `create-pull-request` and `push-to-pull-request-branch` safe outputs. The workflow now uses the `edit` tool to write files directly and leverages the standard safe outputs for PR management. Simplified from 281 lines to 103 lines. (commit c50fe3c)",2026-11-25T02:36:22Z
+githubnext/agentics,91,review,3628408268,pelikhan,User,2026-01-05T20:59:48Z,APPROVED,,,2026-11-25T02:36:24Z
+githubnext/agentics,152,none,,,,,,,,2026-11-25T02:36:26Z
+githubnext/agentics,158,review,3811590781,pelikhan,User,2026-02-17T04:18:08Z,APPROVED,,,2026-11-25T02:36:28Z
+githubnext/agentics,160,review,3816564207,pelikhan,User,2026-02-17T22:12:21Z,APPROVED,,,2026-11-25T02:36:31Z
+githubnext/agentics,165,review,3815734721,pelikhan,User,2026-02-17T18:54:03Z,APPROVED,,,2026-11-25T02:36:33Z
+githubnext/agentics,229,review,3880278054,pelikhan,User,2026-03-03T05:12:46Z,APPROVED,,,2026-11-25T02:36:35Z
+githubnext/agentics,329,none,,,,,,,,2026-11-25T02:36:37Z
+githubnext/agentics,361,none,,,,,,,,2026-11-25T02:36:40Z
+githubnext/agentics,362,issue_comment,4806668528,pelikhan,User,2026-06-26T05:35:45Z,,,@copilot replace permissions.all.read with minimal permissions. use gh-aw compile to ensure there are enough.,2026-11-25T02:36:42Z
+githubnext/agentics,362,issue_comment,4806687729,Copilot,Bot,2026-06-26T05:39:30Z,,,"
+> @copilot replace permissions.all.read with minimal permissions. use gh-aw compile to ensure there are enough.
+
+Done. Replaced `all: read` with minimal per-workflow permissions, verified with `gh aw compile --validate` (0 errors, 0 warnings):
+
+- **daily-repo-goals** / **import-workflow** (`toolsets: [all]`): `contents`, `issues`, `pull-requests`, `actions`, `discussions`, `security-events` read
+- **maintainer** (`toolsets: [repos, issues, pull_requests]`): `contents`, `issues`, `pull-requests` read
+- **link-checker** (`toolsets: [default]`): `contents`, `issues`, `pull-requests` read
+- **daily-workflow-sync** (specific tool allowlist): `contents`, `issues`, `pull-requests` read
+
+All workflows retain `copilot-requests: write`.",2026-11-25T02:36:42Z
+githubnext/agentics,362,issue_comment,5412385654,lkraav,User,2026-08-25T15:00:58Z,,,"It took me a while to find this PR for ""how to use `permissions.all.read` to add `copilot-requests` policy to a previously `permissions: read-all` workflow"".
+
+https://github.github.io/gh-aw/reference/auth/#which-secret-do-i-need is where site search pointed me first, maybe appropriate to mention there?",2026-11-25T02:36:42Z

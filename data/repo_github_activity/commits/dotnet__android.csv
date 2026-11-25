@@ -1,0 +1,708 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/android,1b792e039a5a9c2691e29e896ea001a4342d1ac3,ok,"Split android-reviewer review-rules.md into conditional rule files (#11266)
+
+* Split android-reviewer review-rules.md into conditional rule files
+
+Split the monolithic review-rules.md (297 lines) into 8 focused files
+that the skill loads conditionally based on which file types changed
+in the PR:
+
+Always loaded:
+- repo-conventions.md: formatting, style, localization, repo patterns
+- ai-pitfalls.md: common AI-generated code mistakes
+
+Conditionally loaded:
+- csharp-rules.md: nullable, async, error handling, performance, code org
+- msbuild-rules.md: MSBuild task conventions and target/XML rules
+- native-rules.md: C/C++ memory, best practices, symbols, platform code
+- interop-rules.md: managed-native boundary (P/Invoke, JNI, marshalling)
+- testing-rules.md: test conventions and best practices
+- security-rules.md: zip slip, command injection, path traversal
+
+Updated SKILL.md step 5 to describe the conditional loading logic.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Broaden test file detection to include src/**/Tests/
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Improve interop-rules.md loading: trigger on diff content, not just file presence
+
+The previous heuristic loaded interop rules only when both C# and native
+files changed. This missed cases where a C#-only diff touches JNI/P/Invoke
+boundary code (e.g., DllImport, [Register], JNIEnv, [MarshalAs],
+[StructLayout]). Now triggers based on actual interop markers in the diff.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Align rule wording with dotnet/android-tools and add 6 new rules
+
+Cross-referenced with dotnet/android-tools#355 to align shared rules
+and adopt new relevant ones.
+
+New rules added (6):
+- ai-pitfalls: Confidently wrong domain facts
+- ai-pitfalls: Over-mocking
+- ai-pitfalls: Debug.WriteLine for logging
+- msbuild-rules: Use appropriate log levels (MessageImportance)
+- msbuild-rules: Don't redirect stdout/stderr without draining
+- msbuild-rules: Include stdout in error diagnostics
+
+Wording aligned with android-tools for sharing:
+- security: Zip Slip adds ZipFile.ExtractToDirectory() warning
+- security: Path traversal adds directory boundary example
+- security: Command injection adds ""never interpolate"" note
+- security: Reorganized into Archive & Process subsections
+- ai-pitfalls: Reinventing the wheel adds ""hundreds of lines"" emphasis
+- ai-pitfalls: Swallowed errors adds exit code checking
+- ai-pitfalls: Null-forgiving expanded with IsNullOrEmpty suggestion
+- ai-pitfalls: Unused parameters adds injection risk note
+- testing: Bug fixes uses generic ""#N"" placeholder
+- testing: Assertions adds NUnit constraint examples
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address review feedback: update workflow and align interop-rules header
+
+- android-reviewer.md: Remove reference to deleted review-rules.md,
+  point to SKILL.md which handles rule file loading (step 5)
+- interop-rules.md: Align header load-condition wording with SKILL.md
+  to mention interop markers (DllImport, [Register], etc.)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Deduplicate null-forgiving rule between ai-pitfalls and csharp-rules
+
+Keep ai-pitfalls.md concise with a cross-reference to csharp-rules.md
+for the full NRT details. Saves ~500 tokens of duplicate context since
+ai-pitfalls is always loaded and csharp-rules is loaded for most PRs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-05-04T08:33:35Z,2026-05-04T08:33:35Z,1,11,370,301,"["".github/skills/android-reviewer/SKILL.md"", "".github/skills/android-reviewer/references/ai-pitfalls.md"", "".github/skills/android-reviewer/references/csharp-rules.md"", "".github/skills/android-reviewer/references/interop-rules.md"", "".github/skills/android-reviewer/references/msbuild-rules.md"", "".github/skills/android-reviewer/references/native-rules.md"", "".github/skills/android-reviewer/references/repo-conventions.md"", "".github/skills/android-reviewer/references/review-rules.md"", "".github/skills/android-reviewer/references/security-rules.md"", "".github/skills/android-reviewer/references/testing-rules.md"", "".github/workflows/android-reviewer.md""]",11266,Split android-reviewer review-rules.md into conditional rule files,"Split the monolithic `review-rules.md` (297 lines, 150 rules) into 8 focused files that the skill loads conditionally based on which file types changed in the PR.
+
+**Always loaded:**
+- `repo-conventions.md` — formatting, style, localization, repo-specific patterns
+- `ai-pitfalls.md` — common AI-generated code mistakes
+
+**Conditionally loaded:**
+- `csharp-rules.md` (46 rules) — nullable, async, error handling, performance, code organization — when `.cs` files changed
+- `msbuild-rules.md` (20 rules) — MSBuild task conventions, process management, and target/XML rules — when `.targets`/`.props`/`.csproj` changed
+- `native-rules.md` (27 rules) — memory management, C++ best practices, symbol visibility, platform-specific code — when `.c`/`.cpp`/`.h`/`.hpp` changed
+- `interop-rules.md` (5 rules) — managed-native boundary (P/Invoke, JNI, marshalling) — when diff contains interop markers (`DllImport`, `[Register]`, `JNIEnv`, `[MarshalAs]`, `[StructLayout]`)
+- `testing-rules.md` (7 rules) — test conventions and best practices — when `tests/` or `**/Tests/` files changed
+- `security-rules.md` (3 rules) — zip slip, command injection, path traversal — when any code files changed
+
+## Deep Audit
+
+All 150 original rules verified preserved via word-for-word content comparison:
+
+| Category | Count |
+|---|---|
+| Identical | 112 |
+| Encoding-only (UTF-8) | 27 |
+| Intentionally modified | 8 |
+| Missing | **0** |
+| New rules added | **6** |
+
+### 6 new rules (from cross-referencing with dotnet/android-tools#355)
+
+| Rule | File |
+|---|---|
+| Confidently wrong domain facts | ai-pitfalls.md |
+| Over-mocking | ai-pitfalls.md |
+| `Debug.WriteLine` for logging | ai-pitfalls.md |
+| Use appropriate log levels | msbuild-rules.md |
+| Don't redirect stdout/stderr without draining | msbuild-rules.md |
+| Include stdout in error diagnostics | msbuild-rules.md |
+
+### 8 intentionally modified rules (aligned wording with android-tools)
+
+| Rule | Change |
+|---|---|
+| Zip Slip | Added `ZipFile.ExtractToDirectory()` warning |
+| Command injection | Added ""never interpolate user/external input"" |
+| Path traversal | Added example bypass + directory boundary check |
+| Bug fixes need tests | `#1234` → `#N` (generalized for sharing) |
+| Test assertions | Added NUnit constraint examples (`Does.Contain`, `Is.EqualTo`) |
+| Reinventing the wheel | Made generic (repo-specific utilities still in repo-conventions.md) |
+| Swallowed errors | Added exit code checking note |
+| Unused parameters | Added string interpolation injection risk |
+
+## Evaluation
+
+Tested the split against 3 real merged PRs with different file-type profiles:
+
+| PR | Profile | Rules loaded | Rules skipped | Savings | Coverage gaps? |
+|---|---|---|---|---|---|
+| #11246 | MSBuild + C# + tests | 124 / 156 | 32 (native, interop) | **21%** | None |
+| #11237 | C# bug fix + test | 104 / 156 | 52 (msbuild, native, interop) | **33%** | None |
+| #11035 | Large C# + tests (22 files) | 104 / 156 | 52 (msbuild, native, interop) | **33%** | None |
+
+**Key findings:**
+- **Zero coverage gaps** across all 3 PRs — every finding came from rules that were loaded
+- **21–33% context reduction** per review, freeing tokens for actual diff analysis
+- **Zero false positives** from the 6 new rules — they correctly stayed silent on PRs where they don't apply
+- The file-type heuristic correctly determined which rule categories to load in all cases
+- Interop-rules loading triggers on diff content (interop markers like `DllImport`, `[Register]`) rather than just file presence
+",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers/split-reviewer-rules,main,2026-05-01T21:04:18Z,2026-05-04T08:33:36Z,https://github.com/dotnet/android/pull/11266,2026-11-25T01:22:32Z
+dotnet/android,30e4591833c8321ff95a64bb1f5f7f3c3c70c277,ok,"[copilot] Add network allowlist to android-reviewer workflow (#11164)
+
+The reviewer checks CI status which requires access to Azure DevOps,
+since dotnet/android's primary CI runs there.
+
+* Add custom allowlist domains to android-reviewer network config
+* Regenerate android-reviewer lock file
+* Use ecosystem identifiers for network allowlist
+
+Replaces individual domain names with ecosystem identifiers where
+possible (github, chrome, dotnet, java) per gh-aw strict mode
+recommendations.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-04-20T13:56:46Z,2026-04-20T13:56:46Z,1,2,28,15,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md""]",11164,Add network allowlist to android-reviewer workflow,"The `/review` slash command (android-reviewer workflow) was hitting firewall
+blocks when trying to reach `dev.azure.com` to check CI status. The workflow
+runs in GitHub's Copilot agent environment which restricts outbound network
+access by default.
+
+This adds a `network.allowed` block to the workflow frontmatter listing all
+the domains from the repo's custom allowlist so the reviewer agent can reach
+them without firewall errors.
+
+- [x] Useful description of *why the change is necessary*.
+- [ ] Links to issues fixed
+- [ ] Unit tests -- N/A, workflow config change only",closed,jonathanpeppers,User,[],jonathanpeppers/dev-peppers-reviewer-firewall-whitelist,main,2026-04-20T13:40:08Z,2026-04-20T13:56:46Z,https://github.com/dotnet/android/pull/11164,2026-11-25T01:22:33Z
+dotnet/android,4d873b229103ac2860ec977cfba209e0455866a9,ok,"[aw] Replace 3 always-noop nightly-fix-finder categories (#11739)
+
+### Why
+
+Issue #11506 tracks every no-op run from the nightly fix-finder. Three of its scripts have *only* produced no-ops since they were introduced, because their detectors are dominated by false positives that can never clear the confidence/safety gate:
+
+- `02-obsolete-api-usage` (4 no-ops) -- only finds intentional `#pragma CS0618` back-compat suppressions
+- `03-performance-antipatterns` (3 no-ops) -- ""string concat in loop"" matches `+=` event-handler subscriptions and integer accumulators
+- `07-error-handling` (3 no-ops) -- ""swallowed exception"" matches catches that already log, rethrow, `FailFast`, or `RaisePendingException`
+
+Keeping them in rotation wastes ~30% of nightly runs.
+
+### Approach
+
+Delete the three losing scripts and replace each with a category tied to an explicit rule in the repo's `AGENTS.md`, where the detector signal is structurally cleaner and the fix is mechanical and low-risk (so it can clear safety >= 6):
+
+- `02-null-forgiving-operator` -- postfix `!` usages (`foo!.`, `foo![`, `foo!;`, `foo!,`, `foo!)`). Repo rule: **NEVER** use `!` in C# code. Documents the standard refactor patterns (explicit null check + throw, extract-after-Assert, declare `[SetUp]` field as nullable).
+- `03-region-directives` -- `#region` / `#endregion` in shipped code. Repo rule: **Do NOT** use `#region`. Pure deletion fix; safety = 10.
+- `07-asynctask-log-property` -- direct `Log.LogMessage` / `Log.LogError` / etc. calls inside classes deriving from `AsyncTask`. Repo rule: `Log` is `[Obsolete]` on `AsyncTask` because calling it from a background thread can hang Visual Studio. The fix is a mechanical swap to the thread-safe `LogMessage` / `LogCodedError` / `LogCodedWarning` / `LogDebugMessage` helpers.
+
+The `workflow_dispatch` dropdown in `nightly-fix-finder.md` is updated to match, and the lock file has been regenerated with `gh aw compile`.
+
+### Verification
+
+Ran each new script locally against `src/`:
+
+- `02-null-forgiving-operator` returns 20 real postfix-`!` hits across `Mono.Android` and `Xamarin.Android.Build.Tasks`
+- `03-region-directives` returns 20 real `#region` hits (top offender: `AdbSyncClient.cs` with 18 regions)
+- `07-asynctask-log-property` correctly enumerates 17 `AsyncTask`-derived task files and surfaces real `Log.Log*` violations in `MavenDownload.cs`, `LinkNativeRuntime.cs`, `GetMicrosoftNuGetPackagesMap.cs`
+
+Each script prints its `GUIDANCE` heredoc first (what to look for, how to fix, what NOT to flag) so the agent has full context without re-reading the workflow.
+
+### Checklist
+
+- [x] Useful description of *why the change is necessary*
+- [x] Links to issues -- context in #11506
+- [ ] Unit tests -- N/A (workflow scripts, not shipped code)",jonathanpeppers,User,2026-06-26T09:08:51Z,2026-06-26T09:08:51Z,1,8,174,152,"["".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md"", "".github/workflows/nightly-fix-finder/02-null-forgiving-operator.sh"", "".github/workflows/nightly-fix-finder/02-obsolete-api-usage.sh"", "".github/workflows/nightly-fix-finder/03-performance-antipatterns.sh"", "".github/workflows/nightly-fix-finder/03-region-directives.sh"", "".github/workflows/nightly-fix-finder/07-asynctask-log-property.sh"", "".github/workflows/nightly-fix-finder/07-error-handling.sh""]",11739,[aw] Replace 3 always-noop nightly-fix-finder categories,"### Why
+
+Issue #11506 tracks every no-op run from the nightly fix-finder. Three of its scripts have *only* produced no-ops since they were introduced, because their detectors are dominated by false positives that can never clear the confidence/safety gate:
+
+- `02-obsolete-api-usage` (4 no-ops) -- only finds intentional `#pragma CS0618` back-compat suppressions
+- `03-performance-antipatterns` (3 no-ops) -- ""string concat in loop"" matches `+=` event-handler subscriptions and integer accumulators
+- `07-error-handling` (3 no-ops) -- ""swallowed exception"" matches catches that already log, rethrow, `FailFast`, or `RaisePendingException`
+
+Keeping them in rotation wastes ~30% of nightly runs.
+
+### Approach
+
+Delete the three losing scripts and replace each with a category tied to an explicit rule in the repo's `AGENTS.md`, where the detector signal is structurally cleaner and the fix is mechanical and low-risk (so it can clear safety >= 6):
+
+- `02-null-forgiving-operator` -- postfix `!` usages (`foo!.`, `foo![`, `foo!;`, `foo!,`, `foo!)`). Repo rule: **NEVER** use `!` in C# code. Documents the standard refactor patterns (explicit null check + throw, extract-after-Assert, declare `[SetUp]` field as nullable).
+- `03-region-directives` -- `#region` / `#endregion` in shipped code. Repo rule: **Do NOT** use `#region`. Pure deletion fix; safety = 10.
+- `07-asynctask-log-property` -- direct `Log.LogMessage` / `Log.LogError` / etc. calls inside classes deriving from `AsyncTask`. Repo rule: `Log` is `[Obsolete]` on `AsyncTask` because calling it from a background thread can hang Visual Studio. The fix is a mechanical swap to the thread-safe `LogMessage` / `LogCodedError` / `LogCodedWarning` / `LogDebugMessage` helpers.
+
+The `workflow_dispatch` dropdown in `nightly-fix-finder.md` is updated to match, and the lock file has been regenerated with `gh aw compile`.
+
+### Verification
+
+Ran each new script locally against `src/`:
+
+- `02-null-forgiving-operator` returns 20 real postfix-`!` hits across `Mono.Android` and `Xamarin.Android.Build.Tasks`
+- `03-region-directives` returns 20 real `#region` hits (top offender: `AdbSyncClient.cs` with 18 regions)
+- `07-asynctask-log-property` correctly enumerates 17 `AsyncTask`-derived task files and surfaces real `Log.Log*` violations in `MavenDownload.cs`, `LinkNativeRuntime.cs`, `GetMicrosoftNuGetPackagesMap.cs`
+
+Each script prints its `GUIDANCE` heredoc first (what to look for, how to fix, what NOT to flag) so the agent has full context without re-reading the workflow.
+
+### Checklist
+
+- [x] Useful description of *why the change is necessary*
+- [x] Links to issues -- context in #11506
+- [ ] Unit tests -- N/A (workflow scripts, not shipped code)",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers-symmetrical-doodle,main,2026-06-25T18:46:30Z,2026-06-26T09:08:52Z,https://github.com/dotnet/android/pull/11739,2026-11-25T01:22:35Z
+dotnet/android,4decac855ec049e36e7b4836243c4bb908fea9e5,ok,"[gh-aw] Android PR Reviewer: restrict to COMMENT events only (#11762)
+
+Remove REQUEST_CHANGES from allowed-events so the reviewer workflow can only post comments, not block PRs by requesting changes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-06-27T01:41:44Z,2026-06-27T01:41:44Z,1,2,4,4,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md""]",11762,[ci] Android PR Reviewer: restrict to COMMENT events only,"The Android PR Reviewer workflow was allowed to submit `REQUEST_CHANGES` reviews, which block PRs and require a maintainer to manually dismiss the review (as just happened on #11758). The reviewer is an advisory bot — its findings should surface as comments, not as a merge blocker.
+
+This removes `REQUEST_CHANGES` from `allowed-events` in `.github/workflows/android-reviewer.md` so the workflow can only submit `COMMENT` reviews, and updates the instruction line accordingly. The generated `.lock.yml` is updated to match.
+
+No behavior change for clean PRs; ""needs changes"" findings will now appear as a comment-style review instead of a changes-requested review.",closed,jonathanpeppers,User,[],jonathanpeppers-curly-system,main,2026-06-26T18:58:22Z,2026-06-27T01:41:45Z,https://github.com/dotnet/android/pull/11762,2026-11-25T01:22:36Z
+dotnet/android,5a0bfdb6b446cd6bccbbaadf58f915cd50a3675e,ok,"[ci] Update agentic workflows to claude-opus-4.8 (#11646)
+
+The `claude-opus-4.6` model is retired/unsupported. Update the model references in the agentic workflow `.md` files to `claude-opus-4.8` and recompile the `.lock.yml` files.
+
+Follow-up to address the failure in:
+https://github.com/dotnet/android/actions/runs/27439024224/job/81108439501
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-06-12T19:56:45Z,2026-06-12T19:56:45Z,1,5,77,52,"["".github/workflows/agentics-maintenance.yml"", "".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11646,[ci] Update agentic workflows to claude-opus-4.8,"The `claude-opus-4.6` model is retired/unsupported, causing the nightly fix-finder workflow to fail with:
+
+> Error: model 'claude-opus-4.6' is retired or unsupported. Did you mean 'claude-opus-4.8'?
+
+Update the model references in the agentic workflow `.md` files to `claude-opus-4.8` and recompile the `.lock.yml` files via `gh aw compile`. The recompile also picked up newer pinned versions for `agentics-maintenance.yml` from the updated `gh-aw` CLI.
+
+Follow-up to address the failure in:
+https://github.com/dotnet/android/actions/runs/27439024224/job/81108439501",closed,jonathanpeppers,User,[],jonathanpeppers/update-copilot-model,main,2026-06-12T19:51:37Z,2026-06-12T19:56:45Z,https://github.com/dotnet/android/pull/11646,2026-11-25T01:22:38Z
+dotnet/android,5c60d586d5045eb980a443c18a977753c325079f,ok,"[gh-aw] Refactor nightly-fix-finder into per-category scripts (#11451)
+
+* [gh-aw] Refactor nightly-fix-finder into per-category scripts
+
+Adopts three improvements from mono/SkiaSharp#3975:
+
+1. **Scripts-folder architecture**: each category lives in its own .sh file under`.github/workflows/nightly-fix-finder/`. Adding a category = drop a new file; `shuf -n 1` picks one per run. No more two-places-to-edit between the YAML case statement and the prompt's category table.
+
+2. **Self-documenting scripts**: each script prints its own `GUIDANCE` heredoc (what to look for / how to fix / what NOT to flag) right next to its `grep`. The agent reads one combined output instead of cross-referencing a separate prompt table.
+
+3. **Confidence-gate scoring**: Phase 3 adds a 30-point rubric (actionability + safety + scope). Below 22/30 or safety < 6 ⇒ `noop`. Stops the worst failure mode — noisy or risky issues getting auto-assigned to Copilot.
+
+All 9 existing categories ported verbatim. Bash syntax-checked, smoke-tested locally. lock.yml regenerated via `gh aw compile`.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Restore dropdown for workflow_dispatch script input
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address Copilot review feedback on PR #11451
+
+Three fixes from the Copilot review bot:
+
+1. Guard against an empty scripts directory — emit a clear error before basename gets an empty arg.
+2. Run scripts with `bash -o pipefail` so the `| shuf | head -N || echo 'None found'` fallback fires when grep matches nothing. Without pipefail, head exits 0 even when its upstream returned no rows, swallowing the fallback.
+3. Drop `bash:*` from the tools allowlist — the scan step runs before the agent starts, so the agent never needs to invoke bash itself. Stay least-privilege.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Document the workflow_dispatch dropdown update in 'Adding a New Category'
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Make nightly-fix-finder TFM-aware to prevent ArgumentNullException.ThrowIfNull regressions
+
+PR #11455 emitted `ArgumentNullException.ThrowIfNull` into `Xamarin.Android.Build.Tasks.csproj` (which targets `netstandard2.0` where that API doesn't exist), breaking the build. Two changes to make sure that class of bug can't slip through again:
+
+1. **01-nullable-reference-types.sh** now walks up from each candidate `.cs` file to find its owning `*.csproj` and prints the project's `<TargetFramework[s]>` value next to it. The agent literally cannot miss the TFM now — it's right there in the scan data.
+
+2. **Phase 2.5 (TFM / Language-Version Sanity Check)** added to the prompt. A small `API → minimum TFM` table covers the most common compile-break sources (`ArgumentNullException.ThrowIfNull`/.NET 6, `string.Contains (char)`/netstandard2.1, collection expressions/C# 12, etc.) with safe fallbacks for older TFMs. The instruction explicitly cites PR #11455 so the precedent is on record.
+
+The script's nullable guidance heredoc also gained a CRITICAL section restating the .NET 6 rule with the regression's PR number so the agent reading the scan output sees the warning before the candidates.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Exclude test paths from nullable-reference-types scan
+
+Issue dotnet/android#11457 was filed against `src/Xamarin.Android.Build.Tasks/Tests/Xamarin.ProjectTools/Common/SolutionBuilder.cs` — test infrastructure, not shipped code. We don't spend cycles enabling NRT on non-shipped code.
+
+Fix: `01-nullable-reference-types.sh` now excludes `/Tests/`, `/Test/`, `/tests/`, `*Test.cs`, and `*Tests.cs` from both the candidate pick and the total count. Guidance text updated to make the scope (shipped code only) explicit and to instruct the agent to `noop` rather than file an issue for a test file it somehow encounters.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Exclude test paths from all fix-finder scan scripts
+
+Apply the same shipped-code-only scoping from PR #11451's nullable-reference-types script to the other 7 scripts so they can't file issues against test infrastructure (matches the user's stated focus: `code we ship`, not tests).
+
+For each grep-based script, replace the loose `grep -v -i 'test'` post-filter with explicit `--exclude-dir=Tests --exclude-dir=Test --exclude-dir=tests --exclude='*Test.cs' --exclude='*Tests.cs'` directives on `grep` itself. For the find-based scripts (`05-general-mistakes`, `06-unused-using-directives`), add the equivalent `! -path '*/Tests/*'` / `! -name '*Test.cs'` predicates.
+
+`04-missing-xml-docs.sh` already scoped to `src/Mono.Android/` only — no test content to filter there — so it's untouched.
+
+Smoke-tested all 7 updated scripts: zero `Tests/` paths in any of the outputs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-05-27T07:43:16Z,2026-05-27T07:43:16Z,1,12,572,198,"["".gitattributes"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md"", "".github/workflows/nightly-fix-finder/00-todo-fixme-hack.sh"", "".github/workflows/nightly-fix-finder/01-nullable-reference-types.sh"", "".github/workflows/nightly-fix-finder/02-obsolete-api-usage.sh"", "".github/workflows/nightly-fix-finder/03-performance-antipatterns.sh"", "".github/workflows/nightly-fix-finder/04-missing-xml-docs.sh"", "".github/workflows/nightly-fix-finder/05-general-mistakes.sh"", "".github/workflows/nightly-fix-finder/06-unused-using-directives.sh"", "".github/workflows/nightly-fix-finder/07-error-handling.sh"", "".github/workflows/nightly-fix-finder/08-string-literal-error-messages.sh""]",11451,[gh-aw] Refactor nightly-fix-finder into per-category scripts,"### Why
+
+The nightly `fix-finder` agentic workflow has been growing organically: every category lives as a branch in one giant `case` statement inside `.github/workflows/nightly-fix-finder.md`, *and* the per-category guidance lives separately in the prompt prose. The two have started drifting (e.g. category 5 ""General Mistakes"" has prose guidance but the bash just dumps 5 random files). The workflow also files issues with no objective quality bar.
+
+mono/SkiaSharp#3975 hit the same problems and landed a clean refactor. This PR adopts the top three ideas from it.
+
+### What changed
+
+1. **Scripts-folder architecture.** Each category is now a self-contained `.sh` file under `.github/workflows/nightly-fix-finder/`. The workflow's bash step picks one at random with `shuf -n 1` (or honors the `script` dropdown input on manual dispatch). Adding a category = drop a new `.sh` file + add its name to the dropdown options. No more `case` statement.
+
+2. **Self-documenting scripts.** Each script prints a `GUIDANCE` heredoc (what to look for / how to fix / what NOT to flag) directly above its `grep`. The agent reads one combined output; the prompt no longer carries a parallel category table that can drift.
+
+3. **Confidence-gate scoring (Phase 3).** The prompt adds a 30-point rubric across `actionability`, `safety`, and `scope`. The agent must score the proposed fix and `noop` if the total is below 22/30 or `safety` is below 6. The PR description in SkiaSharp#3975 includes validation data showing the rubric correctly stopped a risky behavior-change fix; the same protection now applies here, where issues are auto-assigned to Copilot.
+
+All 9 existing categories were ported verbatim into individual scripts; behavior is otherwise unchanged. `.gitattributes` gains `*.sh eol=lf` so the scripts stay LF on Windows checkouts. `nightly-fix-finder.lock.yml` regenerated via `gh aw compile` (0 errors, 0 warnings).
+
+### Notes for reviewers
+
+- The `workflow_dispatch` `script` input is a dropdown (kept as `type: choice`) so it remains usable from the GitHub Actions UI. The script list there must stay in sync with files in `.github/workflows/nightly-fix-finder/` -- that is the one place duplication still exists.
+- All 9 scripts were `bash -n` syntax-checked, and `00-todo-fixme-hack.sh` was smoke-run locally and produced real candidates from `src/`.
+- No unit tests (this is workflow infrastructure, not product code).",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers/nightly-fix-finder-scripts,main,2026-05-22T15:22:30Z,2026-05-27T07:43:17Z,https://github.com/dotnet/android/pull/11451,2026-11-25T01:22:39Z
+dotnet/android,65ae9b7893d75b23c5fdaf21dcdc7519c69818b4,ok,"[copilot] Use Claude Opus 4.6 for android-reviewer workflow (#11150)
+
+Configure the android-reviewer agentic workflow to use claude-opus-4.6
+as the model for higher quality code reviews.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-04-17T19:53:19Z,2026-04-17T19:53:19Z,1,2,18,15,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md""]",11150,[copilot] Use Claude Opus 4.6 for android-reviewer workflow,Configure the android-reviewer agentic workflow to use claude-opus-4.6 as the model for higher quality code reviews.,closed,jonathanpeppers,User,[],dev/peppers/android-reviewer-opus,main,2026-04-17T19:53:12Z,2026-04-17T19:53:20Z,https://github.com/dotnet/android/pull/11150,2026-11-25T01:22:41Z
+dotnet/android,6d44613af6fc4a895bb7d1a7cfb36cb12f804648,ok,"[gh-aw] disable AI-credit guardrails (max-daily / max-ai) (#11659)
+
+## What
+
+Disables the AI-credit guardrails for both agentic workflows. Two-line frontmatter delta per workflow:
+
+```yaml
+max-daily-ai-credits: -1
+max-ai-credits: -1
+```
+
+Applied to:
+
+- `.github/workflows/android-reviewer.md`
+- `.github/workflows/nightly-fix-finder.md`
+
+`gh aw compile` then regenerates the `*.lock.yml` files, `.github/aw/actions-lock.json`, and `.github/workflows/agentics-maintenance.yml` (the latter two also pick up a routine `gh-aw` CLI bump from `v0.79.6` → `v0.79.8`).
+
+Mirrors [dotnet/java-interop#1471](https://github.com/dotnet/java-interop/pull/1471) + [#1473](https://github.com/dotnet/java-interop/pull/1473).
+
+## Verification
+
+`git diff origin/main...HEAD --stat`:
+
+```
+.github/aw/actions-lock.json                  | 12 ++--
+.github/workflows/agentics-maintenance.yml    | 43 ++++++-------
+.github/workflows/android-reviewer.lock.yml   | 89 +++++++++------------------
+.github/workflows/android-reviewer.md         |  2 +
+.github/workflows/nightly-fix-finder.lock.yml | 89 +++++++++------------------
+.github/workflows/nightly-fix-finder.md       |  2 +
+```
+
+The only hand-authored change is the four added lines above. Everything else is mechanical output of `gh aw compile`.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-06-16T19:32:53Z,2026-06-16T19:32:53Z,1,6,90,147,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11659,[gh-aw] disable AI-credit guardrails (max-daily / max-ai),"## What
+
+Disables the AI-credit guardrails for both agentic workflows. Two-line frontmatter delta per workflow:
+
+```yaml
+max-daily-ai-credits: -1
+max-ai-credits: -1
+```
+
+Applied to:
+
+- `.github/workflows/android-reviewer.md`
+- `.github/workflows/nightly-fix-finder.md`
+
+`gh aw compile` then regenerates the `*.lock.yml` files, `.github/aw/actions-lock.json`, and `.github/workflows/agentics-maintenance.yml` (the latter two also pick up a routine `gh-aw` CLI bump from `v0.79.6` → `v0.79.8`).
+
+Mirrors [dotnet/java-interop#1471](https://github.com/dotnet/java-interop/pull/1471) + [#1473](https://github.com/dotnet/java-interop/pull/1473).
+
+## Verification
+
+`git diff origin/main...HEAD --stat`:
+
+```
+.github/aw/actions-lock.json                  | 12 ++--
+.github/workflows/agentics-maintenance.yml    | 43 ++++++-------
+.github/workflows/android-reviewer.lock.yml   | 89 +++++++++------------------
+.github/workflows/android-reviewer.md         |  2 +
+.github/workflows/nightly-fix-finder.lock.yml | 89 +++++++++------------------
+.github/workflows/nightly-fix-finder.md       |  2 +
+```
+
+The only hand-authored change is the four added lines above. Everything else is mechanical output of `gh aw compile`.",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers/gh-aw-copilot-requests-permission,main,2026-06-15T22:15:06Z,2026-06-16T19:32:54Z,https://github.com/dotnet/android/pull/11659,2026-11-25T01:22:42Z
+dotnet/android,9c57122739d2b145a20dcaefed8ddbaf747f9e4d,ok,"[copilot] Add `roles` restriction to `/review` slash command (#11173)
+
+The android-reviewer workflow was missing the roles field, meaning
+any user (including non-maintainers and external contributors) could
+trigger the /review slash command on PRs. Add roles: `[admin,
+maintainer, write]` to restrict it to trusted users only.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-04-21T19:18:00Z,2026-04-21T19:18:00Z,1,2,18,13,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md""]",11173,Add roles restriction to `/review` slash command,"The `android-reviewer` agentic workflow was missing the `roles` field in its frontmatter, meaning **any user** (including non-maintainers and external contributors) could trigger the `/review` slash command on PRs.
+
+This adds `roles: [admin, maintainer, write]` to restrict invocation to trusted users only, matching what dotnet/msbuild and dotnet/maui-labs already have.
+
+Reference: https://github.com/dotnet/maui-labs/pull/118/changes",closed,jonathanpeppers,User,[],jonathanpeppers/fix-reviewer-roles,main,2026-04-21T19:16:30Z,2026-04-21T19:18:00Z,https://github.com/dotnet/android/pull/11173,2026-11-25T01:22:44Z
+dotnet/android,9d85c50cad49cc50a65ac0fc4557852263b5ce6d,ok,"[copilot] Set `min-integrity: none` on `/review` workflow (#11152)
+
+Allow the Android PR Reviewer workflow to read PR content from
+external/first-time contributors. The /review slash command is
+already gated to maintainers, so only trusted users can trigger it.
+
+* Add comment explaining min-integrity: none
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-04-17T20:50:48Z,2026-04-17T20:50:48Z,1,2,27,24,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md""]",11152,Set `min-integrity: none` on /review workflow,"## Description
+
+The `/review` agentic workflow currently uses the default `min-integrity: approved`, which blocks the agent from reading PR descriptions authored by external or first-time contributors. This means the reviewer can analyze the code diff but cannot read the PR body or linked context -- resulting in an incomplete review.
+
+This adds `min-integrity: none` to the `tools.github` section so the reviewer agent can read PR content from any contributor. The `/review` slash command is already gated to maintainers (owners, members, collaborators), so only trusted users can trigger a review.
+
+Context: https://github.com/dotnet/android/pull/11151#pullrequestreview-413188520",closed,jonathanpeppers,User,[],jonathanpeppers/dev-peppers-fix-review-min-integrity,main,2026-04-17T20:49:50Z,2026-04-17T20:50:48Z,https://github.com/dotnet/android/pull/11152,2026-11-25T01:22:46Z
+dotnet/android,a107107fbc137532b38c1864825dc52dad36b84d,ok,"[gh-aw] Add `nightly-fix-finder` agentic workflow (#11352)
+
+## Summary
+
+Adds a **nightly agentic workflow** (`gh aw`) that automatically scans the repo for code quality improvements, files issues, and assigns Copilot (Claude Opus 4.6) to fix them.
+
+## What it does
+
+Each night, the workflow:
+1. Runs a pre-agent bash step that randomly selects one of 9 scan categories
+2. Collects scan data for ONLY that category (prevents the agent from gravitating to favorites)
+3. The AI agent investigates the findings and picks one specific, actionable improvement
+4. Creates a focused GitHub issue describing the problem and fix
+5. Assigns Copilot to implement the fix automatically
+
+Can also be triggered manually via `workflow_dispatch` with a category dropdown.
+
+## Scan Categories
+
+| # | Category | What it scans |
+|---|----------|---------------|
+| 0 | TODO/FIXME/HACK Comments | Stale TODO/FIXME/HACK comments that should be resolved |
+| 1 | Nullable Reference Types | C# files missing `#nullable enable` that should be opted in |
+| 2 | Obsolete API Usage | Uses of `[Obsolete]` members that should be updated |
+| 3 | Performance Anti-patterns | Sync-over-async, string concat in loops, unnecessary allocations |
+| 4 | Missing XML Documentation | Public APIs in `src/Mono.Android/` without XML doc comments |
+| 5 | General Mistakes | Random source files reviewed for real bugs, logic errors, dead code |
+| 6 | Unused Using Directives | Files with excessive using directives that could be cleaned up |
+| 7 | Error Handling | Bare `catch (Exception)` blocks that swallow errors |
+| 8 | String Literals in Error Messages | Hardcoded error strings that should be in `Properties.Resources` with XA codes |
+
+## Files
+
+- `.github/workflows/nightly-fix-finder.md` — Workflow source (frontmatter + agent prompt)
+- `.github/workflows/nightly-fix-finder.lock.yml` — Compiled workflow (auto-generated by `gh aw compile`)
+- `.github/skills/android-reviewer/references/msbuild-rules.md` — Updated XA error code doc requirement
+
+## Setup required
+
+- `ANDROID_TEAM_PAT` secret must be created in the repo for `assign_to_agent` to work (fine-grained PAT with Issues R/W, Contents R, Pull Requests R/W)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-05-19T21:27:49Z,2026-05-19T21:27:49Z,1,3,1636,1,"["".github/skills/android-reviewer/references/msbuild-rules.md"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11352,[gh-aw] Add nightly-fix-finder agentic workflow,"## Summary
+
+Adds a **nightly agentic workflow** (`gh aw`) that automatically scans the repo for code quality improvements, files issues, and assigns Copilot (Claude Opus 4.6) to fix them.
+
+## What it does
+
+Each night, the workflow:
+1. Runs a pre-agent bash step that randomly selects one of 9 scan categories
+2. Collects scan data for ONLY that category (prevents the agent from gravitating to favorites)
+3. The AI agent investigates the findings and picks one specific, actionable improvement
+4. Creates a focused GitHub issue describing the problem and fix
+5. Assigns Copilot to implement the fix automatically
+
+Can also be triggered manually via `workflow_dispatch` with a category dropdown.
+
+## Scan Categories
+
+| # | Category | What it scans |
+|---|----------|---------------|
+| 0 | TODO/FIXME/HACK Comments | Stale TODO/FIXME/HACK comments that should be resolved |
+| 1 | Nullable Reference Types | C# files missing `#nullable enable` that should be opted in |
+| 2 | Obsolete API Usage | Uses of `[Obsolete]` members that should be updated |
+| 3 | Performance Anti-patterns | Sync-over-async, string concat in loops, unnecessary allocations |
+| 4 | Missing XML Documentation | Public APIs in `src/Mono.Android/` without XML doc comments |
+| 5 | General Mistakes | Random source files reviewed for real bugs, logic errors, dead code |
+| 6 | Unused Using Directives | Files with excessive using directives that could be cleaned up |
+| 7 | Error Handling | Bare `catch (Exception)` blocks that swallow errors |
+| 8 | String Literals in Error Messages | Hardcoded error strings that should be in `Properties.Resources` with XA codes |
+
+## Files
+
+- `.github/workflows/nightly-fix-finder.md` — Workflow source (frontmatter + agent prompt)
+- `.github/workflows/nightly-fix-finder.lock.yml` — Compiled workflow (auto-generated by `gh aw compile`)
+- `.github/skills/android-reviewer/references/msbuild-rules.md` — Updated XA error code doc requirement
+
+## Setup required
+
+- `ANDROID_TEAM_PAT` secret must be created in the repo for `assign_to_agent` to work (fine-grained PAT with Issues R/W, Contents R, Pull Requests R/W)",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers/nightly-fix-finder-workflow,main,2026-05-14T21:06:24Z,2026-05-19T21:27:50Z,https://github.com/dotnet/android/pull/11352,2026-11-25T01:22:47Z
+dotnet/android,b764af7607ffe3a115030aed1228593a7a9a82b2,ok,"[copilot] Add `/review` agentic workflow and update `android-reviewer` skill (#11149)
+
+Add a GitHub Agentic Workflow triggered by the `/review` slash command
+on pull requests. The workflow performs automated code review using the
+android-reviewer skill's review rules and posts findings as inline
+review comments and a review summary via safe-outputs.
+
+Changes:
+- Create `.github/workflows/android-reviewer.md` with slash_command
+  trigger, read-only permissions, and safe-outputs for PR review
+  comments (create-pull-request-review-comment, submit-pull-request-review)
+- Update the android-reviewer skill to remove the `submit_review.cs`
+  script invocation and `gh api` posting; the skill now focuses on
+  analysis and outputs findings directly
+- Delete `.github/skills/android-reviewer/scripts/submit_review.cs`
+- Update `copilot-setup-steps.yml` to install the gh-aw CLI extension
+  and bump actions/checkout to v6
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-04-17T19:48:42Z,2026-04-17T19:48:42Z,1,8,1562,206,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/skills/android-reviewer/SKILL.md"", "".github/skills/android-reviewer/scripts/submit_review.cs"", "".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/copilot-setup-steps.yml""]",11149,[copilot] Add /review agentic workflow and update android-reviewer skill,"Add a GitHub Agentic Workflow triggered by the `/review` slash command on pull requests. The workflow performs automated code review using the android-reviewer skill's review rules and posts findings as inline review comments and a review summary via safe-outputs.
+
+Changes:
+- Create `.github/workflows/android-reviewer.md` with slash_command trigger, read-only permissions, and safe-outputs for PR review comments (create-pull-request-review-comment, submit-pull-request-review)
+- Update the android-reviewer skill to remove the `submit_review.cs` script invocation and `gh api` posting; the skill now focuses on analysis and outputs findings directly
+- Delete `.github/skills/android-reviewer/scripts/submit_review.cs`
+- Update `copilot-setup-steps.yml` to install the gh-aw CLI extension and bump actions/checkout to v6",closed,jonathanpeppers,User,[],dev/peppers/code-reviewer-agentic-workflow,main,2026-04-17T19:44:26Z,2026-04-17T19:48:43Z,https://github.com/dotnet/android/pull/11149,2026-11-25T01:22:49Z
+dotnet/android,c665afe3d7317d803fac404095f90959e7542d45,ok,"Bump gh-aw from v0.74.8 to v0.79.6 (#11645)
+
+Routine `gh aw upgrade` to refresh action SHAs, dispatcher skill files,
+and pick up newer compiler defaults.
+
+* Updates `github/gh-aw-actions/{setup,setup-cli}` from `v0.74.8` to
+  `v0.79.6` (SHA-pinned).
+* Refreshes `.github/aw/actions-lock.json`.
+* Renames `.github/agents/agentic-workflows.agent.md` to
+  `.github/agents/agentic-workflows.md` and adds the regenerated
+  `.github/skills/agentic-workflows/SKILL.md` dispatcher skill.
+* Recompiles `android-reviewer.lock.yml` and
+  `nightly-fix-finder.lock.yml`.
+* Frontmatter cleanup: adds `environment: copilot-pr-reviewer` to both
+  `.md` sources so the agent jobs run under that GitHub Environment
+  (matches the convention used in dotnet/java-interop#1460 and
+  dotnet/android-tools#388). Hand-patched into the `detection` job in
+  each `.lock.yml` to work around github/gh-aw#38900 (compiler does not
+  propagate top-level `environment:` to the detection job in v0.79.6).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-06-12T19:45:08Z,2026-06-12T19:45:08Z,1,8,587,211,"["".github/agents/agentic-workflows.md"", "".github/aw/actions-lock.json"", "".github/skills/agentic-workflows/SKILL.md"", "".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11645,Bump gh-aw from v0.74.8 to v0.79.6,"Routine `gh aw upgrade` to refresh action SHAs, dispatcher skill files, and pick up newer compiler defaults.
+
+## Changes
+
+- Updates `github/gh-aw-actions/setup` and `github/gh-aw-actions/setup-cli` from `v0.74.8` to `v0.79.6` (SHA-pinned).
+- Refreshes `.github/aw/actions-lock.json`.
+- Renames `.github/agents/agentic-workflows.agent.md` to `.github/agents/agentic-workflows.md` and adds the regenerated `.github/skills/agentic-workflows/SKILL.md` dispatcher skill.
+- Recompiles `android-reviewer.lock.yml` and `nightly-fix-finder.lock.yml`.
+- Frontmatter cleanup: adds `environment: copilot-pr-reviewer` to both `.md` sources so the agent jobs run under that GitHub Environment (matches the convention used in dotnet/java-interop#1460 and dotnet/android-tools#388). Hand-patched into the `detection` job in each `.lock.yml` to work around github/gh-aw#38900 (the v0.79.6 compiler doesn't propagate the top-level `environment:` to the `detection` job).
+
+## Follow-up after merge
+
+Create the `copilot-pr-reviewer` Environment under repo Settings → Environments and move the existing `COPILOT_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`, `GH_AW_GITHUB_TOKEN`, and `ANDROID_TEAM_PAT` secrets into it (with required reviewers / branch protection as appropriate). `GITHUB_TOKEN` stays at the repo level.
+
+No CI behavior changes beyond the secret scoping.",closed,jonathanpeppers,User,[],jonathanpeppers/audit-workflow-secrets,main,2026-06-12T19:39:51Z,2026-06-12T19:45:08Z,https://github.com/dotnet/android/pull/11645,2026-11-25T01:22:51Z
+dotnet/android,dbd72dd9a16a7e7f80ecdb9f840836e8a89bf640,ok,"[gh-aw] Eliminate magic GH_AW_* secret references from lock files (#11685)
+
+The dotnet/android secret-audit report flags every secret name that appears
+in a compiled workflow, including the ""magic"" fallback secrets that gh-aw
+emits as the tail of its token-resolution chain (`GH_AW_GITHUB_TOKEN` and
+`GH_AW_GITHUB_MCP_SERVER_TOKEN`). Those names showed up in both
+`*.lock.yml` files even though we never set those secrets in the
+`copilot-pr-reviewer` environment, because gh-aw bakes the full fallback
+expression into every safe-output handler and into the GitHub MCP server
+wiring.
+
+Set explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` overrides at two
+levels so the compiler short-circuits both fallback chains before they
+reference the magic names:
+
+  - `safe-outputs.github-token` -> replaces the
+    `safe-output.github-token` -> `GH_AW_AGENT_TOKEN` ->
+    `GH_AW_GITHUB_TOKEN` -> `GITHUB_TOKEN` chain that safe-output handlers
+    (`create-issue`, `create-pull-request-review-comment`,
+    `submit-pull-request-review`) use.
+
+  - `tools.github.github-token` -> replaces the
+    `GH_AW_GITHUB_MCP_SERVER_TOKEN` -> `GH_AW_GITHUB_TOKEN` ->
+    `GITHUB_TOKEN` chain that the GitHub MCP server container uses.
+
+The existing `assign-to-agent.github-token: ${{ secrets.ANDROID_TEAM_PAT }}`
+override is left alone -- the Copilot assignment API requires a user-owned
+fine-grained PAT and rejects `GITHUB_TOKEN`.
+
+`GITHUB_TOKEN` is the correct choice (not `COPILOT_GITHUB_TOKEN`) for these
+overrides because `COPILOT_GITHUB_TOKEN` is scoped to ""Copilot Requests:
+Read"" only -- it has no `issues: write` / `pull-requests: write` scopes and
+would 403 on every safe-output write. The safe-output processing jobs that
+gh-aw generates run with their own elevated `permissions:` block, so the
+default `GITHUB_TOKEN` already has the scopes they need.
+
+After recompiling, the `# Secrets used:` block (and the machine-readable
+`gh-aw-manifest:` JSON) in each lock file lists only secrets that are
+actually configured:
+
+  nightly-fix-finder.lock.yml:  ANDROID_TEAM_PAT, COPILOT_GITHUB_TOKEN,
+                                GITHUB_TOKEN
+  android-reviewer.lock.yml:    COPILOT_GITHUB_TOKEN, GITHUB_TOKEN
+
+`gh aw compile` reports 0 errors / 0 warnings on both workflows.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-06-17T19:04:08Z,2026-06-17T19:04:08Z,1,4,31,35,"["".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11685,[gh-aw] Eliminate magic GH_AW_* secret references from lock files,"----
+
+Pull Request
+[title](https://github.com/xamarin/xamarin-android/blob/main/Documentation/workflow/commit-messages.md#commit-summary) and
+[description](https://github.com/xamarin/xamarin-android/blob/main/Documentation/workflow/commit-messages.md#commit-body)
+should follow the
+[`commit-messages.md` workflow documentation](https://github.com/xamarin/xamarin-android/blob/main/Documentation/workflow/commit-messages.md), and in particular should include:
+
+- [x] Useful description of *why the change is necessary*.
+- [ ] Links to issues fixed
+- [x] Unit tests — N/A (workflow config only; verified by `gh aw compile` which reports 0 errors / 0 warnings)
+
+## Why
+
+The dotnet/android secret-audit report flags every secret name that appears in a compiled gh-aw workflow, including the ""magic"" fallback secrets that gh-aw bakes into every token-resolution chain (`GH_AW_GITHUB_TOKEN` and `GH_AW_GITHUB_MCP_SERVER_TOKEN`). Those names showed up in both `*.lock.yml` files even though we never set those secrets in the `copilot-pr-reviewer` environment, because gh-aw emits the full fallback expression as the default in every safe-output handler and in the GitHub MCP server wiring.
+
+## Approach
+
+Set explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` overrides at two levels in both `nightly-fix-finder.md` and `android-reviewer.md` so the compiler short-circuits both fallback chains before they reference the magic names:
+
+- **`safe-outputs.github-token`** replaces the `safe-output.github-token` → `GH_AW_AGENT_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by safe-output handlers (`create-issue`, `create-pull-request-review-comment`, `submit-pull-request-review`).
+- **`tools.github.github-token`** replaces the `GH_AW_GITHUB_MCP_SERVER_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the GitHub MCP server container.
+
+The existing `assign-to-agent.github-token: ${{ secrets.ANDROID_TEAM_PAT }}` override in the nightly workflow is left alone — the Copilot assignment API requires a user-owned fine-grained PAT and rejects `GITHUB_TOKEN`.
+
+## Why `GITHUB_TOKEN` (not `COPILOT_GITHUB_TOKEN`)
+
+`COPILOT_GITHUB_TOKEN` is scoped to ""Copilot Requests: Read"" only — it has no `issues: write` / `pull-requests: write` scopes and would 403 on every safe-output write. The safe-output processing jobs that gh-aw generates run with their own elevated `permissions:` block, so the built-in `GITHUB_TOKEN` already has exactly the scopes they need.
+
+## Result
+
+After recompiling, the `# Secrets used:` block (and the machine-readable `gh-aw-manifest:` JSON) in each lock file lists only secrets that are actually configured in the `copilot-pr-reviewer` environment:
+
+| Lock file | Before | After |
+|---|---|---|
+| `nightly-fix-finder.lock.yml` | `ANDROID_TEAM_PAT`, `COPILOT_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`, `GH_AW_GITHUB_TOKEN`, `GITHUB_TOKEN` | `ANDROID_TEAM_PAT`, `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+| `android-reviewer.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`, `GH_AW_GITHUB_TOKEN`, `GITHUB_TOKEN` | `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+
+No stray `GH_AW_GITHUB_TOKEN` or `GH_AW_GITHUB_MCP_SERVER_TOKEN` strings remain anywhere in the lock-file bodies. `gh aw compile` reports 0 errors / 0 warnings on both workflows.",closed,jonathanpeppers,User,[],jonathanpeppers/scope-gh-aw-secrets-to-env,main,2026-06-17T16:15:33Z,2026-06-17T19:04:09Z,https://github.com/dotnet/android/pull/11685,2026-11-25T01:22:52Z
+dotnet/android,fa76c6d39241de5a3ad06e1032d8abdf218beee0,ok,"[copilot] Improve android-reviewer skill accuracy and update gh-aw (#11425)
+
+- Update gh-aw from v0.68.3 to v0.74.8 and run upgrade codemods
+- Scope IsNullOrEmpty() extension rule to netstandard2.0 projects only,
+  since modern .NET already has [NotNullWhen] on string.IsNullOrEmpty
+- Add constraint to verify project context (TargetFramework, references)
+  before applying rules to prevent false positives
+- Require suggestions to be posted as inline comments, not just
+  summarized in the review body
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-05-21T20:46:10Z,2026-05-21T20:46:10Z,1,10,1398,379,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/skills/android-reviewer/SKILL.md"", "".github/skills/android-reviewer/references/csharp-rules.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/android-reviewer.lock.yml"", "".github/workflows/android-reviewer.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/nightly-fix-finder.lock.yml"", "".github/workflows/nightly-fix-finder.md""]",11425,Improve android-reviewer skill accuracy and update gh-aw,"The AI reviewer on PR #11415 produced two false positives: it suggested using the `IsNullOrEmpty()` extension method in a .NET 11 console app that doesn't reference the assembly defining it, and it summarized suggestions only in the review body instead of posting inline comments.
+
+This PR fixes the root causes and updates the gh-aw tooling.
+
+## Changes
+
+- **Update gh-aw** from v0.68.3 to v0.74.8, run `gh aw upgrade` codemods
+- **Scope `IsNullOrEmpty()` rule to netstandard2.0 projects** -- the `NullableExtensions` class exists as a workaround for netstandard2.0's BCL lacking `[NotNullWhen]` on `string.IsNullOrEmpty`. In modern .NET (.NET 10+), the static method is already properly annotated, so the extension is unnecessary. The rule now says to verify `TargetFramework` before flagging.
+- **Add ""verify project context"" constraint** -- reviewer must check `TargetFramework`, references, and available APIs before applying rules. A rule about an extension method is irrelevant if the project doesn't reference the assembly that defines it.
+- **Require inline comments, not body-only summaries** -- suggestions must be posted as inline comments on changed lines. If a suggestion can't be attached to a changed line, omit it rather than burying it in the summary.
+
+- [x] Useful description of *why the change is necessary*.
+- [ ] Links to issues fixed
+- [ ] Unit tests",closed,jonathanpeppers,User,"[""ready-to-review""]",jonathanpeppers/jubilant-goggles,main,2026-05-20T20:01:36Z,2026-05-21T20:46:11Z,https://github.com/dotnet/android/pull/11425,2026-11-25T01:22:54Z

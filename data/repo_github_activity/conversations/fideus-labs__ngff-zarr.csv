@@ -1,0 +1,1862 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+fideus-labs/ngff-zarr,377,review,3816331720,copilot-pull-request-reviewer[bot],Bot,2026-02-17T21:10:44Z,COMMENTED,,"## Pull request overview
+
+This PR adds a new GitHub Actions workflow that generates daily repository status reports. The workflow uses an agentic system powered by GitHub Copilot CLI to analyze repository activity and automatically create GitHub issues with insights and recommendations.
+
+**Changes:**
+- Adds daily-repo-status workflow configuration with scheduling and permissions
+- Includes auto-generated lock file defining the complete workflow execution pipeline
+- Updates .gitattributes to mark generated lock files
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-repo-status.md | Workflow definition specifying triggers, permissions, tools, and instructions for generating daily status reports |
+| .github/workflows/daily-repo-status.lock.yml | Auto-generated workflow implementation with jobs for activation, agent execution, detection, and safe outputs processing |
+| .gitattributes | Marks workflow lock files as linguist-generated and configures merge strategy |
+
+
+
+
+
+---
+
+💡 <a href=""/fideus-labs/ngff-zarr/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:34:30Z
+fideus-labs/ngff-zarr,377,review_comment,2819104370,Copilot,Bot,2026-02-17T21:10:44Z,,.github/workflows/daily-repo-status.md,"The schedule value 'daily' is not valid GitHub Actions cron syntax. It should be a proper cron expression. For example, to run daily at a specific time, use `- cron: '0 0 * * *'` (for midnight UTC).
+```suggestion
+  schedule:
+    - cron: '0 0 * * *'
+```",2026-11-25T02:34:30Z
+fideus-labs/ngff-zarr,377,review_comment,2819104397,Copilot,Bot,2026-02-17T21:10:44Z,,.github/workflows/daily-repo-status.md,"The 'network' key is not a valid GitHub Actions workflow configuration option. This appears to be custom configuration for the gh-aw tool that generates the lock file, but it's unclear and undocumented in standard GitHub Actions workflows.
+```suggestion
+
+```",2026-11-25T02:34:30Z
+fideus-labs/ngff-zarr,400,review,3835719126,thewtex,User,2026-02-21T17:27:29Z,APPROVED,,,2026-11-25T02:34:32Z
+fideus-labs/ngff-zarr,400,review,3842818996,thewtex,User,2026-02-23T18:31:32Z,APPROVED,,,2026-11-25T02:34:32Z
+fideus-labs/ngff-zarr,400,review,3842861771,copilot-pull-request-reviewer[bot],Bot,2026-02-23T18:41:23Z,COMMENTED,,"## Pull request overview
+
+This PR optimizes the daily repo status workflow to run only on weekdays (Monday-Friday) instead of every day, avoiding unnecessary weekend executions for a developer-facing report.
+
+**Changes:**
+- Modified cron schedule from daily (`* * *`) to weekdays only (`1-5` for Monday-Friday)
+- Updated inline comment to accurately reflect ""weekdays (scattered)"" instead of ""daily (scattered)""
+
+
+
+
+
+---
+
+💡 <a href=""/fideus-labs/ngff-zarr/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:34:32Z
+fideus-labs/ngff-zarr,400,review_comment,2842465539,Copilot,Bot,2026-02-23T18:41:24Z,,.github/workflows/daily-repo-status.lock.yml,"The file header (lines 16-20) indicates this is an auto-generated file that should not be edited directly. Instead, it says to edit `githubnext/agentics/workflows/daily-repo-status.md@6d161046e38a40d68f8891b27ea86719956b550c` and run `gh aw compile`. Making direct changes to this lock file may be overwritten when the workflow is next compiled from the source. Consider whether this change should be made to the source workflow definition instead.",2026-11-25T02:34:32Z
+fideus-labs/ngff-zarr,421,review,3878461526,copilot-pull-request-reviewer[bot],Bot,2026-03-02T20:12:38Z,COMMENTED,,"## Pull request overview
+
+Adds a new scheduled “Daily Documentation Updater” agentic workflow and refreshes the existing daily repo status workflow lockfile to the latest gh-aw generated output.
+
+**Changes:**
+- Introduces a new agent prompt/workflow definition for automatically updating docs and opening PRs.
+- Adds the generated lock workflow for the new doc updater.
+- Updates the existing daily repo status lock workflow to gh-aw v0.51.6 output (new activation artifact + metadata/engine info plumbing).
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-repo-status.lock.yml | Regenerated lock workflow (gh-aw v0.51.6), including activation artifact + updated tool list. |
+| .github/workflows/daily-doc-updater.md | New agent workflow prompt/frontmatter for automated documentation updates + PR creation. |
+| .github/workflows/daily-doc-updater.lock.yml | Generated lock workflow implementing the new daily doc updater. |
+
+
+
+
+
+---
+
+💡 <a href=""/fideus-labs/ngff-zarr/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:34:35Z
+fideus-labs/ngff-zarr,421,review_comment,2874461844,Copilot,Bot,2026-03-02T20:12:37Z,,.github/workflows/daily-doc-updater.md,"""grep -r '*'"" will fail because `*` is an invalid regex in grep (it has no preceding token to repeat), so this command reliably errors if invoked. If the intent is to search for literal asterisks in docs, escape it (e.g., use `\\*` / single-quoted `'\*'`) or use fixed-string matching (e.g., `grep -rF '*' docs`).
+```suggestion
+    - ""grep -rF '*' docs""
+```",2026-11-25T02:34:35Z
+fideus-labs/ngff-zarr,517,issue_comment,4564974610,coderabbitai[bot],Bot,2026-05-28T14:20:39Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: failure by coderabbit.ai -->
+
+> [!CAUTION]
+> ## Review failed
+> 
+> The pull request is closed.
+
+<!-- end of auto-generated comment: failure by coderabbit.ai -->
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `8f185a58-a28a-431b-99cc-253e2f33c34d`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between d6f120144884bc6a3089e5286a624ed0316f90ba and ec73237edf95916d444ddbc3258a068c352adbfb.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (1)</summary>
+
+* `.pre-commit-config.yaml`
+
+</details>
+
+</details>
+
+---
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Adds gh-aw agent dispatcher docs and an actions lockfile, a scheduled Agentic Maintenance workflow with conditional jobs, Copilot setup workflow, daily-doc/status workflow updates, shared workflow snippets (guard policy, noop reminder, OTLP), and pre-commit exclusions.
+
+## Changes
+
+**GitHub Agentic Workflows Infrastructure**
+
+|Layer / File(s)|Summary|
+|---|---|
+|**Agent dispatcher definition and actions lockfile** <br> `.github/agents/agentic-workflows.agent.md`, `.github/aw/actions-lock.json`|Agent dispatcher defines routing to gh-aw prompt guides, usage instructions, CLI quick-reference, features, and operational constraints. `actions-lock.json` pins GitHub Action refs and container image digests.|
+|**Agentics maintenance workflow orchestration** <br> `.github/workflows/agentics-maintenance.yml`|New scheduled/manual maintenance workflow with `operation`/`run_url` inputs and `operation_completed`/`applied_run_url` outputs. Orchestrates conditional jobs for cleanup, cache maintenance, general operations, PR branch updates, safe-outputs replay, label creation, activity and forecast reports, closing no-repro issues, and workflow validation; includes permission checks and gh-aw helper script setup.|
+|**Copilot agent setup workflow** <br> `.github/workflows/copilot-setup-steps.yml`|Installs `gh-aw` CLI extension (pinned `v0.76.1`) on `workflow_dispatch` and when this workflow file changes to enable Copilot agent recognition.|
+|**Daily documentation workflow enhancements** <br> `.github/workflows/daily-doc-updater.md`|Normalizes triggers and frontmatter, tightens network and safe-outputs settings, adds Tool Reference and pre-flight batch fetch, revises documentation-gap detection logic (search-first), expands decision branches for open/recent issues, updates PR scaffolding (collapsible details), enforces noop JSON format, and imports shared noop reminder.|
+|**Daily repo status workflow configuration** <br> `.github/workflows/daily-repo-status.md`|Sets `min-integrity: none`, tightens `safe-outputs` (disable mentions, restrict allowed references, enable closing older issues), switches `source` to `@main`, removes `engine: copilot`, and renames generated section header to ""Repo Status"".|
+|**Shared workflow components and observability** <br> `.github/workflows/shared/github-guard-policy.md`, `.github/workflows/shared/noop-reminder.md`, `.github/workflows/shared/otlp.md`|Adds GitHub Guard policy with `tools.github.approval-labels: [cookie, community]`, a `noop` safe-output reminder template requiring a JSON `noop.message`, and OTLP configuration with Sentry/Grafana endpoints, secret-backed URLs/Authorization, and domain allowlisting for observability.|
+|**Pre-commit whitespace exclusions** <br> `.pre-commit-config.yaml`|Excludes generated `.github/` agent/workflow artifacts from EOF/trailing-whitespace hooks and adds explanatory comments.|
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~25 minutes
+
+## Poem
+
+> 🐰 I hopped through YAML, docs, and a lock,  
+> I pinned each action so runs would not clock.  
+> Cron hums the two-hour maintenance tune,  
+> Copilot readies, OTLP watches the moon,  
+> Small rabbit cheers — automation on the clock!
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                               |
+| :------------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                               |
+|         Title check        | ✅ Passed | The title accurately summarizes the main change: upgrading agentic workflows to gh-aw v0.76.1. It is specific, concise, and directly reflects the PR's primary objective. |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                                                  |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                                                  |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `update-agentic-workflows`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,issue_comment,4566908424,thewtex,User,2026-05-28T18:06:54Z,,,"Addressing the two nitpicks from the CodeRabbit review summary (not separate resolvable threads):
+
+**1. Template injection in `agentics-maintenance.yml` (`${{ inputs.operation }}` / `${{ inputs.run_url }}`)** — Not fixing here. This file is auto-generated by `pkg/workflow/maintenance_workflow.go (v0.76.1)` and carries a `DO NOT EDIT` banner; any hand-edit would be overwritten on the next `gh aw compile`/`upgrade`. The fix belongs upstream in github/gh-aw. Mitigating context for this repo: those jobs run only via `workflow_dispatch`/`workflow_call`, every one gates on an admin/maintainer permission check (`check_team_member.cjs`) before running, and `inputs.operation` is a `choice` input constrained to a fixed enum — so the practical injection surface is small.
+
+**2. Heading ""Repo Status"" vs ""Daily Repo Status"" (`daily-repo-status.md` line 38)** — Keeping ""Repo Status"". The body of this workflow is tracked verbatim from upstream `githubnext/agentics/workflows/repo-status.md@main` (the upstream file itself was renamed from `daily-repo-status.md` and the H1 changed). Editing the heading would create a 3-way-merge conflict on the next `gh aw update`. The local-only customizations we deliberately keep are scoped to frontmatter (the `54 2 * * 1-4` Mon–Thu cron); the prose stays 1:1 with upstream on purpose.",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,issue_comment,4566951098,coderabbitai[bot],Bot,2026-05-28T18:12:40Z,,,"<!-- coderabbit-review-completion-marker -->
+**Actionable comments posted: 0**",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4381857236,coderabbitai[bot],Bot,2026-05-28T14:29:14Z,COMMENTED,,"**Actionable comments posted: 2**
+
+<details>
+<summary>🧹 Nitpick comments (2)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/agentics-maintenance.yml (1)</summary><blockquote>
+
+`1-583`: **Auto-generated file with known template injection risk (upstream issue).**
+
+This file is auto-generated by `pkg/workflow/maintenance_workflow.go (v0.76.1)` as noted in the header. The PR summary acknowledges that CodeRabbit identified a missing `run_url` validation and notes the file is generated upstream (DO NOT EDIT).
+
+For reference, the template injection points are:
+- Line 198: `echo ""operation=${{ inputs.operation }}""`
+- Line 283: `echo ""run_url=${{ inputs.run_url }}""`
+
+Since this is an upstream-generated file, any fixes should be applied to the generator in github/gh-aw, not here.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/agentics-maintenance.yml around lines 1 - 583,
+Auto-generated workflow exposes template injection by directly echoing
+unvalidated inputs into GITHUB_OUTPUT (echo ""operation=${{ inputs.operation }}""
+and echo ""run_url=${{ inputs.run_url }}""). Update the upstream generator
+(pkg/workflow/maintenance_workflow.go in gh-aw) to validate and/or sanitize
+inputs.operation and inputs.run_url before emitting those echo lines (or avoid
+writing raw user inputs to outputs), ensuring the generated steps with id:
+record that write operation and run_url to ""$GITHUB_OUTPUT"" perform strict
+validation/escaping or conditional checks so only safe, expected values are
+written.
+```
+
+</details>
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/daily-repo-status.md (1)</summary><blockquote>
+
+`38-38`: _💤 Low value_
+
+**Consider restoring ""Daily"" in heading for clarity.**
+
+The heading was changed from ""Daily Repo Status"" to ""Repo Status"", but the workflow still runs on a daily schedule (line 10). Keeping ""Daily"" would make the report's frequency immediately clear to readers. However, this change appears to come from the upstream source at `repo-status.md@main`, so local modifications may drift from upstream.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/daily-repo-status.md at line 38, Change the top heading
+back to ""Daily Repo Status"" (replace the current ""Repo Status"" heading) so the
+title matches the workflow's daily schedule (the cron schedule under on:
+schedule, e.g., ""0 0 * * *""); optionally, if this file is intended to track
+upstream repo-status.md@main, re-sync or reconcile the local change with
+upstream to avoid drift after restoring the heading.
+```
+
+</details>
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/copilot-setup-steps.yml:
+- Around line 21-22: Update the checkout step that currently uses
+""actions/checkout@v6"" to pin the action to a specific commit SHA (replace `@v6`
+with the full commit SHA) and add ""persist-credentials: false"" under that step
+to disable credential persistence; modify the step referenced as the Checkout
+repository step (uses: actions/checkout@v6) to use the SHA and include the
+persist-credentials setting so credentials are not left in the runner.
+
+In @.github/workflows/daily-repo-status.md:
+- Around line 28-34: The current safe-outputs block sets
+allowed-github-references: [] which strips all GitHub-style links; update
+safe-outputs.allowed-github-references to either include the current repo (e.g.,
+[""repo""] or the repo name) if you want in-report links for issues/PRs, or
+explicitly list only the repos you trust to allow cross-repo references, while
+leaving safe-outputs.mentions: false to prevent `@mentions`; keep the rest of the
+create-issue settings unchanged.
+
+---
+
+Nitpick comments:
+In @.github/workflows/agentics-maintenance.yml:
+- Around line 1-583: Auto-generated workflow exposes template injection by
+directly echoing unvalidated inputs into GITHUB_OUTPUT (echo ""operation=${{
+inputs.operation }}"" and echo ""run_url=${{ inputs.run_url }}""). Update the
+upstream generator (pkg/workflow/maintenance_workflow.go in gh-aw) to validate
+and/or sanitize inputs.operation and inputs.run_url before emitting those echo
+lines (or avoid writing raw user inputs to outputs), ensuring the generated
+steps with id: record that write operation and run_url to ""$GITHUB_OUTPUT""
+perform strict validation/escaping or conditional checks so only safe, expected
+values are written.
+
+In @.github/workflows/daily-repo-status.md:
+- Line 38: Change the top heading back to ""Daily Repo Status"" (replace the
+current ""Repo Status"" heading) so the title matches the workflow's daily
+schedule (the cron schedule under on: schedule, e.g., ""0 0 * * *""); optionally,
+if this file is intended to track upstream repo-status.md@main, re-sync or
+reconcile the local change with upstream to avoid drift after restoring the
+heading.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `adf06116-0dd9-408d-9ff7-2f8d07dabe31`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 2c3c245befd2b100c597e36e8f0031d5829bd351 and babf0ec1d4b1a83a5db0af36af1fc44b60ed7571.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (11)</summary>
+
+* `.github/agents/agentic-workflows.agent.md`
+* `.github/aw/actions-lock.json`
+* `.github/workflows/agentics-maintenance.yml`
+* `.github/workflows/copilot-setup-steps.yml`
+* `.github/workflows/daily-doc-updater.lock.yml`
+* `.github/workflows/daily-doc-updater.md`
+* `.github/workflows/daily-repo-status.lock.yml`
+* `.github/workflows/daily-repo-status.md`
+* `.github/workflows/shared/github-guard-policy.md`
+* `.github/workflows/shared/noop-reminder.md`
+* `.github/workflows/shared/otlp.md`
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383497383,thewtex,User,2026-05-28T18:06:19Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383498559,thewtex,User,2026-05-28T18:06:30Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383499715,coderabbitai[bot],Bot,2026-05-28T18:06:41Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383502847,coderabbitai[bot],Bot,2026-05-28T18:07:11Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383507791,coderabbitai[bot],Bot,2026-05-28T18:08:00Z,COMMENTED,,"**Actionable comments posted: 2**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.github/workflows/agentics-maintenance.yml:
+- Line 46: The workflow's ""operation"" input currently includes an empty choice
+value and default (the choice entry `- ''` and `default: ''`), which fails
+validation; update the ""operation"" input by removing the empty choice and either
+replace it with a non-empty sentinel like `all` and set `default: all`, or
+change the input `type` from `choice` to `string` so empty isn't required—adjust
+the `operation` input's choices/default in the workflow where the `operation`
+input is defined to ensure no empty string remains.
+- Around line 196-199: The step that writes to $GITHUB_OUTPUT (step id ""record"")
+currently interpolates caller-controlled inputs (${ inputs.operation } and ${
+inputs.run_url }) directly into a shell line which allows
+shell-expansion/newline injection; change the step to emit outputs via GitHub's
+safe multiline output protocol (use the GITHUB_OUTPUT file with a heredoc whose
+delimiter is single-quoted, or write the value via printf '%s' or via stdin) so
+that operation and run_url are written without performing shell expansion or
+splitting—update the ""record"" step to read the inputs into variables and then
+write them using the safe multiline/printf approach rather than direct echo
+interpolation.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `d05b0f61-505f-43c8-af08-9977fe31e775`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between babf0ec1d4b1a83a5db0af36af1fc44b60ed7571 and 07dc15be91b3a35f0e029c69ec202a09cfcb3f00.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (11)</summary>
+
+* `.github/agents/agentic-workflows.agent.md`
+* `.github/aw/actions-lock.json`
+* `.github/workflows/agentics-maintenance.yml`
+* `.github/workflows/copilot-setup-steps.yml`
+* `.github/workflows/daily-doc-updater.lock.yml`
+* `.github/workflows/daily-doc-updater.md`
+* `.github/workflows/daily-repo-status.lock.yml`
+* `.github/workflows/daily-repo-status.md`
+* `.github/workflows/shared/github-guard-policy.md`
+* `.github/workflows/shared/noop-reminder.md`
+* `.github/workflows/shared/otlp.md`
+
+</details>
+
+<details>
+<summary>✅ Files skipped from review due to trivial changes (1)</summary>
+
+* .github/aw/actions-lock.json
+
+</details>
+
+<details>
+<summary>🚧 Files skipped from review as they are similar to previous changes (4)</summary>
+
+* .github/workflows/shared/github-guard-policy.md
+* .github/workflows/shared/noop-reminder.md
+* .github/workflows/shared/otlp.md
+* .github/workflows/daily-repo-status.md
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383526926,thewtex,User,2026-05-28T18:10:52Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383528260,thewtex,User,2026-05-28T18:11:03Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383532309,coderabbitai[bot],Bot,2026-05-28T18:11:40Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383541666,coderabbitai[bot],Bot,2026-05-28T18:13:08Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383613295,coderabbitai[bot],Bot,2026-05-28T18:24:51Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+Inline comments:
+In @.pre-commit-config.yaml:
+- Around line 27-30: Update the explanatory comment above the exclude regex to
+accurately reflect what the regex covers: clarify that it excludes agent banner
+files under .github/agents matching *.agent.md and two workflow patterns under
+.github/workflows — specifically *.lock.yml files and agentics-maintenance.yml —
+rather than generically saying “lock files”; reference the existing exclude
+expression (exclude:
+'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+when editing so the wording precisely matches the paths the regex actually
+excludes.
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `bb59aa63-f9d3-4891-9f0f-a06b6368959f`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 5c249bc7e25d01594e269fd1ff809285be8358c1 and d6f120144884bc6a3089e5286a624ed0316f90ba.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (5)</summary>
+
+* `.github/agents/agentic-workflows.agent.md`
+* `.github/workflows/agentics-maintenance.yml`
+* `.github/workflows/daily-doc-updater.lock.yml`
+* `.github/workflows/daily-repo-status.lock.yml`
+* `.pre-commit-config.yaml`
+
+</details>
+
+<details>
+<summary>✅ Files skipped from review due to trivial changes (1)</summary>
+
+* .github/workflows/agentics-maintenance.yml
+
+</details>
+
+<details>
+<summary>🚧 Files skipped from review as they are similar to previous changes (1)</summary>
+
+* .github/agents/agentic-workflows.agent.md
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383736565,thewtex,User,2026-05-28T18:41:30Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review,4383746117,coderabbitai[bot],Bot,2026-05-28T18:42:35Z,COMMENTED,,,2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3318501019,coderabbitai[bot],Bot,2026-05-28T14:29:13Z,,.github/workflows/copilot-setup-steps.yml,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+**Pin checkout action to SHA and disable credential persistence.**
+
+The `actions/checkout` action should be pinned to a commit SHA for security and consistency with other workflows in this PR, and should include `persist-credentials: false` to prevent credential leakage.
+
+
+
+
+<details>
+<summary>🔒 Proposed fix to pin action and disable credential persistence</summary>
+
+```diff
+     steps:
+       - name: Checkout repository
+-        uses: actions/checkout@v6
++        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
++        with:
++          persist-credentials: false
+       - name: Install gh-aw extension
+```
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 zizmor (1.25.2)</summary>
+
+[warning] 21-22: credential persistence through GitHub Actions artifacts (artipacked): does not set persist-credentials: false
+
+(artipacked)
+
+---
+
+[error] 22-22: unpinned action reference (unpinned-uses): action is not pinned to a hash (required by blanket policy)
+
+(unpinned-uses)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/copilot-setup-steps.yml around lines 21 - 22, Update the
+checkout step that currently uses ""actions/checkout@v6"" to pin the action to a
+specific commit SHA (replace `@v6` with the full commit SHA) and add
+""persist-credentials: false"" under that step to disable credential persistence;
+modify the step referenced as the Checkout repository step (uses:
+actions/checkout@v6) to use the SHA and include the persist-credentials setting
+so credentials are not left in the runner.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:puma -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->
+
+✅ Confirmed as addressed by @thewtex
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3318501060,coderabbitai[bot],Bot,2026-05-28T14:29:13Z,,.github/workflows/daily-repo-status.md,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Check if other gh-aw workflows use non-empty allowed-github-references
+rg -A2 'allowed-github-references:' .github/workflows/*.md
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 265
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+FILE="".github/workflows/daily-repo-status.md""
+echo ""---- $FILE (lines 1-120) ----""
+cat -n ""$FILE"" | sed -n '1,120p'
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 2168
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+rg -n --hidden --no-ignore-vcs 'allowed-github-references:' .
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 141
+
+---
+
+🌐 Web query:
+
+`allowed-github-references safe-outputs gh-aw workflow documentation`
+
+💡 Result:
+
+In GitHub Agentic Workflows (gh-aw), `allowed-github-references` is a configuration field within the `safe-outputs` subsystem designed to control and sanitize GitHub-style markdown references (e.g., `#123` or `owner/repo#456`) in output content [1][2]. This field helps prevent unwanted ""mentioned in..."" timeline entries in target repositories when an AI agent performs cross-repository operations [3][2]. By default, if the field is unset, all references are allowed and will resolve in the UI [1]. Configuration patterns for `allowed-github-references` include: - `[]` (empty array): Escapes all references by wrapping them in backticks (e.g., `#123` becomes `#123`), preventing them from generating timeline entries [1][3]. - `[""repo""]`: Restricts valid references to the current repository only [1][2]. - `[""repo"", ""org/repo2"", ...]`: A list allowing references only to the current repository and specific specified repositories [1]. This configuration is part of the broader Safe Outputs architecture, which uses a gated, permission-controlled approach to ensure that agentic workflows do not perform unauthorized write operations [4][5]. The field is typically configured in the workflow's YAML frontmatter under the `safe-outputs` section [6][1]: safe-outputs: allowed-github-references: [""repo""] create-issue: target-repo: ""owner/repo"" The system also supports an environment variable, `GH_AW_ALLOWED_GITHUB_REFS`, which can be used to set this restriction as a comma-separated list [1].
+
+Citations:
+
+- 1: https://github.com/github/gh-aw/pull/9033
+- 2: https://github.com/github/gh-aw/pull/9128
+- 3: https://github.github.com/gh-aw/reference/faq/
+- 4: https://github.github.com/gh-aw/reference/safe-outputs-specification/
+- 5: https://github.github.com/gh-aw/introduction/architecture/
+- 6: https://github.github.com/gh-aw/reference/safe-outputs/
+
+---
+
+
+
+</details>
+
+**Enable (or intentionally limit) GitHub reference rendering for the repo-status report**
+- `safe-outputs.allowed-github-references: []` sanitizes all GitHub-style references (e.g., `#123`, `owner/repo#456`) by escaping them as plain text/code, so the report’s “Recent repository activity …” and “Actionable next steps” can’t include clickable links to the underlying issues/PRs/discussions.
+- If the intent is only to prevent cross-repo/timeline spam, configure an allow-list for the current repo instead (e.g., `allowed-github-references: [""repo""]`) while keeping `mentions: false`.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/daily-repo-status.md around lines 28 - 34, The current
+safe-outputs block sets allowed-github-references: [] which strips all
+GitHub-style links; update safe-outputs.allowed-github-references to either
+include the current repo (e.g., [""repo""] or the repo name) if you want in-report
+links for issues/PRs, or explicitly list only the repos you trust to allow
+cross-repo references, while leaving safe-outputs.mentions: false to prevent
+`@mentions`; keep the rest of the create-issue settings unchanged.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:puma -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319786373,thewtex,User,2026-05-28T18:06:19Z,,.github/workflows/copilot-setup-steps.yml,"Addressed in commit `5c249bc7e`. Pinned `actions/checkout` to `de0fac2e4500dabe0009e67214ff5f5447ce83dd` (v6.0.2) and added `persist-credentials: false`, matching the SHA and credential posture used by all 14 other checkout steps in the generated lock files in this branch.
+
+Note: `copilot-setup-steps.yml` is scaffolded by `gh aw upgrade` (not regenerated by `gh aw compile`), so this hand-edit persists; it may need re-applying after a future `gh aw upgrade` if upstream still emits the unpinned form — worth reporting upstream to github/gh-aw.",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319787394,thewtex,User,2026-05-28T18:06:30Z,,.github/workflows/daily-repo-status.md,"Keeping `allowed-github-references: []` as-is (declining this suggestion).
+
+This value comes verbatim from the upstream source `githubnext/agentics/workflows/repo-status.md@main` and is a deliberate anti-spam choice for a **daily** automated issue. Switching to `[""repo""]` would let same-repo references like `#123` resolve — which also generates a ""mentioned in [repo-status issue]"" timeline backlink on every referenced issue/PR/discussion, **every single day** the report runs. For a high-frequency automated report that enumerates recent activity, that is exactly the timeline noise the empty list is meant to prevent.
+
+`mentions: false` already blocks `@user` pings. The report still lists the activity; it just renders refs as code instead of generating daily backlinks. Net: the empty list is the right trade-off here, and it also keeps us aligned with upstream (avoiding 3-way merge drift on the next `gh aw update`).",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319788429,coderabbitai[bot],Bot,2026-05-28T18:06:41Z,,.github/workflows/copilot-setup-steps.yml,"`@thewtex`, thanks for the fix and the thorough context! The SHA pin and `persist-credentials: false` align perfectly with the posture of the other checkout steps in the branch.
+
+The note about `copilot-setup-steps.yml` being scaffolded (not recompiled) by `gh aw upgrade` is a good heads-up — reporting it upstream to github/gh-aw so they emit the pinned form by default sounds like the right long-term solution.
+
+<!-- <review_comment_addressed> -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319791223,coderabbitai[bot],Bot,2026-05-28T18:07:11Z,,.github/workflows/daily-repo-status.md,"<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Resolve the CodeRabbit comment on this PR
+gh api graphql -f query='
+query {
+  repository(owner: ""fideus-labs"", name: ""ngff-zarr"") {
+    pullRequest(number: 517) {
+      reviewThreads(first: 50) {
+        nodes {
+          id
+          isResolved
+          comments(first: 1) {
+            nodes {
+              body
+              author { login }
+            }
+          }
+        }
+      }
+    }
+  }
+}'
+```
+
+Length of output: 7726
+
+---
+
+
+
+</details>
+
+---
+
+The review thread is already marked as resolved. Nothing further to do — the learning has been recorded and the suggestion is withdrawn. Thanks for the clear explanation, `@thewtex`!
+
+
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319795533,coderabbitai[bot],Bot,2026-05-28T18:07:59Z,,.github/workflows/agentics-maintenance.yml,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+# Verify current workflow syntax/lint behavior for empty choice option.
+if command -v actionlint >/dev/null 2>&1; then
+  actionlint -oneline .github/workflows/agentics-maintenance.yml
+else
+  echo ""actionlint not installed. Install it, then run:""
+  echo ""  actionlint -oneline .github/workflows/agentics-maintenance.yml""
+fi
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 157
+
+---
+
+
+
+</details>
+
+**Remove the empty `operation` choice value (line 46).**
+Workflow validators reject empty strings in `type: choice` inputs; `.github/workflows/agentics-maintenance.yml` currently has `default: ''` and an option `- ''`, which breaks lint/CI checks. Replace the empty option with a non-empty sentinel (e.g., `all`) and update `default` accordingly, or switch the input to `type: string`.
+
+<details><summary>Current choice entry at line 46</summary>
+
+```yml
+          - ''
+```
+
+</details>
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.12)</summary>
+
+[error] 46-46: string should not be empty
+
+(syntax-check)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/agentics-maintenance.yml at line 46, The workflow's
+""operation"" input currently includes an empty choice value and default (the
+choice entry `- ''` and `default: ''`), which fails validation; update the
+""operation"" input by removing the empty choice and either replace it with a
+non-empty sentinel like `all` and set `default: all`, or change the input `type`
+from `choice` to `string` so empty isn't required—adjust the `operation` input's
+choices/default in the workflow where the `operation` input is defined to ensure
+no empty string remains.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:poseidon:hawk -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319795545,coderabbitai[bot],Bot,2026-05-28T18:07:59Z,,.github/workflows/agentics-maintenance.yml,"_⚠️ Potential issue_ | _🟠 Major_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+# Verify risky direct interpolation patterns are present/removed.
+rg -n --type=yaml 'echo ""operation=\$\{\{ inputs\.operation \}\}""|echo ""run_url=\$\{\{ inputs\.run_url \}\}""' .github/workflows/agentics-maintenance.yml || true
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 217
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+FILE="".github/workflows/agentics-maintenance.yml""
+
+echo ""== File header (to confirm trigger) ==""
+rg -n ""workflow_call|on:"" ""$FILE"" || true
+echo
+
+echo ""== Extract around lines 170-220 ==""
+sed -n '170,220p' ""$FILE"" | nl -ba -w2 -s':'
+echo
+
+echo ""== Extract around lines 250-310 ==""
+sed -n '250,310p' ""$FILE"" | nl -ba -w2 -s':'
+echo
+
+echo ""== Input definitions (operation/run_url) ==""
+rg -n ""inputs:"" ""$FILE"" || true
+rg -n ""operation|run_url"" ""$FILE"" || true
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 4632
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+FILE="".github/workflows/agentics-maintenance.yml""
+
+echo ""== Extract around line 186-210 ==""
+sed -n '186,210p' ""$FILE"" | cat -n
+
+echo
+echo ""== Extract around line 270-295 ==""
+sed -n '270,295p' ""$FILE"" | cat -n
+
+echo
+echo ""== Confirm outputs file usage (GITHUB_OUTPUT) ==""
+rg -n 'GITHUB_OUTPUT' ""$FILE"" || true
+
+echo
+echo ""== Confirm inputs.operation / inputs.run_url are declared under workflow_call ==""
+sed -n '50,95p' ""$FILE"" | cat -n
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 5203
+
+---
+
+
+
+</details>
+
+**Harden workflow outputs writes against caller-controlled shell injection**  
+
+- `.github/workflows/agentics-maintenance.yml` records `${{ inputs.operation }}` (around line 198) and `${{ inputs.run_url }}` (around line 283) by interpolating them directly into a shell command that appends to `$GITHUB_OUTPUT`; under `workflow_call`, these inputs are caller-controlled, so values containing shell-expansion (`$()`, backticks, `$...`) and/or newlines can corrupt the generated script/output.
+
+<details>
+<summary>🔒 Suggested hardening diff</summary>
+
+```diff
+       - name: Record outputs
+         id: record
+-        run: echo ""operation=${{ inputs.operation }}"" >> ""$GITHUB_OUTPUT""
++        env:
++          OPERATION: ${{ inputs.operation }}
++        run: |
++          {
++            echo 'operation<<EOF'
++            printf '%s\n' ""$OPERATION""
++            echo 'EOF'
++          } >> ""$GITHUB_OUTPUT""
+@@
+       - name: Record outputs
+         id: record
+-        run: echo ""run_url=${{ inputs.run_url }}"" >> ""$GITHUB_OUTPUT""
++        env:
++          RUN_URL: ${{ inputs.run_url }}
++        run: |
++          {
++            echo 'run_url<<EOF'
++            printf '%s\n' ""$RUN_URL""
++            echo 'EOF'
++          } >> ""$GITHUB_OUTPUT""
+```
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+      - name: Record outputs
+        id: record
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          {
+            echo 'operation<<EOF'
+            printf '%s\n' ""$OPERATION""
+            echo 'EOF'
+          } >> ""$GITHUB_OUTPUT""
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 zizmor (1.25.2)</summary>
+
+[error] 198-198: code injection via template expansion (template-injection): may expand into attacker-controllable code
+
+(template-injection)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.github/workflows/agentics-maintenance.yml around lines 196 - 199, The step
+that writes to $GITHUB_OUTPUT (step id ""record"") currently interpolates
+caller-controlled inputs (${ inputs.operation } and ${ inputs.run_url })
+directly into a shell line which allows shell-expansion/newline injection;
+change the step to emit outputs via GitHub's safe multiline output protocol (use
+the GITHUB_OUTPUT file with a heredoc whose delimiter is single-quoted, or write
+the value via printf '%s' or via stdin) so that operation and run_url are
+written without performing shell expansion or splitting—update the ""record"" step
+to read the inputs into variables and then write them using the safe
+multiline/printf approach rather than direct echo interpolation.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:poseidon:hawk -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319809609,thewtex,User,2026-05-28T18:10:52Z,,.github/workflows/agentics-maintenance.yml,"Not fixing locally — this is in an auto-generated file.
+
+`agentics-maintenance.yml` is emitted by `pkg/workflow/maintenance_workflow.go` in gh-aw (note the `DO NOT EDIT` banner). I confirmed `gh aw compile` fully regenerates it, so any hand-edit to the `operation` choice would be overwritten on the next compile. The empty `''` option is gh-aw's intentional ""no specific operation → run the scheduled maintenance jobs"" default.
+
+Impact here is nil: GitHub Actions itself accepts an empty `choice` option (the workflow dispatches fine); the error comes from actionlint, which this repo does not run in CI (no actionlint/zizmor gate). The proper fix — a non-empty sentinel or `type: string` — belongs in the gh-aw generator. v0.76.1 is the latest release, so there's no newer version that fixes it yet. Happy to file an upstream issue against github/gh-aw if you'd like.",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319810640,thewtex,User,2026-05-28T18:11:03Z,,.github/workflows/agentics-maintenance.yml,"Legitimate finding in principle, but not fixable in this repo — `agentics-maintenance.yml` is auto-generated by `pkg/workflow/maintenance_workflow.go` in gh-aw (`DO NOT EDIT`), and I confirmed `gh aw compile` regenerates it verbatim, so the suggested heredoc/printf hardening would be wiped on the next compile. The fix needs to land in the gh-aw generator (v0.76.1 is the latest release, so no fixed version exists yet).
+
+Practical risk for this workflow is low: both ""Record outputs"" steps live in jobs (`run_operation`, `apply_safe_outputs`) that gate on an admin/maintainer permission check (`check_team_member.cjs`) before running, the `workflow_dispatch` path constrains `operation` to a fixed `choice` enum, and the only `workflow_call` caller is in-repo. So caller-controlled injection requires an existing admin. Still worth fixing upstream — I can open an issue against github/gh-aw with this diff if you want.",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319813612,coderabbitai[bot],Bot,2026-05-28T18:11:40Z,,.github/workflows/agentics-maintenance.yml,"<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Resolve the CodeRabbit review comment on this PR
+gh api graphql -f query='
+  query {
+    repository(owner: ""fideus-labs"", name: ""ngff-zarr"") {
+      pullRequest(number: 517) {
+        reviewThreads(first: 50) {
+          nodes {
+            id
+            isResolved
+            comments(first: 1) {
+              nodes {
+                body
+                author { login }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+' | jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.comments.nodes[0].author.login == ""coderabbitai[bot]"" or .comments.nodes[0].author.login == ""coderabbitai"") | {id, isResolved, body: .comments.nodes[0].body[:80]}'
+```
+
+Length of output: 1363
+
+---
+
+
+
+</details>
+
+---
+
+`@thewtex`, understood — the comment is already resolved. Thanks for the detailed context.
+
+If you'd like me to open an upstream issue against `github/gh-aw` requesting a non-empty sentinel (or `type: string`) for the `operation` input to silence actionlint, just let me know and I'll file it with a backlink to this PR.
+
+
+
+---
+
+<details>
+<summary>✏️ Learnings added</summary>
+
+```
+Learnt from: thewtex
+Repo: fideus-labs/ngff-zarr PR: 517
+File: .github/workflows/agentics-maintenance.yml:46-46
+Timestamp: 2026-05-28T18:11:35.009Z
+Learning: In the fideus-labs/ngff-zarr repository, `.github/workflows/agentics-maintenance.yml` is an auto-generated file produced by `pkg/workflow/maintenance_workflow.go` in the gh-aw tool (v0.76.1). It carries a `DO NOT EDIT` banner and is fully regenerated by `gh aw compile`. The empty `''` choice option in the `operation` input is intentional (means ""no specific operation → run scheduled maintenance jobs""). Any actionlint warnings about the empty choice string should be directed upstream to github/gh-aw, not fixed locally in this repo. The repo does not run actionlint/zizmor in CI.
+```
+
+> Note: Learnings are effective only in the context of similar code segments. To apply general coding guidelines, please configure [review instructions](https://docs.coderabbit.ai/guides/review-instructions). You can manage existing learnings in the [app](https://app.coderabbit.ai/learnings).
+
+</details>
+
+
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319820723,coderabbitai[bot],Bot,2026-05-28T18:13:07Z,,.github/workflows/agentics-maintenance.yml,"<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Resolve the review comment on this PR that flagged the auto-generated file issue
+# First, find the comment ID using the GitHub CLI
+gh api repos/fideus-labs/ngff-zarr/pulls/517/comments --jq '.[] | select(.user.login == ""coderabbitai[bot]"") | {id: .id, body: .body[:80]}'
+```
+
+Length of output: 1241
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Get the pull request review thread node ID for comment 3319795545
+gh api graphql -f query='
+{
+  repository(owner: ""fideus-labs"", name: ""ngff-zarr"") {
+    pullRequest(number: 517) {
+      reviewThreads(first: 50) {
+        nodes {
+          id
+          isResolved
+          comments(first: 1) {
+            nodes {
+              databaseId
+              body
+            }
+          }
+        }
+      }
+    }
+  }
+}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.comments.nodes[0].databaseId == 3319795545) | {threadId: .id, isResolved: .isResolved}'
+```
+
+Length of output: 684
+
+---
+
+
+
+</details>
+
+---
+
+`@thewtex` — The review thread is already resolved. Please go ahead and open the upstream issue against `github/gh-aw` with the heredoc/printf diff — it's a clean, actionable report that should be straightforward for the generator maintainers to address.
+
+(ᐢ•ᴗ•ᐢ) 🐇 happy to help track things upstream
+
+
+
+---
+
+<details>
+<summary>✏️ Learnings added</summary>
+
+```
+Learnt from: thewtex
+Repo: fideus-labs/ngff-zarr PR: 517
+File: .github/workflows/agentics-maintenance.yml:196-199
+Timestamp: 2026-05-28T18:13:01.140Z
+Learning: In the `fideus-labs/ngff-zarr` repository, `.github/workflows/agentics-maintenance.yml` is auto-generated by `pkg/workflow/maintenance_workflow.go` in the upstream `github/gh-aw` tool (currently v0.76.1). It must not be manually edited — any changes will be wiped by the next `gh aw compile` run. Security or code-quality issues in this file must be fixed upstream in the gh-aw generator, not in this repository.
+```
+
+> Note: Learnings are effective only in the context of similar code segments. To apply general coding guidelines, please configure [review instructions](https://docs.coderabbit.ai/guides/review-instructions). You can manage existing learnings in the [app](https://app.coderabbit.ai/learnings).
+
+</details>
+
+
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319877545,coderabbitai[bot],Bot,2026-05-28T18:24:50Z,,.pre-commit-config.yaml,"_⚠️ Potential issue_ | _🟡 Minor_ | _⚡ Quick win_
+
+<details>
+<summary>🧩 Analysis chain</summary>
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+# Check for trailing whitespace in generated files
+echo ""=== Checking for trailing whitespace in gh-aw generated files ===""
+fd -e md -e json -e yml . .github/ --exec sh -c 'grep -l "" $"" ""$1"" && echo ""  ^ has trailing whitespace""' _ {}
+
+echo """"
+echo ""=== Checking which files match the current exclude pattern ===""
+pattern='^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$'
+fd -e md -e json -e yml . .github/ --exec sh -c '
+  file=""$1""
+  if echo ""$file"" | grep -qE ""'""$pattern""'""; then
+    echo ""MATCHED: $file""
+  else
+    echo ""NOT MATCHED: $file""
+  fi
+' _ {}
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 1308
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+echo ""=== .pre-commit-config.yaml (relevant excerpt) ===""
+nl -ba .pre-commit-config.yaml | sed -n '1,120p'
+
+echo
+echo ""=== Files with missing trailing newline (EOF) in .github/*.md/.json/.yml ===""
+# detect files missing newline at EOF
+python3 - <<'PY'
+import os, pathlib
+root = pathlib.Path('.')
+exts = {'.md','.json','.yml'}
+paths = []
+for p in root.rglob('*'):
+    if not p.is_file(): 
+        continue
+    if p.parts and p.parts[0] != '.github' and '.github' not in p.parts:
+        continue
+    if p.suffix in exts and p.parts[0]=='.github':  # only .github subtree
+        paths.append(p)
+missing=[]
+for p in sorted(paths):
+    try:
+        data = p.read_bytes()
+    except Exception:
+        continue
+    if not data:
+        continue
+    if data[-1] != 10:  # '\n'
+        missing.append(str(p))
+print(""\n"".join(missing) if missing else ""(none)"")
+PY
+
+echo
+echo ""=== Files that match the exclude regex but have trailing whitespace / missing EOF newline ===""
+pattern='^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$'
+python3 - <<'PY'
+import re, pathlib
+pattern = re.compile(r'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+exts = {'.md','.json','.yml'}
+root = pathlib.Path('.')
+matches=[]
+for p in root.rglob('*'):
+    if not p.is_file(): 
+        continue
+    if p.parts and p.parts[0]=='.github' and p.suffix in exts:
+        s=str(p)
+        if pattern.match(s):
+            matches.append(s)
+def has_trailing_space(path):
+    for line in path.read_text(errors='ignore').splitlines(True):
+        if line.rstrip('\n').endswith(' ') or line.rstrip('\n').endswith('\t'):
+            return True
+    return False
+
+def missing_newline(path):
+    data=path.read_bytes()
+    return bool(data) and data[-1]!=10
+
+for s in sorted(matches):
+    p=pathlib.Path(s)
+    tw=has_trailing_space(p)
+    eof=missing_newline(p)
+    if tw or eof:
+        print(f""{s}  trailing_ws={tw} missing_eof_newline={eof}"")
+PY
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 177
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+echo ""=== .pre-commit-config.yaml (relevant excerpt) ===""
+nl -ba .pre-commit-config.yaml | sed -n '1,120p'
+
+echo
+echo ""=== Files with missing trailing newline (EOF) in .github/*.md/.json/.yml ===""
+# detect files missing newline at EOF
+python3 - <<'PY'
+import pathlib
+root = pathlib.Path('.')
+exts = {'.md','.json','.yml'}
+paths = []
+for p in root.rglob('*'):
+    if not p.is_file():
+        continue
+    if p.parts and p.parts[0]=='.github' and p.suffix in exts:
+        paths.append(p)
+missing=[]
+for p in sorted(paths):
+    data = p.read_bytes()
+    if data and data[-1] != 10:  # '\n'
+        missing.append(str(p))
+print(""\n"".join(missing) if missing else ""(none)"")
+PY
+
+echo
+echo ""=== Files that match the exclude regex but have trailing whitespace / missing EOF newline ===""
+pattern='^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$'
+python3 - <<'PY'
+import re, pathlib
+pat = re.compile(r'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+exts = {'.md','.json','.yml'}
+root = pathlib.Path('.')
+matches=[]
+for p in root.rglob('*'):
+    if not p.is_file():
+        continue
+    if p.parts and p.parts[0]=='.github' and p.suffix in exts:
+        if pat.match(str(p)):
+            matches.append(p)
+def has_trailing_ws(path):
+    txt = path.read_text(errors='ignore')
+    # check each line's end for space/tab before newline or EOF
+    for line in txt.splitlines(True):
+        if line.endswith('\n'):
+            core=line[:-1]
+        else:
+            core=line
+        if core.endswith(' ') or core.endswith('\t'):
+            return True
+    return False
+
+def missing_newline(path):
+    data = path.read_bytes()
+    return bool(data) and data[-1] != 10
+
+for p in sorted(matches, key=lambda x: str(x)):
+    tw=has_trailing_ws(p)
+    eof=missing_newline(p)
+    if tw or eof:
+        print(f""{p}  trailing_ws={tw} missing_eof_newline={eof}"")
+PY
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 177
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+echo ""=== .pre-commit-config.yaml (relevant excerpt) ===""
+nl -ba .pre-commit-config.yaml | sed -n '1,120p'
+
+echo
+echo ""=== Files with missing trailing newline (EOF) in .github/*.md/.json/.yml ===""
+python3 - <<'PY'
+import pathlib
+root = pathlib.Path('.')
+exts = {'.md','.json','.yml'}
+paths = [p for p in root.rglob('*') if p.is_file() and p.parts and p.parts[0]=='.github' and p.suffix in exts]
+missing=[]
+for p in sorted(paths, key=lambda x: str(x)):
+    data=p.read_bytes()
+    if data and data[-1]!=10:
+        missing.append(str(p))
+print(""\n"".join(missing) if missing else ""(none)"")
+PY
+
+echo
+echo ""=== Files that match the exclude regex but have trailing whitespace / missing EOF newline ===""
+python3 - <<'PY'
+import re, pathlib
+pat = re.compile(r'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+exts={'.md','.json','.yml'}
+root=pathlib.Path('.')
+def has_trailing_ws(path):
+    for line in path.read_text(errors='ignore').splitlines(True):
+        core=line[:-1] if line.endswith('\n') else line
+        if core.endswith(' ') or core.endswith('\t'):
+            return True
+    return False
+def missing_newline(path):
+    data=path.read_bytes()
+    return bool(data) and data[-1]!=10
+for p in sorted([p for p in root.rglob('*') if p.is_file() and p.parts and p.parts[0]=='.github' and p.suffix in exts and pat.match(str(p))], key=lambda x: str(x)):
+    tw=has_trailing_ws(p); eof=missing_newline(p)
+    if tw or eof:
+        print(f""{p}  trailing_ws={tw} missing_eof_newline={eof}"")
+PY
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 177
+
+---
+
+🏁 Script executed:
+
+```shell
+#!/bin/bash
+set -euo pipefail
+
+echo ""=== Locate end-of-file-fixer and trailing-whitespace in .pre-commit-config.yaml ===""
+rg -n ""end-of-file-fixer|trailing-whitespace|exclude:"" .pre-commit-config.yaml
+
+echo
+echo ""=== Missing final newline (EOF) in .github/**/*.md/.yml/.json ===""
+python3 - <<'PY'
+import re, pathlib
+pat = re.compile(r'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+root = pathlib.Path('.')
+
+exts={'.md','.yml','.json'}
+missing=[]
+for p in root.rglob('*'):
+    if not p.is_file(): 
+        continue
+    if p.parts and p.parts[0]=='.github' and p.suffix in exts:
+        data=p.read_bytes()
+        if data and data[-1]!=10:  # '\n'
+            missing.append(p)
+
+def is_excluded(path):
+    s=str(path).replace('\\','/')
+    return bool(pat.match(s))
+
+for p in sorted(missing, key=lambda x: str(x)):
+    print(f""{p}  matched_exclude={is_excluded(p)}"")
+if not missing:
+    print(""(none)"")
+PY
+```
+
+Repository: fideus-labs/ngff-zarr
+
+Length of output: 756
+
+---
+
+
+
+</details>
+
+**Adjust the comment to match what the `exclude` regex actually covers**  
+The current `exclude` regex matches all `.github` files that have trailing whitespace (including `.github/agents/agentic-workflows.agent.md`, `.github/workflows/agentics-maintenance.yml`, and `*.lock.yml` under `.github/workflows/`), and there are no `.github/**/*.md|yml|json` files missing the final newline for `end-of-file-fixer`. `.github/aw/actions-lock.json` isn’t matched, but it also doesn’t contain trailing whitespace—so this is mainly a misleading wording issue: “lock files” should be clarified to the `*.lock.yml` set covered by the regex.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against current code. Fix only still-valid issues, skip the
+rest with a brief reason, keep changes minimal, and validate.
+
+In @.pre-commit-config.yaml around lines 27 - 30, Update the explanatory comment
+above the exclude regex to accurately reflect what the regex covers: clarify
+that it excludes agent banner files under .github/agents matching *.agent.md and
+two workflow patterns under .github/workflows — specifically *.lock.yml files
+and agentics-maintenance.yml — rather than generically saying “lock files”;
+reference the existing exclude expression (exclude:
+'^\.github/(agents/.*\.agent\.md|workflows/(.*\.lock\.yml|agentics-maintenance\.yml))$')
+when editing so the wording precisely matches the paths the regex actually
+excludes.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:poseidon:puma -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->
+
+✅ Confirmed as addressed by @thewtex
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319969807,thewtex,User,2026-05-28T18:41:30Z,,.pre-commit-config.yaml,"Good catch — clarified the comment in commit `ec73237ed`. It now spells out exactly what the regex covers instead of the vaguer ""lock files"":
+
+> Covers `.github/agents/*.agent.md` (dispatcher) and, under `.github/workflows/`, the compiled `*.lock.yml` files and the generated `agentics-maintenance.yml`.
+
+Confirmed your analysis: `.github/aw/actions-lock.json` is intentionally **not** matched (it carries no trailing whitespace, so the modifying hooks leave it alone), and no `.github/**` file is missing a final newline. Comment-only change, no behavior difference.",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,517,review_comment,3319975691,coderabbitai[bot],Bot,2026-05-28T18:42:35Z,,.pre-commit-config.yaml,"`@thewtex`, thanks for the clear follow-up! The updated comment accurately maps to the regex — the distinction between the `.github/aw/actions-lock.json` (untouched, no trailing whitespace) and the `*.lock.yml` compiled outputs under `.github/workflows/` is now much clearer. Looks good!
+
+(◕‿◕)🐇
+
+<!-- <review_comment_addressed> -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:34:37Z
+fideus-labs/ngff-zarr,527,issue_comment,4605394433,coderabbitai[bot],Bot,2026-06-02T17:45:57Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/fideus-labs/ngff-zarr/pull/527?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `20174516-0082-44dd-ac40-0661216ca81d`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 14f771878c9a2f932e1eda584b4529b642e70558 and 45394c8ccb09b5ad3687d8dd834c94af45d69469.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/daily-doc-updater.lock.yml`
+* `.github/workflows/daily-doc-updater.md`
+
+</details>
+
+<details>
+<summary>💤 Files with no reviewable changes (1)</summary>
+
+* .github/workflows/daily-doc-updater.md
+
+</details>
+
+</details>
+
+---
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This PR removes telemetry and observability infrastructure from the daily documentation updater workflow. It eliminates OTEL/Grafana/Sentry secrets, environment variables, runtime imports, and masking steps; tightens the allowed-domain firewall rules; updates generated service configurations for MCP gateway and safe outputs; and removes observability artifacts from the workflow output.
+
+## Changes
+
+**Observability Infrastructure Cleanup**
+
+| Layer / File(s) | Summary |
+|---|---|
+| **Secrets and Metadata Cleanup** <br> `.github/workflows/daily-doc-updater.lock.yml` | The embedded secrets manifest and the ""Secrets used"" comment section remove OTEL/Grafana/Sentry exporter configuration, and workflow-level environment variables for telemetry export are deleted. |
+| **Prompt and Runtime Imports Update** <br> `.github/workflows/daily-doc-updater.lock.yml`, `.github/workflows/daily-doc-updater.md` | The prompt assembly heredoc is regenerated with updated delimiters, and the `shared/otlp.md` runtime import is removed from both the frontmatter and the prompt runtime imports, leaving guard-policy, noop-reminder, and daily-doc-updater imports. |
+| **Domain Allowlist Tightening** <br> `.github/workflows/daily-doc-updater.lock.yml` | The `GH_AW_INFO_ALLOWED_DOMAINS`, `network.allowDomains` firewall config, and environment allowlist values are updated to remove `*.grafana.net` and `*.sentry.io` entries, restricting access to GitHub-related endpoints across activation, output collection, and safe outputs jobs. |
+| **Telemetry Steps and Artifact Removal** <br> `.github/workflows/daily-doc-updater.lock.yml` | The ""Mask OTLP telemetry headers"" steps are removed from the activation, agent, and safe_outputs jobs; an observability summary step is deleted; and OTEL-specific artifact files (`otel.jsonl`, `otlp-export-errors.jsonl`) are excluded from uploaded agent artifacts. |
+| **MCP Gateway and Safe Output Configuration Updates** <br> `.github/workflows/daily-doc-updater.lock.yml` | The generated MCP gateway Docker command removes OTEL trace/span header environment variables; the MCP config JSON adds `payloadDir` under gateway and removes the `opentelemetry` block; and the safe outputs config JSON is regenerated with a new heredoc token marker. |
+
+## Estimated code review effort
+
+🎯 2 (Simple) | ⏱️ ~12 minutes
+
+## Possibly related PRs
+
+- [fideus-labs/ngff-zarr#517](https://github.com/fideus-labs/ngff-zarr/pull/517): This PR removes the `shared/otlp.md` import and OTLP telemetry infrastructure that were introduced in the gh-aw v0.76.1 upgrade in PR `#517`.
+
+## Poem
+
+> 🐰 *Observability out the door,*  
+> *Telemetry troubles are no more!*  
+> *Secrets swept, allowlists tight,*  
+> *The workflow runs sleek and light.* ✨
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                               |
+| :------------------------: | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                               |
+|         Title check        | ✅ Passed | The PR title directly reflects the main change: removing an unprovisioned OTLP import from the daily-doc-updater workflow.                                                                |
+|     Linked Issues check    | ✅ Passed | The code changes directly address the root cause identified in `#520` by removing the unprovisioned OTLP import and related configuration that was causing MCP Gateway validation failures. |
+| Out of Scope Changes check | ✅ Passed | All changes are focused on removing OTLP-related imports, secrets, and configuration exclusively from the daily-doc-updater workflow, which directly aligns with the issue requirements.  |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                                |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `daily-doc-take-2`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:34:40Z
+fideus-labs/ngff-zarr,548,issue_comment,4732001079,coderabbitai[bot],Bot,2026-06-17T15:05:24Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/fideus-labs/ngff-zarr/pull/548?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Organization UI
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `337f8cc3-fd1d-4977-a600-e9864a3eadcf`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 421e6c826e79a6b7be550426f28642c79131a008 and e85805ae724a526076566278552190a0552bb7c5.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (4)</summary>
+
+* `.github/workflows/daily-doc-updater.lock.yml`
+* `.github/workflows/daily-doc-updater.md`
+* `.github/workflows/daily-repo-status.lock.yml`
+* `.github/workflows/daily-repo-status.md`
+
+</details>
+
+</details>
+
+---
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Two GitHub Actions agentic workflows (`daily-doc-updater` and `daily-repo-status`) are updated to pin the Copilot engine model explicitly to `gpt-5-mini` instead of the previous tier default (`claude-sonnet-4.6`). Both `.md` source definitions and their corresponding generated `.lock.yml` files are updated.
+
+## Changes
+
+**Copilot Model Pin to gpt-5-mini**
+
+| Layer / File(s) | Summary |
+|---|---|
+| **Workflow source model pinning** <br> `.github/workflows/daily-doc-updater.md`, `.github/workflows/daily-repo-status.md` | Both workflow definitions replace `engine: copilot` with an explicit engine block specifying `id: copilot` and `model: gpt-5-mini`, adding comments that `claude-sonnet-4.6` is unavailable on Copilot Pro/Education and causes ""model not supported"" failures. |
+| **daily-doc-updater lock file regeneration** <br> `.github/workflows/daily-doc-updater.lock.yml` | Frontmatter hash updated; `GH_AW_INFO_MODEL`, `COPILOT_MODEL` (agent and detection phases), and `GH_AW_ENGINE_MODEL` (safe-outputs phase) all set to literal `gpt-5-mini`; internal heredoc boundary identifiers updated for prompt assembly, safe outputs config, and MCP gateway config. |
+| **daily-repo-status lock file regeneration** <br> `.github/workflows/daily-repo-status.lock.yml` | Same regeneration pattern as the doc-updater lock: frontmatter hash refreshed, all model env vars pinned to `gpt-5-mini`, and heredoc identifiers updated across prompt, safe outputs, and MCP gateway steps. |
+
+## Estimated code review effort
+
+🎯 1 (Trivial) | ⏱️ ~3 minutes
+
+## Poem
+
+> 🐇 A model gone missing, the workflow cried ""No!""
+> So I hopped to the config and fixed the plateau.
+> `gpt-5-mini` now pinned, no more tier surprise,
+> The daily runs hum under bright bunny skies.
+> Lock files regenerated, all markers aligned —
+> A tidy little fix for a well-tested mind! 🌿
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                     |
+| :------------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                     |
+|         Title check        | ✅ Passed | The title accurately and concisely describes the main change: pinning daily Copilot agentic workflows to gpt-5-mini model.                                                      |
+|     Linked Issues check    | ✅ Passed | The PR fully addresses the requirements from issue `#547`: pinning both daily-repo-status and daily-doc-updater workflows to gpt-5-mini to resolve the model compatibility issue. |
+| Out of Scope Changes check | ✅ Passed | All changes are directly related to fixing the model compatibility issue. Lock files were recompiled with only model-related fields updated, ensuring scope adherence.          |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                      |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `workflow-model`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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= -->
+
+<!-- internal state end -->",2026-11-25T02:34:42Z
+fideus-labs/ngff-zarr,574,none,,,,,,,,2026-11-25T02:34:44Z

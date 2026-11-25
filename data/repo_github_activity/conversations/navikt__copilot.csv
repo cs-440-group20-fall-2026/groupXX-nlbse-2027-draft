@@ -1,0 +1,35 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+navikt/copilot,147,issue_comment,4224585522,Starefossen,User,2026-04-10T14:45:09Z,,,@copilot you need to run the gh aw compile,2026-11-25T02:50:22Z
+navikt/copilot,147,issue_comment,4224595760,Copilot,Bot,2026-04-10T14:46:52Z,,,"
+> @copilot you need to run the gh aw compile
+
+Ran `gh aw compile .github/workflows/news-excerpts.md` — no changes to the lock file. The lock file uses `{{#runtime-import .github/workflows/news-excerpts.md}}` to import the prompt at runtime, so changes to the markdown don't affect the compiled output. Compilation confirmed: 0 errors, 0 warnings.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/github/gh-aw/releases/latest`
+>   - Triggering command: `/usr/bin/gh gh extension install github/gh-aw` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/navikt/copilot/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+",2026-11-25T02:50:22Z
+navikt/copilot,147,review,4090453407,copilot-pull-request-reviewer[bot],Bot,2026-04-10T14:46:21Z,COMMENTED,,"## Pull request overview
+
+Updates the `AI Coding News Excerpts` workflow prompt so the agent explicitly signals a successful “no work to do” run when no new announcements are found, avoiding the “No Safe Outputs Generated” failure/noise path.
+
+**Changes:**
+- Require the agent to call `noop` (with an explanatory message) when the scan finds nothing past the cutoff date.
+
+
+
+",2026-11-25T02:50:22Z

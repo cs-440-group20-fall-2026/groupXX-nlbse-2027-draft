@@ -1,0 +1,130 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+popey/grummage,37419f5f89cf40ec495ee32ba7073fb7492e6442,ok,Add agentic workflow repo-assist,popey,User,2026-06-02T15:50:55Z,2026-06-02T15:50:55Z,1,3,2538,0,"["".gitattributes"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",40,Add agentic workflow repo-assist,"Add agentic workflow repo-assist
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Adds an automated `repo-assist` workflow that runs twice daily and on-demand to triage issues, comment with guidance, and open safe draft PRs. This reduces maintainer toil and keeps the repo moving with labels, small fixes, and a rolling monthly activity summary.
+
+- **New Features**
+  - Adds `.github/workflows/repo-assist.lock.yml` and docs for a scheduled (every 12h) and command-driven `/repo-assist <instructions>` assistant.
+  - Weighted task engine picks 3 tasks per run (labelling, comments, small fixes, engineering/test/perf work, stale PR nudges) plus a monthly activity issue update.
+  - Uses memory to avoid duplicates and caps open `[repo-assist]` PRs; draft PRs are prefixed `[repo-assist]` and labelled `automation, repo-assist`.
+  - Marks workflow lock files as generated in `.gitattributes` and uses `merge=ours` to avoid conflicts.
+
+- **Migration**
+  - No app changes needed; merges and then runs every 12 hours.
+  - On-demand: comment `/repo-assist <instructions>` or use the workflow’s `workflow_dispatch` with the `command` input.
+  - Tunables (labels, limits, schedule, guardrails) live in `.github/workflows/repo-assist.md`. Adjust as needed.
+
+<sup>Written for commit 37419f5f89cf40ec495ee32ba7073fb7492e6442. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/grummage/pull/40?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XXL""]",add-workflow-repo-assist-6746,main,2026-06-02T15:50:59Z,2026-06-02T23:46:23Z,https://github.com/popey/grummage/pull/40,2026-11-25T01:58:05Z
+popey/grummage,eecdbe93a827322a7c1b2bfcc4ae467e05843eb0,ok,"fix(ci): add GH_TOKEN to repo-assist pre-activation check
+
+The gh CLI requires GH_TOKEN to be set explicitly in GitHub Actions.
+The pre-activation check step was calling gh pr list without it,
+causing exit code 4 and blocking all scheduled runs.
+
+Fixes #26890727371",popey,User,2026-06-03T15:02:22Z,2026-06-03T15:02:22Z,1,2,4,0,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",43,fix(ci): add GH_TOKEN to repo-assist pre-activation check,"## Summary
+
+- The repo-assist scheduled workflow was failing at the `pre_activation` job's `check` step with exit code 4
+- The `gh pr list` command requires `GH_TOKEN` to be set in the environment when running in GitHub Actions — it wasn't
+
+## Changes
+
+- Add `GH_TOKEN: ${{ github.token }}` to the `check` step env in both `repo-assist.md` (source) and `repo-assist.lock.yml` (compiled)
+
+## Testing
+
+- Verified against the failed run: https://github.com/popey/grummage/actions/runs/26890727371/job/79315666697
+- Next scheduled run should pass the pre-activation check
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Set `GH_TOKEN: ${{ github.token }}` in the repo-assist workflow’s pre-activation check so `gh pr list` can run in GitHub Actions. This fixes the exit code 4 failure and unblocks scheduled runs.
+
+<sup>Written for commit eecdbe93a827322a7c1b2bfcc4ae467e05843eb0. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/grummage/pull/43?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XS""]",fix/repo-assist-gh-token,main,2026-06-03T15:02:46Z,2026-06-03T18:05:31Z,https://github.com/popey/grummage/pull/43,2026-11-25T01:58:07Z
+popey/grummage,f45b0e55f98966a6fca7492e29e60613882018e9,ok,"fix: use gpt-5-mini model for repo-assist workflow
+
+Replaces claude-sonnet-4.6 (unsupported by this Copilot subscription
+tier) with gpt-5-mini as the fallback model. Updates all three
+occurrences in repo-assist.lock.yml and adds engine/model frontmatter
+to repo-assist.md.
+
+Closes #41
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",popey,User,2026-06-03T11:26:00Z,2026-06-03T11:26:00Z,1,2,5,3,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",42,fix: use gpt-5-mini model for repo-assist workflow,"## Summary
+
+- Replaces `claude-sonnet-4.6` (unsupported by this Copilot subscription tier) with `gpt-5-mini` as the fallback model in the repo-assist workflow
+- Updates all three occurrences in `repo-assist.lock.yml` (`GH_AW_INFO_MODEL` + both `COPILOT_MODEL` env vars)
+- Adds `engine: copilot` and `model: gpt-5-mini` to the `repo-assist.md` source frontmatter
+
+Closes #41
+
+## Test plan
+
+- [ ] Merge and confirm the next scheduled repo-assist run completes without a ""Model Not Supported"" error
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Switches the repo-assist workflow to `gpt-5-mini` as the Copilot model, replacing unsupported `claude-sonnet-4.6` to stop “Model Not Supported” failures. Aligns the workflow with our Copilot plan and addresses #41.
+
+- **Bug Fixes**
+  - Set fallback model to `gpt-5-mini` in `.github/workflows/repo-assist.lock.yml` for `GH_AW_INFO_MODEL` and both `COPILOT_MODEL` env vars.
+  - Added `engine: copilot` and `model: gpt-5-mini` to `.github/workflows/repo-assist.md` frontmatter.
+
+<sup>Written for commit f45b0e55f98966a6fca7492e29e60613882018e9. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/grummage/pull/42?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XS""]",fix/repo-assist-model,main,2026-06-03T11:26:23Z,2026-06-03T11:29:18Z,https://github.com/popey/grummage/pull/42,2026-11-25T01:58:08Z
+popey/grummage,fa423da27bc511432be076c056f155db91db9519,ok,Refresh Repo Assist workflow lock,minnielove2026,User,2026-06-04T14:12:48Z,2026-06-04T14:12:48Z,1,2,25,24,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",46,Refresh Repo Assist workflow lock,"## Summary
+- move the Repo Assist model setting into the current `engine.model` schema
+- recompile `.github/workflows/repo-assist.lock.yml` so the frontmatter hash matches the source again
+- preserve the intended `gpt-5-mini` Copilot model in the generated lock file
+
+## Verification
+- `gh aw compile --validate`
+- `gh aw validate`
+- `gh aw hash-frontmatter .github/workflows/repo-assist.md` -> `1065e2635ef59006a860171b9b9ed610f0fb0c2cc10bd16ba4b3dbcf56ecda4e`
+
+Fixes #45.
+Failed run: https://github.com/popey/grummage/actions/runs/26955754420
+
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Aligns Repo Assist with the current engine schema and refreshes the compiled lock so the frontmatter hash matches the source; pins Copilot to `gpt-5-mini` for consistent runs. Fixes #45.
+
+- **Bug Fixes**
+  - Move the model into `engine.model` in `.github/workflows/repo-assist.md`.
+  - Recompile `.github/workflows/repo-assist.lock.yml` with updated metadata and matching frontmatter hash.
+  - Pin Copilot model to `gpt-5-mini` across agent, detection, and info outputs (`COPILOT_MODEL`, `GH_AW_INFO_MODEL`, `GH_AW_ENGINE_MODEL`).
+
+<sup>Written for commit fa423da27bc511432be076c056f155db91db9519. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/grummage/pull/46?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,minnielove2026,User,"[""size/XS""]",fix/repo-assist-lock-refresh,main,2026-06-04T14:13:13Z,2026-06-04T15:03:17Z,https://github.com/popey/grummage/pull/46,2026-11-25T01:58:10Z

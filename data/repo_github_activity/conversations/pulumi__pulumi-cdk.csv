@@ -1,0 +1,28 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+pulumi/pulumi-cdk,527,review,3914786891,github-actions[bot],Bot,2026-03-09T11:37:20Z,APPROVED,,"## Review Summary
+
+This PR correctly sets up GitHub Agentic Workflows (GH-AW) for `pulumi/pulumi-cdk`. The implementation is well-structured with no blocking issues.
+
+**Security posture looks good:**
+- Workflow-level `permissions: {}` with explicit per-job grants ✓
+- Fork protection (`github.event.pull_request.head.repo.id == github.repository_id`) enforced in both `pre_activation` and `activation` jobs ✓
+- XPIA (cross-prompt injection attack) protection included in the compiled prompt ✓
+- Standard GitHub actions (`actions/github-script`, `actions/checkout`, `actions/upload-artifact`, etc.) pinned to commit SHAs in the generated lock files ✓
+- `pulumi/esc-action` pinned to commit SHA (`9eb774255b1a4afb7855678ae8d4a77359da0d9b`) ✓
+- ANTHROPIC_API_KEY retrieved via Pulumi ESC over OIDC — not stored as a plain GitHub secret ✓
+- ESC validation step gates execution on a non-empty secret ✓
+- `strict: true` set on both agentic workflows ✓
+
+**Two non-blocking observations** about mutable action tags in the utility workflows (`copilot-setup-steps.yml`, `cdk-validate-agentic-workflows.yml`) — see inline comments. Both have `contents: read` only permissions so risk is minimal; the compiled lock files already demonstrate the correct SHA-pinning pattern.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-cdk/actions/runs/22851426857)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/tree/99a309bf18258dbae98c8176ea10657e0b08deca/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@99a309bf18258dbae98c8176ea10657e0b08deca
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, id: 22851426857, workflow_id: cdk-pr-review, run: https://github.com/pulumi/pulumi-cdk/actions/runs/22851426857 -->
+",2026-11-25T02:53:21Z
+pulumi/pulumi-cdk,527,review_comment,2904872937,github-actions[bot],Bot,2026-03-09T11:37:20Z,,.github/workflows/copilot-setup-steps.yml,"**Non-blocking:** `actions/checkout@v6` and `github/gh-aw/actions/setup-cli@v0.56.2` are mutable tag references. Since this job only has `contents: read` and no secret access, the blast radius is very limited — but pinning to a commit SHA (e.g., `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd`) would align with the defense-in-depth approach used in the compiled lock files.",2026-11-25T02:53:21Z
+pulumi/pulumi-cdk,527,review_comment,2904872947,github-actions[bot],Bot,2026-03-09T11:37:20Z,,.github/workflows/cdk-validate-agentic-workflows.yml,"**Non-blocking:** `actions/checkout@v4` and `jdx/mise-action@v2` are mutable tag references. As above, this workflow has `contents: read` only so the risk is low, but pinning to SHAs would be consistent with the lock-file patterns elsewhere in this PR.",2026-11-25T02:53:21Z

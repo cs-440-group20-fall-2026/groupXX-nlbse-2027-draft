@@ -1,0 +1,56 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+IgniteUI/igniteui-docfx,6404,review,3936425327,copilot-pull-request-reviewer[bot],Bot,2026-03-12T13:04:46Z,COMMENTED,,"## Pull request overview
+
+This PR adds a GitHub Agentic Workflow (gh-aw) that automatically translates English documentation changes into Japanese. When files under `en/` are pushed to the `vnext` branch, an AI agent detects the changes, translates them, and opens a PR with the Japanese counterparts.
+
+**Changes:**
+- Added an agentic workflow definition (`.md`) with translation instructions and a compiled lock file (`.lock.yml`) for the Japanese docs sync
+- Added an actions lock file pinning GitHub Actions dependencies to specific SHAs
+- Added `.gitattributes` to mark lock files as generated and use `merge=ours` strategy
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/sync-jp-docs.md` | Agentic workflow prompt defining the translation agent's instructions |
+| `.github/workflows/sync-jp-docs.lock.yml` | Auto-generated compiled workflow (GitHub Actions YAML) |
+| `.github/aw/actions-lock.json` | Pins actions to specific commit SHAs |
+| `.gitattributes` | Marks `.lock.yml` files as generated, uses `merge=ours` |
+
+
+
+
+
+---
+
+💡 <a href=""/IgniteUI/igniteui-docfx/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:11:11Z
+IgniteUI/igniteui-docfx,6404,review,3937116469,kdinev,User,2026-03-12T14:31:01Z,APPROVED,,,2026-11-25T02:11:11Z
+IgniteUI/igniteui-docfx,6426,issue_comment,4126412825,Copilot,Bot,2026-03-25T12:58:57Z,,,"@ChronosSF I've opened a new pull request, #6427, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:11:13Z
+IgniteUI/igniteui-docfx,6426,review,4006037164,copilot-pull-request-reviewer[bot],Bot,2026-03-25T11:44:31Z,COMMENTED,,"## Pull request overview
+
+Updates the Japanese documentation sync agent workflow instructions to only translate English docs that are included in the published components table of contents (TOC), reducing unnecessary translations for unpublished pages.
+
+**Changes:**
+- Add a new Step 1b to extract the list of TOC-referenced English component pages from `en/components/toc.yml`.
+- Update Step 2/3 to filter changed files to only those covered by the TOC before locating Japanese counterparts.
+- Expand the `noop` condition to include the case where all changed files were filtered out as not TOC-covered.
+
+
+
+
+
+---
+
+💡 <a href=""/IgniteUI/igniteui-docfx/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:13Z
+IgniteUI/igniteui-docfx,6426,review,4006475666,ChronosSF,User,2026-03-25T12:58:48Z,COMMENTED,,,2026-11-25T02:11:13Z
+IgniteUI/igniteui-docfx,6426,review_comment,2987652219,Copilot,Bot,2026-03-25T11:44:30Z,,.github/workflows/sync-jp-docs.md,"The TOC path extraction command likely won’t produce paths that match `git diff --name-only` output. In `sed ""s/.*href:\s*//""`, `\s` isn’t a POSIX/GNU sed whitespace escape, so the leading space after `href:` is not reliably stripped; this results in output like `en/components/ general/getting-started.md` (note the space), which will break the subsequent “filter changed files by TOC list” step. Consider anchoring the grep to `^\s*href:` and replacing the sed with a portable whitespace trim (e.g., use `[[:space:]]*` and/or a second trim pass) so the generated list is normalized repo-relative paths.
+```suggestion
+grep -E '^[[:space:]]*href:' en/components/toc.yml \
+  | sed 's/^[[:space:]]*href:[[:space:]]*//' \
+  | tr -d ""'"" | tr -d '""' \
+  | sed 's/^[[:space:]]*//' \
+```",2026-11-25T02:11:13Z
+IgniteUI/igniteui-docfx,6426,review_comment,2987652268,Copilot,Bot,2026-03-25T11:44:31Z,,.github/workflows/sync-jp-docs.md,"The new “discard any changed file not in the TOC list” rule would also discard changes to `en/components/toc.yml` itself (since the extraction list contains referenced `href` targets, not the TOC file). Given that `jp/components/toc.yml` exists and contains translated `name:` labels, this would prevent TOC/menu updates from ever being synced to Japanese and will cause navigation drift. Consider explicitly including `en/components/toc.yml` in the retained set (or generating the allowlist as “TOC file + all href targets”).",2026-11-25T02:11:13Z
+IgniteUI/igniteui-docfx,6426,review_comment,2988053233,ChronosSF,User,2026-03-25T12:58:48Z,,.github/workflows/sync-jp-docs.md,@copilot open a new pull request to apply changes based on [this feedback](https://github.com/IgniteUI/igniteui-docfx/pull/6426#discussion_r2987652268),2026-11-25T02:11:13Z

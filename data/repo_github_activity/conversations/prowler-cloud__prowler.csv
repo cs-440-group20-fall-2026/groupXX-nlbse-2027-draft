@@ -1,0 +1,87 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+prowler-cloud/prowler,10073,issue_comment,3902471199,github-actions[bot],Bot,2026-02-14T20:30:24Z,,,"<!-- conflict-checker-comment -->
+✅ **Conflict Markers Resolved**
+
+All conflict markers have been successfully resolved in this pull request.",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,issue_comment,3902473006,github-actions[bot],Bot,2026-02-14T20:31:42Z,,,"<!-- changelog-check -->
+✅ All necessary `CHANGELOG.md` files have been updated.",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,issue_comment,3902483504,github-actions[bot],Bot,2026-02-14T20:39:23Z,,,"<!-- trivy-scan-comment:prowler -->
+## 🔒 Container Security Scan
+
+**Image:** `prowler:576c17f`
+**Last scan:** 2026-02-16 13:06:18 UTC
+
+### 📊 Vulnerability Summary
+
+| Severity | Count |
+|----------|-------|
+| 🔴 Critical | **4** |
+| **Total** | **4** |
+
+**4** package(s) affected
+
+### ⚠️ Action Required
+
+**Critical severity vulnerabilities detected.** These should be addressed before merging:
+- Review the detailed scan results
+- Update affected packages to patched versions
+- Consider using a different base image if updates are unavailable
+
+---
+📋 **Resources:**
+- [Download full report](https://github.com/prowler-cloud/prowler/actions/runs/22063636214) (see artifacts)
+- [View in Security tab](https://github.com/prowler-cloud/prowler/security/code-scanning)
+- Scanned with [Trivy](https://github.com/aquasecurity/trivy)
+",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3807720394,copilot-pull-request-reviewer[bot],Bot,2026-02-16T10:06:11Z,COMMENTED,,"## Pull request overview
+
+This PR introduces GitHub Agentic Workflows (gh-aw) infrastructure to Prowler, enabling AI-powered automated issue triage. When the `ai-issue-review` label is applied to an issue with `status/needs-triage`, a Copilot agent analyzes the issue using Prowler MCP tools and produces a coding-agent-ready fix plan as a comment.
+
+**Changes:**
+- Adds issue triage workflow using gh-aw two-file architecture (workflow + agent separation)
+- Creates comprehensive gh-aw skill documentation covering security hardening, MCP configuration, and compilation patterns
+- Integrates Prowler MCP (12 tools) and Context7 MCP servers for check analysis and library documentation
+- Configures lock file merge strategy in .gitattributes for auto-generated workflow files
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Workflow frontmatter with LabelOps trigger, read-only permissions, sanitized context, rate limiting, and MCP server configuration |
+| `.github/agents/issue-triage.md` | Senior QA Engineer agent persona with triage workflow, classification logic, and structured output format templates |
+| `.github/workflows/issue-triage.lock.yml` | Auto-generated compiled workflow (1168 lines) - no manual edits required |
+| `.github/aw/actions-lock.json` | Action SHA pinning for GitHub Actions used in workflow |
+| `skills/gh-aw/SKILL.md` | Comprehensive skill documentation for creating/maintaining gh-aw workflows including security patterns and compilation checklist |
+| `skills/gh-aw/references/docs.md` | Reference documentation with local examples and official gh-aw documentation links |
+| `AGENTS.md` | Registers gh-aw skill with 5 auto-invoke entries for workflow creation and modification |
+| `.gitattributes` | Configures lock files as linguist-generated with 'ours' merge strategy |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/prowler-cloud/prowler/new/master/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3807726138,jfagoagas,User,2026-02-16T10:07:25Z,COMMENTED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3808395306,josema-xyz,User,2026-02-16T12:36:02Z,COMMENTED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3808465027,jfagoagas,User,2026-02-16T12:48:12Z,COMMENTED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3808507409,jfagoagas,User,2026-02-16T12:57:32Z,COMMENTED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3808602366,josema-xyz,User,2026-02-16T13:18:53Z,DISMISSED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3841555111,andoniaf,User,2026-02-23T14:53:53Z,APPROVED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review,3841561999,josema-xyz,User,2026-02-23T14:54:51Z,APPROVED,,,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review_comment,2811613210,Copilot,Bot,2026-02-16T10:06:11Z,,.github/workflows/issue-triage.md,"The commented label list contains `ai-triage/false-positive` but the agent file (.github/agents/issue-triage.md line 240) uses `ai-triage/check-logic` for the ""Check Logic Bug"" classification. When label automation is enabled, these should match. Either update this to `ai-triage/check-logic` or update the agent's label mapping table to use `ai-triage/false-positive`.
+```suggestion
+  #   allowed: [ai-triage/bug, ai-triage/check-logic, ai-triage/not-a-bug, ai-triage/needs-info]
+```",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review_comment,2811618130,jfagoagas,User,2026-02-16T10:07:24Z,,.github/workflows/issue-triage.md,This is just a comment. We'll see in the future if we create labels from the workflow.,2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review_comment,2812221268,josema-xyz,User,2026-02-16T12:34:37Z,,.github/agents/issue-triage.md,"For any future inconsistency in the `Codebase Layout`, won't be better to make it read our `AGENTS.md`?",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review_comment,2812277802,jfagoagas,User,2026-02-16T12:48:12Z,,.github/agents/issue-triage.md,"Totally agree, way better. Let me change those to point each one for context.",2026-11-25T02:52:28Z
+prowler-cloud/prowler,10073,review_comment,2812316300,jfagoagas,User,2026-02-16T12:57:32Z,,.github/agents/issue-triage.md,Pushed in [`88a2042` (this PR)](https://github.com/prowler-cloud/prowler/pull/10073/commits/88a2042b8079e9566a4c0da9851d3b2412d7f337),2026-11-25T02:52:28Z

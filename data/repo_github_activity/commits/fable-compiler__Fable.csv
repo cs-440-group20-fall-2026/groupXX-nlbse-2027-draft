@@ -1,0 +1,99 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+fable-compiler/Fable,124214caac0e448458a0d0a8567b31e615005dc8,ok,"ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule (#4597)
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-05-09T11:55:28Z,2026-05-09T11:55:28Z,1,6,431,113,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", "".markdownlintignore""]",4597,ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule,"## Summary
+
+- Regenerates gh-aw artifacts after upgrading the local CLI from **v0.71.1 → v0.71.5**: new pinned SHAs for `gh-aw-actions/setup` (v0.71.5) and `actions/github-script` (v9.0.0); updated container digests (`gh-aw-firewall` 0.25.40, `gh-aw-mcpg` v0.3.6, `github-mcp-server` v1.0.3); renamed `app-id` → `client-id` under `safe-outputs.github-app`; new `.github/agents/agentic-workflows.agent.md` and `.github/workflows/copilot-setup-steps.yml` emitted by the new compiler; and re-added the trailing newline that v0.71.5 dropped from `repo-assist.md`.
+- Disables the `schedule: every 24h` trigger for **Repo Assist** by commenting it out (not deleting) in both the source `repo-assist.md` and the generated `repo-assist.lock.yml`. The daily run was burning too many Copilot tokens; the workflow still triggers via `workflow_dispatch`, `slash_command`, and `reaction`. Commenting (vs. deleting) keeps the schedule trivially recoverable.
+- Adds a `.markdownlintignore` for `.github/agents/**` since those files are gh-aw-emitted and would be silently overwritten by the next `gh aw compile`.
+
+## Test plan
+
+- [ ] Confirm Repo Assist no longer triggers on its `20 */24 * * *` cron after merge (check Actions → Repo Assist → no scheduled runs).
+- [ ] Manually fire Repo Assist via `workflow_dispatch` and verify it still completes end-to-end on v0.71.5.
+- [ ] Trigger via `/repo-assist` slash command on a test issue and verify the eyes-reaction path still works.
+- [ ] Verify the App-token safe-output path still works after the `app-id` → `client-id` rename (a successful PR/comment from `repo-assist` is sufficient).
+- [ ] CI green on this PR (markdownlint, conventional PR title, build).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],ci/upgrade-gh-aw-v0.71.5,main,2026-05-09T11:18:57Z,2026-05-09T11:55:28Z,https://github.com/fable-compiler/Fable/pull/4597,2026-11-25T01:33:35Z
+fable-compiler/Fable,381d7b73783643a5ba70ef7e7f8a08eece95cb76,ok,chore: init EasyBuild.ShipIt configuration (#4493),MangelMaxime,User,2026-04-21T20:25:59Z,2026-04-21T20:25:59Z,1,23,389,71,"["".config/dotnet-tools.json"", "".github/aw/actions-lock.json"", "".github/workflows/conventional-pr-title.yml"", "".github/workflows/easybuild-shipit.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", "".husky/commit-msg"", "".markdownlint.json"", ""AGENTS.md"", ""src/Fable.AST/CHANGELOG.md"", ""src/Fable.Build/AutomatedRelease.fs"", ""src/Fable.Build/Fable.Build.fsproj"", ""src/Fable.Build/GithubRelease.fs"", ""src/Fable.Build/Main.fs"", ""src/Fable.Build/Publish.fs"", ""src/Fable.Cli/CHANGELOG.md"", ""src/Fable.Compiler/CHANGELOG.md"", ""src/Fable.Core/CHANGELOG.md"", ""src/Fable.PublishUtils/CHANGELOG.md"", ""src/fable-compiler-js/CHANGELOG.md"", ""src/fable-library-ts/CHANGELOG.md"", ""src/fable-metadata/CHANGELOG.md"", ""src/fable-standalone/CHANGELOG.md""]",4493,chore: init EasyBuild.ShipIt configuration,,closed,MangelMaxime,User,[],release-automation,main,2026-04-08T20:58:27Z,2026-04-21T20:25:59Z,https://github.com/fable-compiler/Fable/pull/4493,2026-11-25T01:33:36Z
+fable-compiler/Fable,64c1b07c6429bb82ee9e851973b23b0b1a29a04b,no_pr,"ci: tighten PR scope rules to enforce js/ts as one unit (#4570)
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-04-26T13:49:36Z,2026-04-26T14:40:28Z,1,2,2,8,"["".github/workflows/conventional-pr-title.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:33:38Z
+fable-compiler/Fable,883d3d36f18f0ef92833c8424e62b7922a806145,ok,Add Repo Assist agentic workflow (#4399),dbrattli,User,2026-03-14T21:22:52Z,2026-03-14T21:22:52Z,1,4,2377,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",4399,Add Repo Assist agentic workflow,"## Summary
+
+- Adds GitHub Agentic Workflow (gh-aw) repo-assist for automated repository support
+- Runs every 12 hours to triage issues, label, comment, investigate bugs, and create fix PRs
+- Can be triggered on-demand via `/repo-assist <instructions>` on issues/PRs
+- Customized for Fable's multi-target compiler: target-specific labels, shared code warnings, changelog requirements, CI-based validation
+
+## Setup required
+
+- Add `ANTHROPIC_API_KEY` as a repository secret
+
+## Test plan
+
+- [x] Verify `ANTHROPIC_API_KEY` secret is added to the repository
+- [ ] Trigger a manual run via `workflow_dispatch` to verify the workflow executes
+- [ ] Test `/repo-assist` slash command on a test issue
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],dbrattli/repo-assist,main,2026-03-14T11:15:18Z,2026-03-14T21:22:52Z,https://github.com/fable-compiler/Fable/pull/4399,2026-11-25T01:33:39Z
+fable-compiler/Fable,8f2af21dc56b9ce5766befbee52fbdc39bbdde43,ok,chore: Upgrade gh-aw workflow and regenerate lock files (#4542),dbrattli,User,2026-04-17T15:18:22Z,2026-04-17T15:18:22Z,1,3,578,450,"["".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",4542,chore: Upgrade gh-aw workflow and regenerate lock files,"## Summary
+- Ran `gh aw upgrade` — bumps the upstream `githubnext/agentics` repo-assist template to SHA `8f2d44f5` and picks up new template options (`checkout`, `messages` footer/run-status, `protected-files: fallback-to-issue`, `min-integrity: none`).
+- Bumps pinned action versions: `actions/github-script` v8 → v9, `github/gh-aw-actions/setup` → v0.68.3 / v0.68.7, `github/gh-aw/actions/setup` → v0.68.7.
+- Regenerates `repo-assist.lock.yml`.
+- Resolved a three-way conflict on the `schedule:` field — kept the local `every 24h` override from #4433 (upstream moved to `every 12h`).
+
+## Test plan
+- [ ] GitHub Actions validates the regenerated `repo-assist.lock.yml`
+- [ ] Next scheduled `repo-assist` run succeeds on the new template",closed,dbrattli,User,[],chore/gh-aw-upgrade-0.25.13,main,2026-04-17T09:43:21Z,2026-04-17T15:18:23Z,https://github.com/fable-compiler/Fable/pull/4542,2026-11-25T01:33:41Z
+fable-compiler/Fable,97f1c0baa5ce857524a98a8fda647580561d9461,ok,"Change repo-assist schedule from 12h to 24h (#4433)
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-03-21T20:14:32Z,2026-03-21T20:14:32Z,1,3,166,643,"["".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",4433,Change repo-assist schedule from 12h to 24h,"## Summary
+- Reduces repo-assist workflow frequency from every 12 hours to every 24 hours
+
+## Test plan
+- [ ] Verify the workflow triggers on the new 24h schedule
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],repo-assist-schedule-24h,main,2026-03-21T19:27:26Z,2026-03-21T20:14:32Z,https://github.com/fable-compiler/Fable/pull/4433,2026-11-25T01:33:42Z
+fable-compiler/Fable,c39aac2177b20a96d106887a0c50ec4bacbeab60,ok,"chore: Rename CLAUDE.md to AGENTS.md for cross-tool compatibility (#4490)
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-04-06T06:17:06Z,2026-04-06T06:17:06Z,1,5,198,145,"["".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""AGENTS.md"", ""CLAUDE.md""]",4490,chore: Rename CLAUDE.md to AGENTS.md for cross-tool compatibility,"## Summary
+- Rename `CLAUDE.md` to `AGENTS.md` so both Claude Code and GitHub Copilot (and other tools) use the same instructions file
+- `CLAUDE.md` now just contains `@AGENTS.md` reference
+- Update all `CLAUDE.md` references in `repo-assist.md` to `AGENTS.md`
+- Recompile gh-aw (v0.66.1 → v0.67.0)
+
+## Test plan
+- [x] Verify Claude Code follows `@AGENTS.md` reference
+- [ ] Verify Copilot reads `AGENTS.md`
+- [ ] Verify repo-assist workflow compiles and runs
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",closed,dbrattli,User,[],rename-claude-to-agents,main,2026-04-06T05:56:14Z,2026-04-06T06:17:06Z,https://github.com/fable-compiler/Fable/pull/4490,2026-11-25T01:33:44Z
+fable-compiler/Fable,cc035edb98790ef9ed986bcde5de41380461a04a,no_pr,"ci: mint App token for safe-outputs and CI triggering (#4567)
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-04-25T10:05:25Z,2026-04-26T14:40:28Z,1,3,345,124,"["".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:33:45Z
+fable-compiler/Fable,cebb3167916c195d58463b508d2b3ebd688cb8a0,ok,"chore: Switch repo-assist from Claude to Copilot (#4484)
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-04-04T12:20:49Z,2026-04-04T12:20:49Z,1,3,441,335,"["".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",4484,chore: Switch repo-assist from Claude to Copilot,"## Summary
+- Switch the repo-assist agent from Claude to Copilot
+- Bump gh-aw compiler from v0.62.5 to v0.66.1
+- Updated lock file and workflow configuration accordingly
+
+Using a personal API token for Claude API got too expensive for repo-assist. So switching to my free OSS Copilot subscription instead. FYI: @MangelMaxime @ncave 
+
+## Test plan
+- [ ] Verify repo-assist workflow triggers correctly with Copilot agent
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],repo-assist-copilot,main,2026-04-04T12:12:44Z,2026-04-04T12:20:49Z,https://github.com/fable-compiler/Fable/pull/4484,2026-11-25T01:33:47Z
+fable-compiler/Fable,d4bf3f47398d90c766f85d2ae0556ecd12f3796a,ok,ci: load-balance repo-assist PRs across compilation targets (#4589),dbrattli,User,2026-05-03T07:48:30Z,2026-05-03T07:48:30Z,1,1,10,0,"["".github/workflows/repo-assist.md""]",4589,ci: load-balance repo-assist PRs across compilation targets,"## Summary
+
+- Adds a per-target throttle to Task 3 in `repo-assist.md`: before opening a fix PR, the agent counts open Repo Assist PRs by target scope (`js/ts`, `python`, `rust`, `dart`, `beam`) and skips any target with **more than 2** open PRs.
+- Spreads review load across maintainers — the JS/TS maintainer was carrying the bulk of bot output (13 of ~13 active scoped repo-assist PRs in the current queue are JS/TS).
+- Fallback: if the throttle blocks every fixable issue, the agent falls back to Task 2 (Issue Comment) for that run rather than stalling.
+- Prompt-body change only. The lock file uses `{{#runtime-import .github/workflows/repo-assist.md}}` so no `repo-assist.lock.yml` regeneration was needed.
+
+## Test plan
+
+- [ ] Wait for the next scheduled `repo-assist` run (or trigger via `workflow_dispatch`) and confirm the agent's opening reasoning references the per-target tally.
+- [ ] Verify subsequent draft PRs are scoped to less-represented targets (Python, BEAM, Rust) until the JS/TS backlog drains below the threshold.",closed,dbrattli,User,[],ci/repo-assist-load-balance-and-upstream-sync,main,2026-05-03T07:26:15Z,2026-05-03T07:48:30Z,https://github.com/fable-compiler/Fable/pull/4589,2026-11-25T01:33:48Z

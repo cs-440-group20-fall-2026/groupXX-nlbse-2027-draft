@@ -1,0 +1,327 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+OpenMS/OpenMS,205cb35488e4b7ef02f64cf1bc93a41af45a3621,no_pr,"Update pull request instructions in doc-sync.md
+
+Clarified instructions for creating a pull request.",jpfeuffer,User,2026-03-06T07:56:50Z,2026-03-06T07:56:50Z,1,1,1,1,"["".github/workflows/doc-sync.md""]",,,,,,,,,,,,,2026-11-25T01:15:40Z
+OpenMS/OpenMS,46c250f43bf9e50ca3a7554a04f19bdd73c62c2c,ok,"Fix doc-sync safe output base branch configuration (#8859)
+
+* Initial plan
+
+* [DOC] Fix doc-sync base branch config key
+
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>",Copilot,Bot,2026-03-09T12:06:12Z,2026-03-09T12:06:12Z,1,2,2,3,"["".github/workflows/doc-sync.lock.yml"", "".github/workflows/doc-sync.md""]",8859,Fix doc-sync safe output base branch configuration,"The Documentation Sync Agent was still resolving PR creation against `main`, which caused `create_pull_request` to fail in OpenMS where the canonical target branch is `develop`. The failure came from using the wrong config key for gh-aw safe outputs, so the configured base branch was ignored.
+
+- **Root cause**
+  - `create-pull-request` was configured with `base: develop`, but gh-aw expects `base-branch` in workflow frontmatter and compiles that to `base_branch` in the generated handler config.
+  - Because the key was not recognized, the safe output handler fell back to its default branch resolution and attempted to fetch `main`.
+
+- **Changes**
+  - Updated `.github/workflows/doc-sync.md` to use the correct safe-output key:
+    - `base-branch: develop`
+  - Updated `.github/workflows/doc-sync.lock.yml` so the generated handler config matches what gh-aw consumes:
+    - `""base_branch"":""develop""`
+
+- **Effect**
+  - The Documentation Sync Agent now passes an explicit `develop` base branch through to `create_pull_request` instead of silently falling back to `main`.
+  - This aligns the checked-in source workflow and compiled lockfile, so future runs use the intended target branch consistently.
+
+- **Config example**
+  ```yaml
+  safe-outputs:
+    create-pull-request:
+      base-branch: develop
+      title-prefix: ""[doc-sync] ""
+      labels: [documentation, automated]
+      draft: false
+      if-no-changes: ignore
+  ```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `github.github.com`
+>   - Triggering command: `/home/REDACTED/work/_temp/ghcca-node/node/bin/node /home/REDACTED/work/_temp/ghcca-node/node/bin/node --enable-source-maps /home/REDACTED/work/_temp/copilot-developer-action-main/dist/index.js` (dns block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/OpenMS/OpenMS/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Documentation Sync Agent failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Documentation Sync Agent](#)  
+> **Branch:** develop  
+> **Run:** https://github.com/OpenMS/OpenMS/actions/runs/22836878570  
+> **Pull Request:** [#7969](https://github.com/OpenMS/OpenMS/pull/7969)
+> 
+> 
+> **⚠️ Code Push Failed**: A code push safe output failed, and subsequent safe outputs were cancelled.
+> 
+> **Target Pull Request:** [#7969](https://github.com/OpenMS/OpenMS/pull/7969)
+> 
+> **PR State at Push Time:**
+> - ⚠️ **Branch was updated** - workflow started at `8317056`, PR head is now `a205446`
+> - **PR head SHA:** `a205446`
+> - **Workflow SHA:** `8317056`
+> 
+> **Code Push Errors:**
+> - `create_pull_request`: The process '/usr/bin/git' failed with exit code 128
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent to automatically debug and fix the workflow failure.
+> 
+> **Option 2: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the `agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from `.github/agents/agentic-workflows.agent.md` or <https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow doc-sync failure in https://github.com/OpenMS/OpenMS/actions/runs/22836878570`
+> 
+> 
+> > Generated from [Documentation Sync Agent](https://github.com/OpenMS/OpenMS/actions/runs/22836878570)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-16T03:24:24.638Z --> on Mar 16, 2026, 3:24 AM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Documentation Sync Agent, id: 22836878570, workflow_id: doc-sync, run: https://github.com/OpenMS/OpenMS/actions/runs/22836878570 --></issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> <comment_new><author>@jpfeuffer</author><body>
+> Haha what an absolute trash from GitHub..</body></comment_new>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes OpenMS/OpenMS#8853
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💡 You can make Copilot smarter by setting up custom instructions, customizing its development environment and configuring Model Context Protocol (MCP) servers. Learn more [Copilot coding agent tips](https://gh.io/copilot-coding-agent-tips) in the docs.",closed,Copilot,Bot,[],copilot/fix-documentation-sync-agent-issue,develop,2026-03-09T11:10:25Z,2026-03-09T12:06:12Z,https://github.com/OpenMS/OpenMS/pull/8859,2026-11-25T01:15:41Z
+OpenMS/OpenMS,7530c2e0f69a052a4efda6204c6e304669dbfdc9,ok,"Fix doc-sync workflow: set base branch to 'develop' instead of defaulting to 'main'
+
+The Documentation Sync Agent's create-pull-request safe output was failing
+with 'fatal: couldn't find remote ref main' because OpenMS uses 'develop'
+as its default branch. Added explicit base: develop configuration.
+
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>",Copilot,Bot,2026-03-06T12:31:18Z,2026-03-06T12:31:18Z,1,2,2,1,"["".github/workflows/doc-sync.lock.yml"", "".github/workflows/doc-sync.md""]",8847,Fix doc-sync workflow: set base branch to `develop`,"The Documentation Sync Agent's `create-pull-request` safe output defaults to `main` as the base branch, but OpenMS uses `develop`. This caused `git fetch origin main` to fail with exit code 128 (`fatal: couldn't find remote ref main`).
+
+- **`doc-sync.md`**: Added `base: develop` to the `create-pull-request` frontmatter config
+- **`doc-sync.lock.yml`**: Added `""base"":""develop""` to `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` so the fix takes effect before the next `gh aw compile`
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Documentation Sync Agent failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Documentation Sync Agent](#)  
+> **Branch:** develop  
+> **Run:** https://github.com/OpenMS/OpenMS/actions/runs/22747357099  
+> **Pull Request:** [#7969](https://github.com/OpenMS/OpenMS/pull/7969)
+> 
+> 
+> **⚠️ Code Push Failed**: A code push safe output failed, and subsequent safe outputs were cancelled.
+> 
+> **Target Pull Request:** [#7969](https://github.com/OpenMS/OpenMS/pull/7969)
+> 
+> **PR State at Push Time:**
+> - ⚠️ **Branch was updated** - workflow started at `38a397d`, PR head is now `a205446`
+> - **PR head SHA:** `a205446`
+> - **Workflow SHA:** `38a397d`
+> 
+> **Code Push Errors:**
+> - `create_pull_request`: The process '/usr/bin/git' failed with exit code 128
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent to automatically debug and fix the workflow failure.
+> 
+> **Option 2: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the `agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from `.github/agents/agentic-workflows.agent.md` or <https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow doc-sync failure in https://github.com/OpenMS/OpenMS/actions/runs/22747357099`
+> 
+> 
+> > Generated from [Documentation Sync Agent](https://github.com/OpenMS/OpenMS/actions/runs/22747357099)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-13T03:20:00.912Z --> on Mar 13, 2026, 3:20 AM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Documentation Sync Agent, id: 22747357099, workflow_id: doc-sync, run: https://github.com/OpenMS/OpenMS/actions/runs/22747357099 --></issue_description>
+> 
+> <agent_instructions>use the agentic-workflow agent to fix the workflow</agent_instructions>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes OpenMS/OpenMS#8844
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/fix-documentation-sync-agent,develop,2026-03-06T12:26:46Z,2026-03-06T12:42:45Z,https://github.com/OpenMS/OpenMS/pull/8847,2026-11-25T01:15:43Z
+OpenMS/OpenMS,a4e55651230626206f7c89203fccc05b368e18f5,ok,"Add nightly changelog-sync agent workflow (#8913)
+
+* Initial plan
+
+* [DOC] Add nightly changelog sync workflow
+
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>
+
+* [DOC] Refine changelog sync agent prompt
+
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>",Copilot,Bot,2026-03-16T14:33:14Z,2026-03-16T14:33:14Z,1,2,1233,0,"["".github/workflows/changelog-sync.lock.yml"", "".github/workflows/changelog-sync.md""]",8913,Add nightly changelog-sync agent workflow,"This adds a changelog maintenance agent alongside the existing doc-sync workflow. The new workflow runs nightly, reviews recent code changes for user-facing updates missing from `CHANGELOG`, and can open an automated PR against `develop`.
+
+- **New changelog agent workflow**
+  - Adds `.github/workflows/changelog-sync.md` as the source gh-aw definition
+  - Adds `.github/workflows/changelog-sync.lock.yml` as the compiled workflow
+  - Uses a nightly schedule plus manual dispatch
+
+- **Changelog-focused agent prompt**
+  - Scopes review to recent non-documentation code changes
+  - Instructs the agent to update only the active `CHANGELOG` release section marked `(under development)`
+  - Skips historical release entries and stops cleanly if the expected active section is not present
+  - Limits edits to missing, user-relevant changelog entries and avoids duplicates
+
+- **PR output behavior**
+  - Targets `develop`
+  - Uses the `[changelog-sync] ` title prefix
+  - Uses the existing `automated` label for generated PRs
+
+Example workflow metadata:
+
+```yaml
+---
+description: Nightly workflow to identify noteworthy recent code changes that should be reflected in the changelog and open a pull request with the necessary updates.
+on:
+  schedule: daily
+safe-outputs:
+  create-pull-request:
+    base-branch: develop
+    title-prefix: ""[changelog-sync] ""
+    labels: [automated]
+---
+```
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/OpenMS/OpenMS/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/create-changelog-sync-agent,develop,2026-03-16T12:08:51Z,2026-03-16T14:33:15Z,https://github.com/OpenMS/OpenMS/pull/8913,2026-11-25T01:15:44Z
+OpenMS/OpenMS,dfc123055bca880e7b5a6225969c92bd69e0d51b,ok,"Add daily agentic workflow to keep documentation in sync with code changes (#8832)
+
+* Initial plan
+
+* Add daily documentation sync agentic workflow
+
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: timosachsenberg <5803621+timosachsenberg@users.noreply.github.com>",Copilot,Bot,2026-03-04T10:15:43Z,2026-03-04T10:15:43Z,1,3,1238,1,"["".gitattributes"", "".github/workflows/doc-sync.lock.yml"", "".github/workflows/doc-sync.md""]",8832,Add daily agentic workflow to keep documentation in sync with code changes,"Adds a GitHub Agentic Workflow (`gh-aw`) that runs daily on weekdays to detect documentation drift from recent code changes and open a PR with targeted fixes.
+
+## Workflow: `.github/workflows/doc-sync.md`
+
+- **Trigger**: Fuzzy daily weekday schedule (compiled to scattered cron) + `workflow_dispatch`
+- **What it does**: Finds `.cpp`/`.h`/`.hpp`/`.py`/CMake files changed in the last 7 days, maps them to relevant docs (`README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `doc/doxygen/`, header Doxygen blocks), and makes minimal targeted edits where documentation is factually stale
+- **Output**: Opens a `[doc-sync]`-prefixed PR labelled `documentation`/`automated` only when changes are needed; silent otherwise
+
+## Security model
+
+Agent job is strictly read-only (`contents: read`, `pull-requests: read`, `issues: read`). PR creation goes through `safe-outputs` — no write permissions on the agent job.
+
+## Generated files
+
+- `.github/workflows/doc-sync.lock.yml` — compiled GitHub Actions YAML via `gh aw compile v0.53.0` (already marked `linguist-generated=true merge=ours` in `.gitattributes`)
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v8`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v8 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.53.0`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.53.0 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/OpenMS/OpenMS/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/update-repo-documentation-daily,develop,2026-03-04T09:47:36Z,2026-03-04T10:15:43Z,https://github.com/OpenMS/OpenMS/pull/8832,2026-11-25T01:15:46Z

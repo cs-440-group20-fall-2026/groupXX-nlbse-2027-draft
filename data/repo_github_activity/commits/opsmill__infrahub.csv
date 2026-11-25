@@ -1,0 +1,1754 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+opsmill/infrahub,0e0291f0e8f70dfd93755f4e8c76906a4f6fb543,ok,Allow Claude action bot as the comment writer,polmichel,User,2026-05-05T14:15:21Z,2026-05-05T14:15:21Z,1,4,32,32,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:12Z
+opsmill/infrahub,0e7dfde01eb5a3c06865bfefa391914d27275d38,ok,Only detect relevant events and not all events possible in gh,polmichel,User,2026-05-05T15:37:05Z,2026-05-05T15:37:05Z,1,6,46,110,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:14Z
+opsmill/infrahub,188ba4bd54a22c8c69b385eaf9ab0edba393be6a,ok,Engine should be Claude and not default Copilot,polmichel,User,2026-05-05T13:51:27Z,2026-05-05T13:51:35Z,1,9,882,504,"["".github/aw/actions-lock.json"", "".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:16Z
+opsmill/infrahub,2738c21230bfbd2ca85c7f0cb94f9edf16d466e6,ok,"Revert ""Disable eyes reaction and status comment on /bug-tdd & /bug-fix""
+
+This reverts commit 4d1acc7f2c311d69cb0c38074a43a33c585d8766.",polmichel,User,2026-05-06T07:30:25Z,2026-05-06T07:30:25Z,1,4,126,34,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:17Z
+opsmill/infrahub,3757cd4c2ef87ed6f396d46dc9c519c9cfa60e74,ok,Remove pnpm related issue on fixer and test writer,polmichel,User,2026-05-05T14:08:04Z,2026-05-05T14:08:04Z,1,4,26,34,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:19Z
+opsmill/infrahub,436878fedc7688b995c6a4457002d1e9bc2d639e,ok,"fix(ci): drop 'edited' trigger from bug reviewer agent
+
+PR body edits by non-allowed bots (e.g. cubic-dev-ai appending its review
+summary) spawn a workflow run that fails the actor gate and, via the
+cancel-in-progress concurrency group, cancels the legitimate in-flight
+reviewer run. Every pipeline iteration ends with a push, so 'synchronize'
+(plus 'opened'/'reopened') is sufficient to re-trigger the reviewer.
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",polmichel,User,2026-06-03T09:28:24Z,2026-06-03T09:28:24Z,1,2,14,15,"["".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md""]",9443,fix(ci): drop 'edited' trigger from bug reviewer agent,"### Root cause
+
+The bug reviewer agent triggers on `pull_request` `edited` events. On PR #9438, `cubic-dev-ai[bot]` edited the PR description. This spawned a second workflow run with `cubic-dev-ai[bot]` as the triggering actor, which:
+
+1. **Cancelled the legitimate run** via the `cancel-in-progress: true` concurrency group keyed on the PR number: [cancelled run](https://github.com/opsmill/infrahub/actions/runs/26869687835)
+2. **Failed the actor gate itself** — `cubic-dev-ai[bot]` is neither a team member nor in the allowed bots list, so `pre_activation` returned `activated=false` and the agent job was skipped: [skipped run](https://github.com/opsmill/infrahub/actions/runs/26869702160)
+
+Net result: no review was ever posted. Since cubic edits the description of every PR it reviews, this race affects every bug-pipeline PR.
+
+### Fix
+
+Drop `edited` from the trigger types. It is redundant for the iteration loop: every pipeline step that needs a (re-)review ends with a push (`synchronize`).
+
+Lock file recompiled with gh-aw v0.77.5.
+
+This PR is chained with v0.77.5 gh aw upgrade PR https://github.com/opsmill/infrahub/pull/9358
+
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Removed `edited` from the bug reviewer workflow’s `pull_request` triggers to prevent non-allowed bot description edits from canceling the in-flight reviewer run. Reviews still re-trigger on `synchronize`, with `opened` and `reopened` as entry points; lock file recompiled with `github/gh-aw-actions/setup` v0.77.5.
+
+<sup>Written for commit 436878fedc7688b995c6a4457002d1e9bc2d639e. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/opsmill/infrahub/pull/9443?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,polmichel,User,"[""group/ci""]",pmi-20260603-fix-cubic-blocking-reviewer-step,stable,2026-06-03T09:28:47Z,2026-06-03T15:18:31Z,https://github.com/opsmill/infrahub/pull/9443,2026-11-25T01:57:20Z
+opsmill/infrahub,4d1acc7f2c311d69cb0c38074a43a33c585d8766,ok,Disable eyes reaction and status comment on /bug-tdd & /bug-fix,polmichel,User,2026-05-05T21:13:38Z,2026-05-05T21:13:38Z,1,4,34,126,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:22Z
+opsmill/infrahub,6644456fc81a59af234782a1ea006fa728a0ce2d,ok,Link to infrahub-bug-pipeline app,polmichel,User,2026-05-05T21:09:41Z,2026-05-05T21:09:41Z,1,8,334,92,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:23Z
+opsmill/infrahub,6763a9bc6c82e40d68d8408583a4f50249fb8b2f,ok,"Allow community-reported issues into bug pipeline via approval label (#9319)
+
+Add `min-integrity: approved` and `approval-labels: [state/ai-pipeline-ready]`
+to the four bug-agent workflows. External reporters (author_association: NONE)
+default to unapproved integrity and are blocked by the gh-aw auto-lockdown.
+Applying the `state/ai-pipeline-ready` label promotes such issues to approved,
+gating each pipeline stage behind explicit maintainer review.
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",polmichel,User,2026-05-21T08:48:57Z,2026-05-21T08:48:57Z,1,8,337,128,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9319,Allow community-reported issues into bug pipeline via approval label,"## Summary
+
+- Adds `min-integrity: approved` and `approval-labels: [state/ai-pipeline-ready]` to the four `bug-agent-*` workflows.
+- Issues from reporters with `author_association: NONE` default to `unapproved` integrity and are blocked by the gh-aw auto-lockdown (the read fails with `has lower integrity than agent requires`).
+- Applying the `state/ai-pipeline-ready` label promotes such issues up to `approved`, unblocking the pipeline behind an explicit human gate.
+
+## Why
+
+A maintainer trying to launch `/bug-analyze` on an externally-reported issue (e.g. #9284) hits the integrity check and the run fails before reading the body. There is no per-run override; the policy is enforced server-side at every read.
+
+## How to use
+
+1. Triager reviews the community issue.
+2. If safe for AI processing, apply the `state/ai-pipeline-ready` label.
+3. Comment `/bug-analyze` to run the pipeline.
+
+The label only *promotes* integrity (`max(base, approved)`) — it never lowers. Maintainer-authored issues (OWNER / MEMBER / COLLABORATOR) already meet the floor and don't need the label.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Gate community-reported issues into the bug pipeline behind a maintainer approval label. Adding `state/ai-pipeline-ready` promotes integrity to approved so `/bug-analyze`, `/bug-tdd`, and `/bug-fix` can run; maintainer-authored issues keep working without the label.
+
+- **New Features**
+  - Set `min-integrity: approved` and `approval-labels: [state/ai-pipeline-ready]` in all four bug-agent workflows.
+  - Updated guard policy to accept approved issues via labels, with support for repo `blocked-users`/`trusted-users` vars; removed the automatic lockdown step.
+  - Wrapped gate checks with a DIFC proxy to consistently enforce integrity on API reads.
+
+- **Migration**
+  - Create the `state/ai-pipeline-ready` label in repository settings before use.
+
+<sup>Written for commit fa4a825ee8e0523fea5f29a55800d15bbfd99a1d. Summary will update on new commits. <a href=""https://cubic.dev/pr/opsmill/infrahub/pull/9319?utm_source=github"">Review in cubic</a></sup>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,polmichel,User,"[""group/ci""]",pmi-bug-pipeline-approval-labels,stable,2026-05-21T08:32:28Z,2026-05-21T08:48:57Z,https://github.com/opsmill/infrahub/pull/9319,2026-11-25T01:57:25Z
+opsmill/infrahub,76850e4e176136b9cb8c8b610ae815cf55c77cb7,ok,"feat(ci): gate bug pipeline on state/ai-pipeline-ready approval label
+
+Re-introduce the approval-label gating reverted in #9357: set
+min-integrity: approved and approval-labels: [state/ai-pipeline-ready]
+on all four bug-agent workflows, recompiled with gh-aw v0.77.5.
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",polmichel,User,2026-06-03T08:01:44Z,2026-06-03T08:01:44Z,1,8,349,128,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9358,chore(ci): bump gh-aw to v0.77.5 and recompile workflows,"## Summary
+
+Bump the `gh aw` compiler to **v0.77.5** and recompile the bug-agent workflows. This allows to use the integrity checks without having the pipeline fail (https://github.com/polmichel/infrahub/actions/runs/26282392865/job/77361664965).
+We need these integrity checks because we need to have a way to validate new contributors PRs before using the bug-fixing pipeline on it (through the label `state/ai-pipeline-ready`).
+
+## What this brings in
+
+Re-applies the `state/ai-pipeline-ready` approval-label gating on all four bug-agent workflows, originally introduced in #9319 and reverted in #9357. See #9319 for the full rationale.
+
+### Bump to  v0.77.5
+
+The recompile picks up the new versions pinned by the v0.77.5 compiler:
+
+| Component | Before | After |
+|---|---|---|
+| gh-aw compiler | v0.71.5 | **v0.77.5** |
+| MCP gateway (`gh-aw-mcpg`) | v0.3.19 | **v0.3.22** |
+| Firewall (`gh-aw-firewall`) | 0.25.55 | **0.25.58** |
+| `github/gh-aw-actions/setup` | v0.71.5 | **v0.77.5** |
+
+The mcpg bump (v0.3.19 → v0.3.22) is the meaningful one: it includes the DIFC proxy fix from [gh-aw-mcpg#6538 ](https://github.com/github/gh-aw-mcpg/pull/6538) which was the bug reported in [github/gh-aw#34904](https://github.com/github/gh-aw/issues/34904).
+
+## What has changed
+
+- `.github/workflows/bug-agent-{analyst,fix,review,test}.lock.yml` -> regenerated by `gh aw compile`.
+- `.github/dependabot.yml` is reformatted to the gh-aw-managed shape and adds an ignore for `github/gh-aw-actions/**`. This is enforced by `gh aw compile`.
+
+## Validation
+
+- **End-to-end pipeline test on the `polmichel/infrahub` fork** (fork `stable` synced to this branch). Ran the full bug-agent chain on a seeded bug, with `min-integrity: approved` forced on to exercise the exact #34904 DIFC path:
+
+  | Stage | Trigger | Outcome |
+  |---|---|---|
+  | Analyst | `/bug-analyze` | ✅ `AGENT_ANALYSIS_COMPLETE` |
+  | Test-writer | `/bug-tdd` | ✅ draft PR + failing test |
+  | Reviewer (r1) | auto | ✅ `TEST_APPROVED` |
+  | Fixer | `/bug-fix` | ✅ real fix + `AGENT_FIX_COMPLETE` |
+  | Reviewer (r2) | auto | ✅ `FIX_APPROVED` |
+
+  - **#34904 confirmed fixed:** both the MCP `issue_read get_comments` array response and the shell `gh api .../issues/{n}/comments --paginate` gate-checks went through the DIFC proxy under `min-integrity: approved` and succeeded.
+
+## Test plan
+
+- [x] Confirm a bug-agent run can read issue/PR comments under `min-integrity: approved` without the `expected an object but got: array` failure. — verified by the E2E run above.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+",closed,polmichel,User,"[""group/ci""]",pmi-20260526-gh-aw-update,stable,2026-05-26T15:06:38Z,2026-06-03T15:17:38Z,https://github.com/opsmill/infrahub/pull/9358,2026-11-25T01:57:26Z
+opsmill/infrahub,8cfdfcde9f1d212c8e065e04f69325bca47b20dd,ok,Upgrade time limit to forty minutes for the analyst agent,polmichel,User,2026-05-05T13:57:43Z,2026-05-05T13:57:43Z,1,2,14,13,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:28Z
+opsmill/infrahub,8d06470bc785a2dc6e937b006cf50980e4f51c3d,ok,"add workflow-level gate checks to bug-agent-fix and bug-agent-test
+
+The /bug-fix and /bug-tdd agents previously enforced their preconditions
+in the LLM prompt, which is bypassable by prompt drift. Restore the same
+strength as the pre-conversion yml workflows by validating the gates in a
+hand-written `steps:` block that runs before the agent.
+
+Fix gate (bug-agent-fix.md):
+- Initial mode: PR body must contain AGENT_TEST_COMPLETE and a prior
+  claude[bot] comment with AGENT_REVIEW_VERDICT: TEST_APPROVED.
+- Revision mode (AGENT_FIX_COMPLETE present): require a prior claude[bot]
+  comment with AGENT_REVIEW_VERDICT: FIX_CHANGES_REQUESTED.
+
+Test gate (bug-agent-test.md):
+- Initial mode (issue): require a prior claude[bot] comment with
+  AGENT_ANALYSIS_COMPLETE on the issue.
+- Revision mode (PR): require AGENT_TEST_COMPLETE in PR body, no
+  AGENT_FIX_COMPLETE, and a prior claude[bot] comment with
+  AGENT_REVIEW_VERDICT: TEST_CHANGES_REQUESTED.
+
+On gate failure, the step writes the reason to stdout (`::error::`) and
+$GITHUB_STEP_SUMMARY, then exits 1, which aborts the agent job. The
+explanatory PR comment from the original yml workflows is dropped because
+gh-aw strict mode forbids workflow-level write permissions, and user
+`steps:` are placed in the read-only agent job. The user can read the
+failure reason on the run page.
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",polmichel,User,2026-04-24T07:37:14Z,2026-05-05T13:51:35Z,1,4,131,42,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:29Z
+opsmill/infrahub,964f9ac068e7301e20845c1c46df854152f37f0a,ok,Skip reviewer when current mode already approved,polmichel,User,2026-05-05T18:48:33Z,2026-05-05T18:48:33Z,1,2,51,11,"["".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:31Z
+opsmill/infrahub,969810f5df1ad4c65fc54ec201345e5d72289b03,ok,"Revert: bug pipeline approval-label gating (#9319) (#9357)
+
+Removes `min-integrity: approved` and `approval-labels: [state/ai-pipeline-ready]`
+from the four bug-agent workflow frontmatters and regenerates the lock.yml files
+via `gh aw compile` (pinned to v0.71.5 to match the compiler version recorded
+in `.github/aw/actions-lock.json`). Restores the pre-#9319 behavior where the
+bug pipeline is not gated behind the approval label.
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",polmichel,User,2026-05-26T17:59:11Z,2026-05-26T17:59:11Z,1,8,128,337,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9357,Revert: bug pipeline approval-label gating (#9319),"## Summary
+- Reverts the `min-integrity: approved` + `approval-labels: [state/ai-pipeline-ready]` additions to the four bug-agent workflow frontmatters introduced in #9319.
+- Regenerates the four `*.lock.yml` files via `gh aw compile`.
+
+The fix will be reapplied once https://github.com/github/gh-aw/issues/34904 has been resolved.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Reverts approval-label gating in the bug-agent workflows so the bug pipeline no longer requires the `state/ai-pipeline-ready` label. This restores normal command triggers for maintainers.
+
+- **Bug Fixes**
+  - Removed `min-integrity: approved` and `approval-labels: [state/ai-pipeline-ready]` from the four bug-agent workflow frontmatters.
+  - Restores `/bug-analyze`, `/bug-tdd`, and `/bug-fix` for maintainer-authored issues.
+
+- **Refactors**
+  - Removed DIFC proxy usage; added automatic GitHub MCP lockdown via `determine_automatic_lockdown.cjs` and `GITHUB_MCP_GUARD_*` wiring; trimmed proxy logs from artifacts.
+  - Regenerated `*.lock.yml` with `gh aw` v0.71.5; introduced `actions/github-script@v9` where needed.
+
+<sup>Written for commit 253a4175ffda7200376e91ea1354431798ba0891. Summary will update on new commits. <a href=""https://cubic.dev/pr/opsmill/infrahub/pull/9357?utm_source=github"">Review in cubic</a></sup>
+
+<!-- End of auto-generated description by cubic. -->
+
+
+
+",closed,polmichel,User,"[""group/ci""]",pmi-revert-pipeline-auth-approver-label,stable,2026-05-26T14:56:14Z,2026-05-26T17:59:11Z,https://github.com/opsmill/infrahub/pull/9357,2026-11-25T01:57:32Z
+opsmill/infrahub,98dedb73e4168bbaa143731d27c8c69a19685b47,ok,"convert bug-agent pipeline to gh-aw agentic workflows
+
+Replace the custom .github/bug-agent-pipeline/ directory and hand-written
+workflow YAMLs with gh-aw markdown workflows that compile to .lock.yml files.
+
+Pipeline chain, driven by slash commands on the issue/PR:
+- /bug-analyze on an issue -> analyst posts root cause analysis
+- /bug-tdd on the issue (or PR for revision) -> test-writer opens draft PR
+- reviewer runs automatically on PR open/synchronize for ai-bug-pipeline-*
+- /bug-fix on the PR -> fixer implements fix after reviewer approves test
+
+The test-writer and fixer workflows set up Python/uv/pnpm/Node/playwright
+via the gh-aw steps field so pytest, pnpm test and playwright can run.
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",polmichel,User,2026-04-24T06:38:07Z,2026-05-05T13:51:35Z,1,19,5571,3256,"["".github/aw/actions-lock.json"", "".github/bug-agent-pipeline/analyst.md"", "".github/bug-agent-pipeline/fixer.md"", "".github/bug-agent-pipeline/shared/fix-implementation.md"", "".github/bug-agent-pipeline/shared/investigation.md"", "".github/bug-agent-pipeline/test-writer.md"", "".github/bug-agent-pipeline/test_pipeline_shell_logic.sh"", "".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-analyst.yml"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-fix.yml"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-review.yml"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md"", "".github/workflows/bug-agent-test.yml""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:34Z
+opsmill/infrahub,9dab10271bf86438a5ffa6a2552b1fbe2056e309,ok,Route activation-job auth through the GitHub App,polmichel,User,2026-05-05T21:13:13Z,2026-05-05T21:13:13Z,1,8,128,51,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:35Z
+opsmill/infrahub,a33e7849e6c5ffb399f1951429008d7f5e3f975a,ok,Authorize reviewer to jump in,polmichel,User,2026-05-05T15:41:28Z,2026-05-05T15:41:28Z,1,2,14,12,"["".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:37Z
+opsmill/infrahub,a7fe12a3aafd271e712176a234c21a374f4820bc,ok,"chore(workflows): disable report-failure-as-issue for bug-agent workflows (#9336)
+
+Avoids auto-filing GitHub issues when a bug-agent workflow run fails;
+failures should surface via the existing PR/issue comment outputs only.",polmichel,User,2026-05-22T18:32:02Z,2026-05-22T18:32:02Z,1,8,64,60,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9336,chore(workflows): disable report-failure-as-issue for bug-agent workflows,"## Summary
+
+Set `report-failure-as-issue: false` on `bug-agent-{analyst,review,fix,test}`. When a bug-agent workflow run fails, no GitHub issue is auto-filed; failures surface through the existing PR/issue comment outputs instead.
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Disable automatic issue creation on failure for all bug-agent workflows (analyst, review, fix, test). Failures now show only in PR/issue comments; configs set `report-failure-as-issue: false` and `GH_AW_FAILURE_REPORT_AS_ISSUE: ""false""`.
+
+<sup>Written for commit badfbfe2c3282b362aa67a9231de30a0001b885a. Summary will update on new commits. <a href=""https://cubic.dev/pr/opsmill/infrahub/pull/9336?utm_source=github"">Review in cubic</a></sup>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,polmichel,User,"[""group/ci""]",pmi-disable-bug-agent-failure-issues,stable,2026-05-22T08:51:29Z,2026-05-22T18:32:02Z,https://github.com/opsmill/infrahub/pull/9336,2026-11-25T01:57:39Z
+opsmill/infrahub,b9008f5cd846d6914518ddfee8c4eca00af000ab,ok,"fix(ci): pin node 24.15.0 in bug-agent workflows (playwright#41000) (#9411)
+
+The bug-agent test/fix workflows hang on `pnpm exec playwright install
+chromium`: the download reaches 100% then stalls in finalization until the
+job is cancelled (e.g. opsmill run 26745429717 hung ~3h). Root cause is a
+Node 24.16+ regression, microsoft/playwright#41000.
+
+Classic CI hit the same issue and pinned node-version: 24.15.0 in #9383
+(ci.yml). The bug-agent workflows still floated on node-version: 24 and so
+pulled the broken Node. Pin them to 24.15.0 to match.
+
+Verified on a fork: with floating node 24 the install hung >10min; with
+24.15.0 it completed in ~10s.
+
+Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",polmichel,User,2026-06-01T19:07:44Z,2026-06-01T19:07:44Z,1,4,44,44,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9411,fix(ci): pin node 24.15.0 in bug-agent workflows (playwright#41000),"## Problem
+
+The `bug-agent-test` / `bug-agent-fix` agentic workflows hang during setup on the `pnpm exec playwright install chromium` step. In [run 26745429717](https://github.com/opsmill/infrahub/actions/runs/26745429717) the Chromium download reached 100%, then the step stalled silently for ~3h until cancelled.
+
+## Root cause
+
+[microsoft/playwright#41000](https://github.com/microsoft/playwright/issues/41000) — a Node.js regression in **24.16+** where `playwright install` hangs *after* the download finishes (download hits 100%, then finalization never returns).
+
+Classic CI hit the same issue and fixed it by pinning Node to **24.15.0** in #9383.
+
+## Fix
+
+Pin `node-version: 24.15.0` in the bug-agent workflows, matching #9383.
+
+## Validation
+
+Tested on a fork:
+- floating Node 24 → `playwright install` hung >10 min (reproducing the bug)
+- Node 24.15.0 → completed in ~10 s
+
+(An earlier `--no-shell` attempt on this branch was discarded — the fork test showed it does **not** fix the hang, since the stall happens before the headless-shell download begins.)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+",closed,polmichel,User,"[""group/ci""]",fix-bug-agent-playwright-no-shell,stable,2026-06-01T14:06:51Z,2026-06-01T19:07:45Z,https://github.com/opsmill/infrahub/pull/9411,2026-11-25T01:57:40Z
+opsmill/infrahub,be89fd9d3435d6d4edd5cf172d3659a3bae6704c,ok,Remove hidden comments and make plain clear comments,polmichel,User,2026-05-05T15:25:03Z,2026-05-05T15:25:03Z,1,4,28,21,"["".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:43Z
+opsmill/infrahub,c46054890ba321b49d173efd933fedf7c24d06ac,ok,Upgrade time limit to one hour for the fixer and test-writer agents,polmichel,User,2026-05-05T13:56:15Z,2026-05-05T13:56:15Z,1,4,32,30,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:44Z
+opsmill/infrahub,da5aaecb2e649d167389be8a4e34fe7cd961116f,ok,Scope slash commands to fire on both issue + PR comments,polmichel,User,2026-05-05T21:12:21Z,2026-05-05T21:12:21Z,1,4,37,34,"["".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:46Z
+opsmill/infrahub,db700c9b36ce5d003ab271e17f52600cb335afdf,ok,Read GH_AW_APP_ID from secrets instead of vars,polmichel,User,2026-05-05T21:10:18Z,2026-05-05T21:10:18Z,1,8,68,64,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:47Z
+opsmill/infrahub,e08e31586d808a14ac66fe994210f54f7fe8c29a,ok,Drop discussions:write from App token permission request,polmichel,User,2026-05-05T21:10:57Z,2026-05-05T21:10:57Z,1,8,52,64,"["".github/workflows/bug-agent-analyst.lock.yml"", "".github/workflows/bug-agent-analyst.md"", "".github/workflows/bug-agent-fix.lock.yml"", "".github/workflows/bug-agent-fix.md"", "".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md"", "".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:49Z
+opsmill/infrahub,e47ec397c56791b5ef54f021fc9f851a01bfa44f,ok,Allow PR creation to target stable branch,polmichel,User,2026-05-05T14:56:13Z,2026-05-05T14:56:13Z,1,2,16,15,"["".github/workflows/bug-agent-test.lock.yml"", "".github/workflows/bug-agent-test.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:50Z
+opsmill/infrahub,fe89ade8b914730c708f4b47bbfccb250d642036,ok,Allowlist infrahub-bug-pipeline[bot] to trigger the reviewer,polmichel,User,2026-05-05T21:11:54Z,2026-05-05T21:11:54Z,1,2,20,15,"["".github/workflows/bug-agent-review.lock.yml"", "".github/workflows/bug-agent-review.md""]",9043,Enabling GHAW and adapting the bug-fixing pipeline,"### Why 
+
+Github has introduced a solution named Github Agentic Workflows (GHAW) which allows to create, manage and orchestrate  AI-powered automation that can understand context (see https://github.github.com/gh-aw/introduction/overview/) since February/March 2026.
+
+This replaces a part of manual orchestration logic used in Github classic actions system, and introduce an additional compilation workflow which generates these files.
+
+This solution is based on a three layer security system which will replace a part of manual security measures done in Github actions (see https://github.github.com/gh-aw/introduction/architecture/).
+
+### How 
+
+Thanks to the GHAW agent, it allows us to describe in natural langage what we would like to create, and it transforms our requests into locked YAML files reflecting the pipeline.
+
+### What this PR does
+
+#### Initializing GHAW in the repository
+
+Initializing GHAW pinning to the v0.71.5.
+
+#### Transforming the existing bug-fixing pipeline
+
+Make it use GHAW.
+
+### What this PR does **not**
+
+#### Preventing GHAW files drift
+
+This additional CI check will be done in a following PR.
+
+### How to review
+
+Commits are atomic, this would make sense to review them one by one.
+Please **ignore** all the `.lock.yml` files as they are auto-generated through the `gh aw compile` CLI command.
+
+### How to test
+
+A test on a copied issue from this repository has been done in a forked repository. 
+New trigger comments have now a acknowledgement from infrahub-bug-pipeline bot :
+<img width=""2482"" height=""1058"" alt=""image"" src=""https://github.com/user-attachments/assets/bdbfbfd7-57da-44e9-b006-8d301379c939"" />
+
+
+For the actual test please see https://github.com/polmichel/infrahub/issues/12 and related https://github.com/polmichel/infrahub/pull/13 .
+The original issue on the infrahub repository is https://github.com/opsmill/infrahub/issues/8953.
+
+### How to configure
+
+An option has to been ticked in Settings -> Actions -> General 
+<img width=""1748"" height=""238"" alt=""image"" src=""https://github.com/user-attachments/assets/0dc50bf4-f498-4e4f-a8e9-612d0eced3be"" />
+
+
+1. Repo settings                                                                                                                                                                                             
+ 
+Settings → Actions → General → Workflow permissions → ""Read and write permissions"" enabled.                                                                                                                  
+                                                       
+2. Install the existing App on the new repo                                                                                                                                                                  
+                                                       
+https://github.com/settings/installations → infrahub-bug-pipeline → Configure → add the new repo under Repository access. Save. No new App, no new keys.                                                     
+ 
+3. Repo secrets (per-repo)                                                                                                                                                                                   
+ ```                                                    
+gh secret set GH_AW_APP_ID -R <owner>/<repo> --body ""<Client ID>""
+gh secret set GH_AW_APP_PRIVATE_KEY -R <owner>/<repo> < /path/to/private-key.pem                                                                                                                             
+gh secret set ANTHROPIC_API_KEY -R <owner>/<repo> --body ""<Anthropic key>""    
+```                                                                                                                               
+                                                                                                                                                                                                             
+Reuse the same Client ID and private-key file from the original setup.        
+
+### Design choices & limitations                                                              
+                                                                                                
+  - **Requires a dedicated GitHub App** (`infrahub-bug-pipeline`). GitHub suppresses events
+  triggered by the default `GITHUB_TOKEN`, so the auto-handoff between agents needs an          
+  App-authored token to propagate `pull_request` / `synchronize` events.                             
+  - **Markers in PR bodies and comments are plain text**, not HTML comments — Claude drops the
+  latter unreliably.                                                                            
+",closed,polmichel,User,"[""group/ci""]",pmi-20260403-enable-gh-aw,stable,2026-04-24T08:38:51Z,2026-05-08T13:20:29Z,https://github.com/opsmill/infrahub/pull/9043,2026-11-25T01:57:52Z

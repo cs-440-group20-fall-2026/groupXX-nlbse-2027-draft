@@ -1,0 +1,1554 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+neverinfamous/memory-journal-mcp,14d9c70ea17deb637cde33b8b45fa57063c9e217,ok,"Release v7.3.0 (#429)
+
+* chore: resolve unused variable warnings in test coverage and sync dockers README
+
+* chore: bump timeout for help-resource tests to prevent CPU starvation during parallel vitest runs
+
+* chore: relax ESLint test-specific constraints to allow mock patterns and assertions without global violation
+
+* chore: bump agent-skills package version to 1.0.7
+
+* chore: verify admin and backup via code mode
+
+* test: verify core CRUD via code mode (phase 20)
+
+* test: verify Code Mode error matrix (Phase 29)
+
+* test: verify Code Mode error matrix (Phase 29)
+
+* docs: verifiable GitHub tools tested cleanly via Code Mode
+
+* test(codemode): fix OS path-matching in IO interoperability tests and verify
+
+* test: verify phase 23 cross-group orchestration via code mode
+
+* chore(test): verify payload optimization via code mode
+
+* test(codemode): verify readonly sandbox enforcement
+
+* fix(relationships): enforce structured ResourceNotFoundError for nonexistent visualization targets
+
+* test: verify relationships and visualization in code mode
+
+* docs: log Phase 21 test pass in UNRELEASED.md
+
+* docs(changelog): certify team admin codemode verification
+
+* test: verify team tools via codemode (Phase 28.1-28.3)
+
+* docs: verify team vector and cross-tool error paths via Code Mode (Phase 28.9-28.10)
+
+* docs: add Phase 22 Code Mode multi-step workflow verification
+
+* Clean up test prompts after successful passes.
+
+* fix(github): always include openCount in milestone status resource summary
+
+* chore: verify IO tools via direct MCP tests
+
+* chore: verify relationships testing via direct calls
+
+* fix(search): apply metadata filters to vector and hybrid results
+
+* fix(error-handling): align validation codes, int coercion, prompt safety, success fields
+
+* test: update VALIDATION_FAILED assertions to VALIDATION_ERROR
+
+* fix(error-handling): unify validation code and update test assertions
+
+- Update E2E test assertions to use VALIDATION_ERROR instead of VALIDATION_FAILED
+- Increase timeout for rebuild_vector_index in E2E tests
+- Update UNRELEASED.md with Phase 11 results
+
+* fix(search): standardize schemas and improve semantic search recall
+
+Standardize success: true field for read-only tools across Analytics, Team and Vector modules.
+
+Add oversampling to semantic_search to ensure metadata filtering behaves correctly without losing matches.
+
+Establish personal and team semantic_search metadata parity.
+
+* fix(relationships): re-apply soft-deleted entry guard in link_entries
+
+* test: implement strict whitelist cleanup script and apply db purge
+
+* docs(test): document cleanup-seed-data script in index
+
+* fix(github): add error boundary to create_github_issue_with_entry output schema
+
+* chore(tests): verify Team Collaboration and integration tools
+
+* docs(changelog): log core tools Verification Suite completion
+
+* fix(github): add missing success flag to get_repo_insights
+
+* test: verify team tool group configuration error bounds and fallback capabilities
+
+* Cleaned up UNRELEASED.md.
+
+* Update readmes.
+
+* docs: format UNRELEASED.md per Keep a Changelog standards
+
+* v7.3.0 - Adaptive Context Verification
+
+* test(codemode): verify Admin, Backup, and Export features via Code Mode
+
+* test(codemode): verify API discoverability phase 17
+
+* chore(docs): code mode core crud verification
+
+* test(codemode): verify Phase 29 structured error matrix
+
+* test: verify GitHub integration tools via Code Mode
+
+* chore(docs): document Phase 26 Code Mode IO Verification
+
+* test(codemode): verify cross-group orchestration via phase 23
+
+* chore(test): verify codemode readonly mode restrictions
+
+* test: Phase 16 Sandbox Basics verification via Code Mode
+
+* docs: phase 21 code mode search and semantics verification
+
+* test: verify Phase 19 Code Mode Error Handling & Security
+
+* test(codemode): verify team admin operations via code mode bridge
+
+* chore: verify Phase 28.1-28.3 Team CRUD & Date Range Search via Code Mode
+
+* chore: document phase 28 verification of team vector and cross-tool errors in changelog
+
+* docs: verify multi-step workflows via code mode
+
+* docs(changelog): record Phase 2 CRUD tool verification pass
+
+* chore(testing): verify core infrastructure tools
+
+* docs: trace Phase 10 verification of automated scheduler
+
+* chore: document Phase 3 text search verification
+
+* test(search): complete semantic search and analytics native verification
+
+* docs: add Phase 2 GitHub tools testing verification matrix to UNRELEASED.md
+
+* docs(changelog): log Backup & Export tools verification
+
+* chore(test): verify core tool group via direct mapping
+
+* Clean out UNRELEASED.md.
+
+* Clean up changelog.",neverinfamous,User,2026-04-11T01:45:17Z,2026-04-11T01:45:17Z,1,68,2249,1853,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/ci-health-monitor.lock.yml"", "".github/workflows/ci-health-monitor.md"", "".github/workflows/docs-drift-detector.lock.yml"", "".github/workflows/docs-drift-detector.md"", "".github/workflows/wiki-drift-detector.lock.yml"", "".github/workflows/wiki-drift-detector.md"", ""CHANGELOG.md"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""Dockerfile"", ""README.md"", ""UNRELEASED.md"", ""docs/deployment.md"", ""eslint.config.js"", ""package-lock.json"", ""package.json"", ""releases/v7.3.0.md"", ""server.json"", ""skills/package.json"", ""src/constants/server-instructions.ts"", ""src/handlers/resources/core/utilities.ts"", ""src/handlers/resources/github.ts"", ""src/handlers/tools/analytics.ts"", ""src/handlers/tools/core.ts"", ""src/handlers/tools/github/insights-tools.ts"", ""src/handlers/tools/github/schemas.ts"", ""src/handlers/tools/relationships.ts"", ""src/handlers/tools/search/helpers.ts"", ""src/handlers/tools/search/hybrid.ts"", ""src/handlers/tools/search/index.ts"", ""src/handlers/tools/team/relationship-tools.ts"", ""src/handlers/tools/team/schemas.ts"", ""src/handlers/tools/team/search-tools.ts"", ""src/handlers/tools/team/vector-tools.ts"", ""src/server/registration.ts"", ""src/types/errors.ts"", ""src/utils/errors/suggestions.ts"", ""src/vector/vector-search-manager.ts"", ""test-server/codemode/test-cm-admin-backup.md"", ""test-server/codemode/test-cm-api-discovery.md"", ""test-server/codemode/test-cm-github.md"", ""test-server/codemode/test-cm-io.md"", ""test-server/codemode/test-cm-kanban-lifecycle.md"", ""test-server/codemode/test-cm-orchestration.md"", ""test-server/codemode/test-cm-readonly.md"", ""test-server/codemode/test-cm-security.md"", ""test-server/codemode/test-cm-workflows.md"", ""test-server/scripts/README.md"", ""test-server/scripts/check-schemas.mjs"", ""test-server/scripts/cleanup-seed-data.mjs"", ""test-server/scripts/test-team-db-fallback.mjs"", ""test-server/standard/test-core-crud.md"", ""test-server/standard/test-tool-group-team.md"", ""tests/e2e/payloads-admin.spec.ts"", ""tests/e2e/payloads-codemode-cap.spec.ts"", ""tests/e2e/payloads-error-contracts.spec.ts"", ""tests/github/github-integration.test.ts"", ""tests/github/pull-requests-coverage.test.ts"", ""tests/handlers/briefing-resource-barrel.test.ts"", ""tests/handlers/help-resource.test.ts"", ""tests/handlers/search-excellence.test.ts"", ""tests/handlers/search-tool-handlers.test.ts"", ""tests/handlers/team-io-tools.test.ts"", ""tests/handlers/template-github-branches.test.ts"", ""tests/handlers/utilities-coverage.test.ts"", ""tests/handlers/workflow-prompts.test.ts""]",429,Release v7.3.0,"# Memory Journal MCP v7.3.0
+
+## Highlights
+
+- **New Metadata Filters for Team Search**: Brought `team_semantic_search` up to personal search parity with robust filtering (tags, entry type, date range).
+- **Zero-Dependency Seed Cleanup**: Added `cleanup-seed-data.mjs` script for purging test artifacts cleanly without risking core project entries.
+- **Improved Semantic Search Results**: Explicit caller-managed 10x oversampling (min 100) dramatically improves result variety and filtering accuracy for semantic & team searches.
+- **Improved System Reliability**: Fixed several edge cases, including soft-delete relationship bugs, missing `success: true` fields, schema constraint bugs, and graceful JSON structures for prompt handlers.
+
+## Added
+
+- Native zero-dependency cleanup utility (`test-server/scripts/cleanup-seed-data.mjs`) for purging testing data while protecting core project entries.
+- Metadata filters (tags, entry type, date range) for `team_semantic_search` to match personal search parity.
+
+## Changed
+
+- Standardized `success: true` response field across all read-only tool happy paths.
+- Replaced hidden `* 2` vector search multiplier with explicit caller-managed 10x oversampling (min 100) to improve metadata-filtered search quality.
+- Centralized `passMetadataFilters` evaluation for consistent usage across personal and team search handlers.
+
+## Fixed
+
+- Schema validation crash in `CreateGitHubIssueWithEntryOutputSchema` when Kanban additions fail or board states are unknown.
+- Gap in vector/semantic index filtering where matches bypassing in-memory filter criteria were not properly dropped.
+- Poor result variety in `team_search` and `semantic_search` when metadata filters were applied by utilizing dynamic oversampling.
+- Layout inconsistency in `memory://github/status` by explicitly returning `{ openCount: 0, items: [] }` when there are no milestones.
+- Inconsistent validation error codes by aligning all schema and programmatic failures to emit `VALIDATION_ERROR`.
+- Issue where `get_entry_by_id` accepted non-integer floats by applying strict `.int()` schema validation.
+- Raw MCP protocol errors thrown by prompt handlers (e.g., missing `TEAM_DB_PATH`) by wrapping them in graceful `try/catch` user-visible messages.
+- Edge case where `link_entries` allowed linking to soft-deleted entries by enforcing `db.getEntryById` existence checks.
+
+---
+
+[Full Version Comparison](https://github.com/neverinfamous/memory-journal-mcp/compare/v7.2.0...v7.3.0) | [Available Docker Tags](https://hub.docker.com/r/writenotenow/memory-journal-mcp/tags)
+
+**Install via npm:**
+
+```bash
+npm install -g memory-journal-mcp
+```
+
+**Run via npx:**
+
+```bash
+npx -y memory-journal-mcp
+```
+",closed,neverinfamous,User,[],release/v7.3.0,main,2026-04-11T01:36:02Z,2026-04-11T01:45:17Z,https://github.com/neverinfamous/memory-journal-mcp/pull/429,2026-11-25T01:56:11Z
+neverinfamous/memory-journal-mcp,3bd1f642a56dbaa55ee536e8ca964d7a0160db9b,ok,"feat: add agentic workflows - deps maintenance, docs drift, CI health (#238)
+
+* Modularize HTTP transport for dual-transport parity
+
+Split monolithic src/transports/http.ts (638 lines) into src/transports/http/
+directory with types.ts, security.ts, handlers.ts, server.ts, index.ts.
+
+Security:
+- Built-in rate limiter replaces express-rate-limit dependency
+- Server timeouts (120s request / 65s keep-alive / 66s headers)
+- Wildcard CORS, Access-Control-Max-Age, Vary: Origin
+- trustProxy, maxBodySize, enableHSTS (config-driven)
+- Cache-Control: no-store, no-cache, must-revalidate
+
+Breaking: corsOrigin: string -> corsOrigins: string[]
+CLI --cors-origin now accepts comma-separated values
+
+738 unit tests, 47 E2E tests passing
+
+* feat: implement smart db path resolution and test-server orchestration
+
+* docs: promote Code Mode across README, DOCKER_README, wiki, and reference docs - Update tool counts 42→43 and group counts 9→10 across all docs - Add Code Mode section with sandbox security, code-only config, and disable instructions - Add codemode group to tool filtering tables and meta-group presets - Update test counts to 887 (840 unit + 47 E2E) - Add Code Mode entries to code-map.md and tool-reference.md - Add codemode handler and tests (security, sandbox, API, factory, handlers)
+
+* fix: resolve 4 Code Mode sandbox bugs - Fix outputSchema with z.unknown() causing structuredContent client crash - Fix double MessagePort transfer (workerData pattern, not postMessage) - Fix binding serialization for _topLevel function aliases - Fix microtaskMode: afterEvaluate preventing async promise resolution - Align worker-sandbox.ts and worker-script.ts with db-mcp patterns - Update README/DOCKER_README dates to March 11, 2026
+
+* feat: add payload contract E2E tests + rate limit env var
+
+- Add MCP_RATE_LIMIT_MAX=10000 to playwright.config.ts
+- Add shared E2E helpers (createClient, callToolAndParse, expectSuccess)
+- Add 7 payload spec files covering 24 tools:
+  - payloads-core: create_entry, get_recent_entries, get_entry_by_id,
+    create_entry_minimal, test_simple, list_tags
+  - payloads-search: search_entries, search_by_date_range,
+    semantic_search, get_vector_index_stats
+  - payloads-analytics: get_statistics, get_cross_project_insights
+  - payloads-relationships: link_entries, visualize_relationships
+  - payloads-admin: update_entry, delete_entry, merge_tags,
+    rebuild_vector_index, add_to_vector_index
+  - payloads-backup: backup_journal, list_backups, cleanup_backups
+  - payloads-export: export_entries (json + markdown)
+
+All 71 E2E tests passing (47 existing + 24 new).
+
+* feat: OAuth 2.1 auth module + relaxedNumber() numeric coercion fix
+
+OAuth 2.1:
+- 10 new files in src/auth/: RFC 9728/8414 compliant OAuth
+- JWT validation via jose, JWKS caching, scope-based access control
+- 10 tool groups mapped to 3 scopes (read/write/admin)
+- AsyncLocalStorage per-request auth context
+- 5 CLI flags: --oauth-enabled, --oauth-issuer, etc.
+
+Numeric coercion fix:
+- Added relaxedNumber() helper (z.any()) to schemas.ts
+- Replaced z.number()/z.coerce.number() in relaxed MCP schemas
+- Non-numeric inputs now produce structured {success:false,error}
+  instead of raw MCP -32602 errors
+- 4 new relaxed schemas: GetEntryByIdSchemaMcp, DeleteEntrySchemaMcp,
+  TeamGetRecentSchemaMcp, TeamSearchSchemaMcp
+- Fixed scopes.ts comment parse error (pre-existing)
+
+Updated: code-map.md (auth dir, relaxedNumber, OAuth pattern)
+
+* fix: forward timeout parameter to sandbox pool in Code Mode
+
+The timeout parameter on mj_execute_code was parsed by the Zod schema
+but never forwarded to the sandbox pool. All executions used the default
+30s timeout regardless of the user-specified value.
+
+Added per-call timeoutMs override to ISandbox, ISandboxPool, and all
+sandbox/pool implementations. Handler now destructures timeout and
+passes it to pool.execute().
+
+Files: codemode.ts, sandbox-factory.ts, worker-sandbox.ts, sandbox.ts,
+CHANGELOG.md, test-tools-codemode.md
+
+* feat: add get_copilot_reviews tool and Copilot review integration
+
+- New get_copilot_reviews tool (tool #44) with Copilot bot pattern matching
+- GitHubReview, GitHubReviewComment, CopilotReviewSummary types
+- getReviews(), getReviewComments(), getCopilotReviewSummary() API methods
+- BRIEFING_COPILOT_REVIEWS env var / --briefing-copilot CLI flag
+- Copilot Review Patterns section in server instructions
+- docs/COPILOT_SETUP.md for Copilot MCP bridge setup
+- Updated all tool counts 43->44, GitHub group 15->16
+
+* fix: shared.ts missing interface brace, ToolFilter.ts missing get_copilot_reviews, type assertion fix
+
+* fix: add missing type exports to barrel, revert unnecessary non-null assertion
+
+* fix: use non-null assertion for c.side per lint rule
+
+* fix: use nullish coalescing for c.side to satisfy both lint rules
+
+* fix: guard array index access for possibly-undefined latest review
+
+* test: update tool count assertions from 43 to 44
+
+* fix: remove hardcoded tool counts from code mode descriptions (future-proof)
+
+* feat: expose test-server to git, add .github/copilot-instructions.md, fix CONTRIBUTING.md
+
+* docs: add session context and briefing instructions to copilot-instructions.md
+
+* feat: add agentic workflows - deps maintenance, docs drift, CI health monitor
+
+* fix: CORS origin validation to prevent credential leak (CodeQL js/cors-misconfiguration-for-credentials)
+
+* fix: address all 9 Copilot review findings - param names, env vars, scopes, limits, auth exports
+
+* fix: resolve CodeQL CORS taint tracking and sensitive OAuth URI logging
+
+* fix: fully separate CORS exact/wildcard paths to resolve CodeQL taint tracking
+
+* fix: isolate wildcard CORS into separate function without credentials header
+
+* fix: revert to db-mcp CORS implementation to satisfy CodeQL origin taint heuristics
+
+* fix: use CodeQL-recognized 'origin in whitelist' sanitizer pattern for CORS credentials
+
+* fix: remove wildcard subdomain CORS fallback — last tainted origin flow flagged by CodeQL",neverinfamous,User,2026-03-12T12:39:35Z,2026-03-12T12:39:35Z,1,110,16059,443,"["".dockerignore"", "".gitattributes"", "".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/auto-release.yml"", "".github/workflows/ci-health-monitor.lock.yml"", "".github/workflows/ci-health-monitor.md"", "".github/workflows/dependency-maintenance.lock.yml"", "".github/workflows/dependency-maintenance.md"", "".github/workflows/docs-drift-detector.lock.yml"", "".github/workflows/docs-drift-detector.md"", ""CHANGELOG.md"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""README.md"", ""docs/COPILOT_SETUP.md"", ""package-lock.json"", ""package.json"", ""playwright.config.ts"", ""src/auth/__tests__/auth-context.test.ts"", ""src/auth/__tests__/authorization-server-discovery.test.ts"", ""src/auth/__tests__/errors.test.ts"", ""src/auth/__tests__/middleware.test.ts"", ""src/auth/__tests__/oauth-resource-server.test.ts"", ""src/auth/__tests__/scope-map.test.ts"", ""src/auth/__tests__/scopes.test.ts"", ""src/auth/__tests__/token-validator.test.ts"", ""src/auth/auth-context.ts"", ""src/auth/authorization-server-discovery.ts"", ""src/auth/errors.ts"", ""src/auth/index.ts"", ""src/auth/middleware.ts"", ""src/auth/oauth-resource-server.ts"", ""src/auth/scope-map.ts"", ""src/auth/scopes.ts"", ""src/auth/token-validator.ts"", ""src/auth/types.ts"", ""src/cli.ts"", ""src/codemode/api-constants.ts"", ""src/codemode/api.ts"", ""src/codemode/index.ts"", ""src/codemode/sandbox-factory.ts"", ""src/codemode/sandbox.ts"", ""src/codemode/security.ts"", ""src/codemode/types.ts"", ""src/codemode/worker-sandbox.ts"", ""src/codemode/worker-script.ts"", ""src/constants/ServerInstructions.ts"", ""src/constants/server-instructions.md"", ""src/filtering/ToolFilter.ts"", ""src/github/GitHubIntegration.ts"", ""src/handlers/resources/core.ts"", ""src/handlers/resources/index.ts"", ""src/handlers/resources/shared.ts"", ""src/handlers/tools/admin.ts"", ""src/handlers/tools/analytics.ts"", ""src/handlers/tools/backup.ts"", ""src/handlers/tools/codemode.ts"", ""src/handlers/tools/core.ts"", ""src/handlers/tools/export.ts"", ""src/handlers/tools/github.ts"", ""src/handlers/tools/github/copilot-tools.ts"", ""src/handlers/tools/github/schemas.ts"", ""src/handlers/tools/index.ts"", ""src/handlers/tools/relationships.ts"", ""src/handlers/tools/schemas.ts"", ""src/handlers/tools/search.ts"", ""src/handlers/tools/team.ts"", ""src/server/McpServer.ts"", ""src/transports/http/handlers.ts"", ""src/transports/http/index.ts"", ""src/transports/http/security.ts"", ""src/transports/http/server.ts"", ""src/transports/http/types.ts"", ""src/types/error-types.ts"", ""src/types/errors.ts"", ""src/types/filtering.ts"", ""src/types/github.ts"", ""src/types/index.ts"", ""src/utils/error-helpers.ts"", ""src/utils/security-utils.ts"", ""test-server/README.md"", ""test-server/code-map.md"", ""test-server/test-tools-codemode.md"", ""test-server/test-tools.md"", ""test-server/test-tools2.md"", ""test-server/tool-reference.md"", ""tests/codemode/api.test.ts"", ""tests/codemode/codemode-tool-handlers.test.ts"", ""tests/codemode/sandbox-factory.test.ts"", ""tests/codemode/sandbox.test.ts"", ""tests/codemode/security.test.ts"", ""tests/constants/server-instructions.test.ts"", ""tests/database/sqlite-adapter.test.ts"", ""tests/e2e/auth.spec.ts"", ""tests/e2e/helpers.ts"", ""tests/e2e/payloads-admin.spec.ts"", ""tests/e2e/payloads-analytics.spec.ts"", ""tests/e2e/payloads-backup.spec.ts"", ""tests/e2e/payloads-core.spec.ts"", ""tests/e2e/payloads-export.spec.ts"", ""tests/e2e/payloads-relationships.spec.ts"", ""tests/e2e/payloads-search.spec.ts"", ""tests/e2e/security.spec.ts"", ""tests/e2e/stateless.spec.ts"", ""tests/handlers/resource-handlers.test.ts"", ""tests/handlers/tool-handlers.test.ts"", ""tests/server/mcp-server.test.ts"", ""tests/transports/http-transport.test.ts""]",238,"feat: add agentic workflows - deps maintenance, docs drift, CI health","## New Agentic Workflows
+
+### Dependency Maintenance (Mondays)
+9-step agent: npm update + outdated + audit, Dockerfile P111 patches (diff, tar, minimatch), Alpine packages, validation (lint, typecheck, test, prettier), **patch version bump**, CHANGELOG + release notes, auto-merge PR.
+
+### Docs Drift Detector (on code PRs)
+Audits README.md, DOCKER_README.md, and CONTRIBUTING.md for accuracy and cross-document consistency. Posts PR comments with findings.
+
+### CI Health Monitor (Wednesdays)
+Checks for deprecated actions, Node.js runtime issues, Dependabot coverage. Creates issues for findings.
+
+### Auto Release (post-merge)
+Creates git tag + GitHub release when dependency PRs merge. Triggers npm publish (via release event) and Docker build (via lint-and-test on main).",closed,neverinfamous,User,[],feat/agentic-workflows,main,2026-03-12T11:52:35Z,2026-03-12T12:39:35Z,https://github.com/neverinfamous/memory-journal-mcp/pull/238,2026-11-25T01:56:13Z
+neverinfamous/memory-journal-mcp,64f14235a3103fa9b26740c6ee3372ebc5568252,ok,"Replace vectra with sqlite-vec for vector search
+
+- Rewrite VectorSearchManager to use SQL queries on vec0 virtual table
+- Load sqlite-vec extension in NativeConnectionManager.initialize()
+- Store embeddings in main SQLite DB (vec_embeddings table)
+- Remove 86 transitive dependencies (460→372 packages)
+- Delete stale .vectra_index directories (~4MB)
+- Make removeEntry/getStats synchronous (better-sqlite3 ops)
+- Fix cascading async/await in callers (health, admin, search)
+- Update test mocks from mockResolvedValue to mockReturnValue
+- Add race-condition guard after await import('sqlite-vec')
+- Pin @vitest/coverage-v8 to match vitest@4.0.18
+- Update docs: README, DOCKER_README, CONTRIBUTING, copilot-instructions
+- Update dependabot groups: @xenova→@huggingface, vectra→sqlite-vec
+- Clean up .gitignore, .dockerignore, .npmrc vectra references",neverinfamous,User,2026-03-13T18:07:19Z,2026-03-13T18:07:19Z,1,24,335,1297,"["".dockerignore"", "".github/copilot-instructions.md"", "".github/dependabot.yml"", "".github/workflows/dependency-maintenance.md"", "".github/workflows/docs-drift-detector.md"", "".gitignore"", "".npmrc"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""README.md"", ""UNRELEASED.md"", ""package-lock.json"", ""package.json"", ""src/database/sqlite-adapter/native-connection.ts"", ""src/handlers/resources/core/health.ts"", ""src/handlers/tools/admin.ts"", ""src/handlers/tools/search.ts"", ""src/server/mcp-server.ts"", ""src/vector/vector-search-manager.ts"", ""tests/handlers/github-resource-handlers.test.ts"", ""tests/handlers/vector-tool-handlers.test.ts"", ""tests/vector/vector-search-manager.test.ts"", ""tests/vector/vector-search.bench.ts"", ""tsup.config.ts""]",261,"v6.0.0 - Code Mode, OAuth 2.1, FTS5, Architecture Overhaul","# v6.0.0 — Code Mode, OAuth 2.1, FTS5, and Architecture Overhaul
+
+> **Breaking Changes**: WASM SQLite fallback removed (`--sqlite-wasm`/`--sqlite-native` flags gone). CORS config changed from `corsOrigin: string` to `corsOrigins: string[]`.
+
+## Highlights
+
+### 🧠 Code Mode (`mj_execute_code`)
+
+Sandboxed JavaScript execution for multi-step workflows with 70-90% token reduction. Worker-thread isolation with V8 boundary, `mj.*` namespaced API across all 44 tools (10 groups), positional args, method aliases, and per-group `help()`. Resource limits: 50KB code, 30s timeout, 128MB memory, 60 exec/min.
+
+### 🔐 OAuth 2.1 Authentication
+
+Full RFC-compliant OAuth 2.0 auth for HTTP transport. JWT validation via `jose`, JWKS caching, 3 scopes (`read`/`write`/`admin`) mapped to 10 tool groups. RFC 9728 Protected Resource Metadata endpoint.
+
+### 🔍 FTS5 Full-Text Search
+
+Replaced `LIKE '%query%'` with SQLite FTS5. BM25 ranking, phrase queries, prefix matching, boolean operators. Content-sync mode (no duplicate storage), Porter stemmer, auto-populated on migration.
+
+### 📊 Configurable Briefing
+
+15 new env vars / CLI flags to customize `memory://briefing`: entry counts, team inclusion, issue/PR listing depth, workflow runs, Copilot review aggregation, rules file, skills dir.
+
+### 🏗️ Architecture
+
+- **sqlite-vec** replaces vectra for vector search (86 fewer dependencies)
+- **tsup** replaces tsc (875 KB → 455 KB dist, ~48% reduction)
+- **Modularized** SQLite adapter, GitHub integration, HTTP transport, briefing resources
+- **Harmonized error types** with `MemoryJournalMcpError` base class (9 categories, 6 subclasses)
+- **Built-in rate limiting** replaces `express-rate-limit`
+
+### 🧪 Testing
+
+- Unit coverage: 73% → 87% (320+ new tests across 10 files)
+- E2E: 71 → 105 tests (8 new Playwright specs)
+- 10 rounds of code quality audit fixes
+- 4 rounds of performance audit fixes
+
+### 🔒 Security
+
+- 6 CVEs patched via `undici` 7.24.1
+- DNS rebinding protection, server timeouts, HSTS config
+- SHA-pinned all GitHub Actions across 6 workflows
+
+[Full Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md#600---2026-03-14)
+
+```bash
+npm install -g memory-journal-mcp
+```
+",closed,neverinfamous,User,[],release/v6.0.0,main,2026-03-14T10:12:01Z,2026-03-14T11:15:29Z,https://github.com/neverinfamous/memory-journal-mcp/pull/261,2026-11-25T01:56:15Z
+neverinfamous/memory-journal-mcp,6ccb6c48c6d4eeacd235a33e499ebe6f6f757225,ok,"v6.0.0 - Code Mode, OAuth 2.1, FTS5, architecture overhaul",neverinfamous,User,2026-03-14T10:11:25Z,2026-03-14T10:37:45Z,1,132,4334,3390,"["".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/workflows/README.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/ci-health-monitor.lock.yml"", "".github/workflows/ci-health-monitor.md"", "".github/workflows/dependency-maintenance.lock.yml"", "".github/workflows/dependency-maintenance.md"", "".github/workflows/docker-publish.yml"", "".github/workflows/docs-drift-detector.lock.yml"", "".github/workflows/docs-drift-detector.md"", "".github/workflows/security-update.yml"", ""CHANGELOG.md"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""Dockerfile"", ""README.md"", ""UNRELEASED.md"", ""docs/README.md"", ""docs/code-map.md"", ""docs/team-crud-expansion.md"", ""docs/tool-reference.md"", ""package-lock.json"", ""package.json"", ""releases/v6.0.0.md"", ""scripts/compile-changelog.js"", ""server.json"", ""src/auth/authorization-server-discovery.ts"", ""src/auth/token-validator.ts"", ""src/cli.ts"", ""src/codemode/api-constants.ts"", ""src/codemode/api.ts"", ""src/codemode/index.ts"", ""src/codemode/sandbox-factory.ts"", ""src/codemode/sandbox.ts"", ""src/codemode/security.ts"", ""src/codemode/worker-sandbox.ts"", ""src/constants/server-instructions.ts"", ""src/database/adapter-factory.ts"", ""src/database/core/interfaces.ts"", ""src/database/sqlite-adapter/backup.ts"", ""src/database/sqlite-adapter/entries/crud.ts"", ""src/database/sqlite-adapter/entries/importance.ts"", ""src/database/sqlite-adapter/entries/index.ts"", ""src/database/sqlite-adapter/entries/search.ts"", ""src/database/sqlite-adapter/entries/shared.ts"", ""src/database/sqlite-adapter/entries/statistics.ts"", ""src/database/sqlite-adapter/index.ts"", ""src/database/sqlite-adapter/native-connection.ts"", ""src/database/sqlite-adapter/tags.ts"", ""src/github/github-integration/index.ts"", ""src/github/github-integration/projects.ts"", ""src/github/github-integration/pull-requests.ts"", ""src/handlers/prompts/workflow.ts"", ""src/handlers/resources/core/briefing/context-section.ts"", ""src/handlers/resources/core/briefing/github-section.ts"", ""src/handlers/resources/core/briefing/index.ts"", ""src/handlers/resources/core/briefing/user-message.ts"", ""src/handlers/resources/core/index.ts"", ""src/handlers/resources/core/instructions.ts"", ""src/handlers/resources/core/utilities.ts"", ""src/handlers/resources/github.ts"", ""src/handlers/resources/team.ts"", ""src/handlers/tools/admin.ts"", ""src/handlers/tools/analytics.ts"", ""src/handlers/tools/backup.ts"", ""src/handlers/tools/codemode.ts"", ""src/handlers/tools/core.ts"", ""src/handlers/tools/error-fields-mixin.ts"", ""src/handlers/tools/export.ts"", ""src/handlers/tools/github/schemas.ts"", ""src/handlers/tools/relationships.ts"", ""src/handlers/tools/schemas.ts"", ""src/handlers/tools/search.ts"", ""src/handlers/tools/team.ts"", ""src/server/mcp-server.ts"", ""src/server/registration.ts"", ""src/server/scheduler.ts"", ""src/transports/http/handlers.ts"", ""src/transports/http/security.ts"", ""src/transports/http/server/index.ts"", ""src/transports/http/server/legacy-sse.ts"", ""src/transports/http/server/stateful.ts"", ""src/transports/http/server/stateless.ts"", ""src/types/errors.ts"", ""src/vector/vector-search-manager.ts"", ""test-server/test-instruction-levels.mjs"", ""test-server/test-scheduler.mjs"", ""test-server/test-tool-annotations.mjs"", ""test-server/test-tools-codemode.md"", ""test-server/test-tools-codemode2.md"", ""test-server/test-tools.md"", ""test-server/test-tools2.md"", ""tests/auth/middleware.test.ts"", ""tests/auth/oauth-resource-server.test.ts"", ""tests/auth/token-validator.test.ts"", ""tests/codemode/api.test.ts"", ""tests/codemode/codemode-tool-handlers.test.ts"", ""tests/codemode/sandbox.test.ts"", ""tests/codemode/security.test.ts"", ""tests/constants/server-instructions.test.ts"", ""tests/database/database-branches.test.ts"", ""tests/database/entries-auth-branches.test.ts"", ""tests/database/native-connection.test.ts"", ""tests/database/shared-helpers.test.ts"", ""tests/e2e/helpers.ts"", ""tests/e2e/oauth-discovery.spec.ts"", ""tests/e2e/rate-limiting.spec.ts"", ""tests/e2e/session-advanced.spec.ts"", ""tests/e2e/stateless.spec.ts"", ""tests/e2e/tool-filtering.spec.ts"", ""tests/github/client-issues-errors.test.ts"", ""tests/github/github-integration-branches.test.ts"", ""tests/github/github-managers-branches.test.ts"", ""tests/github/pull-requests.test.ts"", ""tests/handlers/analytics-branches.test.ts"", ""tests/handlers/backup-branches.test.ts"", ""tests/handlers/briefing-github-section.test.ts"", ""tests/handlers/export-tools.test.ts"", ""tests/handlers/handler-error-branches.test.ts"", ""tests/handlers/prompt-handler-coverage.test.ts"", ""tests/handlers/resource-prompt-branches.test.ts"", ""tests/handlers/team-resource-handlers.test.ts"", ""tests/handlers/template-github-branches.test.ts"", ""tests/handlers/tool-handlers.test.ts"", ""tests/server/mcp-server.test.ts"", ""tests/transports/http-legacy-sse.test.ts"", ""tests/transports/http-stateful.test.ts"", ""tests/transports/http-transport.test.ts"", ""tests/utils/github-helpers.test.ts"", ""tests/vector/vector-search-manager.test.ts"", ""tsup.config.ts""]",261,"v6.0.0 - Code Mode, OAuth 2.1, FTS5, Architecture Overhaul","# v6.0.0 — Code Mode, OAuth 2.1, FTS5, and Architecture Overhaul
+
+> **Breaking Changes**: WASM SQLite fallback removed (`--sqlite-wasm`/`--sqlite-native` flags gone). CORS config changed from `corsOrigin: string` to `corsOrigins: string[]`.
+
+## Highlights
+
+### 🧠 Code Mode (`mj_execute_code`)
+
+Sandboxed JavaScript execution for multi-step workflows with 70-90% token reduction. Worker-thread isolation with V8 boundary, `mj.*` namespaced API across all 44 tools (10 groups), positional args, method aliases, and per-group `help()`. Resource limits: 50KB code, 30s timeout, 128MB memory, 60 exec/min.
+
+### 🔐 OAuth 2.1 Authentication
+
+Full RFC-compliant OAuth 2.0 auth for HTTP transport. JWT validation via `jose`, JWKS caching, 3 scopes (`read`/`write`/`admin`) mapped to 10 tool groups. RFC 9728 Protected Resource Metadata endpoint.
+
+### 🔍 FTS5 Full-Text Search
+
+Replaced `LIKE '%query%'` with SQLite FTS5. BM25 ranking, phrase queries, prefix matching, boolean operators. Content-sync mode (no duplicate storage), Porter stemmer, auto-populated on migration.
+
+### 📊 Configurable Briefing
+
+15 new env vars / CLI flags to customize `memory://briefing`: entry counts, team inclusion, issue/PR listing depth, workflow runs, Copilot review aggregation, rules file, skills dir.
+
+### 🏗️ Architecture
+
+- **sqlite-vec** replaces vectra for vector search (86 fewer dependencies)
+- **tsup** replaces tsc (875 KB → 455 KB dist, ~48% reduction)
+- **Modularized** SQLite adapter, GitHub integration, HTTP transport, briefing resources
+- **Harmonized error types** with `MemoryJournalMcpError` base class (9 categories, 6 subclasses)
+- **Built-in rate limiting** replaces `express-rate-limit`
+
+### 🧪 Testing
+
+- Unit coverage: 73% → 87% (320+ new tests across 10 files)
+- E2E: 71 → 105 tests (8 new Playwright specs)
+- 10 rounds of code quality audit fixes
+- 4 rounds of performance audit fixes
+
+### 🔒 Security
+
+- 6 CVEs patched via `undici` 7.24.1
+- DNS rebinding protection, server timeouts, HSTS config
+- SHA-pinned all GitHub Actions across 6 workflows
+
+[Full Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md#600---2026-03-14)
+
+```bash
+npm install -g memory-journal-mcp
+```
+",closed,neverinfamous,User,[],release/v6.0.0,main,2026-03-14T10:12:01Z,2026-03-14T11:15:29Z,https://github.com/neverinfamous/memory-journal-mcp/pull/261,2026-11-25T01:56:17Z
+neverinfamous/memory-journal-mcp,8b166cf542db94e79473f47474a914156d133798,ok,"feat(automation): integrate UNRELEASED.md workflow
+
+- Split Unreleased section from CHANGELOG.md into dedicated UNRELEASED.md
+- Add compilation script to automate merging back on release
+- Update docs-drift-detector and dependency-maintenance workflows",neverinfamous,User,2026-03-12T15:36:21Z,2026-03-12T15:36:21Z,1,6,132,88,"["".github/workflows/dependency-maintenance.md"", "".github/workflows/docs-drift-detector.md"", ""CHANGELOG.md"", ""UNRELEASED.md"", ""scripts/compile-changelog.js"", ""src/types/sql-js.d.ts""]",261,"v6.0.0 - Code Mode, OAuth 2.1, FTS5, Architecture Overhaul","# v6.0.0 — Code Mode, OAuth 2.1, FTS5, and Architecture Overhaul
+
+> **Breaking Changes**: WASM SQLite fallback removed (`--sqlite-wasm`/`--sqlite-native` flags gone). CORS config changed from `corsOrigin: string` to `corsOrigins: string[]`.
+
+## Highlights
+
+### 🧠 Code Mode (`mj_execute_code`)
+
+Sandboxed JavaScript execution for multi-step workflows with 70-90% token reduction. Worker-thread isolation with V8 boundary, `mj.*` namespaced API across all 44 tools (10 groups), positional args, method aliases, and per-group `help()`. Resource limits: 50KB code, 30s timeout, 128MB memory, 60 exec/min.
+
+### 🔐 OAuth 2.1 Authentication
+
+Full RFC-compliant OAuth 2.0 auth for HTTP transport. JWT validation via `jose`, JWKS caching, 3 scopes (`read`/`write`/`admin`) mapped to 10 tool groups. RFC 9728 Protected Resource Metadata endpoint.
+
+### 🔍 FTS5 Full-Text Search
+
+Replaced `LIKE '%query%'` with SQLite FTS5. BM25 ranking, phrase queries, prefix matching, boolean operators. Content-sync mode (no duplicate storage), Porter stemmer, auto-populated on migration.
+
+### 📊 Configurable Briefing
+
+15 new env vars / CLI flags to customize `memory://briefing`: entry counts, team inclusion, issue/PR listing depth, workflow runs, Copilot review aggregation, rules file, skills dir.
+
+### 🏗️ Architecture
+
+- **sqlite-vec** replaces vectra for vector search (86 fewer dependencies)
+- **tsup** replaces tsc (875 KB → 455 KB dist, ~48% reduction)
+- **Modularized** SQLite adapter, GitHub integration, HTTP transport, briefing resources
+- **Harmonized error types** with `MemoryJournalMcpError` base class (9 categories, 6 subclasses)
+- **Built-in rate limiting** replaces `express-rate-limit`
+
+### 🧪 Testing
+
+- Unit coverage: 73% → 87% (320+ new tests across 10 files)
+- E2E: 71 → 105 tests (8 new Playwright specs)
+- 10 rounds of code quality audit fixes
+- 4 rounds of performance audit fixes
+
+### 🔒 Security
+
+- 6 CVEs patched via `undici` 7.24.1
+- DNS rebinding protection, server timeouts, HSTS config
+- SHA-pinned all GitHub Actions across 6 workflows
+
+[Full Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md#600---2026-03-14)
+
+```bash
+npm install -g memory-journal-mcp
+```
+",closed,neverinfamous,User,[],release/v6.0.0,main,2026-03-14T10:12:01Z,2026-03-14T11:15:29Z,https://github.com/neverinfamous/memory-journal-mcp/pull/261,2026-11-25T01:56:19Z
+neverinfamous/memory-journal-mcp,968ea6ed1bb484c98a70048e4ef70e8c5eb13b72,ok,"v6.2.1 - CI gatekeeper, SDK Zod validation fixes, dual-schema docs (#325)
+
+* chore: round coverage badges to whole %, update bump-deploy workflow
+
+* refactor: derive hardcoded tool/resource counts from source
+
+Replace hardcoded count literals (61, 45, 20) with computed values
+from getAllToolNames().length and TOOL_GROUPS in tests and source.
+
+- server-instructions.test.ts: .toBe(61) -> .toBe(getAllToolNames().length)
+- codemode-tool-handlers.test.ts: .toBe(61) -> .toBe(getAllToolNames().length)
+- resource-handlers.test.ts: 'Active Tools (61)' -> template literal
+- tool-filtering-presets.spec.ts: .toBe(45) -> TOTAL_TOOLS - GITHUB_TOOLS
+- server-instructions-gotchas.ts: 'All 20 team tools' -> interpolated
+- server-instructions.ts: regenerated from updated gotchas source
+
+* chore: trim npm package — add files field, override unused deps
+
+- Add files field to package.json: tarball shrinks from 367 files / 3.9 MB
+  to 13 files / 585 KB (85% reduction)
+- Override onnxruntime-web with empty stub (90 MB unused browser runtime)
+- Override sharp with empty stub (unused image processing transitive dep)
+
+* test: add 7 Playwright E2E spec files for expanded test coverage
+
+- zod-sweep: validation sweep calling tools with {} args (~35 tests)
+- boundary: edge cases (empty results, idempotency, self-loops)
+- errors-extended: systematic per-group error path coverage
+- numeric-coercion: string-for-number parameter resilience
+- help-resources: memory://help resource system verification
+- integration-workflows: cross-group pipeline validation
+- streamable-http: SDK round-trip via Streamable HTTP transport
+
+Also adds callToolRaw, getBaseURL, expectHandlerError to helpers.ts
+
+* fix: restore_backup structured errors + team self-loop guard + team DB test infra
+
+Phase 1:
+- Relax restore_backup inputSchema (confirm: optional) so validation
+  errors reach handler instead of returning MCP-level isError: true
+
+Phase 2:
+- Add TEAM_DB_PATH to playwright.config.ts for functional team tool coverage
+- Add self-loop guard to team_link_entries matching personal link_entries
+- Convert payloads-team.spec.ts to use managed server without TEAM_DB_PATH
+- Add env override support to startServer helper
+- Remove team_search and team_visualize_relationships from zod-sweep
+  (optional params — succeed on {})
+
+* fix: increase worker-sandbox beforeAll timeout to 30s for esbuild cold starts
+
+* feat: add GitHub Commander skill system with shipped workflow files
+
+* refine: assertive description and expanded trigger conditions for GitHub Commander
+
+* docs: add dependabot-auto-merge to README.md workflows map and table
+
+* ci: add wiki documentation drift detector workflow
+
+* Improve suggested rules.
+
+* docs: consolidate feature tables in README and DOCKER_README
+
+* fix: use esbuild JS API instead of npx execSync in worker-sandbox test
+
+The beforeAll hook was timing out on Windows because
+px esbuild
+via execSync can hang during package resolution. Replaced with
+esbuild.buildSync() which uses the already-installed package directly.
+
+* test(e2e): add codemode-groups.spec.ts for per-group API surface validation
+
+* test: improve coverage to 96.65% lines / 85.56% branches
+
+Add 6 test files with ~30 new tests covering:
+- worker-sandbox RPC error paths and custom timeout
+- security rate limit cleanup and RangeError handling
+- native-connection exec mutation paths
+- help resource all tool groups (admin, search, relationships, etc.)
+- handler catch blocks via Zod validation errors
+- team tools with/without teamDb (vector, backup, export, admin)
+- auth-context functions (runWithAuthContext, setAuthContext, etc.)
+- resource-annotations helpers (withPriority, withAutoRead, withSessionInit)
+
+* Update E2E readme badges.
+
+* v6.2.0 - GitHub Commander skills, shipped skills auto-discovery, Wiki Drift Detector
+
+* fix(ci): gate deployments and wrap sdk zod errors
+
+* v6.2.1 - CI gatekeeper, SDK Zod validation fixes, dual-schema docs",neverinfamous,User,2026-03-23T20:49:27Z,2026-03-23T20:49:27Z,1,63,8060,2040,"["".github/workflows/README.md"", "".github/workflows/codeql.yml"", "".github/workflows/docker-publish.yml"", "".github/workflows/gatekeeper.yml"", "".github/workflows/lint-and-test.yml"", "".github/workflows/secrets-scanning.yml"", "".github/workflows/security-update.yml"", "".github/workflows/wiki-drift-detector.lock.yml"", "".github/workflows/wiki-drift-detector.md"", ""CHANGELOG.md"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""README.md"", ""package-lock.json"", ""package.json"", ""playwright.config.ts"", ""releases/v6.2.0.md"", ""releases/v6.2.1.md"", ""scripts/server-instructions-gotchas.ts"", ""server.json"", ""skills/github-commander/SKILL.md"", ""skills/github-commander/config/project-config.example.md"", ""skills/github-commander/workflows/code-quality-audit.md"", ""skills/github-commander/workflows/full-audit.md"", ""skills/github-commander/workflows/issue-triage.md"", ""skills/github-commander/workflows/milestone-sprint.md"", ""skills/github-commander/workflows/perf-audit.md"", ""skills/github-commander/workflows/pr-review.md"", ""skills/github-commander/workflows/security-audit.md"", ""skills/github-commander/workflows/update-deps.md"", ""src/constants/server-instructions.ts"", ""src/handlers/resources/core/utilities.ts"", ""src/handlers/tools/admin.ts"", ""src/handlers/tools/backup.ts"", ""src/handlers/tools/core.ts"", ""src/handlers/tools/github/issue-tools.ts"", ""src/handlers/tools/github/milestone-tools.ts"", ""src/handlers/tools/team/admin-tools.ts"", ""src/handlers/tools/team/relationship-tools.ts"", ""src/handlers/tools/team/schemas.ts"", ""src/server/mcp-server.ts"", ""test-server/code-map.md"", ""tests/codemode/codemode-tool-handlers.test.ts"", ""tests/codemode/security.test.ts"", ""tests/codemode/worker-sandbox.test.ts"", ""tests/constants/server-instructions.test.ts"", ""tests/database/native-connection.test.ts"", ""tests/e2e/boundary.spec.ts"", ""tests/e2e/codemode-groups.spec.ts"", ""tests/e2e/errors-extended.spec.ts"", ""tests/e2e/help-resources.spec.ts"", ""tests/e2e/helpers.ts"", ""tests/e2e/integration-workflows.spec.ts"", ""tests/e2e/numeric-coercion.spec.ts"", ""tests/e2e/payloads-team.spec.ts"", ""tests/e2e/streamable-http.spec.ts"", ""tests/e2e/tool-filtering-presets.spec.ts"", ""tests/e2e/zod-sweep.spec.ts"", ""tests/handlers/catch-block-coverage.test.ts"", ""tests/handlers/help-resource.test.ts"", ""tests/handlers/resource-handler-coverage.test.ts"", ""tests/handlers/resource-handlers.test.ts"", ""tests/handlers/targeted-gap-closure-2.test.ts""]",325,"v6.2.1 - CI gatekeeper, SDK Zod validation fixes, dual-schema docs","# v6.2.1 — CI Gatekeeper & SDK Validation Fixes
+
+## Highlights
+
+- **CI Gatekeeper** — New sequential security gate blocks deployment until all 4 security scans pass (CodeQL, Trivy, TruffleHog, Docker Scout)
+- **Zero `-32602` errors** — All 30 tools with required params now return structured handler errors instead of raw MCP protocol errors
+- **Dual-Schema pattern documented** — Prominent code-map section establishing non-negotiable rules for SDK input schema definitions
+
+## Added
+
+- CI Gatekeeper workflow (`.github/workflows/gatekeeper.yml`) — sequential security gate that runs CodeQL → Trivy → TruffleHog → Docker Scout before allowing deployment
+- Dual-Schema pattern documentation in `code-map.md` — explains SDK input validation, root cause of `-32602` errors, and rules for defining schemas
+- `esbuild` added to `devDependencies`
+
+## Fixed
+
+- Raw MCP `-32602` errors leaking through 30 tools — relaxed SDK-facing `inputSchema` fields to `.optional()` while keeping strict handler-internal validation
+- `create_github_issue_with_entry` and `create_github_milestone` SDK-level rejection — removed `.min(1)` from SDK-facing title fields
+- Wiki `Code-Mode.md` documentation drift — corrected `mj.relationships.linkEntries` parameter names
+
+## Changed
+
+- Refined GitHub Commander skill and 8 workflow files with improved security scan integration
+- Updated Wiki Drift Detector workflow lock file
+- Improved test reliability across 5 test files
+
+---
+
+**Compare**: [`v6.2.0...v6.2.1`](https://github.com/neverinfamous/memory-journal-mcp/compare/v6.2.0...v6.2.1)
+
+```bash
+# npm
+npx memory-journal-mcp@6.2.1
+
+# Docker
+docker pull writenotenow/memory-journal-mcp:v6.2.1
+```
+",closed,neverinfamous,User,[],release/v6.2.1e,main,2026-03-23T20:42:11Z,2026-03-23T20:49:27Z,https://github.com/neverinfamous/memory-journal-mcp/pull/325,2026-11-25T01:56:22Z
+neverinfamous/memory-journal-mcp,fcab2d750ac51334a6d138c952f47ac7843e14a3,ok,"Release v8.0.0 (#598)
+
+* feat(skills): consolidate 14 skills from adamic, update sync script
+
+- Migrated 14 adamic-only skills to canonical source: agents-sdk, building-ai-agent-on-cloudflare, building-mcp-server-on-cloudflare, cloudflare, durable-objects, github-repo-setup, mcp-builder, next-best-practices, next-cache-components, next-upgrade, sandbox-sdk, web-perf, workers-best-practices, wrangler
+
+- Updated package.json files array (22 -> 36 entries)
+
+- Updated README.md inventory table (22 -> 35 skills)
+
+- Added recursive node_modules/package-lock.json filter to bin/sync.js
+
+- Removed stale gitlab/package-lock.json
+
+* docs: add project initialization instructions and boundary rules
+
+* feat: add adversarial-security, adversarial-performance, and adversarial-skill-audit skills
+
+Three new adversarial audit skills extending the adversarial-planner pattern:
+
+- adversarial-security: 4-phase repo-wide security audit with Threat Modeler
+  (Agent A) and Red Team (Agent B) roles. 10-category checklist with CWE IDs,
+  CVSS-inspired scoring (Exploitability×4, Impact×3, Defenses×2, Detection×1),
+  and MCP-specific security with graceful degradation for non-MCP targets.
+
+- adversarial-performance: 4-phase performance audit with Profiler (Agent A)
+  and Stress Tester (Agent B) roles. 7-category checklist covering build,
+  bundle, dependencies, runtime, tests, DB/IO, and MCP token efficiency.
+  Impact×4/Frequency×3/Effort×2/RegressionRisk×1 scoring.
+
+- adversarial-skill-audit: 4-phase meta-skill that audits agent skill
+  directories themselves. Evaluator (Agent A) and Adversarial User (Agent B)
+  roles. 12 categories (8 per-skill + 4 directory-level) including trigger
+  collision detection and coverage gap analysis.
+
+Each skill includes SKILL.md + 4 reference files (protocol, audit categories,
+copilot prompts, feedback loop).
+
+* docs: log adversarial audit skills in UNRELEASED.md
+
+* feat(skills/mcp-builder): align with fleet production patterns from db-mcp, mysql-mcp, postgres-mcp
+
+- http-security.md: 10 hardening patterns (frozen prototypes, CORS deny-all,
+  fail-closed scopes, JWT sanitization, constant-time comparison, subquery
+  blocking, Reflect/Symbol/Proxy blocking, path traversal, filesystem boundaries,
+  bearer scope warning) + Code Mode Security Hardening section
+- architecture-reference.md: audit subsystem (src/audit/), server registration
+  extraction, auth module submodule variant, validate-path.ts, insights-manager.ts
+- SKILL.md: 10 new checklist rows, reportProgress in Code Mode, Approach C
+  gotchas.md/generateInstructions, annotations adoption note
+- code-mode-reference.md: frozen prototypes, additional blocked patterns,
+  reportProgress utility, outputSchema pitfall promotion
+- error-handling.md: 5 new subclass table entries, extended auto-refinement codes
+- testing-reference.md: granular test structure, test count taxonomy, WASM
+  degradation testing, lockfile integrity, Dockerfile patch drift CI
+- oauth-reference.md: fail-closed scope default, constant-time comparison,
+  JWT sanitization, bearer auth warning, auth submodule variant
+
+* docs: add missing adversarial skills to inventory table
+
+* docs(skills): migrate adversarial skills to modern gh copilot extension
+
+* security: port fleet-standard sandbox hardening from db-mcp
+
+Engine-level:
+- Add frozen built-in prototypes inside vm context to prevent dynamic
+  constructor chain escapes (Error().constructor.constructor bypass)
+- Nullify Proxy constructor in sandbox globals (Proxy: undefined)
+
+Static validation (16 → 18 blocked patterns):
+- Upgrade Reflect.construct-only → full Reflect.* API coverage
+- Add Symbol.* to block hasInstance/toPrimitive overrides
+- Add new Proxy() regex for defense-in-depth
+
+Documentation:
+- Update README.md Code Mode section with all security features
+- Add Code Mode Sandbox Security section to SECURITY.md
+- Add 7 Code Mode items to SECURITY.md audit checklist
+
+* chore(skills): remediate skill directories for token efficiency and trigger stability
+
+* feat(skills): add adversarial-workflow-audit skill
+
+* docs(skills): migrate from deprecated @github/copilot npm package to gh copilot CLI extension
+
+* fix(adversarial-security): replace gh copilot extension refs with standard gh CLI
+
+Phase 4 now uses the built-in 'gh copilot' subcommand (standard gh CLI)
+instead of referencing a separate 'gh-copilot' extension. Removed the
+obsolete 'github-copilot-cli' skill dependency.
+
+Updated across 4 files:
+- SKILL.md: Section heading, prerequisites, config table, synergies
+- copilot-security-prompts.md: Full rewrite of prerequisites and usage
+- multi-pass-security-protocol.md: Phase 4 heading, body, skip message
+- feedback-loop.md: Journal templates, tag table, entry type table
+
+* docs: standardize README structure and badges
+
+* feat(instructions): enhance server instructions with entry quality guidance
+
+- Add session summary format (entry_type, tags, content structure)
+- Add entry type selection guide (9 types with usage criteria)
+- Add tag taxonomy (activity, domain, tool group, pattern tiers)
+- Add significance marking criteria (release, milestone, decision, etc.)
+- Add relationship linking patterns (implements, resolved, evolves_from)
+- Regenerate server-instructions.ts from updated source
+
+* fix: remove codemode references from CORE section and update tests
+
+The CORE section is always included regardless of enabled groups.
+References to mj_execute_code and mj.core.create() were moved out
+since they belong to the codemode-conditional section. Updated the
+test assertions to match the new section structure (Link Entries,
+Session Summaries, Entry Type Selection, Tag Taxonomy).
+
+* refactor(instructions): migrate to directory-per-group architecture
+
+- Replace monolithic server-instructions.md with server-instructions/
+  directory (7 markdown source files)
+- Match db-mcp/postgres-mcp pattern: overview.md (init payload) +
+  per-key HELP_CONTENT map (pull-based)
+- Reduce init payload from ~8,600 to ~5,800 bytes (~30% token savings)
+- Add HELP_CONTENT map for on-demand help via memory://help/{key}
+- Enhance help handler with static content + dynamic tool schemas
+- Delete obsolete scripts (function-body.ts, gotchas.ts)
+- Rewrite generator and tests for new architecture
+
+* fix(tests): update help-resource and resource-handlers tests for new architecture
+
+- codemode/github groups now return static help content (string) not dynamic tool schema
+- 'SESSION START!**' heading changed to 'Essential Session Start'
+
+* fix(help): merge static+dynamic content for tool groups
+
+- Groups with both static HELP_CONTENT and dynamic tools (codemode,
+  github) now return JSON with tool schema + helpContent field
+- Groups with static content only (hush-protocol, server-access, skills)
+  still return plain markdown
+- Update Vitest and Playwright E2E assertions for new content structure
+- Fix instruction level E2E tests for overview.md heading changes
+
+* fix(test-server): update filter-instructions.mjs markers for new architecture
+
+Removed stale markers (Rule & Skill Suggestions, Copilot Review Patterns,
+Code Mode (Token-Efficient, GitHub Integration, Semantic search row).
+Replaced with new markers (Essential Session Start, ## Code Mode,
+Available Help) matching the directory-per-group init payload.
+
+* docs: add README for server-instructions directory
+
+* fix(instructions): audit remediation — 14 issues, 3 code bugs
+
+Server instruction source files (src/constants/server-instructions/):
+- overview.md: Document all 23 EntryType values (was 9), add response_to/blocked_by/caused relationship types
+- codemode.md: Remove misleading mj.export.* row (alias for mj.io.*), clarify readonly mode behavior
+- gotchas.md: Split dense semantic search threshold paragraph into threshold + quality hint bullets
+- github.md: Add repo parameter guidance for multi-project get_copilot_reviews usage
+- hush-protocol.md: Add target_user parameter to pass_team_flag documentation
+- skills.md: Use category-based description instead of specific skill names
+
+Code bug fixes:
+- help.ts: Add missing add_kanban_item/delete_kanban_item to inferGroupFromName (were falling to core)
+- api-constants.ts: Add copilotReviews alias and getCopilotReviews positional param mapping
+- code-map.md: Update directory tree and constants table for server-instructions/ directory
+
+* fix(instructions): add codemode-only guidance to CODE_MODE_INSTRUCTIONS
+
+When mj_execute_code is the only registered tool, agents must call bare
+tool names (create_entry, search_entries, etc.) via mj.* namespaces,
+not as direct MCP tool calls.
+
+* fix(instructions): audit remediation — gotchas, codemode aliases, and accuracy fixes
+
+- codemode: add exportMarkdown/importMarkdown aliases to team METHOD_ALIASES
+- gotchas: add get_vector_index_stats diagnostics bullet
+- gotchas: add cleanup_backups retention note
+- gotchas: expand search_entries mode docs (auto/fts/semantic/hybrid)
+- instructions: update README.md overview size reference (~5.8KB → ~7.0KB)
+- instructions: regenerate server-instructions.ts from updated sources
+- includes prior session fixes: entry types, relationship types, hush-protocol
+  tool names, codemode-only guidance, tag taxonomy, and help.ts group map
+
+* docs(changelog): standardize UNRELEASED.md format
+
+* feat(admin): expose all metadata fields in update_entry and team_update_entry
+
+- Add 11 metadata fields to UpdateEntrySchema and UpdateEntrySchemaMcp
+  (significance_type, project_number, project_owner, issue_number,
+  issue_url, pr_number, pr_url, pr_status, workflow_run_id,
+  workflow_name, workflow_status)
+- Mirror changes in TeamUpdateEntrySchema and TeamUpdateEntrySchemaMcp
+- Update handler passthrough in admin.ts and team/admin-tools.ts
+- Widen IDatabaseAdapter.updateEntry() to accept null for all clearable
+  metadata fields across interface, crud, entries manager, and adapter
+- Remove project_number permission gating in team_update_entry (now a
+  mutable field allowing project reassignment)
+- Add 4 unit tests: set project_number, multi-field update,
+  null-clearing, team metadata passthrough
+
+* fix(docs): sync update_entry and team_update_entry descriptions with expanded metadata surface
+
+Tool descriptions and tool-reference.md still reflected the pre-expansion
+state (4 fields). Updated to document all 11 metadata fields and null
+clearing capability.
+
+* docs(test): update tool annotation expectations (67→70 tools, 45→48 core)
+
+* docs: standardize unreleased changelog
+
+* fix(analytics): prioritize live compute digest over stale db snapshot
+
+* docs: add auto-prune and CODEMODE_INTERNAL_FULL_ACCESS to code-map and wiki
+
+* docs: add TRUST_PROXY, PUBLIC_ORIGIN, OAUTH_CLOCK_TOLERANCE to mcp-config-example
+
+* feat: add importance-based auto-prune garbage collection on startup
+
+* feat(skills): add journal-optimizer skill with 5 guided pruning workflows
+
+* fix(skills): harmonize Copilot sections to use gh copilot built-in, add CRITICAL warnings
+
+* docs(skills): add missing adversarial-workflow-audit to inventory table
+
+* chore: harmonize copilot-instructions and docs-drift-detector
+
+- Fixed briefing URI to include project name
+- Added any/as/@ts-ignore type safety rules
+- Added continue-on-error review checklist item
+- Enriched docs-drift-detector project description
+
+* chore: regenerate agentic workflow lock files (gh aw compile)
+
+* fix: consolidate significance types and improve Zod error suggestions
+
+- Collapse technical_breakthrough into breakthrough
+- Add architecture and security significance types (8 total)
+- Add Zod enum validation error suggestions with valid value lists
+- Add Code Mode parameter casing gotcha to server instructions
+- Fix copilot-instructions: group name (io), counts (36 resources, 17 prompts), paths
+
+* docs: standardize UNRELEASED.md per Keep a Changelog
+
+* chore: update dependencies and security patches
+
+* docs: audit and update documentation
+
+- Highlighted auto-pruning in README and DOCKER_README
+- Streamlined agent instructions and removed hardcoded adamic fallback
+- Resolved Docker Hub character limit for DOCKER_README
+- Removed stale dependabot configurations
+- Updated UNRELEASED.md
+
+* Refactor: Convert memory://briefing to markdown text resource
+
+* Fix: Update resource handler tests to expect text/markdown output
+
+* Fix: Remove unused imports in briefing resource barrel
+
+* test: update e2e tests to assert against markdown briefing response
+
+* docs: documentation audit parity updates (readonly count, env parity, UI notes)
+
+* docs: add briefing graph configuration details
+
+Adds documentation for the new BRIEFING_INCLUDE_GRAPH configuration flag to README, Docker docs, and example configs.
+
+* feat: implement Code Mode schema introspection and dynamic TS injection
+
+* docs: standardize gh copilot usage and timeout handling in adversarial skills
+
+* test: verify codemode admin and backup operations
+
+* test: verify phase 17 codemode api discoverability
+
+* test: fix phase 20.12 code mode test script missing project_number
+
+* test: migrate success criteria checklists to task.md format
+
+* fix(relationships): correct visualize_relationships empty mermaid string
+
+* test: update visualize_relationships test to expect string instead of null
+
+* fix(codemode): Ensure visualize_relationships returns string on empty results
+
+* chore(test-server): update prompts to use internal task artifact
+
+* chore(tests): verify Phase 27 Admin, Backup, Export for Code Mode
+
+* test: refine workflow instructions to reduce changelog noise
+
+* test: harmonize codemode and standard test prompts to highest structural standard
+
+* test(kanban): fix code mode lifecycle script passing owner/repo and check success
+
+* test: align test scripts with security limits and sandbox fixes
+
+* fix(core): strip untrusted_remote_content tags from briefing output to fix markdown table rendering
+
+* fix(core): strip newlines from previews to prevent markdown table breakage
+
+* fix(core): group briefing table properties to prevent IDE UI clipping
+
+* test: update assertions for grouped briefing table layout
+
+* fix(core): remove inline briefing graph to permanently prevent IDE UI truncation
+
+* feat(briefing): add version, surface area, test health, unreleased summary, and localTime to session briefing
+
+- New system-section.ts: startup-cached parsers for UNRELEASED.md and README badges, version from SSoT, tool/resource/prompt counts, localTime with timezone
+- Restructured System row: version + counts, test health, time, combined rules + skills
+- Added unreleased change summary to Analytics row
+- Suppressed empty graph line (0 relationships = noise)
+- Bumped preview truncation 80->120 chars with word-boundary truncation
+- Updated README and DOCKER_README feature tables (Upgraded Session Briefing)
+- Updated code-map.md and UNRELEASED.md
+- 23 new/updated test assertions across 3 test files
+
+* feat(briefing): add Config row, code-map indicator, filter annotation, key-items, and milestone indicator
+
+- Add Config table row surfacing active tool filter, instruction level,
+  IO root count, and registered project names (gated: only shown when
+  non-default values are present)
+- Add code-map availability indicator (clipboard emoji) in System row
+- Add active filter annotation in System row tool count display
+- Add unreleased key-items extraction via parseUnreleasedKeyItems()
+- Add stale milestone checkmark indicator for 100% complete milestones
+- Fix RESOURCE_COUNT constant from 36 to audited 46 (28 static + 18 template)
+- Thread filterConfig and BriefingConfig through briefing barrel
+- Update tests to include new keyItems field in assertions
+
+* Enhance briefing context with capability signals and actionable paths
+
+* fix(briefing): dynamic context routing and string formatting
+
+- Gracefully extract repository names for dynamic memory://briefing/{repo} URIs
+- Always surface instruction level in Config row
+- Add active workspace highlighting to Workspaces footer
+- Add code mode breadcrumb to System row when filter is active
+
+* Enhance briefing format with local git status and CI visibility
+
+* docs: audit and update briefing documentation
+
+* docs: holistic rewrite of briefing features and sync resource counts
+
+* feat(briefing): enhance metrics, breadcrumbs, and deprecation tracking
+
+* feat(briefing): add tool reference pointer and filter stale milestones
+
+* chore(instructions): optimize dynamically generated codemode payloads and clean up legacy static files
+
+* feat(codemode): improve developer experience and help tools for sandbox API
+
+* docs(skills): update journal-optimizer syntax to match latest API and schemas
+
+* docs: audit and synchronize structural documentation with Code Mode and API changes
+
+* feat(briefing): improve System row layout and sync adversarial skills with updated Copilot scan directives
+
+* chore: update dependencies and security patches
+
+* feat(codemode): add context parameter to mj_execute_code for robust json serialization
+
+* chore(skills): remediate 35 adversarial audit findings across all skills
+
+* fix(skills): resolve adversarial skill audit findings and trigger collisions
+
+* chore: standardize changelog headings and defluff dependencies
+
+* docs(changelog): audit UNRELEASED.md for Keep a Changelog compliance
+
+refactor(briefing): move flat lines into main markdown table
+
+* Refactor skills: complete adversarial audit remediation and progressive disclosure
+
+* chore(skills): resolve adversarial skill audit findings
+
+* chore(skills): remediate adversarial skill audit findings
+
+* test: track all annotation hints in verification script
+
+* chore(skills): remediate 18 adversarial skill audit findings
+
+- Added Human-in-the-Loop constraints to next-upgrade and rust
+- Extracted and deduplicated 250-token Copilot execution instructions to isolated reference files
+- Resolved trigger phrase collisions in next-upgrade, shadcn-ui, and the adversarial family
+- Formally disambiguated Agent routing logic in sqlite
+- Clarified instruction scope and role mandates for adversarial-workflow-audit
+- Fixed token bloating by shifting rust deep-dives into external references
+
+* fix: resolve skill trigger collisions and logic bugs from adversarial audit
+
+* fix(skills): resolve P1 adversarial skill audit findings
+
+* chore(skills): remediate adversarial skill audit findings, resolve trigger collisions, and scaffold missing domains
+
+* chore(skills): fix routing ambiguities and reduce token density
+
+* chore(skills): fix audit findings and expand vendors
+
+* docs(skills): adversarial skill audit optimizations
+
+- Trimmed github-commander description to improve token economy.
+- Clarified cloudflare boundaries against AI Agent and MCP Server skills.
+
+* chore(skills): apply adversarial audit remediation fixes
+
+Merged AI agent stub into agents-sdk, narrowed ambiguous triggers, and enforced retrieval-first instructions across cloud platform skills.
+
+* chore(skills): remediate findings from adversarial skill audit
+
+* chore(skills): audit and disambiguate routing instructions for skills
+
+- Removed missing dependencies from package.json
+- Decremented skill count in README.md to 47
+- Disambiguated cloud, infra, and server routing in SKILL.md files (render, cloudflare, hono, github-actions, drizzle-orm) based on Copilot Phase 4 scan
+
+* chore(skills): remediate adversarial audit findings, add redis and graphql
+
+* chore: remediate adversarial skill audit findings (v2.0.0)
+
+- Stripped -standard/-best-practices from 5 skills
+- Deleted 4 deprecated skills from .agents/skills
+- Consolidated 3 AI stubs into ai-app-engineering
+- Expanded auth-identity and opentelemetry patterns
+- Added 6 new ecosystem skills (zod, trpc, monorepo, biome, nodejs, vercel-ai-sdk)
+- Resolved trigger collisions for db and pipeline skills
+- Bumped package.json to v2.0.0
+
+* refactor(skills): adversarial skill audit remediation
+
+- Consolidate directory structure (55 active skills)
+- Add platform and engine trigger guardrails
+- Migrate ai-app-engineering monolith content to specialized skills
+- Clean up package.json and regenerate README table
+
+* chore(skills): adversarial audit remediation — merge, deprecate, tighten
+
+- Merge react-best-practices into next-best-practices (rules + SKILL.md)
+- Merge mcp-builder into agents-sdk/references/mcp
+- Deprecate github-commander audit sub-workflows (delegate to adversarial-*)
+- Tighten trigger boundaries: biome, graphql, monorepo, tailwind-css
+- Add security guardrails: llm-app-engineering, opentelemetry, trpc,
+  typescript, vercel-ai-sdk, zod, auth-identity, render
+- Update package.json (remove deleted skills, bump to 1.2.2)
+- Update README.md inventory table and workflow count
+
+* docs: sync prompt count 17→18 after adversarial-plan-review addition
+
+- Update prompt count in README, DOCKER_README, CONTRIBUTING,
+  copilot-instructions, code-map, and test-errors
+- Add adversarial.ts row to code-map prompts table
+- Fix copilot-instructions double-staleness (was 15, now 18)
+- Add adversarial-plan-review to README prompt bullet list
+
+* feat(prompts): add flag-dashboard triage prompt and sync docs
+
+- Add flag-dashboard prompt with severity grouping, staleness detection,
+  and resolution guidance for Hush Protocol flags
+- Inject active flag signals into prepare-standup and prepare-retro prompts
+- Update prompt count 18 → 19 across README, DOCKER_README, CONTRIBUTING,
+  copilot-instructions, and test expectations
+- Enhance Hush Protocol marketing in README and DOCKER_README with triage
+  prompt callout and standup/retro integration highlights
+- Fix stale resource count (36 → 46) in CONTRIBUTING architecture tree
+
+* fix(codemode): add root proxy boundary to intercept top-level method hallucinations
+
+* feat(skills): add docs-marketer skill for documentation marketability auditing
+
+New skill that audits repository documentation (README, Docker Hub README,
+Wiki, registry listings) for marketability with 10-category scoring:
+
+- Feature Visibility, First Impression, Information Architecture
+- Visual Assets, Competitive Differentiation, Onboarding Friction
+- Platform Presence, Cross-Document Consistency, Tone & Voice
+- SEO & Discoverability
+
+Supports dual-mode operation:
+- Standard (default): Single-pass structured audit with prioritized improvements
+- Adversarial: Full dual-agent pipeline with Skeptical Reader stress testing
+
+Includes target resolution logic, Copilot CLI validation prompts,
+journal feedback loop, and prompt improvement instructions.
+
+Files: SKILL.md + 5 reference documents (multi-pass protocol, audit
+categories rubric, copilot prompts, copilot usage, feedback loop)
+
+* fix(codemode): exclude flat aliases from Code Mode proxy group error
+
+* fix(codemode): native map for hallucinated aliases to smooth out agent workflows
+
+* fix(codemode): native map for hallucinated core.searchEntries cross-group alias
+
+* fix(codemode): smooth out sqlite.memory.appendInsight cross-server hallucinations
+
+* chore: sync generated instructions and coverage badges
+
+* fix(codemode): intercept legacy mj_create_entry hallucination payloads
+
+* fix(codemode): fix strict-boolean-expressions warning
+
+* fix(codemode): alias deleteEntry and updateEntry to prevent common agent hallucinations
+
+* fix(codemode): add non-null assertion to deleteEntry wrapper to satisfy strict TS
+
+* chore(skills): remove stale skills/.agents nested sync artifact
+
+* chore: remove .agents/ synced consumer copy from source repo
+
+* chore: test prompt script coverage, lock file cleanup, and readme updates
+
+* chore: align configuration defaults and revert rogue package.json bump
+
+* fix(codemode): implement shimMj proxy fallback for common agent hallucinations
+
+- Added shimMj proxy wrapper to the worker sandbox API to intercept common natural language API hallucinations (e.g., sqlite.mj.executeCode, memory.journal.addEntry, memory.append).
+
+- Gracefully reroutes hallucinated calls to their canonical tool implementations (e.g., core.createEntry, codemode.mjExecuteCode).
+
+- Provides a helpful inline coaching Error for executeCode when codemode tools are excluded from the proxy context (preventing raw recursion errors).
+
+- Preserves existing strict TypeErrors and proxy validation for all other unmatched API invocations.
+
+* fix(codemode): eliminate false positives in static security scanner
+
+- Refined static security blocked patterns (e.g., http., fs., process., child_process) with negative lookbehinds ((?<![.-])).
+
+- This prevents false positive security rejections when these patterns appear harmlessly within filenames or property chains (e.g., streamable-http.spec.ts or foo.process.exit) while maintaining 100% protection against global module escapes.
+
+* feat(codemode): smooth out writeQuery and syntax errors
+
+- Added \writeQuery\ as an alias to \createEntry\ in the core API group to gracefully handle agent hallucinations attempting to write database queries directly into the journal.
+
+- Intercepted Code Mode \SyntaxError\ exceptions (e.g., missing parenthesis) to append actionable tips advising the use of template literals (backticks) for long, multi-line markdown payloads to prevent escaping errors.
+
+* fix(codemode): handle missing entry_id hallucination
+
+- Dynamically mapped \id\ keys to \entry_id\ in \
+ormalizeParams\ pipeline to fix agent hallucinations calling \deleteEntry({ id: ... })\ instead of the expected \entry_id\ parameter.
+
+* fix(codemode): smooth sqlite_journal_add_entry and missing content hallucinations
+
+- Mapped sqlite_journal_add_entry as a global alias to createEntry to gracefully intercept flat global function hallucinations.
+
+- Added fallback serialization in normalizeParams to format missing content fields into markdown strings when agents hallucinate arbitrary keys (e.g., description, context) during entry creation.
+
+* fix(codemode): fix typecheck errors in api.ts
+
+* fix(codemode): inject sqlite_journal_add_entry into worker sandbox
+
+* chore: re-add dependabot for github-actions only (no auto-merge)
+
+* docs: add 'Customizing the Session Briefing' sections to README and DOCKER_README
+
+Adds narrative documentation explaining briefing customization across three dimensions (depth, journal content, GitHub enrichment), context injections, repo-scoped briefings, and three preset recipes (Minimal, Full Context, DevOps-Heavy). README gets full section with collapsible presets; DOCKER_README gets compact bullet-list summary linking to the main guide.
+
+* fix(codemode,resources): expand hallucination alias coverage with ~60 predictive mappings
+
+- METHOD_ALIASES: 25 new verb aliases across core, search, admin, backup groups
+  (newEntry, insert, write, log, record, note, save, getEntry, fetch, read,
+  list, all, latest, query, lookup, findEntries, editEntry, modifyEntry,
+  modify, removeEntry, create, backup)
+- PARAM_ALIASES: parameter-level aliasing for text/body/note→content,
+  entry→entry_id, q→query, issue→issue_number, pr→pr_number,
+  project→project_number, plus singular tag→tags[] coercion
+- JournalApi constructor: 15+ cross-group wires for admin/io/backup ops
+  on core, plus db-mcp bleedover (readQuery→searchEntries,
+  upsert→createEntry, listTables/describeTable/count→getStatistics)
+- shimMj proxy: DB_TO_JOURNAL mapping for 10 database-specific method
+  hallucinations silently routed to closest journal equivalents
+- Sandbox bindings: 7 additional top-level flat-function aliases
+- Resource URIs: RESOURCE_URI_ALIASES normalizing 6 hallucinated URIs
+
+* fix(codemode): promote top-level shimMj methods as standalone VM sandbox globals
+
+Agents calling ind({...}) or createEntry({...}) without the mj.
+prefix previously got a ReferenceError because the flat-function aliases
+were only properties on the mj object, not standalone globals in the
+VM sandbox. Now all callable top-level methods from shimMj are spread
+into the sandbox context, while group namespaces and safety guards are
+excluded to avoid collisions.
+
+* docs: update server instructions with codemode alias details
+
+Regenerated the instructions sent to MCP clients on initialization to explicitly document that:
+- Standalone bare VM globals (like find(), createEntry()) are supported
+- Common parameter name hallucinations are auto-corrected
+
+* fix(docs): resolve filter-aware instruction validation failures
+
+The instruction generator was incorrectly filtering out the 'hush-protocol' and 'skills'
+help resources for clients with restricted tool groups (e.g., codemode only).
+
+- Mapped 'hush-protocol' strictly to the 'team' tool group.
+- Configured 'skills' to always be visible at the standard instruction level.
+- Updated the test configurations to expect HELP_POINTERS to be present for
+  'core only' and 'readonly' levels, since 'skills' is a universal guide.
+
+* docs: doc-audit updates, env parity, codemode alias sync, changelog format
+
+* fix(codemode): refine hallucinated parameter smoothing to support aliases and strict empty objects
+
+* fix(core): silently drop unrecognized significance_type string hallucinations
+
+* test: update tool-handler-coverage to assert significance_type smoothing
+
+* chore(annotations): audit and standardize tool annotations to db-mcp rigor level
+
+* chore: update dependencies and security patches
+
+* docs: sync session briefing customization with unreleased improvements
+
+* docs: align copilot-instructions architecture tree with src directory
+
+* fix(codemode): exclude memory and entries aliases from mj.help() groups
+
+* test: standardize testing prompt files and phase numbering
+
+* fix(core): enforce significance_type validation and persist auto_context off
+
+* fix(team): make project_number optional in teamGetRecent schema
+
+* fix(codemode): prevent empty createEntry payloads from bypassing validation
+
+* fix(core): gracefully drop maintenance and minor significance_type hallucinations
+
+* test: dynamically fetch PR number in Phase 25.5 Code Mode tests
+
+* feat(codemode): implement readonly execution mode
+
+* test(codemode): add cleanup phase to readonly test suite
+
+* fix(codemode): revert proxy fallback to throw execution errors
+
+* test(team): Fix Phase 28 Codemode Tests & MCP SDK Schemas
+
+* test: Synchronize all team tool test prompts with project_number requirement
+
+* feat(progress): add reportProgress to Code Mode sandbox, fix step gaps, add backup notifications
+
+- Add mj.reportProgress(progress, total?, message?) binding to Code Mode
+  sandbox for agent-driven progress notifications (parity with db-mcp)
+- Fix step numbering gaps in export_markdown, import_markdown,
+  restore_backup, team_export_entries, team_export_markdown, and
+  team_import_markdown — all sequences now start at 0 with no skipped steps
+- Add missing progress notifications to backup_journal and team_backup
+- Port test-progress.mjs integration test from db-mcp
+
+* test(progress): add Phase 2 Code Mode mj.reportProgress() validation
+
+Extends test-progress.mjs with a second phase that exercises the new
+mj.reportProgress() sandbox binding through mj_execute_code, verifying
+4 progress notifications flow from sandbox → api → sendProgress → MCP.
+
+* fix(tests): resolve Kanban code mode pipeline failure due to eventual consistency
+
+* test(codemode): intercept repo_name hallucination and update test prompts
+
+* fix(team): allow special characters in tags and default project_number to 1 in codemode
+
+* revert: remove unsafe project_number codemode injection and fix test script
+
+* feat(schemas): Enforce strict project_number requirement across all journal tools
+
+* test: enforce StrictProjectNumberSchema across all test prompts and e2e specs
+
+* docs: update server instructions for StrictProjectNumberSchema enforcement
+
+* test: clarify standard track test prompts to explicitly forbid Code Mode usage
+
+* docs: add tool group requirements mapping for standard tests
+
+* test: align test scripts with registry project_number 5
+
+* test: add hard-delete cleanup instructions for team flags test suite
+
+* test: add missing scripts to core infra protocol validation
+
+* test(io): add artifact cleanup step to core io test plan
+
+* fix: remove mcp-server UI truncation payload optimization to restore IDE agent visibility
+
+* feat(team): add team_list_flags, team_update_flag, team_get_flag_analytics tools
+
+- team_list_flags: query flags with structured metadata, filter by
+  status/type/target/author, sort by priority or timestamp
+- team_update_flag: mutate flag metadata (escalate, reassign, edit,
+  add link, reopen resolved flags) with audit trail
+- team_get_flag_analytics: aggregate analytics with resolution velocity,
+  type distribution, per-user workload, and period-over-period trends
+- memory://flags/history: resource showing recently resolved flags
+  with resolution details and avg time-to-resolution (7-day window)
+- Enhanced flag-dashboard prompt with analytics summary section
+- Updated hush-protocol.md, api-constants.ts (Code Mode parity),
+  tool-filter.ts, README.md, DOCKER_README.md, tool-reference.md,
+  code-map.md, UNRELEASED.md, and test prompts
+
+* test: update annotation test for 3 new flag tools (70→73)
+
+* docs: audit and cleanup UNRELEASED.md to meet Keep a Changelog standards
+
+* docs: synchronize documentation with 7.7.1 tool and resource updates
+
+* test(core-infra): fix instruction filter expected sections and briefing expectations
+
+* test: smooth out scheduler instructions and add cleanup
+
+* docs: Update test coverage badge to 86.89%
+
+* test: remove redundant test-core-scheduler.md
+
+* docs: remove test-core-scheduler from standard test readme
+
+* test: update scheduler test command with absolute path for ALLOWED_IO_ROOTS
+
+* fix(io): increase export limit and correct test expectations
+
+* fix(github): apply project registry fallback to tool repo resolution
+
+* docs(tests): add explicit repo parameter instruction to multi-workspace GitHub testing
+
+* Revert ""fix(github): apply project registry fallback to tool repo resolution""
+
+This reverts commit a5e35a408a20641aa95915b7fa683808984a8427.
+
+* test: update github test docs for multi-workspace behavior
+
+* test(core): fix tag merge logic unused variable and case sensitivity test hallucination
+
+* fix(relationships): intercept hallucinated parameters in link_entries
+
+* fix(help): unwrap ZodPipe when extracting parameters for help resource
+
+* docs(changelog): note help resource parameter extraction fix
+
+* test: persist node boundary test scripts and update docs
+
+* fix(http): Add structured error handler for express.json PayloadTooLargeError
+
+* fix(mcp): remediate link_entries schema aliases and update test-integrity docs
+
+- Add from_id and to_id support to LinkEntriesSchemaMcp and TeamLinkEntriesSchemaMcp
+- Fix test-long-mcp.mjs to spawn dist/cli.js instead of dist/index.js
+- Update test-integrity.md based on boundary testing and transport validation learnings
+- Add MAX_CONTENT_LENGTH constraint to EntryOutputSchema
+
+* docs(test): enforce existing verification scripts over custom ones in test-integrity.md
+
+* docs: refine phase 12 integrity test instructions
+
+* fix(instructions): restore gotchas.md to resolve resource hallucination
+
+* docs: fix hallucinated briefing JSON instructions and tests
+
+* fix(team): intercept and remap hallucinated output directories in io tools
+
+* test: update backup_journal empty param criteria in test matrix
+
+* fix(server): intercept Zod validation errors for structured responses
+
+* fix(server): correct Map access in interceptor and document IDE validation limits
+
+* test: add 50k payload boundary test and verify core tools
+
+* docs(test): update kanban empty param expectation
+
+* fix(server): intercept Zod validation payloads to prevent -32602 leakage
+
+* chore: update dependencies and security patches
+
+* fix(github): always return bodyTruncated boolean
+
+* test: add programmatic schema validation script
+
+* test: add cleanup instruction to test workflow
+
+* fix(team): resolve Zod mismatch leak and boundary check ignores
+
+* fix(github): resolve repository by name if owner/repo format is not explicitly registered
+
+* docs(tests): update core infra docs to reflect owner/repo flexibility for github status
+
+* fix(io): correct fetchLimit in export_entries to respect limits > 500
+
+* docs(tests): clarify that truncated: true depends on 5MB payload limit in IO tests
+
+* fix(github): intercept parameter hallucination in get_repo_insights
+
+* test: add cleanup instruction to core tool group verification workflow
+
+* fix(codemode): exclude valid fields from content coercion shim
+
+* test: add artifact cleanup instruction to Phase 26 IO tests
+
+* test: add artifact cleanup instruction to Phase 28 team admin test workflow
+
+* fix(codemode): intercept mj.readResource hallucinations and update Phase 28.19 testing scripts
+
+* docs: consolidate UNRELEASED.md
+
+* docs: remediate tool counts and architectural maps
+
+* docs: align resource counts with source code exports
+
+* Update suggested agent rule.
+
+* docs: align resource and tool counts across documentation
+
+- Synchronized resource count to 47 (29 static + 18 template) in README.md and DOCKER_README.md
+- Updated copilot-instructions.md to reflect 47 resources
+- Updated docs-drift-detector.md context to correctly reference 73 tools
+
+* docs: remove stale v2 migration, update architecture diagram, and refine copilot instructions
+
+* docs: audit and update documentation for limit compliance
+
+Adds supported versions section to SECURITY.md and clarifies alias resource counts in code-map.md
+
+* docs: Synchronize resource counts (46 total, 29 static, 17 template)
+
+* docs: synchronize security documentation with wiki
+
+* test: improve coverage to 90.5%+ and fix sandbox test flakes
+
+* chore: release v8.0.0
+
+* fix: resolve codeql scanning alerts
+
+* fix: remove unused catch variable
+
+* fix: remaining codeql issues (unused import and duplicate property)
+
+* docs: move new smoke test docs from UNRELEASED to CHANGELOG and PR notes
+
+* style: run prettier over entire repository
+
+* ci: remove --rm from smoke test so crash logs are preserved
+
+* ci: pass ALLOWED_IO_ROOTS to docker smoke test
+
+* ci: retry npm ci to mitigate network flakes downloading onnxruntime binaries
+
+* fix: install gcompat in alpine image to support sqlite-vec glibc binaries
+
+* fix: switch docker base image from alpine to debian bookworm-slim to support sqlite-vec glibc prebuilds
+
+* ci: add auth token to docker smoke test to bypass public binding security restriction",neverinfamous,User,2026-05-31T22:00:58Z,2026-05-31T22:00:58Z,1,300,79218,9450,"["".env.example"", "".github/copilot-instructions.md"", "".github/dependabot.yml"", "".github/workflows/ci-health-monitor.lock.yml"", "".github/workflows/docker-publish.yml"", "".github/workflows/docs-drift-detector.lock.yml"", "".github/workflows/docs-drift-detector.md"", "".github/workflows/lint-and-test.yml"", "".github/workflows/publish-npm.yml"", "".github/workflows/wiki-drift-detector.lock.yml"", "".gitignore"", ""CHANGELOG.md"", ""CONTRIBUTING.md"", ""DOCKER_README.md"", ""Dockerfile"", ""README.md"", ""SECURITY.md"", ""UNRELEASED.md"", ""mcp-config-example.json"", ""package-lock.json"", ""package.json"", ""releases/v8.0.0.md"", ""scripts/generate-server-instructions.ts"", ""scripts/run-checks.ts"", ""scripts/server-instructions-function-body.ts"", ""scripts/server-instructions-gotchas.ts"", ""server.json"", ""skills/README.md"", ""skills/adversarial-performance/SKILL.md"", ""skills/adversarial-performance/references/audit-categories.md"", ""skills/adversarial-performance/references/copilot-performance-prompts.md"", ""skills/adversarial-performance/references/copilot-usage.md"", ""skills/adversarial-performance/references/feedback-loop.md"", ""skills/adversarial-performance/references/multi-pass-performance-protocol.md"", ""skills/adversarial-planner/SKILL.md"", ""skills/adversarial-planner/references/copilot-integration.md"", ""skills/adversarial-planner/references/copilot-usage.md"", ""skills/adversarial-planner/references/multi-pass-protocol.md"", ""skills/adversarial-security/SKILL.md"", ""skills/adversarial-security/references/adversarial-base-protocol.md"", ""skills/adversarial-security/references/audit-categories.md"", ""skills/adversarial-security/references/copilot-security-prompts.md"", ""skills/adversarial-security/references/copilot-usage.md"", ""skills/adversarial-security/references/feedback-loop.md"", ""skills/adversarial-security/references/journal-opt-out.md"", ""skills/adversarial-security/references/multi-pass-security-protocol.md"", ""skills/adversarial-skill-audit/SKILL.md"", ""skills/adversarial-skill-audit/references/audit-categories.md"", ""skills/adversarial-skill-audit/references/copilot-skill-prompts.md"", ""skills/adversarial-skill-audit/references/copilot-usage.md"", ""skills/adversarial-skill-audit/references/feedback-loop.md"", ""skills/adversarial-skill-audit/references/multi-pass-skill-protocol.md"", ""skills/adversarial-skill-audit/scripts/check-skills.ps1"", ""skills/adversarial-skill-audit/scripts/run-copilot.ps1"", ""skills/adversarial-workflow-audit/SKILL.md"", ""skills/adversarial-workflow-audit/references/audit-categories.md"", ""skills/adversarial-workflow-audit/references/copilot-usage.md"", ""skills/adversarial-workflow-audit/scripts/check-workflows.ps1"", ""skills/agents-sdk/SKILL.md"", ""skills/agents-sdk/references/callable.md"", ""skills/agents-sdk/references/codemode.md"", ""skills/agents-sdk/references/email.md"", ""skills/agents-sdk/references/mcp.md"", ""skills/agents-sdk/references/mcp/SKILL.md"", ""skills/agents-sdk/references/mcp/code-mode-reference.md"", ""skills/agents-sdk/references/mcp/oauth-reference.md"", ""skills/agents-sdk/references/mcp/references/architecture-reference.md"", ""skills/agents-sdk/references/mcp/references/cloudflare-quickstart.md"", ""skills/agents-sdk/references/mcp/references/error-handling.md"", ""skills/agents-sdk/references/mcp/references/http-security.md"", ""skills/agents-sdk/references/mcp/references/implementation-guide.md"", ""skills/agents-sdk/references/mcp/references/testing-reference.md"", ""skills/agents-sdk/references/state-scheduling.md"", ""skills/agents-sdk/references/streaming-chat.md"", ""skills/agents-sdk/references/workflows.md"", ""skills/auth-identity/SKILL.md"", ""skills/autonomous-dev/SKILL.md"", ""skills/autonomous-dev/references/workflow_orchestration.md"", ""skills/aws/SKILL.md"", ""skills/azure/SKILL.md"", ""skills/bin/sync.js"", ""skills/biome/SKILL.md"", ""skills/bun/SKILL.md"", ""skills/cloudflare/SKILL.md"", ""skills/cloudflare/references/agents-sdk/README.md"", ""skills/cloudflare/references/agents-sdk/api.md"", ""skills/cloudflare/references/agents-sdk/configuration.md"", ""skills/cloudflare/references/agents-sdk/gotchas.md"", ""skills/cloudflare/references/agents-sdk/patterns.md"", ""skills/cloudflare/references/ai-gateway/README.md"", ""skills/cloudflare/references/ai-gateway/configuration.md"", ""skills/cloudflare/references/ai-gateway/dynamic-routing.md"", ""skills/cloudflare/references/ai-gateway/features.md"", ""skills/cloudflare/references/ai-gateway/sdk-integration.md"", ""skills/cloudflare/references/ai-gateway/troubleshooting.md"", ""skills/cloudflare/references/ai-search/README.md"", ""skills/cloudflare/references/ai-search/api.md"", ""skills/cloudflare/references/ai-search/configuration.md"", ""skills/cloudflare/references/ai-search/gotchas.md"", ""skills/cloudflare/references/ai-search/patterns.md"", ""skills/cloudflare/references/analytics-engine/README.md"", ""skills/cloudflare/references/analytics-engine/api.md"", ""skills/cloudflare/references/analytics-engine/configuration.md"", ""skills/cloudflare/references/analytics-engine/gotchas.md"", ""skills/cloudflare/references/analytics-engine/patterns.md"", ""skills/cloudflare/references/api-shield/README.md"", ""skills/cloudflare/references/api-shield/api.md"", ""skills/cloudflare/references/api-shield/configuration.md"", ""skills/cloudflare/references/api-shield/gotchas.md"", ""skills/cloudflare/references/api-shield/patterns.md"", ""skills/cloudflare/references/api/README.md"", ""skills/cloudflare/references/api/api.md"", ""skills/cloudflare/references/api/configuration.md"", ""skills/cloudflare/references/api/gotchas.md"", ""skills/cloudflare/references/api/patterns.md"", ""skills/cloudflare/references/argo-smart-routing/README.md"", ""skills/cloudflare/references/argo-smart-routing/api.md"", ""skills/cloudflare/references/argo-smart-routing/configuration.md"", ""skills/cloudflare/references/argo-smart-routing/gotchas.md"", ""skills/cloudflare/references/argo-smart-routing/patterns.md"", ""skills/cloudflare/references/bindings/README.md"", ""skills/cloudflare/references/bindings/api.md"", ""skills/cloudflare/references/bindings/configuration.md"", ""skills/cloudflare/references/bindings/gotchas.md"", ""skills/cloudflare/references/bindings/patterns.md"", ""skills/cloudflare/references/bot-management/README.md"", ""skills/cloudflare/references/bot-management/api.md"", ""skills/cloudflare/references/bot-management/configuration.md"", ""skills/cloudflare/references/bot-management/gotchas.md"", ""skills/cloudflare/references/bot-management/patterns.md"", ""skills/cloudflare/references/browser-rendering/README.md"", ""skills/cloudflare/references/browser-rendering/api.md"", ""skills/cloudflare/references/browser-rendering/configuration.md"", ""skills/cloudflare/references/browser-rendering/gotchas.md"", ""skills/cloudflare/references/browser-rendering/patterns.md"", ""skills/cloudflare/references/c3/README.md"", ""skills/cloudflare/references/c3/api.md"", ""skills/cloudflare/references/c3/configuration.md"", ""skills/cloudflare/references/c3/gotchas.md"", ""skills/cloudflare/references/c3/patterns.md"", ""skills/cloudflare/references/cache-reserve/README.md"", ""skills/cloudflare/references/cache-reserve/api.md"", ""skills/cloudflare/references/cache-reserve/configuration.md"", ""skills/cloudflare/references/cache-reserve/gotchas.md"", ""skills/cloudflare/references/cache-reserve/patterns.md"", ""skills/cloudflare/references/containers/README.md"", ""skills/cloudflare/references/containers/api.md"", ""skills/cloudflare/references/containers/configuration.md"", ""skills/cloudflare/references/containers/gotchas.md"", ""skills/cloudflare/references/containers/patterns.md"", ""skills/cloudflare/references/cron-triggers/README.md"", ""skills/cloudflare/references/cron-triggers/api.md"", ""skills/cloudflare/references/cron-triggers/configuration.md"", ""skills/cloudflare/references/cron-triggers/gotchas.md"", ""skills/cloudflare/references/cron-triggers/patterns.md"", ""skills/cloudflare/references/d1/README.md"", ""skills/cloudflare/references/d1/api.md"", ""skills/cloudflare/references/d1/configuration.md"", ""skills/cloudflare/references/d1/gotchas.md"", ""skills/cloudflare/references/d1/patterns.md"", ""skills/cloudflare/references/ddos/README.md"", ""skills/cloudflare/references/ddos/api.md"", ""skills/cloudflare/references/ddos/configuration.md"", ""skills/cloudflare/references/ddos/gotchas.md"", ""skills/cloudflare/references/ddos/patterns.md"", ""skills/cloudflare/references/decision-trees.md"", ""skills/cloudflare/references/do-storage/README.md"", ""skills/cloudflare/references/do-storage/api.md"", ""skills/cloudflare/references/do-storage/configuration.md"", ""skills/cloudflare/references/do-storage/gotchas.md"", ""skills/cloudflare/references/do-storage/patterns.md"", ""skills/cloudflare/references/do-storage/testing.md"", ""skills/cloudflare/references/durable-objects/README.md"", ""skills/cloudflare/references/durable-objects/api.md"", ""skills/cloudflare/references/durable-objects/configuration.md"", ""skills/cloudflare/references/durable-objects/gotchas.md"", ""skills/cloudflare/references/durable-objects/patterns.md"", ""skills/cloudflare/references/email-routing/README.md"", ""skills/cloudflare/references/email-routing/api.md"", ""skills/cloudflare/references/email-routing/configuration.md"", ""skills/cloudflare/references/email-routing/gotchas.md"", ""skills/cloudflare/references/email-routing/patterns.md"", ""skills/cloudflare/references/email-workers/README.md"", ""skills/cloudflare/references/email-workers/api.md"", ""skills/cloudflare/references/email-workers/configuration.md"", ""skills/cloudflare/references/email-workers/gotchas.md"", ""skills/cloudflare/references/email-workers/patterns.md"", ""skills/cloudflare/references/graphql-api/README.md"", ""skills/cloudflare/references/graphql-api/api.md"", ""skills/cloudflare/references/graphql-api/configuration.md"", ""skills/cloudflare/references/graphql-api/gotchas.md"", ""skills/cloudflare/references/graphql-api/patterns.md"", ""skills/cloudflare/references/hyperdrive/README.md"", ""skills/cloudflare/references/hyperdrive/api.md"", ""skills/cloudflare/references/hyperdrive/configuration.md"", ""skills/cloudflare/references/hyperdrive/gotchas.md"", ""skills/cloudflare/references/hyperdrive/patterns.md"", ""skills/cloudflare/references/images/README.md"", ""skills/cloudflare/references/images/api.md"", ""skills/cloudflare/references/images/configuration.md"", ""skills/cloudflare/references/images/gotchas.md"", ""skills/cloudflare/references/images/patterns.md"", ""skills/cloudflare/references/kv/README.md"", ""skills/cloudflare/references/kv/api.md"", ""skills/cloudflare/references/kv/configuration.md"", ""skills/cloudflare/references/kv/gotchas.md"", ""skills/cloudflare/references/kv/patterns.md"", ""skills/cloudflare/references/miniflare/README.md"", ""skills/cloudflare/references/miniflare/api.md"", ""skills/cloudflare/references/miniflare/configuration.md"", ""skills/cloudflare/references/miniflare/gotchas.md"", ""skills/cloudflare/references/miniflare/patterns.md"", ""skills/cloudflare/references/network-interconnect/README.md"", ""skills/cloudflare/references/network-interconnect/api.md"", ""skills/cloudflare/references/network-interconnect/configuration.md"", ""skills/cloudflare/references/network-interconnect/gotchas.md"", ""skills/cloudflare/references/network-interconnect/patterns.md"", ""skills/cloudflare/references/observability/README.md"", ""skills/cloudflare/references/observability/api.md"", ""skills/cloudflare/references/observability/configuration.md"", ""skills/cloudflare/references/observability/gotchas.md"", ""skills/cloudflare/references/observability/patterns.md"", ""skills/cloudflare/references/pages-functions/README.md"", ""skills/cloudflare/references/pages-functions/api.md"", ""skills/cloudflare/references/pages-functions/configuration.md"", ""skills/cloudflare/references/pages-functions/gotchas.md"", ""skills/cloudflare/references/pages-functions/patterns.md"", ""skills/cloudflare/references/pages/README.md"", ""skills/cloudflare/references/pages/api.md"", ""skills/cloudflare/references/pages/configuration.md"", ""skills/cloudflare/references/pages/gotchas.md"", ""skills/cloudflare/references/pages/patterns.md"", ""skills/cloudflare/references/pipelines/README.md"", ""skills/cloudflare/references/pipelines/api.md"", ""skills/cloudflare/references/pipelines/configuration.md"", ""skills/cloudflare/references/pipelines/gotchas.md"", ""skills/cloudflare/references/pipelines/patterns.md"", ""skills/cloudflare/references/product-index.md"", ""skills/cloudflare/references/pulumi/README.md"", ""skills/cloudflare/references/pulumi/api.md"", ""skills/cloudflare/references/pulumi/configuration.md"", ""skills/cloudflare/references/pulumi/gotchas.md"", ""skills/cloudflare/references/pulumi/patterns.md"", ""skills/cloudflare/references/queues/README.md"", ""skills/cloudflare/references/queues/api.md"", ""skills/cloudflare/references/queues/configuration.md"", ""skills/cloudflare/references/queues/gotchas.md"", ""skills/cloudflare/references/queues/patterns.md"", ""skills/cloudflare/references/r2-data-catalog/README.md"", ""skills/cloudflare/references/r2-data-catalog/api.md"", ""skills/cloudflare/references/r2-data-catalog/configuration.md"", ""skills/cloudflare/references/r2-data-catalog/gotchas.md"", ""skills/cloudflare/references/r2-data-catalog/patterns.md"", ""skills/cloudflare/references/r2-sql/README.md"", ""skills/cloudflare/references/r2-sql/SKILL.md.backup"", ""skills/cloudflare/references/r2-sql/api.md"", ""skills/cloudflare/references/r2-sql/configuration.md"", ""skills/cloudflare/references/r2-sql/gotchas.md"", ""skills/cloudflare/references/r2-sql/patterns.md"", ""skills/cloudflare/references/r2/README.md"", ""skills/cloudflare/references/r2/api.md"", ""skills/cloudflare/references/r2/configuration.md"", ""skills/cloudflare/references/r2/gotchas.md"", ""skills/cloudflare/references/r2/patterns.md"", ""skills/cloudflare/references/realtime-sfu/README.md"", ""skills/cloudflare/references/realtime-sfu/api.md"", ""skills/cloudflare/references/realtime-sfu/configuration.md"", ""skills/cloudflare/references/realtime-sfu/gotchas.md"", ""skills/cloudflare/references/realtime-sfu/patterns.md"", ""skills/cloudflare/references/realtimekit/README.md"", ""skills/cloudflare/references/realtimekit/api.md"", ""skills/cloudflare/references/realtimekit/configuration.md"", ""skills/cloudflare/references/realtimekit/gotchas.md"", ""skills/cloudflare/references/realtimekit/patterns.md"", ""skills/cloudflare/references/sandbox/README.md"", ""skills/cloudflare/references/sandbox/api.md"", ""skills/cloudflare/references/sandbox/configuration.md"", ""skills/cloudflare/references/sandbox/gotchas.md"", ""skills/cloudflare/references/sandbox/patterns.md"", ""skills/cloudflare/references/secrets-store/README.md"", ""skills/cloudflare/references/secrets-store/api.md"", ""skills/cloudflare/references/secrets-store/configuration.md"", ""skills/cloudflare/references/secrets-store/gotchas.md"", ""skills/cloudflare/references/secrets-store/patterns.md"", ""skills/cloudflare/references/smart-placement/README.md"", ""skills/cloudflare/references/smart-placement/api.md"", ""skills/cloudflare/references/smart-placement/configuration.md"", ""skills/cloudflare/references/smart-placement/gotchas.md"", ""skills/cloudflare/references/smart-placement/patterns.md"", ""skills/cloudflare/references/snippets/README.md"", ""skills/cloudflare/references/snippets/api.md"", ""skills/cloudflare/references/snippets/configuration.md"", ""skills/cloudflare/references/snippets/gotchas.md"", ""skills/cloudflare/references/snippets/patterns.md"", ""skills/cloudflare/references/spectrum/README.md"", ""skills/cloudflare/references/spectrum/api.md"", ""skills/cloudflare/references/spectrum/configuration.md"", ""skills/cloudflare/references/spectrum/gotchas.md"", ""skills/cloudflare/references/spectrum/patterns.md"", ""skills/cloudflare/references/static-assets/README.md""]",598,Release v8.0.0,"# Memory Journal MCP v8.0.0
+
+## Highlights
+
+- **Team Flag Management (Hush Protocol)**: Complete parity with `team_list_flags`, `team_update_flag`, and `team_get_flag_analytics`.
+- **Code Mode Enhancements**: Major improvements to the sandbox with runtime introspection, alias enhancements, and strict protocol meta-object boundaries to prevent abuse.
+- **Agent Capabilities**: 20+ new skills added including adversarial planning, and expanded documentation and tracking metrics.
+- **Performance & Cleanup**: Removed redundant endpoints and optimized dynamically generated TypeScript declarations saving tokens.
+
+## Added
+
+- **admin**: `project_number`, `significance_type`, and GitHub metadata fields to `update_entry` and `team_update_entry`
+- **analytics**: On-read computation with 60s TTL cache, startup snapshot seeding, and live fallback for `memory://insights/digest`
+- **auto-prune**: Importance-based garbage collection for old, low-importance entries via CLI flags and environment variables
+- **briefing**: Server version, resource/tool counts, test health indicators, workspace paths, git working tree status, code-map availability, `📊 memory://metrics/summary` breadcrumb, and unreleased change summary to `memory://briefing` output
+- **codemode**: Enhanced sandbox with `context`/`readonly` parameters, runtime schema introspection, progress notification bindings, and additional aliases
+- **docs**: Missing CLI flags, environment variables, auto-prune documentation, and ""Customizing the Session Briefing"" sections
+- **errors**: Valid enum value lists to Zod validation error messages
+- **github**: Dependabot configuration scoped to `github-actions` only for passive version update notifications
+- **instructions**: 14 new `EntryType` values, `architecture`/`security` significance types, missing tool parameters, and `HELP_CONTENT` export
+- **metrics**: Dynamic tracking for deprecation warnings (`MetricsAccumulator.recordDeprecationWarning`)
+- **prompts**: `adversarial-plan-review` and `flag-dashboard` prompts for multi-pass planning and flag triage
+- **resources**: `memory://flags/history` resource showing recently resolved flags with resolution details and average time-to-resolution metrics
+- **scripts**: Added `test:scheduler` and `test-progress.mjs` for E2E and integration testing
+- **skills**: Added 20+ skills including official vendor integrations, adversarial auditing, and `docs-marketer`
+- **team**: Added `team_list_flags`, `team_update_flag`, and `team_get_flag_analytics` tools for flag management
+- **tests**: `verify-schemas.mjs` script to programmatically validate `outputSchema` definitions
+- **ci/cd**: Added Docker smoke test job to `docker-publish.yml` that verifies binary loading and HTTP transport starts successfully before images are pushed to the registry
+- **ci/cd**: Added Docker smoke test job to `lint-and-test.yml` for PR-level validation, catching dependency resolution failures before merge
+- **tests**: Added `build-externals.test.ts` invariant test ensuring every `tsup.config.ts` external entry has a corresponding production dependency
+
+## Changed
+
+- **briefing**: Enhanced rendering with filtered milestones, capability statuses, and prioritized CI workflows
+- **codemode**: Optimized dynamically generated TypeScript declarations and removed redundant strings to save tokens
+- **deps**: Updated npm dependencies including `commander` to `^15.0.0` and `eslint` to `10.4.1`
+- **docker**: Bumped Node.js base image to `26.2.0-alpine` (#563)
+- **docs**: Highlighted auto-prune, standardized `README.md` layout, and simplified agent briefing instructions
+- **instructions**: Refactored `server-instructions.md` into modular directory, saving ~700 tokens, and updated help handlers
+- **prompts**: Enhanced `flag-dashboard` and surfaced team flags in standup/retro prompts
+- **resources**: Changed `memory://briefing` and `memory://briefing/{repo}` to return `text/markdown` directly instead of JSON objects for token efficiency
+- **schemas**: Enforced strict `project_number` validation across Core and Team tools with formatted validation errors
+- **skills**: Restructured large skills, expanded `mcp-builder`, and upgraded `adversarial-planner` to embed `gh copilot` scans
+- **tests**: Standardized 42+ prompt files, added artifact cleanup, and clarified Code Mode restrictions
+
+## Removed
+
+- **instructions**: `gotchas.md`, `codemode.md`, and `server-access.md` static help files to reduce agent distraction and token usage
+- **resources**: Redundant `memory://briefing-message` and `memory://briefing-message/{repo}` endpoints
+
+## Fixed
+
+- **annotations**: Added missing `destructiveHint: false` to 62 tools and `idempotentHint: false` to `delete_entry`
+- **briefing**: Fixed dynamic context routing, deduplicated entry previews, and rendering cutoff issues
+- **codemode**: Comprehensive hallucination interception for API aliases, missing parameters, and unsupported cross-server database queries
+- **codemode**: Expanded global sandbox bindings, proxy mappings, and parameter coercions for robust agent interactions
+- **codemode**: Improved error handling and validation for legacy payloads, syntax errors, and missing fields
+- **core**: Enforced strict validation for significance types and fixed `auto_context` persistence mapping
+- **docs**: Synchronized `code-map.md`, `README.md`, environment variables, and tool counts across documentation
+- **github**: Fixed parameter hallucinations in repo insights, payload truncation flags, and repository resolution fallbacks
+- **instructions**: Fixed hallucinated JSON parsing instructions, corrected tool schemas, and restored missing `gotchas.md` help content
+- **io**: Fixed `export_entries` ignoring limits and increased ceiling to 5000
+- **progress**: Fixed step numbering gaps and missing notifications in export and backup sequences
+- **relationships**: Fixed `visualize_relationships` returning `null` when empty, and intercepted hallucinated schema parameters
+- **resources**: Fixed `memory://help` failing to extract parameters from ZodPipelines
+- **repo**: Mapped `repo_name` fallback to `repo` within `mj_execute_code` sanitization to prevent context loss
+- **scripts**: Improved E2E scheduler test scripts and help pointer mapping logic
+- **server**: Fixed structured error responses for Zod validations and payload limits, preventing raw JSON-RPC leakages
+- **skills**: Remediated frontmatter, database triggers, and stub implementations across migrated skills
+- **team**: Fixed parameter parsing, path traversal checks, schema errors, and `project_number` filtering across team tools
+- **tests**: Fixed environment resolution, hallucinated expectations, and missing parameters across 26 test scripts
+
+## Security
+
+- **codemode**: Nullified `Proxy`/`Reflect`/`Symbol` constructors and added frozen built-in prototypes to VM sandbox to prevent meta-object protocol abuse
+- **docs**: Documented engine-level Code Mode sandbox restrictions and RPC allowlists in `SECURITY.md` and `README.md`
+- **skills**: Bumped `qs` dependency in `gitlab` skill to resolve a remotely triggerable DoS vulnerability
+
+---
+
+**Full Changelog**: https://github.com/neverinfamous/memory-journal-mcp/compare/v7.7.1...v8.0.0
+
+```bash
+# Update via npm
+npm install -g memory-journal-mcp@latest
+
+# Update via Docker
+docker pull writenotenow/memory-journal-mcp:latest
+```
+",closed,neverinfamous,User,[],release/v8.0.0,main,2026-05-31T21:19:11Z,2026-05-31T22:00:59Z,https://github.com/neverinfamous/memory-journal-mcp/pull/598,2026-11-25T01:56:24Z

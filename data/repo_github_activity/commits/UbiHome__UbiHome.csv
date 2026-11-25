@@ -1,0 +1,166 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+UbiHome/UbiHome,42353b70c3f775fd8b190b2da0071a3fad167e06,ok,"feat(ci): PR documentation check workflow (gh-aw) (#135)
+
+## Summary
+
+Adds a **GitHub Agentic Workflow** (gh-aw) that checks whether pull
+requests introducing user-facing code changes also update the
+documentation site. It posts a comment only when updates are missing —
+staying completely silent otherwise.
+
+### What it checks
+
+The workflow compares code changes against the documentation site
+(`documentation/`):
+
+- Determines if changes in `src/` or `components/` are **user-facing**
+(new CLI commands, new config options, new platform components, changed
+integration points)
+- If user-facing changes exist AND `documentation/` was **not** updated
+→ posts a comment
+- If nothing is missing → calls `noop`, no comment is posted
+
+### Files added / changed
+
+- `.github/workflows/pr-documentation-check.md` — Workflow definition
+(frontmatter + AI instructions)
+- `.github/workflows/pr-documentation-check.lock.yml` — Compiled GitHub
+Actions workflow (gh-aw v0.68.1)
+- `CONTRIBUTING.md` — New **PR Automation** section documenting the
+workflow
+
+### Trigger
+
+`pull_request` on `opened`, `synchronize`, `reopened` — runs on the PR
+branch, no secret exposure risk from forks.
+
+---
+
+## ⚠️ Setup required before this workflow will run
+
+### 1. Add the `COPILOT_GITHUB_TOKEN` secret
+
+> Repository → Settings → Secrets and variables → Actions → New
+repository secret
+> - **Name**: `COPILOT_GITHUB_TOKEN`
+> - **Value**: fine-grained PAT with **Copilot Requests** permission
+
+See:
+https://github.github.com/gh-aw/reference/engines/#github-copilot-default
+
+### 2. Regenerate the lock file after merging
+
+The `frontmatter_hash` in the lock file is a placeholder
+(`RECOMPILE_REQUIRED`) — this causes a warning in the workflow log but
+does **not** abort the run.
+
+To fix after merging:
+
+```bash
+gh extension install github/gh-aw
+gh aw compile .github/workflows/pr-documentation-check.md
+git add .github/workflows/pr-documentation-check.lock.yml
+git commit -m ""chore(ci): regenerate pr-documentation-check lock file""
+```
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DanielHabenicht,User,2026-05-16T23:06:57Z,2026-05-16T23:06:57Z,1,3,1503,0,"["".github/workflows/pr-documentation-check.lock.yml"", "".github/workflows/pr-documentation-check.md"", ""CONTRIBUTING.md""]",135,feat(ci): PR documentation check workflow (gh-aw),"## Summary
+
+Adds a **GitHub Agentic Workflow** (gh-aw) that checks whether pull requests introducing user-facing code changes also update the documentation site. It posts a comment only when updates are missing — staying completely silent otherwise.
+
+### What it checks
+
+The workflow compares code changes against the documentation site (`documentation/`):
+
+- Determines if changes in `src/` or `components/` are **user-facing** (new CLI commands, new config options, new platform components, changed integration points)
+- If user-facing changes exist AND `documentation/` was **not** updated → posts a comment
+- If nothing is missing → calls `noop`, no comment is posted
+
+### Files added / changed
+
+- `.github/workflows/pr-documentation-check.md` — Workflow definition (frontmatter + AI instructions)
+- `.github/workflows/pr-documentation-check.lock.yml` — Compiled GitHub Actions workflow (gh-aw v0.68.1)
+- `CONTRIBUTING.md` — New **PR Automation** section documenting the workflow
+
+### Trigger
+
+`pull_request` on `opened`, `synchronize`, `reopened` — runs on the PR branch, no secret exposure risk from forks.
+
+---
+
+## ⚠️ Setup required before this workflow will run
+
+### 1. Add the `COPILOT_GITHUB_TOKEN` secret
+
+> Repository → Settings → Secrets and variables → Actions → New repository secret
+> - **Name**: `COPILOT_GITHUB_TOKEN`
+> - **Value**: fine-grained PAT with **Copilot Requests** permission
+
+See: https://github.github.com/gh-aw/reference/engines/#github-copilot-default
+
+### 2. Regenerate the lock file after merging
+
+The `frontmatter_hash` in the lock file is a placeholder (`RECOMPILE_REQUIRED`) — this causes a warning in the workflow log but does **not** abort the run.
+
+To fix after merging:
+
+```bash
+gh extension install github/gh-aw
+gh aw compile .github/workflows/pr-documentation-check.md
+git add .github/workflows/pr-documentation-check.lock.yml
+git commit -m ""chore(ci): regenerate pr-documentation-check lock file""
+```",closed,DanielHabenicht,User,"[""released on @next"", ""released""]",agents/pr-documentation-check-workflow,main,2026-05-16T12:18:33Z,2026-05-16T23:06:57Z,https://github.com/UbiHome/UbiHome/pull/135,2026-11-25T01:17:23Z
+UbiHome/UbiHome,68a5bf7b557e11ceeb6808fa6a3b6ccc7ea0935d,ok,"chore: New Docs (#144)
+
+Docs validation/build currently re-applies the full docs directory in a
+way that can invalidate or replace installed dependencies, causing `npm
+ci` to rerun unnecessarily. This change keeps the expensive install
+layer cacheable on lockfile changes while still applying the latest
+documentation source.
+
+- **Dependency install layer isolation**
+- Introduced a dedicated docs dependency container that installs with
+only `documentation/package.json` and `documentation/package-lock.json`.
+  - Keeps `npm ci` invalidation scoped to manifest changes.
+
+- **Source application without dependency replacement**
+- Replaced full docs mount with a directory copy step that excludes
+`node_modules`.
+- Prevents source sync from overwriting `/docs/node_modules` produced by
+the cached install layer.
+
+- **Resulting docs pipeline behavior**
+  - Docs check/build/preview continue to run against full docs content.
+- Dependency reuse is preserved across non-manifest documentation edits.
+
+```ts
+return this.docsDependenciesContainer(source).withDirectory(""/docs"", docsDir, {
+  exclude: [""node_modules"", ""node_modules/**""],
+});
+```
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: DanielHabenicht <13590797+DanielHabenicht@users.noreply.github.com>
+Co-authored-by: DanielHabenicht <daniel-habenicht@outlook.de>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",Copilot,Bot,2026-05-23T21:52:31Z,2026-05-23T21:52:31Z,1,132,9768,1534,"["".dagger/src/index.ts"", "".dagger/yarn.lock"", "".devcontainer/devcontainer.json"", "".github/workflows/pr-documentation-check.md"", "".github/workflows/release.yml"", ""CLAUDE.md"", ""documentation/.gitignore"", ""documentation/.vscode/extensions.json"", ""documentation/README.md"", ""documentation/astro.config.mjs"", ""documentation/biome.json"", ""documentation/components/generate_encryption_key.html"", ""documentation/docs/.nav.yml"", ""documentation/docs/examples/automatic_screen_power_control/index.md"", ""documentation/docs/examples/bluetooth_monitor_control/index.md"", ""documentation/docs/examples/display_notification/index.md"", ""documentation/docs/examples/illuminance/index.md"", ""documentation/docs/examples/index.md"", ""documentation/docs/examples/logging/logging_base.yml"", ""documentation/docs/examples/logging/logging_components.yml"", ""documentation/docs/examples/logging/logging_directory.yml"", ""documentation/docs/examples/measure_temperature/index.md"", ""documentation/docs/examples/motion_detection/index.md"", ""documentation/docs/examples/open_chrome_tab/index.md"", ""documentation/docs/examples/screen_on_off/index.md"", ""documentation/docs/examples/stop_reboot/example.yml"", ""documentation/docs/examples/stop_reboot/index.md"", ""documentation/docs/examples/system_ressources/index.md"", ""documentation/docs/features/components/base.md"", ""documentation/docs/features/components/binary_sensor.md"", ""documentation/docs/features/components/button.md"", ""documentation/docs/features/components/index.md"", ""documentation/docs/features/components/number.md"", ""documentation/docs/features/components/sensor.md"", ""documentation/docs/features/components/switch.md"", ""documentation/docs/features/connectivity/http.md"", ""documentation/docs/features/connectivity/index.md"", ""documentation/docs/features/connectivity/mdns.md"", ""documentation/docs/features/connectivity/web_server.md"", ""documentation/docs/features/index.md"", ""documentation/docs/features/platforms/bme280.md"", ""documentation/docs/features/platforms/gpio.md"", ""documentation/docs/features/platforms/index.md"", ""documentation/docs/features/utilities/index.md"", ""documentation/docs/getting_started/index.md"", ""documentation/docs/help/index.md"", ""documentation/docs/index.md"", ""documentation/hooks.py"", ""documentation/main.py"", ""documentation/mkdocs.yml"", ""documentation/overrides/partials/integrations/analytics/custom.html"", ""documentation/package-lock.json"", ""documentation/package.json"", ""documentation/public/assets/favicon.png"", ""documentation/public/assets/logo.png"", ""documentation/src/components/EncryptionKeyGenerator.astro"", ""documentation/src/components/PageSidebarOverride.astro"", ""documentation/src/components/PageTitleOverride.astro"", ""documentation/src/config/tags-schema.ts"", ""documentation/src/content.config.ts"", ""documentation/src/content/docs/assets/favicon.png"", ""documentation/src/content/docs/assets/logo.png"", ""documentation/src/content/docs/examples/automatic_screen_power_control/index.md"", ""documentation/src/content/docs/examples/automatic_screen_power_control/raspberry.yml"", ""documentation/src/content/docs/examples/bluetooth_monitor_control/index.md"", ""documentation/src/content/docs/examples/bluetooth_monitor_control/linux_bluetoothctl.yml"", ""documentation/src/content/docs/examples/bluetooth_monitor_control/linux_hcitool.yml"", ""documentation/src/content/docs/examples/display_notification/index.md"", ""documentation/src/content/docs/examples/display_notification/ubuntu.yml"", ""documentation/src/content/docs/examples/display_notification/windows.yml"", ""documentation/src/content/docs/examples/exampleEntries.ts"", ""documentation/src/content/docs/examples/illuminance/index.md"", ""documentation/src/content/docs/examples/illuminance/windows.yaml"", ""documentation/src/content/docs/examples/index.mdx"", ""documentation/src/content/docs/examples/measure_temperature/index.md"", ""documentation/src/content/docs/examples/measure_temperature/raspberry.yml"", ""documentation/src/content/docs/examples/motion_detection/index.md"", ""documentation/src/content/docs/examples/motion_detection/raspberry.yml"", ""documentation/src/content/docs/examples/open_chrome_tab/index.md"", ""documentation/src/content/docs/examples/open_chrome_tab/linux.yml"", ""documentation/src/content/docs/examples/open_chrome_tab/windows.yml"", ""documentation/src/content/docs/examples/screen_on_off/index.md"", ""documentation/src/content/docs/examples/screen_on_off/raspberry_wayland.yml"", ""documentation/src/content/docs/examples/screen_on_off/raspberry_x11.yml"", ""documentation/src/content/docs/examples/stop_reboot/index.md"", ""documentation/src/content/docs/examples/system_ressources/index.md"", ""documentation/src/content/docs/examples/system_ressources/linux.yml"", ""documentation/src/content/docs/examples/system_ressources/windows.yml"", ""documentation/src/content/docs/features/components/actions.md"", ""documentation/src/content/docs/features/components/base.md"", ""documentation/src/content/docs/features/components/filters.md"", ""documentation/src/content/docs/features/components/infrared.md"", ""documentation/src/content/docs/features/components/output.md"", ""documentation/src/content/docs/features/components/speaker.md"", ""documentation/src/content/docs/features/connectivity/http.md"", ""documentation/src/content/docs/features/connectivity/mdns.md"", ""documentation/src/content/docs/features/connectivity/mqtt.md"", ""documentation/src/content/docs/features/connectivity/native_api.mdx"", ""documentation/src/content/docs/features/connectivity/web_server.md"", ""documentation/src/content/docs/features/entities/binary_sensor.md"", ""documentation/src/content/docs/features/entities/button.md"", ""documentation/src/content/docs/features/entities/climate.md"", ""documentation/src/content/docs/features/entities/cover.md"", ""documentation/src/content/docs/features/entities/fan.md"", ""documentation/src/content/docs/features/entities/light.md"", ""documentation/src/content/docs/features/entities/media_player.md"", ""documentation/src/content/docs/features/entities/number.md"", ""documentation/src/content/docs/features/entities/select.md"", ""documentation/src/content/docs/features/entities/sensor.md"", ""documentation/src/content/docs/features/entities/switch.md"", ""documentation/src/content/docs/features/entities/text.md"", ""documentation/src/content/docs/features/entities/text_sensor.md"", ""documentation/src/content/docs/features/entities/valve.md"", ""documentation/src/content/docs/features/index.mdx"", ""documentation/src/content/docs/features/platforms/bluetooth.md"", ""documentation/src/content/docs/features/platforms/bme280.md"", ""documentation/src/content/docs/features/platforms/gpio.md"", ""documentation/src/content/docs/features/platforms/illuminance.md"", ""documentation/src/content/docs/features/platforms/logger.md"", ""documentation/src/content/docs/features/platforms/power_utils.md"", ""documentation/src/content/docs/features/platforms/sendspin.md"", ""documentation/src/content/docs/features/platforms/shell.md"", ""documentation/src/content/docs/getting_started/index.mdx"", ""documentation/src/content/docs/getting_started/linux.yml"", ""documentation/src/content/docs/getting_started/macos.yml"", ""documentation/src/content/docs/getting_started/windows.yml"", ""documentation/src/content/docs/help/logging.md"", ""documentation/src/content/docs/index.mdx"", ""documentation/src/content/docs/roadmap/index.mdx"", ""documentation/src/env.d.ts"", ""documentation/tags.yml"", ""documentation/tsconfig.json""]",144,New Docs,"Docs validation/build currently re-applies the full docs directory in a way that can invalidate or replace installed dependencies, causing `npm ci` to rerun unnecessarily. This change keeps the expensive install layer cacheable on lockfile changes while still applying the latest documentation source.
+
+- **Dependency install layer isolation**
+  - Introduced a dedicated docs dependency container that installs with only `documentation/package.json` and `documentation/package-lock.json`.
+  - Keeps `npm ci` invalidation scoped to manifest changes.
+
+- **Source application without dependency replacement**
+  - Replaced full docs mount with a directory copy step that excludes `node_modules`.
+  - Prevents source sync from overwriting `/docs/node_modules` produced by the cached install layer.
+
+- **Resulting docs pipeline behavior**
+  - Docs check/build/preview continue to run against full docs content.
+  - Dependency reuse is preserved across non-manifest documentation edits.
+
+```ts
+return this.docsDependenciesContainer(source).withDirectory(""/docs"", docsDir, {
+  exclude: [""node_modules"", ""node_modules/**""],
+});
+```",closed,Copilot,Bot,"[""released on @next"", ""released""]",copilot/swap-mkdocs-material-to-astro-starlight,main,2026-05-17T01:20:40Z,2026-05-23T21:52:32Z,https://github.com/UbiHome/UbiHome/pull/144,2026-11-25T01:17:24Z

@@ -1,0 +1,212 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+apolloconfig/apollo,5541,issue_comment,3877825233,coderabbitai[bot],Bot,2026-02-10T14:01:04Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: review in progress by coderabbit.ai -->
+
+> [!NOTE]
+> Currently processing new changes in this PR. This may take a few minutes, please wait...
+> 
+> 
+> 
+> ```ascii
+>  ____________________________________________________
+> < It's dangerous to go alone! Take this code review. >
+>  ----------------------------------------------------
+>   \
+>    \   (\__/)
+>        (•ㅅ•)
+>        / 　 づ
+> ```
+> 
+> <sub>✏️ Tip: You can disable in-progress messages and the fortune message in your review settings.</sub>
+
+<!-- end of auto-generated comment: review in progress by coderabbit.ai -->
+<!-- usage_tips_start -->
+
+> [!TIP]
+> <details>
+> <summary>Migrating from UI to YAML configuration.</summary>
+> 
+> Use the `@coderabbitai configuration` command in a PR comment to get a dump of all your UI settings in YAML format. You can then edit this YAML file and upload it to the root of your repository to configure CodeRabbit programmatically.
+> 
+> </details>
+
+<!-- usage_tips_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=apolloconfig/apollo&utm_content=5541)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->",2026-11-25T02:17:35Z
+apolloconfig/apollo,5547,issue_comment,3895485774,coderabbitai[bot],Bot,2026-02-13T08:03:09Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Removed the pre-activation job and its gating from the issue-triage workflow; narrowed external domain allowlists and toolset exposure, added safe-outputs constraints/mentions, and introduced top-level permission and concurrency/security keys in workflow metadata.
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Workflow lock / agent & safe-outputs updates** <br> ` .github/workflows/issue-triage.lock.yml`|Removed the `pre_activation` job and its `needs`/`if` gating on `activation`. Restricted `allowed_domains` to a curated allowlist, added `mentions` block to safe-outputs, documented `CONSTRAINTS` for `add_labels` (max: 3) and `add_comment` (max: 1 in metadata), and narrowed `GITHUB_TOOLSETS` exposure. Frontmatter-hash/comment updated.|
+|**Workflow documentation & metadata** <br> `.github/workflows/issue-triage.md`|Added top-level `roles: all`, `network.allowed: github`, `tools.github.toolsets: issues`, expanded `safe-outputs` metadata (max labels/comments and mentions settings), and added `concurrency.cancel-in-progress: true` alongside the existing group. No deletions of public/exported entities.|
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~20 minutes
+
+## Poem
+
+> 🐰 I trimmed the gates and narrowed the gate,  
+> Kept labels neat — just three at a rate,  
+> Domains fewer, tools fewer too,  
+> A tidier workflow, hopped through by you! 🥕
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 4</summary>
+
+<details>
+<summary>✅ Passed checks (4 passed)</summary>
+
+|        Check name        | Status   | Explanation                                                                                                                                                                                                                                                                     |
+| :----------------------: | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+|     Description Check    | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                                                                                                                     |
+|        Title check       | ✅ Passed | The pull request title 'fix: allow issue triage to run for external reporters' accurately describes the main objective of the changes, which is to remove the pre-activation membership gate and enable the workflow to run for external issue reporters with read permissions. |
+|    Docstring Coverage    | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                                                                                                                      |
+| Merge Conflict Detection | ✅ Passed | ✅ No merge conflicts detected when merging into `master`                                                                                                                                                                                                                        |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+
+---
+
+No actionable comments were generated in the recent review. 🎉
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=apolloconfig/apollo&utm_content=5547)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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= -->
+
+<!-- internal state end -->",2026-11-25T02:17:37Z
+apolloconfig/apollo,5547,review,3795649885,copilot-pull-request-reviewer[bot],Bot,2026-02-13T08:11:14Z,COMMENTED,,"## Pull request overview
+
+Enables the “Apollo Issue Triage” agentic workflow to run for issues opened by external reporters (users with read permissions), by removing the compiled workflow’s membership pre-activation gate and updating the workflow frontmatter accordingly.
+
+**Changes:**
+- Add `roles: all` to the source workflow frontmatter (`issue-triage.md`).
+- Recompile the locked workflow (`issue-triage.lock.yml`) to reflect the new frontmatter hash and remove `pre_activation` membership gating.
+- Allow the `activation` job to run without depending on a membership check job.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Adds `roles: all` to allow workflow activation for external issue reporters. |
+| `.github/workflows/issue-triage.lock.yml` | Regenerated compiled workflow removing `pre_activation` gating and updating the frontmatter hash. |
+
+
+
+
+
+---
+
+💡 <a href=""/apolloconfig/apollo/new/master/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:17:37Z
+apolloconfig/apollo,5547,review_comment,2802857266,Copilot,Bot,2026-02-13T08:11:14Z,,.github/workflows/issue-triage.lock.yml,"Removing the `pre_activation` membership gate means the workflow will execute for any issue opened (including by untrusted external users). This workflow still reads repo secrets in later jobs (notably `COPILOT_GITHUB_TOKEN` and optional `GH_AW_GITHUB_*` tokens), so an external issue can now trigger secret-bearing steps.
+
+If the intent is to support external reporters, consider adding a narrower gate around the steps that require those secrets (e.g., only run Copilot/threat-detection steps for trusted `author_association` values), or ensure the workflow can operate without non-`GITHUB_TOKEN` secrets when the reporter is external.
+```suggestion
+  activation:
+    if: contains(fromJson('[""MEMBER"",""OWNER"",""COLLABORATOR""]'), github.event.issue.author_association)
+```",2026-11-25T02:17:37Z
+apolloconfig/apollo,5547,review_comment,2802857280,Copilot,Bot,2026-02-13T08:11:14Z,,.github/workflows/issue-triage.md,"Setting `roles: all` allows this workflow to run for any external issue reporter. Since the compiled workflow references repo secrets (e.g., `COPILOT_GITHUB_TOKEN` and optional `GH_AW_GITHUB_*` tokens), this change expands the threat model to untrusted user input and increases the risk of secret exfiltration via prompt injection, logs, or generated comments.
+
+Consider reintroducing a trust gate for secret-bearing steps (e.g., condition on `github.event.issue.author_association`), or refactor to avoid using long-lived secrets for issue-open events (use only `GITHUB_TOKEN` with minimal permissions, or a GitHub App/OIDC flow with tightly scoped tokens).
+```suggestion
+roles: write
+```",2026-11-25T02:17:37Z

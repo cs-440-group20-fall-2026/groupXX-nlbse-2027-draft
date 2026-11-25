@@ -1,0 +1,131 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+advanced-security/advanced-security-material,76,review,4150239162,copilot-pull-request-reviewer[bot],Bot,2026-04-21T19:16:21Z,COMMENTED,,"## Pull request overview
+
+Adds a new GitHub Agentic Workflow to automatically maintain a repository document mapping CodeQL bundle versions to the per-language query/library pack versions contained in each bundle.
+
+**Changes:**
+- Introduces a new agentic workflow definition for tracking CodeQL bundle → pack version mappings.
+- Adds the compiled GitHub Actions workflow lock file for the new workflow.
+- Updates `.github/aw/actions-lock.json` to reflect updated action pins (gh-aw v0.68.3).
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/codeql-version-tracker.md` | Defines the agent instructions for discovering releases, extracting `qlpack.yml` versions, updating a markdown tracker, caching state, and opening PRs. |
+| `.github/workflows/codeql-version-tracker.lock.yml` | Compiled gh-aw workflow implementing the agentic workflow execution. |
+| `.github/aw/actions-lock.json` | Updates action pin metadata used by gh-aw compilation/runtime. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:17:14Z
+advanced-security/advanced-security-material,76,review_comment,3119796808,Copilot,Bot,2026-04-21T19:16:21Z,,.github/workflows/codeql-version-tracker.md,"The rate-limiting guidance asks to ""pause and note which releases still need processing"", but this workflow is designed to run unattended. Consider instead instructing the agent to (1) persist partial progress to `processed_releases` as it completes each batch, (2) save state, and (3) exit cleanly (optionally creating an issue/noop message) so the next scheduled run can continue.
+```suggestion
+> - After completing each batch, immediately update the `processed_releases` list with the releases successfully processed in that batch
+> - If you encounter rate limit errors, save state, persist any partial progress already completed, and exit cleanly so the next scheduled run can continue from `processed_releases` without reprocessing completed releases
+```",2026-11-25T02:17:14Z
+advanced-security/advanced-security-material,76,review_comment,3119796841,Copilot,Bot,2026-04-21T19:16:21Z,,.github/workflows/codeql-version-tracker.md,The example markdown table in this snippet is rendered with a leading empty column because the header/separator/row lines start with `||` instead of `|`. This will likely cause the agent to generate malformed tables; update the example so each row begins with a single `|`.,2026-11-25T02:17:14Z
+advanced-security/advanced-security-material,79,review,4156700530,copilot-pull-request-reviewer[bot],Bot,2026-04-22T17:32:21Z,COMMENTED,,"## Pull request overview
+
+Updates the CodeQL Version Tracker agentic workflow instructions to avoid unbounded pagination/work that previously exhausted the agent’s token budget, and increases runtime headroom so weekly runs can complete reliably.
+
+**Changes:**
+- Add batching + backfill rules (first run limited to 10 releases; subsequent runs up to 5 new + 5 backfill).
+- Add a release-body pre-check optimization to reduce unnecessary 404s for unsupported languages.
+- Increase workflow timeout from 45 to 60 minutes and regenerate the compiled lock workflow.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/codeql-version-tracker.md | Updates the workflow prompt to add batching/backfill guidance, release-body optimization, and new cache-state fields. |
+| .github/workflows/codeql-version-tracker.lock.yml | Regenerated compiled workflow reflecting the prompt changes and the increased timeout. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/codeql-version-tracker.md:142**
+* `oldest_processed` and `backfill_complete` are added to the cache schema here, but Step 2’s batching/backfill instructions don’t specify how to update or use these fields (e.g., how to set `oldest_processed` on first run, how to advance it after selecting backfill releases, and how `backfill_complete: true` changes pagination behavior). Clarify the exact algorithm so the agent can deterministically resume backfill across runs without re-scanning large ranges.
+```
+- `last_checked`: Current timestamp in `YYYY-MM-DD-HH-MM-SS` format (no colons, no T, no Z)
+- `processed_releases`: Full list of all processed release versions (merge new with existing)
+- `oldest_processed`: The oldest CodeQL version string that has been processed (e.g., `""2.20.0""`). This helps the backfill step know where to resume paginating from.
+- `backfill_complete`: Boolean. Set to `true` once a run finds no more unprocessed releases older than `oldest_processed`. This tells future runs to skip backfill pagination entirely.
+```
+</details>
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:17:16Z
+advanced-security/advanced-security-material,79,review_comment,3125796984,Copilot,Bot,2026-04-22T17:32:20Z,,.github/workflows/codeql-version-tracker.md,"Step 1’s state schema list doesn’t include the newly introduced `oldest_processed` / `backfill_complete` fields, so an agent reading this section may ignore them or overwrite them. Update the Step 1 bullet list (and first-run initialization guidance) to include these fields and describe their default values when the cache file is missing.
+
+This issue also appears on line 139 of the same file.
+
+See below for a potential fix:
+```
+- `oldest_processed`: The oldest bundle version that has been processed so far during backfill; use `null` when no releases have been processed yet
+- `backfill_complete`: Boolean indicating whether the historical backfill has finished; use `false` until the full backfill is complete
+
+If the file does not exist, this is the first run. Initialize `processed_releases` to `[]`, `oldest_processed` to `null`, and `backfill_complete` to `false`; leave `last_checked` empty until the run completes, then follow the batch processing rules below.
+```",2026-11-25T02:17:16Z
+advanced-security/advanced-security-material,79,review_comment,3125797024,Copilot,Bot,2026-04-22T17:32:21Z,,.github/workflows/codeql-version-tracker.md,"The guidance to stop paginating “once you reach releases that are already processed” can miss unprocessed releases if `processed_releases` contains gaps (e.g., a prior run partially succeeded before timing out). Adjust the stopping condition to be robust to gaps—e.g., keep paging until you have filled the batch and either (a) you’ve passed the newest processed release by some safe margin, or (b) you explicitly reach a known boundary such as `oldest_processed`/`backfill_complete`.
+
+See below for a potential fix:
+```
+List releases page by page (newest first). On each page, collect `codeql-bundle-v*` tagged releases and compare them against `processed_releases` from cache. Treat `processed_releases` as a possibly sparse set: a previously interrupted run may have left gaps, so **do not stop paginating merely because you encounter already-processed releases**.
+
+Identify which releases are **unprocessed** (not yet in `processed_releases`). Continue paging until you have filled the current batch **and** either: (a) you have paged past the newest processed release by a safe margin without finding additional unprocessed releases, or (b) you reach an explicit historical boundary such as `oldest_processed` or a `backfill_complete` marker from cache. If neither condition is met, keep paging until one is true or the batch limit is reached.
+
+#### Batch Processing Limits
+
+- **First run** (no cache state): Process only the **10 most recent** CodeQL bundle releases. Do not attempt to process the entire history — older releases will be backfilled in subsequent runs.
+- **Subsequent runs**: Process up to **5 new releases** (releases newer than any in `processed_releases`) **plus** up to **5 backfill releases** (older releases not yet in `processed_releases`) per run, for a maximum of **10 releases per run**.
+- **Backfill strategy**: After processing new releases, continue paginating backwards to find up to 5 more unprocessed historical releases. Do not assume older history is complete just because some releases in that range are already in `processed_releases`; continue until you either fill the backfill portion of the batch and have passed the newest processed release by a safe margin, or you hit an explicit boundary such as `oldest_processed` / `backfill_complete`. This ensures the tracker progressively fills in older versions over multiple scheduled runs without missing gaps.
+```",2026-11-25T02:17:16Z
+advanced-security/advanced-security-material,79,review_comment,3125797037,Copilot,Bot,2026-04-22T17:32:21Z,,.github/workflows/codeql-version-tracker.md,"The “When more remain” rule instructs the agent to call `noop` and not create a PR if unprocessed releases still exist after hitting the batch limit. With batching, there will almost always be “more remain” during backfill, which would prevent PRs from ever being created and block the tracker from updating. The rule should instead allow creating a PR whenever the current batch was processed successfully (even if older backfill remains), and reserve `noop` for cases where the run couldn’t finish processing the chosen batch (rate limit, errors, timeout).
+```suggestion
+- **When more remain**: If older unprocessed releases still remain after you successfully process the selected batch for this run, save your progress to cache-memory (Step 5) and continue to create the PR for the releases processed in this batch. Remaining historical releases should be left for future backfill runs and do not by themselves require `noop`. Call `noop` only if you could not finish processing the selected batch for this run (for example due to rate limiting, errors, or timeout), with a message like: ""Processed N releases before stopping. M releases from this batch or older backfill remain for future runs."" Do NOT create a PR with partial data if you haven't finished the current batch.
+```",2026-11-25T02:17:16Z
+advanced-security/advanced-security-material,81,review,4156757553,copilot-pull-request-reviewer[bot],Bot,2026-04-22T17:42:12Z,COMMENTED,,"## Pull request overview
+
+This PR updates the **CodeQL Version Tracker** agentic workflow instructions to avoid “poisoned” cache state causing future runs to incorrectly no-op when the generated tracker file was never created.
+
+**Changes:**
+- Adds a cache validation step that checks whether `codeql/codeql-version-tracker.md` exists after loading cached state.
+- Specifies resetting cached “processed releases” state when the cache exists but the expected output file is missing.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/codeql-version-tracker.md | Adds guidance to validate cache state against the presence of the tracker output file and reset stale cache to first-run behavior. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 1/1 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:17:18Z

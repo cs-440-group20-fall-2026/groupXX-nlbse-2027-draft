@@ -1,0 +1,182 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+apache/cloudstack,12652,issue_comment,3909069445,codecov[bot],Bot,2026-02-16T15:24:49Z,,,"## [Codecov](https://app.codecov.io/gh/apache/cloudstack/pull/12652?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 17.92%. Comparing base ([`22cda0c`](https://app.codecov.io/gh/apache/cloudstack/commit/22cda0c77b95f4f545f0423e1c8021e1f5e26ab7?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)) to head ([`70c686d`](https://app.codecov.io/gh/apache/cloudstack/commit/70c686d47ca55841c3a09d5d7831d180a7d2eaf4?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)).
+:warning: Report is 2 commits behind head on main.
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff            @@
+##               main   #12652   +/-   ##
+=========================================
+  Coverage     17.92%   17.92%           
+- Complexity    16151    16153    +2     
+=========================================
+  Files          5939     5939           
+  Lines        533151   533151           
+  Branches      65228    65228           
+=========================================
++ Hits          95575    95582    +7     
++ Misses       426837   426829    -8     
+- Partials      10739    10740    +1     
+```
+
+| [Flag](https://app.codecov.io/gh/apache/cloudstack/pull/12652/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | Coverage Δ | |
+|---|---|---|
+| [uitests](https://app.codecov.io/gh/apache/cloudstack/pull/12652/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `3.67% <ø> (ø)` | |
+| [unittests](https://app.codecov.io/gh/apache/cloudstack/pull/12652/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `19.03% <ø> (+<0.01%)` | :arrow_up: |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache#carryforward-flags-in-the-pull-request-comment) to find out more.
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/apache/cloudstack/pull/12652?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+- :package: [JS Bundle Analysis](https://docs.codecov.com/docs/javascript-bundle-analysis): Save yourself from yourself by tracking and limiting bundle sizes in JS merges.
+</details>",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review,3812548099,vishesh92,User,2026-02-17T09:02:06Z,APPROVED,,clgtm. Changes in github workflows only. This shouldn't break anything and is good to merge.,2026-11-25T02:17:27Z
+apache/cloudstack,12652,review,3812571419,copilot-pull-request-reviewer[bot],Bot,2026-02-17T09:07:50Z,COMMENTED,,"## Pull request overview
+
+This PR experiments with adopting the `gh-aw` agentic workflow setup by adding two generated agent workflows (and their source manifests) plus repository configuration changes to avoid conflicts with existing license/RAT and pre-commit checks.
+
+**Changes:**
+- Add `gh-aw` workflow manifests (`*.md`) and compiled workflow lock files (`*.lock.yml`) for issue triage and daily repo status.
+- Adjust pre-commit exclusions to avoid auto-inserting license headers / linting generated workflow artifacts.
+- Update RAT exclusions and add `.gitattributes` rules for generated workflow lock files and cached imports.
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `pom.xml` | Updates Apache RAT excludes to ignore new agentic-workflow related files. |
+| `.pre-commit-config.yaml` | Extends hook exclude patterns to skip workflow markdown and generated lock files. |
+| `.github/workflows/issue-triage-agent.md` | Adds the gh-aw workflow manifest for issue triage agent behavior. |
+| `.github/workflows/issue-triage-agent.lock.yml` | Adds compiled GitHub Actions workflow generated by gh-aw for issue triage. |
+| `.github/workflows/daily-repo-status.md` | Adds the gh-aw workflow manifest for daily repo status reporting. |
+| `.github/workflows/daily-repo-status.lock.yml` | Adds compiled GitHub Actions workflow generated by gh-aw for daily repo status. |
+| `.github/aw/imports/github/gh-aw/.../.github_workflows_shared_reporting.md` | Adds cached imported shared reporting guidelines used by gh-aw manifests. |
+| `.github/aw/imports/.gitattributes` | Marks cached imports as generated and sets merge strategy for updates. |
+| `.gitattributes` | Marks workflow lock files as generated and uses `merge=ours` for them. |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/apache/cloudstack/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review,3813716114,DaanHoogland,User,2026-02-17T12:30:48Z,COMMENTED,,,2026-11-25T02:17:27Z
+apache/cloudstack,12652,review,3813722303,DaanHoogland,User,2026-02-17T12:32:27Z,COMMENTED,,,2026-11-25T02:17:27Z
+apache/cloudstack,12652,review,3813725677,DaanHoogland,User,2026-02-17T12:33:18Z,COMMENTED,,,2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2815750799,Copilot,Bot,2026-02-17T09:07:50Z,,pom.xml,"The RAT plugin exclude list adds `.github/workflows/*.lock.md`, but the generated workflows in this PR are `.github/workflows/*.lock.yml`. As-is, RAT will still scan the new lock files (which don’t contain ASF headers) and likely fail the build. Update the excludes to match `*.lock.yml` (and consider excluding all `*.lock.ya?ml` if both extensions are possible).
+```suggestion
+                            <exclude>.github/workflows/*.lock.md</exclude>
+                            <exclude>.github/workflows/*.lock.ya?ml</exclude>
+```",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2815750826,Copilot,Bot,2026-02-17T09:07:50Z,,.gitattributes,"This new `.gitattributes` file does not include the standard ASF license header used in other repo root config files, which may cause the RAT license check to fail. Add the ASF header (as `#` comments) or explicitly exclude `.gitattributes` from the RAT plugin configuration.",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2815750849,Copilot,Bot,2026-02-17T09:07:51Z,,.pre-commit-config.yaml,"The `yamllint` hook’s `exclude` regex uses `|^.github/...` (dot not escaped), so it will also match paths like `xgithub/...` unintentionally. Escape the leading dot (`^\.github/...`) for both added patterns to avoid excluding non-workflow YAML files by accident.
+```suggestion
+        exclude: ^.*k8s-.*\.ya?ml$|^\.github/workflows/daily-repo-status\.lock\.ya?ml$|^\.github/workflows/issue-triage-agent.lock.yml$
+```",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2816804742,DaanHoogland,User,2026-02-17T12:30:48Z,,pom.xml,"```suggestion
+                            <exclude>.github/workflows/*.lock.ya?ml</exclude>
+```",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2816810836,DaanHoogland,User,2026-02-17T12:32:26Z,,.pre-commit-config.yaml,"```suggestion
+        exclude: ^.*k8s-.*\.ya?ml$|^.github/workflows/.*\.lock\.ya?ml$
+```",2026-11-25T02:17:27Z
+apache/cloudstack,12652,review_comment,2816814059,DaanHoogland,User,2026-02-17T12:33:18Z,,pom.xml,"```suggestion
+                            <exclude>.gitattributes</exclude>
+                            <exclude>.github/workflows/*.md</exclude>
+```",2026-11-25T02:17:27Z
+apache/cloudstack,13278,issue_comment,4564562721,codecov[bot],Bot,2026-05-28T13:41:35Z,,,"## [Codecov](https://app.codecov.io/gh/apache/cloudstack/pull/13278?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 18.10%. Comparing base ([`c0ce5b4`](https://app.codecov.io/gh/apache/cloudstack/commit/c0ce5b461f816bd6a6c1ceee8c1ee3104b3dbde7?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)) to head ([`86def9a`](https://app.codecov.io/gh/apache/cloudstack/commit/86def9afd77e70b0a819d39e67f924bc5c7cd85c?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)).
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff            @@
+##               main   #13278   +/-   ##
+=========================================
+  Coverage     18.10%   18.10%           
+  Complexity    16749    16749           
+=========================================
+  Files          6037     6037           
+  Lines        542796   542796           
+  Branches      66456    66456           
+=========================================
++ Hits          98268    98281   +13     
++ Misses       433492   433470   -22     
+- Partials      11036    11045    +9     
+```
+
+| [Flag](https://app.codecov.io/gh/apache/cloudstack/pull/13278/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | Coverage Δ | |
+|---|---|---|
+| [uitests](https://app.codecov.io/gh/apache/cloudstack/pull/13278/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `3.51% <ø> (ø)` | |
+| [unittests](https://app.codecov.io/gh/apache/cloudstack/pull/13278/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `19.27% <ø> (+<0.01%)` | :arrow_up: |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache#carryforward-flags-in-the-pull-request-comment) to find out more.
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/apache/cloudstack/pull/13278?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+- :package: [JS Bundle Analysis](https://docs.codecov.com/docs/javascript-bundle-analysis): Save yourself from yourself by tracking and limiting bundle sizes in JS merges.
+</details>",2026-11-25T02:17:30Z
+apache/cloudstack,13278,review,4382149787,DaanHoogland,User,2026-05-28T15:03:56Z,APPROVED,,"looks good, but we’ll have to judge the cake after eating.",2026-11-25T02:17:30Z
+apache/cloudstack,13434,issue_comment,4722580128,codecov[bot],Bot,2026-06-16T19:20:36Z,,,"## [Codecov](https://app.codecov.io/gh/apache/cloudstack/pull/13434?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 18.88%. Comparing base ([`ce9793c`](https://app.codecov.io/gh/apache/cloudstack/commit/ce9793c0bef6e33034a1c23bbbca95d7adcccbd7?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)) to head ([`a268e12`](https://app.codecov.io/gh/apache/cloudstack/commit/a268e124a3041816bb21bc03f4e524c8db9be71d?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache)).
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@             Coverage Diff              @@
+##               main   #13434      +/-   ##
+============================================
+- Coverage     18.89%   18.88%   -0.01%     
++ Complexity    18225    18223       -2     
+============================================
+  Files          6174     6174              
+  Lines        555207   555207              
+  Branches      67774    67774              
+============================================
+- Hits         104895   104873      -22     
+- Misses       438791   438814      +23     
++ Partials      11521    11520       -1     
+```
+
+| [Flag](https://app.codecov.io/gh/apache/cloudstack/pull/13434/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | Coverage Δ | |
+|---|---|---|
+| [uitests](https://app.codecov.io/gh/apache/cloudstack/pull/13434/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `3.53% <ø> (ø)` | |
+| [unittests](https://app.codecov.io/gh/apache/cloudstack/pull/13434/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache) | `20.08% <ø> (-0.01%)` | :arrow_down: |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache#carryforward-flags-in-the-pull-request-comment) to find out more.
+</details>
+
+[:umbrella: View full report in Codecov by Harness](https://app.codecov.io/gh/apache/cloudstack/pull/13434?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=apache).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+- :package: [JS Bundle Analysis](https://docs.codecov.com/docs/javascript-bundle-analysis): Save yourself from yourself by tracking and limiting bundle sizes in JS merges.
+</details>",2026-11-25T02:17:32Z
+apache/cloudstack,13434,review,4514372728,DaanHoogland,User,2026-06-17T09:52:23Z,APPROVED,,clgtm,2026-11-25T02:17:32Z

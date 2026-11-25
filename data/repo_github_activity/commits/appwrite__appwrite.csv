@@ -1,0 +1,513 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+appwrite/appwrite,09933ce6586608777684bceb844476cfeb6b48b9,ok,"refactor: Simplify issue retrieval - use single since query
+
+The list_issues tool's 'since' parameter already filters by updated_at,
+which captures both newly created issues AND recently commented issues in
+a single query. Removed redundant second query.",stnguyen90,User,2025-11-07T20:28:14Z,2025-11-07T20:28:14Z,1,2,4,4,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:18:56Z
+appwrite/appwrite,1f9afc8cab16dab879e3bb1934c4c78d5274124a,ok,"Update issue-triage workflow to run daily and process last 24h issues
+
+Co-authored-by: stnguyen90 <1477010+stnguyen90@users.noreply.github.com>",Copilot,Bot,2025-11-01T15:47:43Z,2025-11-01T15:47:43Z,1,2,165,194,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10748,Migrate issue-triage workflow from event-based to scheduled batch processing with duplicate detection,"The issue-triage agentic workflow previously triggered on every new/reopened issue. This creates N workflow runs per day and provides immediate but resource-inefficient triage. By running once per day, we'll only use 1 premium request per month. In addition, this workflow won't run into permission issues where the issue can't trigger issues created by non-maintainers.
+
+## Changes
+
+**Trigger configuration** (`.github/workflows/issue-triage.md`)
+- Replaced `issues: [opened, reopened]` with `schedule: cron: '0 0 * * *'`
+- Added `workflow_dispatch` for manual execution
+
+**Workflow logic**
+- Agent now uses `list_issues` with `since` parameter to fetch issues from last 24 hours
+- Processes each issue sequentially with existing triage logic (labels, comments, analysis)
+- **Duplicate detection**: Actively searches for duplicate and related issues using `search_issues` tool with key terms from issue title and description
+- **Related issues listing**: Adds ""🔗 Potentially Related Issues"" section in triage comments with links to similar open and closed issues
+- Handles empty result set gracefully
+
+**Concurrency**
+- Changed from `gh-aw-${{ github.workflow }}-${{ github.event.issue.number }}` to `gh-aw-${{ github.workflow }}`
+- Ensures single daily run instead of concurrent per-issue runs
+
+## Compiled artifacts
+
+Regenerated `.github/workflows/issue-triage.lock.yml` via `gh-aw compile`
+
+## Behavioral change
+
+Issues triaged once daily (00:00 UTC) instead of immediately upon creation. Maximum triage delay: 24 hours. Use `workflow_dispatch` for immediate triage needs.
+
+&gt; [!WARNING]
+&gt;
+&gt;
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Update the .github/workflows/issue-triage.md agentic workflow to instead of triggering on new issue, trigger every day and process the issues created in the last 24 hours. Also, to make it easier to test and debug, enable triggering the action manually (workflow dispatch)
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/appwrite/appwrite/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/update-issue-triage-workflow,main,2025-11-01T15:39:50Z,2025-11-06T16:14:26Z,https://github.com/appwrite/appwrite/pull/10748,2026-11-25T01:18:57Z
+appwrite/appwrite,2e4397a951e910a7cb58cf94b9f07823ab0b3011,ok,"fix: Use GitHub MCP list_labels tool instead of bash gh command
+
+- Replace 'gh label list' bash command instruction with 'list_labels' GitHub MCP tool
+- GitHub MCP tools are already enabled and authenticated, no additional config needed
+- Fixes permission denied errors when agent tried to use gh CLI",stnguyen90,User,2025-11-06T22:33:24Z,2025-11-06T22:33:24Z,1,2,6,6,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:18:59Z
+appwrite/appwrite,2f255ce01c33c71cdbe194c0800bc55530059bee,ok,"fix: Enable batch mode for issue triage safe-outputs
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues
+  when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required
+  github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent
+  output and applies changes to each issue individually",stnguyen90,User,2025-11-06T19:37:49Z,2025-11-06T19:50:38Z,1,2,305,175,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:00Z
+appwrite/appwrite,2f843153dabc8625da6c8529efd974a5a61fd057,ok,"Add duplicate/related issues detection and listing to triage workflow
+
+Co-authored-by: stnguyen90 <1477010+stnguyen90@users.noreply.github.com>",Copilot,Bot,2025-11-03T20:02:03Z,2025-11-03T20:02:03Z,1,2,161,37,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10748,Migrate issue-triage workflow from event-based to scheduled batch processing with duplicate detection,"The issue-triage agentic workflow previously triggered on every new/reopened issue. This creates N workflow runs per day and provides immediate but resource-inefficient triage. By running once per day, we'll only use 1 premium request per month. In addition, this workflow won't run into permission issues where the issue can't trigger issues created by non-maintainers.
+
+## Changes
+
+**Trigger configuration** (`.github/workflows/issue-triage.md`)
+- Replaced `issues: [opened, reopened]` with `schedule: cron: '0 0 * * *'`
+- Added `workflow_dispatch` for manual execution
+
+**Workflow logic**
+- Agent now uses `list_issues` with `since` parameter to fetch issues from last 24 hours
+- Processes each issue sequentially with existing triage logic (labels, comments, analysis)
+- **Duplicate detection**: Actively searches for duplicate and related issues using `search_issues` tool with key terms from issue title and description
+- **Related issues listing**: Adds ""🔗 Potentially Related Issues"" section in triage comments with links to similar open and closed issues
+- Handles empty result set gracefully
+
+**Concurrency**
+- Changed from `gh-aw-${{ github.workflow }}-${{ github.event.issue.number }}` to `gh-aw-${{ github.workflow }}`
+- Ensures single daily run instead of concurrent per-issue runs
+
+## Compiled artifacts
+
+Regenerated `.github/workflows/issue-triage.lock.yml` via `gh-aw compile`
+
+## Behavioral change
+
+Issues triaged once daily (00:00 UTC) instead of immediately upon creation. Maximum triage delay: 24 hours. Use `workflow_dispatch` for immediate triage needs.
+
+&gt; [!WARNING]
+&gt;
+&gt;
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Update the .github/workflows/issue-triage.md agentic workflow to instead of triggering on new issue, trigger every day and process the issues created in the last 24 hours. Also, to make it easier to test and debug, enable triggering the action manually (workflow dispatch)
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/appwrite/appwrite/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/update-issue-triage-workflow,main,2025-11-01T15:39:50Z,2025-11-06T16:14:26Z,https://github.com/appwrite/appwrite/pull/10748,2026-11-25T01:19:02Z
+appwrite/appwrite,73d8fbfebc9158f58ea671b51698b1b18684ffcb,ok,feat: update issue-triage to process comments for AI spam,stnguyen90,User,2025-11-12T18:56:33Z,2025-11-12T18:56:33Z,1,2,32,26,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:03Z
+appwrite/appwrite,84ebbc69934a72ef8d14248b621f44774285e6d2,ok,"fix: Enable labels toolset in GitHub MCP server
+
+- Add github tool configuration with 'default' and 'labels' toolsets
+- The labels toolset was not enabled by default, causing the agent
+  to fall back to bash commands like 'gh label list'
+- Now list_label MCP tool will be available to the agent",stnguyen90,User,2025-11-06T23:43:31Z,2025-11-06T23:43:31Z,1,2,7,3,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:05Z
+appwrite/appwrite,94db75fd6cd10997c4b209a6d2549971505a2a28,ok,"fix: Correct GitHub MCP tool name from list_labels to list_label
+
+The correct tool name in GitHub MCP server is 'list_label' (singular), not 'list_labels' (plural). This was causing the agent to fall back to bash commands like 'gh label list' instead of using the proper MCP tool.",stnguyen90,User,2025-11-06T23:05:45Z,2025-11-06T23:05:45Z,1,2,4,4,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:06Z
+appwrite/appwrite,a77a27953963be1f78207b74a8e30df4f281fe0d,ok,"fix: update issue-triage workflow
+
+- look for duplicate issues across the org
+- fix deprecated timeout_minutes",stnguyen90,User,2025-11-07T20:17:51Z,2025-11-07T20:17:51Z,1,2,98,28,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:08Z
+appwrite/appwrite,b1e65725b57c757bcc0b7f8184eea59a05fe571e,ok,"fix: increase safe-outputs limits (labels=100, comments=10) and extend workflow stop-time",stnguyen90,User,2025-11-07T20:01:42Z,2025-11-07T20:01:42Z,1,2,6,5,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:09Z
+appwrite/appwrite,b225503dc5c798da510141ef04caac34c922832d,ok,"feat: Enhance issue triage with updated criteria
+
+- Include issues updated in last 24 hours (with new comments), not just newly created
+- Add non-English content check: detect and request English translation respectfully
+- Add multi-topic detection: ask users to split issues with multiple unrelated topics
+- Improve spam detection with clear guidance
+- Enhanced with empathetic approach for language and topic guidance
+- Add parameter hints for list_label tool usage
+- Clarify good first issue label application criteria
+- Update summary message to reflect new triage scope",stnguyen90,User,2025-11-07T20:26:13Z,2025-11-07T20:26:13Z,1,2,42,37,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:11Z
+appwrite/appwrite,babddf2d1ef05093022489a73a13d96760519122,ok,fix: clarify bold formatting in triage instructions,stnguyen90,User,2025-11-12T19:49:58Z,2025-11-12T19:49:58Z,1,2,4,4,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10775,fix: Enable batch mode for issue triage safe-outputs,"<!--
+Thank you for sending the PR! We appreciate you spending the time to work on these changes.
+
+Help us understand your motivation by explaining why you decided to make this change.
+
+You can learn more about contributing to appwrite here: https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md
+
+Happy contributing!
+
+-->
+
+## What does this PR do?
+
+The new [issue triage](https://github.com/appwrite/appwrite/blob/main/.github/workflows/issue-triage.md) workflow [ran](https://github.com/appwrite/appwrite/actions/runs/19146090321/job/54724079504), but it didn't create any issues or applied any labels:
+
+<img width=""354"" height=""460"" alt=""image"" src=""https://github.com/user-attachments/assets/a8c1eb78-2599-4c30-8bd5-64931ca853fb"" />
+
+To fix this: 
+
+- Add target: ""*"" to safe-outputs configuration for add-labels and add-comment
+- This allows the workflow to apply comments and labels to multiple issues when running in scheduled/manual trigger mode (batch processing)
+- Previously, safe-outputs jobs were skipped because they required github.event.issue.number which only exists in event-triggered runs
+- With target: ""*"", the workflow now reads issue numbers from the agent output and applies changes to each issue individually
+
+## Test Plan
+
+Manual
+
+## Related PRs and Issues
+
+None
+
+## Checklist
+
+- [x] Have you read the [Contributing Guidelines on issues](https://github.com/appwrite/appwrite/blob/master/CONTRIBUTING.md)?
+- [x] If the PR includes a change to an API's metadata (desc, label, params, etc.), does it also include updated API specs and example docs?
+",closed,stnguyen90,User,[],fix/issue-triage-batch-mode,main,2025-11-06T19:42:46Z,2025-11-13T01:27:56Z,https://github.com/appwrite/appwrite/pull/10775,2026-11-25T01:19:12Z
+appwrite/appwrite,eec3d210eec242f4e070d0f9fa9aceb96834a30f,ok,Add agentic workflow issue-triage,stnguyen90,User,2025-10-28T03:00:30Z,2025-10-28T03:00:30Z,1,3,4984,0,"["".gitattributes"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",10718,Add agentic workflow issue-triage,Add agentic workflow issue-triage,closed,stnguyen90,User,[],add-workflow-workflows-issue-triage.md-5094,main,2025-10-28T03:00:33Z,2025-10-29T07:04:22Z,https://github.com/appwrite/appwrite/pull/10718,2026-11-25T01:19:14Z

@@ -1,0 +1,61 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/AppConfiguration-KubernetesProvider,766ee6d5607a68e95b6a3e74ca8b0e891f216b95,ok,"Add GitHub Agentic Workflow for automated issue triage (#162)
+
+* Initial plan
+
+* Add GitHub Agentic Workflow for issue triage
+
+Co-authored-by: RichardChen820 <99175581+RichardChen820@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: RichardChen820 <99175581+RichardChen820@users.noreply.github.com>",Copilot,Bot,2026-03-05T06:35:15Z,2026-03-05T06:35:15Z,1,3,1337,0,"["".gitattributes"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",162,Add GitHub Agentic Workflow for automated issue triage,"Adds a `gh-aw`-based agentic workflow that automatically triages new issues using GitHub Copilot as the AI engine.
+
+## Workflow behavior (`issue-triage.md`)
+
+Triggers on `issues.opened` / `issues.reopened` (plus manual `workflow_dispatch`) with `roles: all` so external contributors' issues are processed.
+
+The agent performs five tasks per issue:
+- **Type classification** — applies one of: `bug`, `enhancement`, `question`, `documentation`, `invalid`
+- **Priority assignment** — `priority/critical` → `priority/low` based on impact/urgency
+- **Duplicate detection** — searches existing issues; labels `duplicate` and references the original in a comment
+- **Clarification requests** — comments asking for missing reproduction steps, version info, or expected vs. actual behavior
+- **Assignment** — routes to relevant team members based on CODEOWNERS, recent contributor activity, and issue area
+
+## Security posture
+
+- Permissions: `contents/issues/pull-requests: read` only; all writes go through safe-outputs
+- `lockdown: false` required so the agent can read issues from non-collaborators
+- `add-labels` constrained to an explicit allowlist (no arbitrary label creation)
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/issue-triage.md` | Workflow definition (frontmatter config + agent prompt) |
+| `.github/workflows/issue-triage.lock.yml` | Compiled GitHub Actions YAML — do not edit directly |
+| `.gitattributes` | Marks `*.lock.yml` as `linguist-generated` with `merge=ours` |
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.50.4`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.50.4 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/Azure/AppConfiguration-KubernetesProvider/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/triage-new-issues-workflow,main,2026-02-26T06:44:28Z,2026-03-05T06:35:15Z,https://github.com/Azure/AppConfiguration-KubernetesProvider/pull/162,2026-11-25T01:09:18Z

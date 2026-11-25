@@ -1,0 +1,71 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Azure/azure-sdk-for-python,45778,review,3971044554,copilot-pull-request-reviewer[bot],Bot,2026-03-18T21:47:30Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Agentic Workflows (gh-aw) based automation to periodically check repository documentation for inconsistencies and open a PR with fixes, along with local/dev setup support for running the workflow tooling.
+
+**Changes:**
+- Adds a doc consistency check gh-aw workflow source (`.md`) and its compiled GitHub Actions workflow (`.lock.yml`).
+- Updates developer tooling/config to support running gh-aw (VS Code MCP config + Copilot setup workflow).
+- Treats generated workflow lock files as generated in `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 8 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.vscode/mcp.json` | Adds an MCP server entry for gh-aw tooling. |
+| `.github/workflows/doc-consistency-check.md` | Defines the gh-aw workflow prompt/instructions and frontmatter config. |
+| `.github/workflows/doc-consistency-check.lock.yml` | Compiled GitHub Actions workflow that runs the agent and creates PRs via Safe Outputs. |
+| `.github/workflows/copilot-setup-steps.yml` | Installs gh-aw CLI support in the Copilot setup workflow. |
+| `.github/aw/actions-lock.json` | Adds an actions lock manifest for gh-aw-related actions. |
+| `.github/agents/agentic-workflows.agent.md` | Adds an agent definition/dispatcher doc for gh-aw usage. |
+| `.gitattributes` | Marks workflow lock files as generated and configures merge behavior. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,3978243941,laiapat,User,2026-03-19T22:05:40Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,3978250997,laiapat,User,2026-03-19T22:07:17Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,3978257049,laiapat,User,2026-03-19T22:08:40Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,3978260952,laiapat,User,2026-03-19T22:09:38Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4085872095,benbp,User,2026-04-09T22:35:39Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4085915429,laiapat,User,2026-04-09T22:43:56Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4092613064,benbp,User,2026-04-10T21:37:16Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4092664872,laiapat,User,2026-04-10T21:54:13Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4158168349,benbp,User,2026-04-22T21:59:36Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4158176091,benbp,User,2026-04-22T22:01:35Z,APPROVED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review,4184812742,laiapat,User,2026-04-27T23:39:17Z,COMMENTED,,,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430054,Copilot,Bot,2026-03-18T21:47:28Z,,.github/workflows/doc-consistency-check.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label and isn’t used elsewhere in this repo’s workflows (which typically use `ubuntu-latest` or explicit self-hosted labels). If `ubuntu-slim` isn’t a configured runner label in this org, this job will never start—consider switching to a known runner label (e.g., `ubuntu-latest`/`ubuntu-24.04`) or documenting the required runner.
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430082,Copilot,Bot,2026-03-18T21:47:29Z,,.github/workflows/doc-consistency-check.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label and isn’t used elsewhere in this repo’s workflows (which typically use `ubuntu-latest` or explicit self-hosted labels). If `ubuntu-slim` isn’t a configured runner label in this org, this job will never start—consider switching to a known runner label (e.g., `ubuntu-latest`/`ubuntu-24.04`) or documenting the required runner.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430110,Copilot,Bot,2026-03-18T21:47:29Z,,.gitattributes,"`.gitattributes` sets `merge=ours` for `*.lock.yml`, but custom merge drivers generally require a corresponding git config entry (e.g., `merge.ours.driver`) to be defined for contributors/CI. Since this repo doesn’t appear to define that driver anywhere, this attribute may be ignored or cause merge errors depending on the environment. Consider removing the `merge=ours` attribute (keeping only `linguist-generated=true`) or adding repo-level guidance/tooling that ensures the merge driver is configured.
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430120,Copilot,Bot,2026-03-18T21:47:29Z,,.github/workflows/doc-consistency-check.lock.yml,"This workflow’s goal is doc-only fixes, but the Safe Outputs `create_pull_request` guardrails here only protect `.github/` and `.agents/` plus a small set of lock/manifest files. As a result, the agent could still include changes to non-doc code (e.g., under `sdk/`) in the generated PR. Consider tightening the Safe Outputs configuration to restrict or block changes outside `doc/` (e.g., by adding additional protected path prefixes like `sdk/`, `eng/`, etc., or using an allowlist mechanism if supported) so the automation can’t accidentally propose source changes.
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430141,Copilot,Bot,2026-03-18T21:47:29Z,,.vscode/mcp.json,"The new `github-agentic-workflows` MCP server entry is missing a `type` field (the existing `azure-sdk-mcp` server uses `type: ""stdio""`). If this config follows the same schema, add the appropriate `type` (likely `""stdio""`) so the MCP client can correctly launch and communicate with the server.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430160,Copilot,Bot,2026-03-18T21:47:30Z,,.github/workflows/copilot-setup-steps.yml,"This workflow now checks out the repo twice (first with `actions/checkout@v4`, then again here with `actions/checkout@v6`). The second checkout is redundant and adds time; if a checkout is needed only once, remove the duplicate step (or keep a single consistent checkout version).
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430172,Copilot,Bot,2026-03-18T21:47:30Z,,.github/workflows/doc-consistency-check.md,"In the frontmatter `tools:` block, `edit:` is currently set to `null` (no value). If the gh-aw frontmatter expects an explicit boolean to enable the tool, set this to `edit: true` (and keep `bash: true`) to avoid the tool being treated as disabled or invalid by stricter parsers.
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2956430180,Copilot,Bot,2026-03-18T21:47:30Z,,.github/workflows/doc-consistency-check.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label and isn’t used elsewhere in this repo’s workflows (which typically use `ubuntu-latest` or explicit self-hosted labels). If `ubuntu-slim` isn’t a configured runner label in this org, this job will never start—consider switching to a known runner label (e.g., `ubuntu-latest`/`ubuntu-24.04`) or documenting the required runner.
+",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2962954314,laiapat,User,2026-03-19T22:05:40Z,,.github/workflows/doc-consistency-check.lock.yml,"This lock file is auto-compiled by the agentic workflows tool, so we shouldn't alter it unless a problem crops up in use.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2962960380,laiapat,User,2026-03-19T22:07:17Z,,.gitattributes,"This change was recommended by the agentic workflows tool; we can update this file as necessary if errors appear. For now, I think we can leave it.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2962965616,laiapat,User,2026-03-19T22:08:40Z,,.github/workflows/doc-consistency-check.lock.yml,"This feedback is reasonable, but there may be valid cases where documentation under `sdk` needs to be updated. Since all the changes proposed by this workflow will be manually checked anyway, I don't think we need to change this.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,2962969241,laiapat,User,2026-03-19T22:09:38Z,,.vscode/mcp.json,"Again, this was a change recommended by the agentic workflows tool, so I'll leave it as-is for the time being.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3061026261,benbp,User,2026-04-09T22:35:39Z,,.gitattributes,"We've been debating whether to ignore certain generated files more generally via `linguist-generated=true`, but I think the position right now is that we shouldn't. It's easy to sneak things in past review if these files are just completely hidden from the diff.",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3061063597,laiapat,User,2026-04-09T22:43:56Z,,.gitattributes,That's a good point; I hadn't actually looked into what this flag does since it was an auto-generated update from the agentic workflow tool. I think I can just remove this file update,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3066859233,benbp,User,2026-04-10T21:37:16Z,,.vscode/mcp.json,Does this belong here?,2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3066908601,laiapat,User,2026-04-10T21:54:13Z,,.vscode/mcp.json,"This was auto-added by the AW tool, so I believe so -- though, [based on JS](https://github.com/Azure/azure-sdk-for-js/blob/main/.vscode/mcp.json), we should remove the `cwd`. I'll push that change in a sec",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3127135617,benbp,User,2026-04-22T21:59:35Z,,.gitattributes,"We've actually gone back on this sorry, you can add linguist generated :D",2026-11-25T02:09:20Z
+Azure/azure-sdk-for-python,45778,review_comment,3150743047,laiapat,User,2026-04-27T23:39:16Z,,.gitattributes,Will do in the follow-up PR for another workflow 🙂,2026-11-25T02:09:20Z

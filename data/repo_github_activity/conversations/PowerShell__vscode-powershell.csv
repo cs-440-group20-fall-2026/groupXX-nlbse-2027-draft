@@ -1,0 +1,95 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+PowerShell/vscode-powershell,5409,review,3843799845,copilot-pull-request-reviewer[bot],Bot,2026-02-23T22:14:15Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub agentic workflow to automatically triage newly opened/reopened issues using the `gh-aw` compiled workflow plus a Markdown prompt source.
+
+**Changes:**
+- Added an agentic issue-triage prompt definition (`.md`) and its compiled workflow lockfile (`.lock.yml`).
+- Marked generated lock workflows as linguist-generated (and configured a merge driver) via `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 6 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Defines the issue triage agent instructions and frontmatter configuration. |
+| .github/workflows/issue-triage.lock.yml | Adds the compiled GitHub Actions workflow that runs the agent, safe-outputs handler, and threat detection. |
+| .gitattributes | Marks `*.lock.yml` as generated and configures merge behavior. |
+
+
+
+
+
+---
+
+💡 <a href=""/PowerShell/vscode-powershell/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346722,Copilot,Bot,2026-02-23T22:14:13Z,,.github/workflows/issue-triage.md,"Step 7 instructs using the `update_issue` tool to apply labels, but this workflow’s allowed write tools are the safe-outputs tools (notably `add_labels`). With the GitHub MCP server running in read-only mode, an `update_issue` call will fail and labels won’t get applied. Update the instructions to use `add_labels` (and ensure the label application step aligns with the safe-outputs tool names).
+```suggestion
+   - Use the `add-labels` safe output to specify which labels should be applied to the issue; do not call write-capable GitHub tools such as `update_issue` in this workflow
+   - DO NOT communicate directly with users
+   - If no labels are clearly applicable, leave the `add-labels` safe output empty so that no labels are applied
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346765,Copilot,Bot,2026-02-23T22:14:14Z,,.github/workflows/issue-triage.lock.yml,"This workflow requests `discussions: write` and `pull-requests: write` in `pre_activation`, even though it only triggers on `issues` and the steps shown here only need to add a reaction / check membership. To follow least-privilege (and match other workflows in this repo), drop unnecessary permissions and keep only what’s required (likely `issues: write` for the reaction + whatever minimal read is needed for membership checks).
+```suggestion
+      issues: write
+      members: read
+    outputs:
+      activated: ${{ steps.check_membership.outputs.is_team_member == 'true' }}
+      matched_command: ''
+    steps:
+    steps:
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346782,Copilot,Bot,2026-02-23T22:14:14Z,,.github/workflows/issue-triage.lock.yml,"`safe_outputs` requests `discussions: write` and `pull-requests: write`, but the safe output tools configured for this workflow are `add_comment` and `add_labels` on issues. Consider configuring safe-outputs to disable discussions support (the generated tools metadata indicates `safe-outputs.add-comment.discussions: false` is supported) and reduce job permissions to only what’s required (typically `issues: write`).
+```suggestion
+      issues: write
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346795,Copilot,Bot,2026-02-23T22:14:14Z,,.gitattributes,"Setting `merge=ours` for `.github/workflows/*.lock.yml` will cause future PR updates to compiled workflow lock files to be discarded when merging into the default branch (the target branch becomes ""ours""). For generated workflow lock files this can leave the repo running an out-of-date workflow. Consider removing `merge=ours` and keeping only `linguist-generated=true` (or adopt a regeneration step on main if you want to avoid merge conflicts).
+```suggestion
+.github/workflows/*.lock.yml linguist-generated=true
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346806,Copilot,Bot,2026-02-23T22:14:15Z,,.github/workflows/issue-triage.md,"Trailing whitespace after `lockdown: false` can create noisy diffs and fails some linters. Please remove the extra spaces.
+```suggestion
+    lockdown: false
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5409,review_comment,2843346821,Copilot,Bot,2026-02-23T22:14:15Z,,.github/workflows/issue-triage.lock.yml,"The agent execution is configured with `awf --env-all` and the Copilot CLI flags `--allow-all-tools --allow-all-paths`. Since this workflow can post a public issue comment via safe outputs, prompt injection could potentially lead to data exfiltration if the agent can read environment variables (including tokens) or arbitrary files/paths. Consider tightening the configuration to an explicit allowlist of tools/paths and avoid passing all env vars into the sandbox unless required (principle of least privilege).
+```suggestion
+          sudo -E awf --container-workdir ""${GITHUB_WORKSPACE}"" --allow-domains ""api.business.githubcopilot.com,api.enterprise.githubcopilot.com,api.github.com,api.githubcopilot.com,api.individual.githubcopilot.com,api.snapcraft.io,archive.ubuntu.com,azure.archive.ubuntu.com,crl.geotrust.com,crl.globalsign.com,crl.identrust.com,crl.sectigo.com,crl.thawte.com,crl.usertrust.com,crl.verisign.com,crl3.digicert.com,crl4.digicert.com,crls.ssl.com,github.com,host.docker.internal,json-schema.org,json.schemastore.org,keyserver.ubuntu.com,ocsp.digicert.com,ocsp.geotrust.com,ocsp.globalsign.com,ocsp.identrust.com,ocsp.sectigo.com,ocsp.ssl.com,ocsp.thawte.com,ocsp.usertrust.com,ocsp.verisign.com,packagecloud.io,packages.cloud.google.com,packages.microsoft.com,ppa.launchpad.net,raw.githubusercontent.com,registry.npmjs.org,s.symcb.com,s.symcd.com,security.ubuntu.com,telemetry.enterprise.githubcopilot.com,ts-crl.ws.symantec.com,ts-ocsp.ws.symantec.com"" --log-level info --proxy-logs-dir /tmp/gh-aw/sandbox/firewall/logs --enable-host-access --image-tag 0.20.2 --skip-pull --enable-api-proxy \
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --add-dir ""${GITHUB_WORKSPACE}"" --disable-builtin-mcps --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""${GH_AW_MODEL_AGENT_COPILOT:+ --model ""$GH_AW_MODEL_AGENT_COPILOT""}' 2>&1 | tee -a /tmp/gh-aw/agent-stdio.log
+```",2026-11-25T02:13:53Z
+PowerShell/vscode-powershell,5527,issue_comment,4743930912,andyleejordan,User,2026-06-18T16:13:20Z,,,@justingrote yeah this is highly experimental buuut if it even just catches and closes our spam issues I would be happy.,2026-11-25T02:13:56Z
+PowerShell/vscode-powershell,5527,review,4518087763,copilot-pull-request-reviewer[bot],Bot,2026-06-17T17:26:31Z,COMMENTED,,"## Pull request overview
+
+This PR replaces the broken, uncustomized agentic issue triage workflow (from #5409) and the time-based `actions/stale` issue housekeeping workflow with three focused gh-aw agentic workflows tailored to the PowerShell/vscode-powershell repository. The new workflows use AI judgment with tightly scoped safe-outputs, threat detection, and a conservative close-with-reopen-invitation approach.
+
+**Changes:**
+- Rewrites `issue-triage.md` to add `close-issue` capability, `roles: all` / `min-integrity: none` (so the agent can see non-collaborator issues including spam), a restricted label taxonomy, and a customized prompt with Copilot-fix suitability assessment
+- Adds two new agentic workflows: `issue-comment-handler.md` (processes comments to manage feedback loops, confirm fixes, and detect duplicates) and `stale-closer.md` (weekly AI-driven backlog cleanup capped at 10 closures)
+- Deletes the old `close-stale-issues.yml` (hourly `actions/stale`) and upgrades gh-aw from v0.49.5 to v0.79.8 with new compiled lock files and an `actions-lock.json`
+
+### Reviewed changes
+
+Copilot reviewed 7 out of 8 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Rewritten triage prompt: adds `close-issue`, `roles: all`, `min-integrity: none`, label taxonomy restrictions, repo-specific prompt with Copilot-fix suitability assessment |
+| `.github/workflows/issue-triage.lock.yml` | Regenerated compiled lock file for issue-triage (gh-aw v0.79.8) |
+| `.github/workflows/issue-comment-handler.md` | New workflow: processes issue comments to handle feedback responses, fix confirmations, bumps, duplicate mentions, and auto-labeling |
+| `.github/workflows/issue-comment-handler.lock.yml` | Compiled lock file for issue-comment-handler |
+| `.github/workflows/stale-closer.md` | New workflow: weekly AI-driven stale issue closer (max 10/week, conservative) |
+| `.github/workflows/stale-closer.lock.yml` | Compiled lock file for stale-closer |
+| `.github/workflows/close-stale-issues.yml` | Deleted: old hourly `actions/stale` workflow replaced by `stale-closer.md` |
+| `.github/aw/actions-lock.json` | New: pinned action SHAs for gh-aw v0.79.8 |
+</details>
+
+
+
+
+
+",2026-11-25T02:13:56Z
+PowerShell/vscode-powershell,5527,review,4521068315,JustinGrote,User,2026-06-18T02:36:12Z,APPROVED,,"LGTM I guess, we will just have to see if it works because we don't exactly have a ""Test"" environment for this, but I don't see anything that's irreversible if it goes nuts.",2026-11-25T02:13:56Z
+PowerShell/vscode-powershell,5527,review_comment,3430205082,Copilot,Bot,2026-06-17T17:26:30Z,,.github/workflows/stale-closer.md,"The PR description under ""Other changes"" states: *""Deleted auto-generated `agentics-maintenance.yml` — none of our workflows use `expires`""*. However, `agentics-maintenance.yml` does not exist on the `main` branch and no such file is deleted in this PR's diff. This bullet point in the description is inaccurate and should be removed or corrected to avoid confusion for reviewers.",2026-11-25T02:13:56Z

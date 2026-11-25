@@ -1,0 +1,100 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+PowerShell/vscode-powershell,3325027007751826ee2f6864fdc9b4b2c61a90e3,ok,Add agentic workflow issue-triage,andyleejordan,User,2026-02-23T22:08:47Z,2026-02-23T22:08:47Z,1,3,1223,0,"["".gitattributes"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",5409,Add agentic workflow issue-triage,Add agentic workflow issue-triage,closed,andyleejordan,User,"[""Ignore""]",add-workflow-issue-triage-8205,main,2026-02-23T22:08:55Z,2026-02-23T22:08:59Z,https://github.com/PowerShell/vscode-powershell/pull/5409,2026-11-25T01:15:48Z
+PowerShell/vscode-powershell,b77a73f1bbde541980e2a928cd8f8fc0722d6505,ok,"Add working agentic issue triage workflows (#5527)
+
+The workflows added in #5409 were broken and never customized. They couldn't
+see spam from non-collaborators (wrong `roles`/`min-integrity`), couldn't
+close issues (missing `close-issue` safe-output), and failed auth
+(under-scoped `COPILOT_GITHUB_TOKEN`).
+
+Fixed and expanded into three workflows:
+
+- `issue-triage.md`: Incoming issue triage on open/reopen. Closes spam and
+  duplicates as ""not planned"", requests author feedback when reproduction is
+  missing, or labels real issues with `Needs: Triage` plus area/platform/type
+  labels and a maintainer hand-off note (includes reproducibility assessment
+  and Copilot-fix suitability).
+
+- `issue-comment-handler.md`: Smart comment processor on `issue_comment`.
+  When users confirm a fix is resolved, thanks them and closes the issue (less
+  manual work for maintainers). When users respond to `Needs: Author Feedback`
+  with substance, moves back to `Needs: Triage`. Politely educates on
+  non-actionable bumps. Auto-labels based on keywords (Area-*, OS-*, Bug-*).
+  Summarizes threads over 10 comments. Flags duplicate mentions.
+
+- `stale-closer.md`: Weekly intelligent backlog cleanup. Closes up to 10
+  issues/week using AI judgment (no reproduction after 90+ days, duplicates of
+  closed issues, external blockers declined upstream, features out of scope).
+  Skips anything with maintainer activity in last 6 months. Conservative:
+  when in doubt, keeps open.
+
+Deleted `close-stale-issues.yml` (Issue Housekeeping) — it used
+`actions/stale` with time-based rules that didn't work well. Replaced by
+`stale-closer.md` using judgment.
+
+Switched all three to `permissions: copilot-requests: write` instead of PAT
+for centralized org billing and no secret management.
+
+Upgraded gh-aw from v0.49.5 to v0.79.8. Deleted auto-generated
+`agentics-maintenance.yml` (none of our workflows use `expires` so we don't
+need it).
+
+Expected workflow: new issues get triaged/closed within minutes, users
+confirming fixes auto-close their issues, and maintainers filter to
+`Needs: Triage` to see only real, actionable, pre-labeled issues.
+
+Drafted by Copilot (Claude Opus 4.8).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",andyleejordan,User,2026-06-18T17:23:52Z,2026-06-18T17:23:52Z,1,8,4648,726,"["".github/aw/actions-lock.json"", "".github/workflows/close-stale-issues.yml"", "".github/workflows/issue-comment-handler.lock.yml"", "".github/workflows/issue-comment-handler.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/stale-closer.lock.yml"", "".github/workflows/stale-closer.md""]",5527,Add working agentic issue triage workflows,"## Summary
+
+Fixes and customizes the agentic issue triage workflow originally added in #5409 (which was broken and never customized), then expands it into three focused workflows that keep the issue backlog clean with minimal maintainer effort.
+
+### What was broken
+
+The #5409 workflow couldn't function:
+- **Couldn't see spam** — gh-aw's default `roles: [admin, maintainer, write]` + `min-integrity: approved` silently dropped issues from non-collaborators (exactly where spam comes from)
+- **Couldn't close issues** — only `add-labels`/`add-comment` were configured, no `close-issue`
+- **Auth failures** — relied on an under-scoped/expired `COPILOT_GITHUB_TOKEN` secret
+
+## The three workflows
+
+### 1. `issue-triage.md` — Incoming triage (on issue open/reopen)
+- Closes obvious spam and confirmed duplicates as ""not planned""
+- Requests author feedback when a real report lacks reproduction steps
+- Labels genuine issues with `Needs: Triage` + area/platform/type labels
+- Hands off to maintainers with a reproducibility assessment and Copilot-fix suitability note
+- Restricted to this repo's existing label taxonomy so it can't invent labels or imply human verification
+
+### 2. `issue-comment-handler.md` — Smart comment processor (on `issue_comment`)
+- **User confirms a fix works** → thanks them and closes the issue automatically
+- **Author answers a feedback request** → moves `Needs: Author Feedback` → `Needs: Triage`
+- **Non-actionable bump** (""any update?"") → polite educational reply, keeps waiting
+- **Long thread (10+ comments)** → auto-generates a maintainer summary
+- **Duplicate mention** → flags `Resolution-Duplicate` for verification
+- **Auto-labeling** → scans keywords to add `Area-*`/`OS-*`/`Bug-*` labels
+
+### 3. `stale-closer.md` — Intelligent backlog cleanup (weekly)
+- Uses AI judgment instead of `actions/stale` time-based rules
+- Closes up to 10 issues/week: no repro after 90+ days, duplicates of closed issues, external blockers declined upstream, features clearly out of scope
+- Skips anything with maintainer activity in the last 6 months
+- Conservative and reopen-friendly: when in doubt, keeps the issue open
+
+## Other changes
+
+- **Deleted `close-stale-issues.yml`** (Issue Housekeeping) — its `actions/stale` approach didn't work well; replaced by `stale-closer.md`
+- **Switched to `permissions: copilot-requests: write`** on all three — no PAT, centralized org Copilot billing, tokens minted/revoked per run
+- **Upgraded gh-aw** from v0.49.5 to v0.79.8 (regenerated `actions-lock.json` and all `.lock.yml` files)
+- **Deleted auto-generated `agentics-maintenance.yml`** — none of our workflows use `expires`
+
+## The end goal
+
+Maintainers filter to `Needs: Triage` and see only real, actionable, pre-labeled issues. Spam and duplicates are gone within minutes, verified fixes close themselves, and the stale backlog shrinks gradually under conservative AI judgment.
+
+## Notes
+
+- All three workflows compile clean (`gh aw compile`: 0 errors, 0 warnings)
+- The `.lock.yml` files are committed for transparency (GitHub Actions runs them directly). Prompt-only edits to the `.md` body take effect at runtime without recompiling; only frontmatter changes require `gh aw compile`.
+- Consider a `staged: true` or `gh aw trial` dry-run before relying on auto-close behavior in production.
+
+Drafted by Copilot (Claude Opus 4.8).
+",closed,andyleejordan,User,"[""Ignore"", ""agentic-workflows""]",andyleejordan/fix-issue-triage-workflow,main,2026-06-17T17:18:42Z,2026-06-18T17:23:53Z,https://github.com/PowerShell/vscode-powershell/pull/5527,2026-11-25T01:15:50Z

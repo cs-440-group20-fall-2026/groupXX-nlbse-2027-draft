@@ -1,0 +1,1034 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+PureWeen/PolyPilot,01408b49252231404dd205f622ed65804051ccee,ok,"feat: add Step 0 triage gate to agent-fix workflow (#777)
+
+## Summary
+
+Adds a **Go/No-Go triage gate** (Step 0) to the agent-fix workflow that
+runs before any implementation work begins.
+
+The agent now performs a deep analysis of the issue to verify it's still
+valid:
+
+1. **Does the referenced code still exist?** — checks if files/patterns
+were refactored or deleted
+2. **Has another PR already fixed it?** — searches closed PRs and recent
+commits
+3. **Is the problem still reproducible?** — verifies the logic paths
+still apply
+4. **Is the effort proportional to the impact?** — considers user impact
+vs cost
+
+### Go/No-Go Decision
+- **GO** → proceed with the fix pipeline as normal
+- **NO-GO** → comment on the issue explaining why it's stale, recommend
+closing, and **stop** — no wasted PR or compute
+
+This prevents the agent from spending 90 minutes implementing a fix for
+an issue that's already been resolved or is no longer relevant.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T11:12:13Z,2026-04-28T11:12:13Z,1,2,66,71,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md""]",777,feat: add Step 0 triage gate to agent-fix workflow,"## Summary
+
+Adds a **Go/No-Go triage gate** (Step 0) to the agent-fix workflow that runs before any implementation work begins.
+
+The agent now performs a deep analysis of the issue to verify it's still valid:
+
+1. **Does the referenced code still exist?** — checks if files/patterns were refactored or deleted
+2. **Has another PR already fixed it?** — searches closed PRs and recent commits
+3. **Is the problem still reproducible?** — verifies the logic paths still apply
+4. **Is the effort proportional to the impact?** — considers user impact vs cost
+
+### Go/No-Go Decision
+- **GO** → proceed with the fix pipeline as normal
+- **NO-GO** → comment on the issue explaining why it's stale, recommend closing, and **stop** — no wasted PR or compute
+
+This prevents the agent from spending 90 minutes implementing a fix for an issue that's already been resolved or is no longer relevant.",closed,PureWeen,User,[],pureween/add-agent-fix-triage-gate,main,2026-04-28T11:09:51Z,2026-04-28T11:12:13Z,https://github.com/PureWeen/PolyPilot/pull/777,2026-11-25T01:15:52Z
+PureWeen/PolyPilot,0231c5959934baeac3929784468071efc5b477fe,ok,"feat: require integration tests in agent-fix workflow (#733)
+
+The agent-fix workflow now explicitly requires writing integration tests
+in `PolyPilot.IntegrationTests/` using DevFlow CDP. Includes the pattern
+reference and example.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T22:08:38Z,2026-04-22T22:08:38Z,1,1,19,2,"["".github/workflows/agent-fix.md""]",733,feat: require integration tests in agent-fix workflow,The agent-fix workflow now explicitly requires writing integration tests in `PolyPilot.IntegrationTests/` using DevFlow CDP. Includes the pattern reference and example.,closed,PureWeen,User,[],fix/agent-fix-integ-tests,main,2026-04-22T22:08:35Z,2026-04-22T22:08:38Z,https://github.com/PureWeen/PolyPilot/pull/733,2026-11-25T01:15:53Z
+PureWeen/PolyPilot,0c23039ba9075698d7269f67feb34c9b005f3a3e,ok,"fix: remove base branch override from fix-review-findings (#793)
+
+gh-aw blocks base branch overrides. The agent passed `base: 'main'`
+which caused all safe outputs to be cancelled.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T18:52:18Z,2026-04-28T18:52:18Z,1,2,49,92,"["".github/workflows/fix-review-findings.lock.yml"", "".github/workflows/fix-review-findings.md""]",793,fix: remove base branch override from fix-review-findings,gh-aw blocks base branch overrides. The agent passed `base: 'main'` which caused all safe outputs to be cancelled.,closed,PureWeen,User,[],fix/review-fix-base-branch,main,2026-04-28T18:52:15Z,2026-04-28T18:52:18Z,https://github.com/PureWeen/PolyPilot/pull/793,2026-11-25T01:15:55Z
+PureWeen/PolyPilot,0ce33eccee3b654482b7491240646ecd1f8522cd,ok,"refactor: slim reviewer prompt, fix min-integrity crash, apply maui-labs learnings (#656)
+
+Based on analysis of 3 actual review runs (PRs #619, #639, #635),
+several prompt instructions are redundant and add tokens without
+improving output quality.
+
+**What was removed:**
+- 3x ""Read copilot-instructions.md"" — engine auto-loads it; sub-agents
+found deep domain bugs without it
+- Generic preamble (""You are a thorough PR reviewer for PolyPilot"")
+- MCP tool usage hint (agent discovers available tools)
+- Duplicate path validation instruction
+- Verbose REQUEST_CHANGES explanation (one line is sufficient)
+- Repo-specific sub-agent prompt → generic (""expert code reviewer"" not
+""expert PolyPilot code reviewer"")
+
+**What was kept:**
+- Security warning (treat PR content as untrusted) — changes behavior
+- No test messages rule — prevents permanent damage
+- Full adversarial consensus methodology
+- Path/line validation rules
+- COMMENT-only policy
+
+72 lines → 60 lines. Same review quality — the evidence from real runs
+shows the agent finds domain issues from reading code, not from hint
+bullets.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T02:24:58Z,2026-04-22T02:24:58Z,1,11,91,50,"["".github/agents/expert-reviewer.agent.md"", "".github/instructions/gh-aw-workflows.instructions.md"", "".github/skills/gh-aw-guide/SKILL.md"", "".github/skills/gh-aw-guide/references/architecture.md"", "".github/skills/gh-aw-guide/scripts/Check-WorkflowSecurity.ps1"", "".github/workflows/instruction-drift.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",656,refactor: slim expert-reviewer prompt — remove redundant instructions,"Based on analysis of 3 actual review runs (PRs #619, #639, #635), several prompt instructions are redundant and add tokens without improving output quality.
+
+**What was removed:**
+- 3x ""Read copilot-instructions.md"" — engine auto-loads it; sub-agents found deep domain bugs without it
+- Generic preamble (""You are a thorough PR reviewer for PolyPilot"")
+- MCP tool usage hint (agent discovers available tools)
+- Duplicate path validation instruction
+- Verbose REQUEST_CHANGES explanation (one line is sufficient)
+- Repo-specific sub-agent prompt → generic (""expert code reviewer"" not ""expert PolyPilot code reviewer"")
+
+**What was kept:**
+- Security warning (treat PR content as untrusted) — changes behavior
+- No test messages rule — prevents permanent damage
+- Full adversarial consensus methodology
+- Path/line validation rules
+- COMMENT-only policy
+
+72 lines → 60 lines. Same review quality — the evidence from real runs shows the agent finds domain issues from reading code, not from hint bullets.",closed,PureWeen,User,[],fix/slim-reviewer-prompt,main,2026-04-21T19:37:45Z,2026-04-22T02:24:59Z,https://github.com/PureWeen/PolyPilot/pull/656,2026-11-25T01:15:56Z
+PureWeen/PolyPilot,13165620bcd312849da4e336ea046137b2564891,ok,"fix: prevent stale CHANGES_REQUESTED reviews, refactor gh-aw docs into skills (#635)
+
+## Problem
+
+The gh-aw review workflow posts `CHANGES_REQUESTED` reviews that persist
+even after all findings are fixed in subsequent commits. Since gh-aw
+enforces `pull-requests: read` (no write permission), the workflow
+cannot auto-dismiss stale reviews on re-runs. This caused PR #619 to be
+blocked by a stale review from commit 1 even though commits 2-6 fixed
+all 4 findings.
+
+## Fix
+
+1. **COMMENT-only reviews** — Changed `submit-pull-request-review` from
+`allowed-events: [COMMENT, REQUEST_CHANGES]` to `allowed-events:
+[COMMENT]`. The review body still communicates severity through
+findings; it just doesn't block merging.
+
+2. **Concurrency groups** — Added `concurrency` with
+`cancel-in-progress: true` to both review workflows, preventing
+duplicate runs on the same PR.
+
+3. **Updated prompt instructions** — Agent now always uses `COMMENT`
+event; never `APPROVE` or `REQUEST_CHANGES`.
+
+## Why not auto-dismiss?
+
+gh-aw's security model prohibits `pull-requests: write` — all write ops
+go through safe-outputs. There's no `dismiss-pull-request-review` safe
+output type, so the workflow can't programmatically dismiss old reviews.
+
+## Also done
+
+Dismissed the stale `CHANGES_REQUESTED` review on PR #619 manually.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-20T01:46:05Z,2026-04-20T01:46:05Z,1,12,896,432,"["".github/agents/expert-reviewer.agent.md"", "".github/instructions/gh-aw-workflows.instructions.md"", "".github/instructions/gh-aw-workflows.sync.yaml"", "".github/skills/gh-aw-guide/SKILL.md"", "".github/skills/gh-aw-guide/references/architecture.md"", "".github/skills/instruction-drift/SKILL.md"", "".github/skills/instruction-drift/scripts/Check-Staleness.ps1"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",635,fix: prevent stale CHANGES_REQUESTED reviews from blocking PRs,"## Problem
+
+The gh-aw review workflow posts `CHANGES_REQUESTED` reviews that persist even after all findings are fixed in subsequent commits. Since gh-aw enforces `pull-requests: read` (no write permission), the workflow cannot auto-dismiss stale reviews on re-runs. This caused PR #619 to be blocked by a stale review from commit 1 even though commits 2-6 fixed all 4 findings.
+
+## Fix
+
+1. **COMMENT-only reviews** — Changed `submit-pull-request-review` from `allowed-events: [COMMENT, REQUEST_CHANGES]` to `allowed-events: [COMMENT]`. The review body still communicates severity through findings; it just doesn't block merging.
+
+2. **Concurrency groups** — Added `concurrency` with `cancel-in-progress: true` to both review workflows, preventing duplicate runs on the same PR.
+
+3. **Updated prompt instructions** — Agent now always uses `COMMENT` event; never `APPROVE` or `REQUEST_CHANGES`.
+
+## Why not auto-dismiss?
+
+gh-aw's security model prohibits `pull-requests: write` — all write ops go through safe-outputs. There's no `dismiss-pull-request-review` safe output type, so the workflow can't programmatically dismiss old reviews.
+
+## Also done
+
+Dismissed the stale `CHANGES_REQUESTED` review on PR #619 manually.",closed,PureWeen,User,[],fix/review-workflow-dismiss-stale,main,2026-04-19T14:07:35Z,2026-04-20T01:46:06Z,https://github.com/PureWeen/PolyPilot/pull/635,2026-11-25T01:15:58Z
+PureWeen/PolyPilot,1384c93e4954d5c7678323537527eac18c2f23c3,ok,"chore: 3 review rounds for agent-fix (#743)
+
+Match /fix workflow's 3-round limit.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-23T03:23:37Z,2026-04-23T03:23:37Z,1,1,1,1,"["".github/workflows/agent-fix.md""]",743,chore: 3 review rounds for agent-fix,Match /fix workflow's 3-round limit.,closed,PureWeen,User,[],fix/3-review-rounds,main,2026-04-23T03:23:34Z,2026-04-23T03:23:37Z,https://github.com/PureWeen/PolyPilot/pull/743,2026-11-25T01:15:59Z
+PureWeen/PolyPilot,1812a7f1be8dcecc9fefd10718dc115ccbd58ab6,ok,"fix: add PR creation fallback for dep-update agent (#626)
+
+Adds explicit instructions for the agent to handle the MCP safe-outputs
+tool not being directly available. The agent should commit changes and
+write a git patch file — the safe-outputs job picks it up and creates
+the PR automatically.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T04:59:05Z,2026-04-19T04:59:05Z,1,1,3,1,"["".github/workflows/dep-update.md""]",626,fix: add PR creation fallback for dep-update agent,Adds explicit instructions for the agent to handle the MCP safe-outputs tool not being directly available. The agent should commit changes and write a git patch file — the safe-outputs job picks it up and creates the PR automatically.,closed,PureWeen,User,[],fix/dep-update-comprehensive,main,2026-04-19T04:58:41Z,2026-04-19T04:59:05Z,https://github.com/PureWeen/PolyPilot/pull/626,2026-11-25T01:16:01Z
+PureWeen/PolyPilot,282ca664061ff81cfa50680a958f109587c94323,ok,"fix: pipe staleness data into prompt via GITHUB_OUTPUT (#705)
+
+Steps write files that don't persist across jobs. Fix: $GITHUB_OUTPUT →
+template substitution inlines JSON into prompt.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T12:49:58Z,2026-04-22T12:49:58Z,1,2,96,147,"["".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",705,fix: pipe staleness data into prompt via GITHUB_OUTPUT,Steps write files that don't persist across jobs. Fix: $GITHUB_OUTPUT → template substitution inlines JSON into prompt.,closed,PureWeen,User,[],fix/drift-output-pipeline,main,2026-04-22T12:49:44Z,2026-04-22T12:49:58Z,https://github.com/PureWeen/PolyPilot/pull/705,2026-11-25T01:16:02Z
+PureWeen/PolyPilot,2ab72b8816f70c2eb0e635dcdfd19ec3bb2decbb,ok,"docs: add sanitization, GITHUB_TOKEN recursion, synchronize gotchas (#761)
+
+Adds sanitization, GITHUB_TOKEN recursion boundary, comment-based state
+tracking, push cost blowout, and synchronize gotchas to gh-aw skill.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-24T19:45:23Z,2026-04-24T19:45:23Z,1,3,108,91,"["".claude/skills/gh-aw-guide/SKILL.md"", "".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",761,"docs: add sanitization, GITHUB_TOKEN recursion, synchronize gotchas","Adds sanitization, GITHUB_TOKEN recursion boundary, comment-based state tracking, push cost blowout, and synchronize gotchas to gh-aw skill.",closed,PureWeen,User,[],fix/skill-sanitize-patterns,main,2026-04-24T16:14:54Z,2026-04-24T19:45:23Z,https://github.com/PureWeen/PolyPilot/pull/761,2026-11-25T01:16:04Z
+PureWeen/PolyPilot,307440c77bf4eb2c76b056df2ee80acf530a0193,ok,"fix: add network access for dep-update agent workflow (#618)
+
+Fixes the dep-update agent workflow by adding `dotnet` network group
+(enables `api.nuget.org` and `pkgs.dev.azure.com`) and `github` tools
+(enables PR creation via MCP).
+
+Previous run failed because the firewall blocked all NuGet feed queries.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-18T21:11:14Z,2026-04-18T21:11:14Z,1,2,14,7,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md""]",618,fix: add network access for dep-update agent workflow,"Fixes the dep-update agent workflow by adding `dotnet` network group (enables `api.nuget.org` and `pkgs.dev.azure.com`) and `github` tools (enables PR creation via MCP).
+
+Previous run failed because the firewall blocked all NuGet feed queries.",closed,PureWeen,User,[],fix/dep-update-network,main,2026-04-18T21:11:08Z,2026-04-18T21:11:14Z,https://github.com/PureWeen/PolyPilot/pull/618,2026-11-25T01:16:05Z
+PureWeen/PolyPilot,38e6ac5e1d10af0900bfaf409f922eb2bc9eaf51,ok,"feat: fully autonomous review→fix loop + auto-merge (#797)
+
+Closes the loop so agent-fix runs fully hands-off after applying the
+label.
+
+### Changes
+1. **expert-review dispatches fix-review-findings** when it finds
+CRITICAL/MODERATE issues (workflow_dispatch only, not slash commands)
+2. **fix-review-findings auto-detects round** by counting prior loop
+comments (max 3 rounds)
+3. **agent-fix enables auto-merge** on created PRs — merges
+automatically when review is clean + CI passes
+4. **Recompiled all lock files** (review-on-open picks up shared config
+changes)
+
+### Full autonomous flow
+```
+label 'agent-fix' → agent-fix creates PR → expert-review
+  → findings? → fix-review-findings → expert-review (repeat, max 3)
+  → clean? → auto-merge ✅
+```
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T20:12:12Z,2026-04-28T20:12:12Z,1,6,153,56,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md"", "".github/workflows/expert-review.lock.yml"", "".github/workflows/fix-review-findings.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/shared/review-shared.md""]",797,feat: fully autonomous review→fix loop + auto-merge,"Closes the loop so agent-fix runs fully hands-off after applying the label.
+
+### Changes
+1. **expert-review dispatches fix-review-findings** when it finds CRITICAL/MODERATE issues (workflow_dispatch only, not slash commands)
+2. **fix-review-findings auto-detects round** by counting prior loop comments (max 3 rounds)
+3. **agent-fix enables auto-merge** on created PRs — merges automatically when review is clean + CI passes
+4. **Recompiled all lock files** (review-on-open picks up shared config changes)
+
+### Full autonomous flow
+```
+label 'agent-fix' → agent-fix creates PR → expert-review
+  → findings? → fix-review-findings → expert-review (repeat, max 3)
+  → clean? → auto-merge ✅
+```",closed,PureWeen,User,[],fix/review-fix-base-branch,main,2026-04-28T20:11:58Z,2026-04-28T20:12:12Z,https://github.com/PureWeen/PolyPilot/pull/797,2026-11-25T01:16:07Z
+PureWeen/PolyPilot,393b73c8ae46094261dd7375b7da12a6bbd381c9,ok,"feat: make agent-fix pipeline fully autonomous (end-to-end) (#758)
+
+## Summary
+
+Closes the last gaps in the agent-fix pipeline so it runs **fully
+end-to-end** without human intervention:
+
+**label issue → agent implements fix → self-review → non-draft PR →
+integration tests + expert review dispatched → auto-fix if tests fail**
+
+## Changes
+
+1. **`draft: false`** — PRs are now created as non-draft, so
+`review-on-open.agent` can trigger on `ready_for_review`
+2. **Dispatch `review.agent` directly** — bypasses the `action_required`
+approval gate that blocks `pull_request`-triggered workflows for
+bot-created PRs
+3. **Increase dispatch max** from 2 → 3 (verify-build + integration +
+review)
+4. **Updated Step 8** — instructions now include dispatching the expert
+review with `pr_number`
+5. **Recompiled lock file** — `gh aw compile` auto-detected
+`review.agent` as a gh-aw workflow and added `.lock.yml` extension
+mapping
+
+## Pipeline Flow (after this PR)
+
+```
+Issue labeled 'agent-fix'
+  → Agent reads issue, explores code, implements fix
+  → 3-model self-review (Opus 4.6, Sonnet 4.6, GPT-5.3-Codex)
+  → Non-draft PR created
+  → Dispatches: verify-build + polypilot-integration + review.agent
+  → If tests fail: auto-fix-on-failure dispatches /fix
+  → Result: fully reviewed, tested PR ready for merge
+```
+
+## Context
+
+This is the final piece of the pipeline work started across PRs #755
+(integration test fixes), #756 (auto-fix-on-failure), and #757 (run-name
+embedding for PR discovery). Those PRs fixed bugs that prevented the
+existing pipeline from completing.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-23T19:33:24Z,2026-04-23T19:33:24Z,1,2,55,22,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md""]",758,feat: make agent-fix pipeline fully autonomous (end-to-end),"## Summary
+
+Closes the last gaps in the agent-fix pipeline so it runs **fully end-to-end** without human intervention:
+
+**label issue → agent implements fix → self-review → non-draft PR → integration tests + expert review dispatched → auto-fix if tests fail**
+
+## Changes
+
+1. **`draft: false`** — PRs are now created as non-draft, so `review-on-open.agent` can trigger on `ready_for_review`
+2. **Dispatch `review.agent` directly** — bypasses the `action_required` approval gate that blocks `pull_request`-triggered workflows for bot-created PRs
+3. **Increase dispatch max** from 2 → 3 (verify-build + integration + review)
+4. **Updated Step 8** — instructions now include dispatching the expert review with `pr_number`
+5. **Recompiled lock file** — `gh aw compile` auto-detected `review.agent` as a gh-aw workflow and added `.lock.yml` extension mapping
+
+## Pipeline Flow (after this PR)
+
+```
+Issue labeled 'agent-fix'
+  → Agent reads issue, explores code, implements fix
+  → 3-model self-review (Opus 4.6, Sonnet 4.6, GPT-5.3-Codex)
+  → Non-draft PR created
+  → Dispatches: verify-build + polypilot-integration + review.agent
+  → If tests fail: auto-fix-on-failure dispatches /fix
+  → Result: fully reviewed, tested PR ready for merge
+```
+
+## Context
+
+This is the final piece of the pipeline work started across PRs #755 (integration test fixes), #756 (auto-fix-on-failure), and #757 (run-name embedding for PR discovery). Those PRs fixed bugs that prevented the existing pipeline from completing.",closed,PureWeen,User,[],fix/agent-fix-end-to-end,main,2026-04-23T19:33:18Z,2026-04-23T19:33:24Z,https://github.com/PureWeen/PolyPilot/pull/758,2026-11-25T01:16:08Z
+PureWeen/PolyPilot,41558f01aaba86a765e216bc6f7ca79231c5b39e,ok,"feat: gh-aw skills, security scanner, drift detection, and instruction-drift workflow (#653)
+
+## Summary
+
+Comprehensive gh-aw infrastructure for PolyPilot — skills, security
+enforcement, drift detection, and workflow hardening. Synced with
+[dotnet/maui#35027](https://github.com/dotnet/maui/pull/35027) and
+expanded with PolyPilot-specific security tooling.
+
+## What's Included
+
+### gh-aw-guide skill (`.github/skills/gh-aw-guide/`)
+
+**SKILL.md** — Quick-start reference:
+- 21-row anti-patterns table (manual reimplementations → built-in
+alternatives)
+- LabelOps (`label_command:` vs `names:` filtering)
+- Concurrency race condition warnings for `slash_command`
+- ""Approve and run"" gate risk documentation
+- 4 security-critical patterns with code examples
+- `checkout: false`, `rate-limit:`, `web-fetch` tool docs
+
+**references/architecture.md** — Deep reference:
+- Execution model with credential availability matrix
+- Authorization model (`on.roles:` defaults, `roles: all` danger)
+- Dangerous Triggers Checklist (what gh-aw#23769 fixed and what it
+didn't)
+- Security boundaries (9 defense layers table)
+- Integrity filtering hierarchy
+- Fork PR handling (5-trigger behavior matrix)
+- Safe outputs quick reference (30+ types)
+- Troubleshooting table (12 entries)
+
+**scripts/Check-WorkflowSecurity.ps1** — Enforcement scanner:
+- 8 rules: `pull_request_target` without integrity, `roles: all` on PR
+workflows, `workflow_run` without branches, `slash_command` +
+`cancel-in-progress: true`, missing `allowed-events` on reviews, missing
+`protected-files`, workspace script execution after checkout
+- Tested against our own workflows — found and fixed 2 issues
+
+### instruction-drift skill (`.github/skills/instruction-drift/`)
+
+**SKILL.md** — Drift detection for instruction files:
+- Coverage gaps tracking, index crawling, issue discovery
+- P0-P3 classification (factually wrong → nice-to-have)
+
+**scripts/Check-Staleness.ps1** (646 lines):
+- Content hashing (SHA256) to detect doc page changes
+- Index crawling (`Get-IndexPageLinks`) to discover untracked pages
+- Issue state comparison (actual vs expected from manifest)
+- Release tracking (`Get-GitHubLatestRelease`)
+- Recently closed issue discovery (90-day window)
+
+**scripts/Scan-GhAwUpdates.ps1** — Upstream knowledge extraction:
+- Mines `github/gh-aw` commits for high-signal changes
+- Watermark-based (only processes new commits per run)
+- Categorizes: safe-output, trigger, compiler, security, engine,
+breaking
+- Samples shared/ workflow configs for real-world patterns
+
+### Workflow hardening
+
+- **COMMENT-only reviews** — `allowed-events: [COMMENT]` on all review
+workflows (prevents stale `CHANGES_REQUESTED` reviews that can't be
+auto-dismissed — [upstream gap
+documented](https://github.com/github/gh-aw/issues/25439))
+- **Concurrency groups** — Cross-workflow collision (intentional,
+documented)
+- **dep-update.md** — Added `protected-files: fallback-to-issue`
+- **Slim instructions** — 26KB → 34 lines referencing the skill
+
+### Sync manifest
+
+`.github/instructions/gh-aw-workflows.sync.yaml` tracks 8 doc pages, 5
+issues, and gh-aw releases for drift detection.
+
+## Motivation
+
+- Stale `CHANGES_REQUESTED` review blocked [PR
+#619](https://github.com/PureWeen/PolyPilot/pull/619) — all 4 findings
+were fixed but the bot review persisted
+- gh-aw docs are 20+ pages and change frequently — skills + drift
+detection keep knowledge current
+- Security scanner catches dangerous patterns before they ship
+- Synced with dotnet/maui#35027 for cross-repo consistency
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-21T18:54:21Z,2026-04-21T18:54:21Z,1,18,2885,395,"["".github/agents/expert-reviewer.agent.md"", "".github/instructions/gh-aw-workflows.instructions.md"", "".github/instructions/gh-aw-workflows.sync.yaml"", "".github/skills/gh-aw-guide/SKILL.md"", "".github/skills/gh-aw-guide/references/architecture.md"", "".github/skills/gh-aw-guide/scripts/Check-WorkflowSecurity.ps1"", "".github/skills/instruction-drift/SKILL.md"", "".github/skills/instruction-drift/scripts/Check-Staleness.ps1"", "".github/skills/instruction-drift/scripts/Scan-GhAwUpdates.ps1"", "".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md"", "".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",653,"feat: gh-aw skills, security scanner, and instruction drift tooling","## Summary
+
+Comprehensive gh-aw infrastructure for PolyPilot — skills, security enforcement, drift detection, and workflow hardening. Synced with [dotnet/maui#35027](https://github.com/dotnet/maui/pull/35027) and expanded with PolyPilot-specific security tooling.
+
+## What's Included
+
+### gh-aw-guide skill (`.github/skills/gh-aw-guide/`)
+
+**SKILL.md** — Quick-start reference:
+- 21-row anti-patterns table (manual reimplementations → built-in alternatives)
+- LabelOps (`label_command:` vs `names:` filtering)
+- Concurrency race condition warnings for `slash_command`
+- ""Approve and run"" gate risk documentation
+- 4 security-critical patterns with code examples
+- `checkout: false`, `rate-limit:`, `web-fetch` tool docs
+
+**references/architecture.md** — Deep reference:
+- Execution model with credential availability matrix
+- Authorization model (`on.roles:` defaults, `roles: all` danger)
+- Dangerous Triggers Checklist (what gh-aw#23769 fixed and what it didn't)
+- Security boundaries (9 defense layers table)
+- Integrity filtering hierarchy
+- Fork PR handling (5-trigger behavior matrix)
+- Safe outputs quick reference (30+ types)
+- Troubleshooting table (12 entries)
+
+**scripts/Check-WorkflowSecurity.ps1** — Enforcement scanner:
+- 8 rules: `pull_request_target` without integrity, `roles: all` on PR workflows, `workflow_run` without branches, `slash_command` + `cancel-in-progress: true`, missing `allowed-events` on reviews, missing `protected-files`, workspace script execution after checkout
+- Tested against our own workflows — found and fixed 2 issues
+
+### instruction-drift skill (`.github/skills/instruction-drift/`)
+
+**SKILL.md** — Drift detection for instruction files:
+- Coverage gaps tracking, index crawling, issue discovery
+- P0-P3 classification (factually wrong → nice-to-have)
+
+**scripts/Check-Staleness.ps1** (646 lines):
+- Content hashing (SHA256) to detect doc page changes
+- Index crawling (`Get-IndexPageLinks`) to discover untracked pages
+- Issue state comparison (actual vs expected from manifest)
+- Release tracking (`Get-GitHubLatestRelease`)
+- Recently closed issue discovery (90-day window)
+
+**scripts/Scan-GhAwUpdates.ps1** — Upstream knowledge extraction:
+- Mines `github/gh-aw` commits for high-signal changes
+- Watermark-based (only processes new commits per run)
+- Categorizes: safe-output, trigger, compiler, security, engine, breaking
+- Samples shared/ workflow configs for real-world patterns
+
+### Workflow hardening
+
+- **COMMENT-only reviews** — `allowed-events: [COMMENT]` on all review workflows (prevents stale `CHANGES_REQUESTED` reviews that can't be auto-dismissed — [upstream gap documented](https://github.com/github/gh-aw/issues/25439))
+- **Concurrency groups** — Cross-workflow collision (intentional, documented)
+- **dep-update.md** — Added `protected-files: fallback-to-issue`
+- **Slim instructions** — 26KB → 34 lines referencing the skill
+
+### Sync manifest
+
+`.github/instructions/gh-aw-workflows.sync.yaml` tracks 8 doc pages, 5 issues, and gh-aw releases for drift detection.
+
+## Motivation
+
+- Stale `CHANGES_REQUESTED` review blocked [PR #619](https://github.com/PureWeen/PolyPilot/pull/619) — all 4 findings were fixed but the bot review persisted
+- gh-aw docs are 20+ pages and change frequently — skills + drift detection keep knowledge current
+- Security scanner catches dangerous patterns before they ship
+- Synced with dotnet/maui#35027 for cross-repo consistency",closed,PureWeen,User,[],feat/gh-aw-skills-and-security,main,2026-04-21T16:25:21Z,2026-04-21T18:54:21Z,https://github.com/PureWeen/PolyPilot/pull/653,2026-11-25T01:16:10Z
+PureWeen/PolyPilot,4b657c249bc8099ffa34aa39d0248d1df3c1bd93,ok,"fix: add create-pull-request to fix-review-findings workflow (#790)
+
+The fix-review-findings agent couldn't push its fixes — it was missing
+`create-pull-request` safe output. Also strengthened dispatch
+instructions.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T18:25:26Z,2026-04-28T18:25:26Z,1,2,206,84,"["".github/workflows/fix-review-findings.lock.yml"", "".github/workflows/fix-review-findings.md""]",790,fix: add create-pull-request to fix-review-findings workflow,The fix-review-findings agent couldn't push its fixes — it was missing `create-pull-request` safe output. Also strengthened dispatch instructions.,closed,PureWeen,User,[],fix/review-fix-push,main,2026-04-28T18:25:23Z,2026-04-28T18:25:26Z,https://github.com/PureWeen/PolyPilot/pull/790,2026-11-25T01:16:11Z
+PureWeen/PolyPilot,4f8afef3f2dbe504dc252f20770e7adf2f50e100,ok,"fix: reliable PR creation for dep-update agent (#628)
+
+Fixes the agent not being able to create PRs by providing explicit
+instructions to write both the patch file AND the JSONL entry that the
+safe-outputs job needs.
+
+Also adds 45-minute timeout (was 20 min default, too short for
+build+test).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T05:43:24Z,2026-04-19T05:43:24Z,1,1,10,2,"["".github/workflows/dep-update.md""]",628,fix: reliable PR creation for dep-update agent,"Fixes the agent not being able to create PRs by providing explicit instructions to write both the patch file AND the JSONL entry that the safe-outputs job needs.
+
+Also adds 45-minute timeout (was 20 min default, too short for build+test).",closed,PureWeen,User,[],fix/dep-update-timeout,main,2026-04-19T05:43:22Z,2026-04-19T05:43:25Z,https://github.com/PureWeen/PolyPilot/pull/628,2026-11-25T01:16:13Z
+PureWeen/PolyPilot,5570c3dd1f96e292af879123dfd4a3fc8af76ef8,ok,"fix: drift agent exhaustive release coverage (#765)
+
+Fixes agent skipping most v0.70.0 features. Root causes: 1) 1.2MB of
+untracked issues noise (7200 items), 2) prompt said 'note P2 in
+description' instead of 'implement P2', 3) no structured extraction of
+release notes from the massive JSON.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-24T20:48:47Z,2026-04-24T20:48:47Z,1,2,75,18,"["".claude/skills/instruction-drift/scripts/Check-Staleness.ps1"", "".github/workflows/instruction-drift.agent.md""]",765,fix: drift agent exhaustive release coverage,"Fixes agent skipping most v0.70.0 features. Root causes: 1) 1.2MB of untracked issues noise (7200 items), 2) prompt said 'note P2 in description' instead of 'implement P2', 3) no structured extraction of release notes from the massive JSON.",closed,PureWeen,User,[],fix/drift-exhaustive,main,2026-04-24T20:48:45Z,2026-04-24T20:48:47Z,https://github.com/PureWeen/PolyPilot/pull/765,2026-11-25T01:16:14Z
+PureWeen/PolyPilot,5785924ef7116e1f806cbf5c4d22b2f1769372d0,ok,"fix: dep-update agent installs maui CLI and updates DevFlow skills (#634)
+
+Fixes two gaps from the last runs:
+
+1. **MauiDevFlow packages skipped** — agent was confused about
+prerelease version ordering. Now uses `jq '.versions[-1]'` directly and
+compares strings.
+2. **`maui devflow update-skill` never ran** — agent didn't have the
+maui CLI. Now installs it via `dotnet tool install` inside the container
+and runs the skill update.
+
+Also includes changed `.claude/skills/maui-ai-debugging/` files in the
+commit.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T14:05:01Z,2026-04-19T14:05:01Z,1,1,16,16,"["".github/workflows/dep-update.md""]",634,fix: dep-update agent installs maui CLI and updates DevFlow skills,"Fixes two gaps from the last runs:
+
+1. **MauiDevFlow packages skipped** — agent was confused about prerelease version ordering. Now uses `jq '.versions[-1]'` directly and compares strings.
+2. **`maui devflow update-skill` never ran** — agent didn't have the maui CLI. Now installs it via `dotnet tool install` inside the container and runs the skill update.
+
+Also includes changed `.claude/skills/maui-ai-debugging/` files in the commit.",closed,PureWeen,User,[],fix/dep-update-maui-skill,main,2026-04-19T14:04:58Z,2026-04-19T14:05:01Z,https://github.com/PureWeen/PolyPilot/pull/634,2026-11-25T01:16:16Z
+PureWeen/PolyPilot,6455bea435e298a3310bcfb7554e0056d4e7f474,ok,"feat: add /fix workflow — iterative review → fix → re-review loop
+
+Adds /fix slash command, verify-build, review-retro workflows. All 9 review findings from #640 addressed. Supersedes #640.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T03:16:04Z,2026-04-22T03:16:04Z,1,6,2896,0,"["".github/workflows/fix.agent.lock.yml"", "".github/workflows/fix.agent.md"", "".github/workflows/review-retro.agent.lock.yml"", "".github/workflows/review-retro.agent.md"", "".github/workflows/shared/fix-shared.md"", "".github/workflows/verify-build.yml""]",661,feat: add /fix workflow — iterative review → fix → re-review loop (v2),"## Summary
+
+Rebased clean version of #640. Adds a new gh-aw workflow that implements an iterative **review → fix → re-review** loop, triggered via the `/fix` slash command on any PR.
+
+## How It Works
+
+```
+/fix on a PR
+  ↓
+┌─────────────────────────────────┐
+│  Round 1: 3-model review        │
+│  (Opus + Sonnet + Codex)        │
+│  → Adversarial consensus        │
+│  → Findings? YES → fix, commit  │
+│              NO  → done ✅       │
+└────────────┬────────────────────┘
+             ↓
+┌─────────────────────────────────┐
+│  Round 2: Re-review fix commits │
+│  → New findings? YES → fix      │
+│                  NO  → done ✅   │
+└────────────┬────────────────────┘
+             ↓
+        (up to 3 rounds)
+             ↓
+┌─────────────────────────────────┐
+│  Push all commits at once       │
+│  Post summary + final review    │
+└─────────────────────────────────┘
+```
+
+## All 9 Review Findings from #640 Addressed
+
+| # | Severity | Finding | Fix |
+|---|----------|---------|-----|
+| 1 | 🔴 CRITICAL | workflow_dispatch had no PR checkout | Added `steps:` block for manual dispatch |
+| 2 | 🟡 MODERATE | Concurrency groups not shared with review workflows | Added matching `review-<PR>` groups to `review.agent.md` and `review-on-open.agent.md` |
+| 3 | 🟡 MODERATE | `add-comment` missing `target: ""*""` | Added to fix-shared.md |
+| 4 | 🟡 MODERATE | `dotnet test --no-restore` fails in fresh workspace | Removed `--no-restore`, added security note about sandboxed builds |
+| 5 | 🟢 MINOR | Round counter ambiguity | Explicit `fix_round_count` variable with clear increment/check |
+| 6 | 🟢 MINOR | Re-review diff includes unrelated changes | Scoped to `git diff <baseline_sha>..HEAD` (only fix commits) |
+| 7 | 🟢 MINOR | Inline comment validation underspecified | Aligned with review-shared.md path/line validation pattern |
+| 8 | 🟢 MINOR | cancel-in-progress risk undocumented | Added Rule #10 documenting the behavior |
+| 9 | 🟢 MINOR | allowed-events platform gap | Documented as known limitation |
+
+## Additional Improvements over #640
+
+- Uses MCP tools (`get_pull_request`, `list_pull_request_files`) instead of `gh` CLI (credentials are scrubbed in agent container)
+- Added `noop` safe-output for clean PRs (Step 4d)
+- Explicit PolyPilot identity in sub-agent prompts
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/fix.agent.md` | Slash command entry point (`/fix`) |
+| `.github/workflows/shared/fix-shared.md` | Shared orchestration logic |
+| `.github/workflows/verify-build.yml` | Cross-platform build verification |
+| `.github/workflows/review-retro.agent.md` | Post-merge review retrospective |
+
+Supersedes #640.",closed,PureWeen,User,[],feat/fix-workflow-v2,main,2026-04-22T03:11:45Z,2026-04-22T03:16:05Z,https://github.com/PureWeen/PolyPilot/pull/661,2026-11-25T01:16:17Z
+PureWeen/PolyPilot,6e62786d3564191ba2f6bf71c34a5c50b8430603,ok,"feat: agent-fix workflow — label-triggered issue-to-PR pipeline (#732)
+
+Apply `agent-fix` label to any issue → agent reads it, implements a fix,
+creates a PR, self-reviews with 3-model consensus, fixes findings, runs
+integration tests, and posts a summary.
+
+Testing against issue #731 (Copy button doesn't copy to clipboard).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T22:02:25Z,2026-04-22T22:02:25Z,1,2,1633,0,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md""]",732,feat: agent-fix workflow — label-triggered issue-to-PR pipeline,"Apply `agent-fix` label to any issue → agent reads it, implements a fix, creates a PR, self-reviews with 3-model consensus, fixes findings, runs integration tests, and posts a summary.
+
+Testing against issue #731 (Copy button doesn't copy to clipboard).",closed,PureWeen,User,[],feat/agent-fix-workflow,main,2026-04-22T22:02:22Z,2026-04-22T22:02:25Z,https://github.com/PureWeen/PolyPilot/pull/732,2026-11-25T01:16:19Z
+PureWeen/PolyPilot,6faae065c4f6cbdb0ee8a4f51408335ec906e93b,ok,"fix: proper version sorting for ADO feed prerelease packages (#636)
+
+The ADO NuGet flat2 API returns versions in alphabetical order, not
+semantic version order. `jq '.versions[-1]'` was returning
+`0.1.0-preview.1.26170.6` (one of the oldest) instead of
+`0.1.0-preview.5.26217.12` (the actual latest).
+
+Fix: `sort -t. -k4,4n -k5,5n -k6,6n | tail -1` to sort by preview number
+then build numerically.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T14:11:55Z,2026-04-19T14:11:55Z,1,1,2,2,"["".github/workflows/dep-update.md""]",636,fix: proper version sorting for ADO feed prerelease packages,"The ADO NuGet flat2 API returns versions in alphabetical order, not semantic version order. `jq '.versions[-1]'` was returning `0.1.0-preview.1.26170.6` (one of the oldest) instead of `0.1.0-preview.5.26217.12` (the actual latest).
+
+Fix: `sort -t. -k4,4n -k5,5n -k6,6n | tail -1` to sort by preview number then build numerically.",closed,PureWeen,User,[],fix/dep-update-maui-skill,main,2026-04-19T14:11:53Z,2026-04-19T14:11:55Z,https://github.com/PureWeen/PolyPilot/pull/636,2026-11-25T01:16:20Z
+PureWeen/PolyPilot,70c5499fd4fa9a1d6eae1a069cf95d139fc6f2f6,ok,"fix: recompile workflows with gh-aw v0.68.3 — fixes MCP server blocked (#703)
+
+Upgrades gh-aw compiler from v0.62.2 → v0.68.3 and recompiles all
+workflow lock files.
+
+**Root cause:** Copilot CLI v1.0.22 introduced an MCP server approval
+policy that blocked `github` and `safeoutputs` MCP servers. The agent
+couldn't call `noop`, `create_issue`, or any safe-output tool. gh-aw
+v0.67.4 fixed this by pinning the CLI version.
+
+**Ref:** gh-aw#25550, gh-aw#26931
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T12:21:07Z,2026-04-22T12:21:07Z,1,5,2268,1369,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review.agent.lock.yml""]",703,fix: recompile workflows with gh-aw v0.68.3 — fixes MCP server blocked,"Upgrades gh-aw compiler from v0.62.2 → v0.68.3 and recompiles all workflow lock files.
+
+**Root cause:** Copilot CLI v1.0.22 introduced an MCP server approval policy that blocked `github` and `safeoutputs` MCP servers. The agent couldn't call `noop`, `create_issue`, or any safe-output tool. gh-aw v0.67.4 fixed this by pinning the CLI version.
+
+**Ref:** gh-aw#25550, gh-aw#26931",closed,PureWeen,User,[],fix/upgrade-ghaw,main,2026-04-22T12:14:42Z,2026-04-22T12:21:07Z,https://github.com/PureWeen/PolyPilot/pull/703,2026-11-25T01:16:22Z
+PureWeen/PolyPilot,755dfeac9b292c9d5f46e925027cf653e931d5f8,ok,"fix: make agent-fix dispatch step mandatory (#787)
+
+The agent skipped the dispatch_workflow calls in the previous run.
+Strengthened the prompt with MANDATORY marker and explicit tool names.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T17:17:04Z,2026-04-28T17:17:04Z,1,1,11,25,"["".github/workflows/agent-fix.md""]",787,fix: make agent-fix dispatch step mandatory,The agent skipped the dispatch_workflow calls in the previous run. Strengthened the prompt with MANDATORY marker and explicit tool names.,closed,PureWeen,User,[],feat/review-fix-loop,main,2026-04-28T17:16:39Z,2026-04-28T17:17:05Z,https://github.com/PureWeen/PolyPilot/pull/787,2026-11-25T01:16:24Z
+PureWeen/PolyPilot,7913e55e381bca81da7d2cf2119f4c2f1a2d7811,ok,"fix: correct noop tool invocation in drift workflow (#668)
+
+The agent correctly decided to call noop but used the wrong tool name
+(`mcp_safeoutputs_noop` instead of `noop`). Changed prompt to use
+function-call syntax. Also removed `issues: write` (strict mode rejects
+it).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T04:09:47Z,2026-04-22T04:09:47Z,1,2,129,84,"["".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",668,fix: correct noop tool invocation in drift workflow,The agent correctly decided to call noop but used the wrong tool name (`mcp_safeoutputs_noop` instead of `noop`). Changed prompt to use function-call syntax. Also removed `issues: write` (strict mode rejects it).,closed,PureWeen,User,[],fix/drift-noop-tool-name,main,2026-04-22T04:05:28Z,2026-04-22T04:09:47Z,https://github.com/PureWeen/PolyPilot/pull/668,2026-11-25T01:16:25Z
+PureWeen/PolyPilot,7ca8a37db3d731c33445bf6fea7dde3919280c1f,ok,"fix: use MCP gateway curl for reliable PR creation (#631)
+
+The safe-outputs JSONL is read-only in the sandbox container, and the
+copilot CLI blocks MCP servers by policy. The only reliable PR creation
+path is calling the MCP gateway directly via HTTP curl to
+`host.docker.internal:80/mcp/safeoutputs`, which is how the one
+successful PR creation (run 3) worked.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T12:24:35Z,2026-04-19T12:24:35Z,1,1,18,8,"["".github/workflows/dep-update.md""]",631,fix: use MCP gateway curl for reliable PR creation,"The safe-outputs JSONL is read-only in the sandbox container, and the copilot CLI blocks MCP servers by policy. The only reliable PR creation path is calling the MCP gateway directly via HTTP curl to `host.docker.internal:80/mcp/safeoutputs`, which is how the one successful PR creation (run 3) worked.",closed,PureWeen,User,[],fix/dep-update-mcp-gateway,main,2026-04-19T12:24:32Z,2026-04-19T12:24:35Z,https://github.com/PureWeen/PolyPilot/pull/631,2026-11-25T01:16:27Z
+PureWeen/PolyPilot,7d2d1c6c9d80bc48961f1233ac615b349eca8ed4,ok,"feat: add gh-aw agent for NuGet dependency updates (#616)
+
+Adds a Copilot-powered agentic workflow (`dep-update`) that
+automatically checks for and applies NuGet package updates.
+
+## What it does
+- Queries latest **GitHub.Copilot.SDK** from nuget.org
+- Queries latest **Microsoft.Maui.DevFlow.\*** packages from the
+dotnet10 ADO feed
+- Updates latest **microsoft.maui.cli** tool version in
+dotnet-tools.json
+- Updates all csproj files consistently (no version drift between
+projects)
+- Builds & tests to verify changes compile
+- Opens a PR with old → new version details
+
+## Triggers
+- **Manual**: `workflow_dispatch`
+- **Scheduled**: Weekly on Monday
+
+## Files
+- `.github/workflows/dep-update.md` — agent instructions
+- `.github/workflows/dep-update.lock.yml` — compiled GitHub Actions
+workflow
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-18T21:05:49Z,2026-04-18T21:05:49Z,1,2,1146,0,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md""]",616,feat: add gh-aw agent for NuGet dependency updates,"Adds a Copilot-powered agentic workflow (`dep-update`) that automatically checks for and applies NuGet package updates.
+
+## What it does
+- Queries latest **GitHub.Copilot.SDK** from nuget.org
+- Queries latest **Microsoft.Maui.DevFlow.\*** packages from the dotnet10 ADO feed
+- Updates latest **microsoft.maui.cli** tool version in dotnet-tools.json
+- Updates all csproj files consistently (no version drift between projects)
+- Builds & tests to verify changes compile
+- Opens a PR with old → new version details
+
+## Triggers
+- **Manual**: `workflow_dispatch`
+- **Scheduled**: Weekly on Monday
+
+## Files
+- `.github/workflows/dep-update.md` — agent instructions
+- `.github/workflows/dep-update.lock.yml` — compiled GitHub Actions workflow",closed,PureWeen,User,[],feature/dependency-update-agent,main,2026-04-18T21:02:41Z,2026-04-18T21:05:49Z,https://github.com/PureWeen/PolyPilot/pull/616,2026-11-25T01:16:28Z
+PureWeen/PolyPilot,7f9dbe946493f5a76f75689a635b8163b8bd3b8c,ok,"fix: agent-fix branch name mismatch breaks integration test dispatch (#738)
+
+The agent dispatched integration tests with the branch name it chose,
+but safe-outputs added a random salt suffix. All tests failed with
+'branch not found'. Fix: `preserve-branch-name: true`.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T23:19:07Z,2026-04-22T23:19:07Z,1,2,21,18,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md""]",738,fix: agent-fix branch name mismatch breaks integration test dispatch,"The agent dispatched integration tests with the branch name it chose, but safe-outputs added a random salt suffix. All tests failed with 'branch not found'. Fix: `preserve-branch-name: true`.",closed,PureWeen,User,[],fix/agent-fix-branch-name,main,2026-04-22T23:19:05Z,2026-04-22T23:19:08Z,https://github.com/PureWeen/PolyPilot/pull/738,2026-11-25T01:16:30Z
+PureWeen/PolyPilot,8898543560ac49c0ba063f790c3ac65dbbdf03f3,ok,"fix: skip preview Copilot SDK versions in dep-update (#666)
+
+Filters SDK version query to stable releases only (`X.Y.Z` pattern). The
+agent was picking up `0.3.0-preview.0` which has breaking changes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T03:53:12Z,2026-04-22T03:53:12Z,1,1,2,2,"["".github/workflows/dep-update.md""]",666,fix: skip preview Copilot SDK versions in dep-update,Filters SDK version query to stable releases only (`X.Y.Z` pattern). The agent was picking up `0.3.0-preview.0` which has breaking changes.,closed,PureWeen,User,[],fix/dep-update-no-preview-sdk,main,2026-04-22T03:53:10Z,2026-04-22T03:53:13Z,https://github.com/PureWeen/PolyPilot/pull/666,2026-11-25T01:16:31Z
+PureWeen/PolyPilot,8a40a397fbf026780b6fe7d067fb2be7ba05f512,ok,"feat: expert review loop — replace self-review with full adversarial review + fix loop (#785)
+
+## Summary
+
+Replaces the lightweight self-review in agent-fix with the full expert
+review pipeline, and adds an automated fix loop.
+
+### Changes
+
+1. **Rename `review.agent.md` → `expert-review.md`** — removes dots from
+the workflow name, fixing the CAPI 400 tool name validation error
+
+2. **Update agent-fix** — drops the inline 3-sub-agent self-review
+(Steps 6-7), replaces with dispatching `expert-review` alongside CI
+workflows
+
+3. **New `fix-review-findings.md` workflow** — reads expert review
+findings on a PR, fixes each one, runs tests, and re-dispatches
+expert-review. Loops up to 3 rounds until zero issues found.
+
+### Flow
+```mermaid
+graph LR
+    A[agent-fix] -->|creates PR| B[expert-review]
+    B -->|posts findings| C[fix-review-findings]
+    C -->|pushes fixes| B
+    C -->|round 3 or zero findings| D[Done ✅]
+    A -->|dispatches| E[verify-build]
+    A -->|dispatches| F[integration-tests]
+```
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T16:58:41Z,2026-04-28T16:58:41Z,1,10,1540,155,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md"", "".github/workflows/expert-review.lock.yml"", "".github/workflows/expert-review.md"", "".github/workflows/fix-review-findings.lock.yml"", "".github/workflows/fix-review-findings.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review-retro.agent.md"", "".github/workflows/shared/review-shared.md""]",785,feat: expert review loop — replace self-review with full adversarial review + fix loop,"## Summary
+
+Replaces the lightweight self-review in agent-fix with the full expert review pipeline, and adds an automated fix loop.
+
+### Changes
+
+1. **Rename `review.agent.md` → `expert-review.md`** — removes dots from the workflow name, fixing the CAPI 400 tool name validation error
+
+2. **Update agent-fix** — drops the inline 3-sub-agent self-review (Steps 6-7), replaces with dispatching `expert-review` alongside CI workflows
+
+3. **New `fix-review-findings.md` workflow** — reads expert review findings on a PR, fixes each one, runs tests, and re-dispatches expert-review. Loops up to 3 rounds until zero issues found.
+
+### Flow
+```mermaid
+graph LR
+    A[agent-fix] -->|creates PR| B[expert-review]
+    B -->|posts findings| C[fix-review-findings]
+    C -->|pushes fixes| B
+    C -->|round 3 or zero findings| D[Done ✅]
+    A -->|dispatches| E[verify-build]
+    A -->|dispatches| F[integration-tests]
+```",closed,PureWeen,User,[],feat/review-fix-loop,main,2026-04-28T15:31:24Z,2026-04-28T16:58:42Z,https://github.com/PureWeen/PolyPilot/pull/785,2026-11-25T01:16:33Z
+PureWeen/PolyPilot,948dff5fd0a9d048c28f2df052edff9ffcec1cde,ok,"fix: use push-to-pull-request-branch to stop creating stale fix-round PRs (#820)
+
+Root cause: `fix-review-findings` used `create-pull-request` to push
+fixes. gh-aw deduplicates branch names by appending a hash (e.g.,
+`fix/issue-645-29d389b9`), creating a NEW PR each time instead of
+pushing to the existing one.
+
+Fix: switched to `push-to-pull-request-branch` safe output, which pushes
+commits directly to the existing PR branch. No more duplicate PRs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-30T20:30:32Z,2026-04-30T20:30:32Z,1,2,51,75,"["".github/workflows/fix-review-findings.lock.yml"", "".github/workflows/fix-review-findings.md""]",820,fix: use push-to-pull-request-branch to stop creating stale fix-round PRs,"Root cause: `fix-review-findings` used `create-pull-request` to push fixes. gh-aw deduplicates branch names by appending a hash (e.g., `fix/issue-645-29d389b9`), creating a NEW PR each time instead of pushing to the existing one.
+
+Fix: switched to `push-to-pull-request-branch` safe output, which pushes commits directly to the existing PR branch. No more duplicate PRs.",closed,PureWeen,User,[],fix/push-to-existing-pr,main,2026-04-30T20:30:29Z,2026-04-30T20:30:32Z,https://github.com/PureWeen/PolyPilot/pull/820,2026-11-25T01:16:34Z
+PureWeen/PolyPilot,9892d1ab2c3e1dcb5d17e1ee5c8c82af4b5cc29e,ok,"fix: prevent duplicate PRs and fix DevFlow version sort (#657)
+
+Three fixes for the dep-update workflow:
+
+1. **Duplicate PRs** — adds `close-pull-request` safe output + `expires:
+1` day + `preserve-branch-name` so each run closes old PRs and reuses
+the same branch
+2. **DevFlow version sort** — the ADO flat2 API returns versions in
+alphabetical order, and versions have mixed formats
+(`preview.N.BUILD.SUB` vs `preview.BUILD.SUB`). Now uses `dotnet package
+search` for correct semver with a grep+sort fallback that filters only
+3-part preview versions
+3. **Step 1: cleanup** — agent closes previous dep-update PRs before
+creating a new one
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-21T19:44:00Z,2026-04-21T19:44:00Z,1,2,37,8,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md""]",657,fix: prevent duplicate PRs and fix DevFlow version sort,"Three fixes for the dep-update workflow:
+
+1. **Duplicate PRs** — adds `close-pull-request` safe output + `expires: 1` day + `preserve-branch-name` so each run closes old PRs and reuses the same branch
+2. **DevFlow version sort** — the ADO flat2 API returns versions in alphabetical order, and versions have mixed formats (`preview.N.BUILD.SUB` vs `preview.BUILD.SUB`). Now uses `dotnet package search` for correct semver with a grep+sort fallback that filters only 3-part preview versions
+3. **Step 1: cleanup** — agent closes previous dep-update PRs before creating a new one",closed,PureWeen,User,[],fix/dep-update-dedup,main,2026-04-21T19:43:57Z,2026-04-21T19:44:00Z,https://github.com/PureWeen/PolyPilot/pull/657,2026-11-25T01:16:36Z
+PureWeen/PolyPilot,9a1594cdd932cce6dbbbc5527c491cf873409fca,ok,"feat: expand dep-update to all NuGet packages + skill updates (#625)
+
+Expands the nightly dep-update agent to cover **all** NuGet packages,
+not just SDK and DevFlow.
+
+## What's new
+- **Group 3: All other NuGet packages** — CommunityToolkit.Maui,
+Markdig, sqlite-net-pcl, QRCoder, ZXing, Spectre.Console, xunit,
+coverlet, etc.
+- **`maui devflow update-skill`** — updates the maui-ai-debugging skill
+files from maui-labs after DevFlow package updates
+- **Version consistency enforcement** — same package = same version
+across all projects
+- **Explicit skip list** — $(MauiVersion) packages, .NET SDK-tied
+packages, and Platform.Maui.Linux.Gtk4 are left alone
+- **Package location table** — documents exactly which csproj files each
+package appears in
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T04:40:54Z,2026-04-19T04:40:54Z,1,1,63,24,"["".github/workflows/dep-update.md""]",625,feat: expand dep-update to all NuGet packages + skill updates,"Expands the nightly dep-update agent to cover **all** NuGet packages, not just SDK and DevFlow.
+
+## What's new
+- **Group 3: All other NuGet packages** — CommunityToolkit.Maui, Markdig, sqlite-net-pcl, QRCoder, ZXing, Spectre.Console, xunit, coverlet, etc.
+- **`maui devflow update-skill`** — updates the maui-ai-debugging skill files from maui-labs after DevFlow package updates
+- **Version consistency enforcement** — same package = same version across all projects
+- **Explicit skip list** — $(MauiVersion) packages, .NET SDK-tied packages, and Platform.Maui.Linux.Gtk4 are left alone
+- **Package location table** — documents exactly which csproj files each package appears in",closed,PureWeen,User,[],fix/dep-update-comprehensive,main,2026-04-19T04:40:52Z,2026-04-19T04:40:54Z,https://github.com/PureWeen/PolyPilot/pull/625,2026-11-25T01:16:37Z
+PureWeen/PolyPilot,9c569861f7419618ad99e74059a8fe9ef01b8933,ok,"feat: require screenshots for visual changes in agent-fix (#746)
+
+Agent-fix now requires screenshots via DevFlow for any visual changes.
+Also fixes rules to 3 review rounds.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-23T04:01:31Z,2026-04-23T04:01:31Z,1,1,8,1,"["".github/workflows/agent-fix.md""]",746,feat: require screenshots for visual changes in agent-fix,Agent-fix now requires screenshots via DevFlow for any visual changes. Also fixes rules to 3 review rounds.,closed,PureWeen,User,[],fix/agent-fix-screenshots,main,2026-04-23T04:01:29Z,2026-04-23T04:01:32Z,https://github.com/PureWeen/PolyPilot/pull/746,2026-11-25T01:16:39Z
+PureWeen/PolyPilot,a9238df5996cbdd10bfd7617ac658b81b9f0c5c4,ok,"fix: improve dep-update agent for CI constraints (#620)
+
+Fixes two issues from the second run:
+
+1. **Build used full slnx** — ubuntu runner doesn't have MAUI workload,
+so building the full solution fails. Now builds only the test project.
+2. **Agent wasted time on breaking changes** — SDK 0.2.2 has breaking
+API changes (`SessionIdleDataBackgroundTasks` renamed). The agent spent
+20 minutes trying to fix them and timed out. Now the agent reverts
+packages with breaking changes and proceeds with the rest.
+
+Changes:
+- Build only `PolyPilot.Tests.csproj` (no MAUI dependency)
+- Revert packages with breaking API changes instead of attempting fixes
+- Update MauiDevFlow packages independently (Debug-only, no build
+verification needed)
+- Clearer step-by-step with explicit fallback behavior
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-18T22:41:00Z,2026-04-18T22:41:00Z,1,1,19,7,"["".github/workflows/dep-update.md""]",620,fix: improve dep-update agent for CI constraints,"Fixes two issues from the second run:
+
+1. **Build used full slnx** — ubuntu runner doesn't have MAUI workload, so building the full solution fails. Now builds only the test project.
+2. **Agent wasted time on breaking changes** — SDK 0.2.2 has breaking API changes (`SessionIdleDataBackgroundTasks` renamed). The agent spent 20 minutes trying to fix them and timed out. Now the agent reverts packages with breaking changes and proceeds with the rest.
+
+Changes:
+- Build only `PolyPilot.Tests.csproj` (no MAUI dependency)
+- Revert packages with breaking API changes instead of attempting fixes
+- Update MauiDevFlow packages independently (Debug-only, no build verification needed)
+- Clearer step-by-step with explicit fallback behavior",closed,PureWeen,User,[],fix/dep-update-network,main,2026-04-18T22:40:54Z,2026-04-18T22:41:01Z,https://github.com/PureWeen/PolyPilot/pull/620,2026-11-25T01:16:40Z
+PureWeen/PolyPilot,af8d99d0d3e9058698b1a8068ffb9cdc6ef1af50,ok,"fix: pass drift data via GITHUB_OUTPUT template substitution (#664)
+
+Third iteration fixing the instruction-drift workflow.
+
+**Problem chain:**
+1. PR #653: Scripts ran inside agent container → gh CLI not
+authenticated → scripts failed
+2. PR #662: Moved to `steps:` (activation job) → scripts ran with
+GH_TOKEN ✅ but files written to activation filesystem aren't available
+in agent job (different runner)
+3. **This PR:** Pass data via `$GITHUB_OUTPUT` → template substitution
+inlines JSON directly into the agent prompt
+
+**How it works now:**
+```
+activation job (steps:, has GH_TOKEN):
+  ├── Check-Staleness.ps1 → $GITHUB_OUTPUT (changes_detected + report JSON)
+  └── Scan-GhAwUpdates.ps1 → $GITHUB_OUTPUT (upstream JSON, only if stale)
+      ↓ template substitution
+agent prompt (data inlined, no file I/O):
+  ├── changes_detected: false → call noop immediately
+  └── changes_detected: true → analyze + create PR
+```
+
+The agent sees the actual JSON data right in its prompt — no `cat`
+commands, no file paths, no filesystem dependency.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T03:57:22Z,2026-04-22T03:57:22Z,1,2,82,128,"["".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",664,fix: pass drift data via step outputs — agent can't access activation filesystem,"Third iteration fixing the instruction-drift workflow.
+
+**Problem chain:**
+1. PR #653: Scripts ran inside agent container → gh CLI not authenticated → scripts failed
+2. PR #662: Moved to `steps:` (activation job) → scripts ran with GH_TOKEN ✅ but files written to activation filesystem aren't available in agent job (different runner)
+3. **This PR:** Pass data via `$GITHUB_OUTPUT` → template substitution inlines JSON directly into the agent prompt
+
+**How it works now:**
+```
+activation job (steps:, has GH_TOKEN):
+  ├── Check-Staleness.ps1 → $GITHUB_OUTPUT (changes_detected + report JSON)
+  └── Scan-GhAwUpdates.ps1 → $GITHUB_OUTPUT (upstream JSON, only if stale)
+      ↓ template substitution
+agent prompt (data inlined, no file I/O):
+  ├── changes_detected: false → call noop immediately
+  └── changes_detected: true → analyze + create PR
+```
+
+The agent sees the actual JSON data right in its prompt — no `cat` commands, no file paths, no filesystem dependency.",closed,PureWeen,User,[],fix/drift-artifacts,main,2026-04-22T03:34:35Z,2026-04-22T03:57:22Z,https://github.com/PureWeen/PolyPilot/pull/664,2026-11-25T01:16:42Z
+PureWeen/PolyPilot,b26519e29cb8bb588b789350b8aadd7ed5bc5997,ok,"fix: run drift scripts in steps: where gh CLI is authenticated (#662)
+
+## Root Cause
+
+Check-Staleness.ps1 calls `gh api` and `gh issue view` which require
+`GH_TOKEN`. Inside the gh-aw agent container, credentials are scrubbed.
+The script failed silently on issue/release checks, producing error
+output that prevented the agent from reaching the `noop` call path.
+
+Diagnosed by 3-model consensus (Opus, Sonnet, Codex).
+
+## Fix
+
+Move script execution from the agent prompt to `steps:` (pre-activation
+job) where `GH_TOKEN` is available. The agent reads pre-computed JSON
+results instead of running the scripts.
+
+## How It Works Now
+
+```
+steps: (pre-activation, GH_TOKEN available)
+  ├── Check-Staleness.ps1 → staleness-report.json
+  └── Scan-GhAwUpdates.ps1 → scan-report.json (only if stale)
+
+agent: (container, no GH_TOKEN)
+  ├── Read pre-computed results
+  ├── If FRESH → call noop
+  └── If STALE → update skills + create PR
+```
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T03:25:24Z,2026-04-22T03:25:24Z,1,2,116,82,"["".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",662,fix: run drift check scripts in steps: where gh CLI is authenticated,"## Root Cause
+
+Check-Staleness.ps1 calls `gh api` and `gh issue view` which require `GH_TOKEN`. Inside the gh-aw agent container, credentials are scrubbed. The script failed silently on issue/release checks, producing error output that prevented the agent from reaching the `noop` call path.
+
+Diagnosed by 3-model consensus (Opus, Sonnet, Codex).
+
+## Fix
+
+Move script execution from the agent prompt to `steps:` (pre-activation job) where `GH_TOKEN` is available. The agent reads pre-computed JSON results instead of running the scripts.
+
+## How It Works Now
+
+```
+steps: (pre-activation, GH_TOKEN available)
+  ├── Check-Staleness.ps1 → staleness-report.json
+  └── Scan-GhAwUpdates.ps1 → scan-report.json (only if stale)
+
+agent: (container, no GH_TOKEN)
+  ├── Read pre-computed results
+  ├── If FRESH → call noop
+  └── If STALE → update skills + create PR
+```",closed,PureWeen,User,[],feat/fix-workflow-v2,main,2026-04-22T03:20:01Z,2026-04-22T03:25:25Z,https://github.com/PureWeen/PolyPilot/pull/662,2026-11-25T01:16:43Z
+PureWeen/PolyPilot,c361c9ca7aed086af26e6fde28a0251d7037aca6,ok,"fix: increase timeout and streamline dep-update agent (#627)
+
+Last run timed out at 20 minutes waiting for dotnet test to finish.
+
+Fixes:
+- **45-minute timeout** (was defaulting to 20 min)
+- **Single build+test step** instead of separate build then test
+- **Pipe through `tail -30`** to avoid output buffer issues
+- **Explicit `git format-patch`** instructions for reliable PR creation
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T05:24:32Z,2026-04-19T05:24:32Z,1,2,17,13,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md""]",627,fix: increase timeout and streamline dep-update agent,"Last run timed out at 20 minutes waiting for dotnet test to finish.
+
+Fixes:
+- **45-minute timeout** (was defaulting to 20 min)
+- **Single build+test step** instead of separate build then test
+- **Pipe through `tail -30`** to avoid output buffer issues
+- **Explicit `git format-patch`** instructions for reliable PR creation",closed,PureWeen,User,[],fix/dep-update-timeout,main,2026-04-19T05:24:29Z,2026-04-19T05:24:32Z,https://github.com/PureWeen/PolyPilot/pull/627,2026-11-25T01:16:45Z
+PureWeen/PolyPilot,c72c9b66ff52b50e324fecf2cd0527afc4781cca,ok,"fix: drift check now detects new releases and auto-updates skill (#763)
+
+Three bugs fixed in drift detection:
+1. `changes_detected` never included new releases
+2. Only fetched 1 release — missed intermediate versions
+3. Release notes truncated at 2000 chars — now 5000
+4. Agent rules: P2 (new features) now auto-fixed, not just noted
+
+Also adds `last_reviewed_release: v0.69.3` watermark to sync manifest.
+Tested locally: correctly detects v0.70.0 + v0.71.0 as new.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-24T20:09:32Z,2026-04-24T20:09:32Z,1,3,95,16,"["".claude/skills/instruction-drift/scripts/Check-Staleness.ps1"", "".github/instructions/gh-aw-workflows.sync.yaml"", "".github/workflows/instruction-drift.agent.md""]",763,fix: drift check now detects new releases and auto-updates skill,"Three bugs fixed in drift detection:
+1. `changes_detected` never included new releases
+2. Only fetched 1 release — missed intermediate versions
+3. Release notes truncated at 2000 chars — now 5000
+4. Agent rules: P2 (new features) now auto-fixed, not just noted
+
+Also adds `last_reviewed_release: v0.69.3` watermark to sync manifest.
+Tested locally: correctly detects v0.70.0 + v0.71.0 as new.",closed,PureWeen,User,[],fix/drift-release-detection,main,2026-04-24T20:09:24Z,2026-04-24T20:09:32Z,https://github.com/PureWeen/PolyPilot/pull/763,2026-11-25T01:16:46Z
+PureWeen/PolyPilot,c7308657e71e9a04dcacd1f3fb7ff4d5dce82ed8,ok,"chore: run dep-update nightly with auto-merge (#624)
+
+Changes the dep-update agent workflow to run nightly instead of weekly,
+and enables auto-merge on PRs it creates.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T04:31:49Z,2026-04-19T04:31:49Z,1,2,7,6,"["".github/workflows/dep-update.lock.yml"", "".github/workflows/dep-update.md""]",624,chore: run dep-update nightly with auto-merge,"Changes the dep-update agent workflow to run nightly instead of weekly, and enables auto-merge on PRs it creates.",closed,PureWeen,User,[],fix/dep-update-nightly,main,2026-04-19T04:31:45Z,2026-04-19T04:31:49Z,https://github.com/PureWeen/PolyPilot/pull/624,2026-11-25T01:16:48Z
+PureWeen/PolyPilot,d3efbb739ffe0cc4ec3934fa910b5725c358dbde,ok,"fix: skip DevFlow preview.5 in dep-update (Android crash) (#670)
+
+preview.5 crashes on Android. Updated the workflow to exclude
+`preview.5.*` and only update when `preview.6+` is available.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T04:06:24Z,2026-04-22T04:06:24Z,1,1,8,8,"["".github/workflows/dep-update.md""]",670,fix: skip DevFlow preview.5 in dep-update (Android crash),preview.5 crashes on Android. Updated the workflow to exclude `preview.5.*` and only update when `preview.6+` is available.,closed,PureWeen,User,[],fix/dep-update-pin-devflow,main,2026-04-22T04:06:22Z,2026-04-22T04:06:25Z,https://github.com/PureWeen/PolyPilot/pull/670,2026-11-25T01:16:49Z
+PureWeen/PolyPilot,dce1f2169a7cfd270f9e87f6a26f3cac23c53df3,ok,"fix: remove review.agent from agent-fix dispatch to fix CAPI 400 (#778)
+
+CAPI now enforces `^[a-zA-Z0-9_-]{1,128}$` for tool names. The
+`review.agent` workflow name contains a dot, causing every agent-fix run
+to fail with a CAPI 400 error.
+
+Removes `review.agent` from the dispatch-workflow list. The self-review
+(Step 6) still runs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T12:02:00Z,2026-04-28T12:02:00Z,1,2,18,51,"["".github/workflows/agent-fix.lock.yml"", "".github/workflows/agent-fix.md""]",778,fix: remove review.agent from agent-fix dispatch to fix CAPI 400,"CAPI now enforces `^[a-zA-Z0-9_-]{1,128}$` for tool names. The `review.agent` workflow name contains a dot, causing every agent-fix run to fail with a CAPI 400 error.
+
+Removes `review.agent` from the dispatch-workflow list. The self-review (Step 6) still runs.",closed,PureWeen,User,[],fix/capi-tool-name-validation,main,2026-04-28T12:01:52Z,2026-04-28T12:02:01Z,https://github.com/PureWeen/PolyPilot/pull/778,2026-11-25T01:16:51Z
+PureWeen/PolyPilot,f7aa84812054d4487cbc24cf2f9e54e59de36fcc,ok,"fix: pass MCP gateway API key for dep-update PR creation (#632)
+
+Adds `-H ""Authorization: $MCP_GATEWAY_API_KEY""` to the curl calls. The
+gateway requires this auth header.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-19T12:41:36Z,2026-04-19T12:41:36Z,1,1,3,1,"["".github/workflows/dep-update.md""]",632,fix: pass MCP gateway API key for dep-update PR creation,"Adds `-H ""Authorization: $MCP_GATEWAY_API_KEY""` to the curl calls. The gateway requires this auth header.",closed,PureWeen,User,[],fix/dep-update-api-key,main,2026-04-19T12:41:34Z,2026-04-19T12:41:37Z,https://github.com/PureWeen/PolyPilot/pull/632,2026-11-25T01:16:52Z
+PureWeen/PolyPilot,fa3fb376699f355317bc5558cb8f1c20ddf0c292,ok,"Add auto-trigger review workflow (#614)
+
+gh-aw can't combine `slash_command` with `pull_request` in the same
+workflow. Following msbuild's pattern: two files importing the same
+shared config.
+
+- `review.agent.md`: `/review` slash command + workflow_dispatch
+- `review-on-open.agent.md`: `pull_request [opened, ready_for_review]`
+(NEW)
+- Both import `shared/review-shared.md`
+
+Also documents the limitation in gh-aw instructions.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-18T18:21:36Z,2026-04-18T18:21:36Z,1,3,1016,0,"["".github/instructions/gh-aw-workflows.instructions.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md""]",614,Add auto-trigger review workflow for PR open/ready_for_review,"gh-aw can't combine `slash_command` with `pull_request` in the same workflow. Following msbuild's pattern: two files importing the same shared config.
+
+- `review.agent.md`: `/review` slash command + workflow_dispatch
+- `review-on-open.agent.md`: `pull_request [opened, ready_for_review]` (NEW)
+- Both import `shared/review-shared.md`
+
+Also documents the limitation in gh-aw instructions.",closed,PureWeen,User,[],fix/review-on-open,main,2026-04-18T18:21:22Z,2026-04-18T18:21:36Z,https://github.com/PureWeen/PolyPilot/pull/614,2026-11-25T01:16:54Z
+PureWeen/PolyPilot,fa8917c559c0fc554e353712a883946e4dc0877a,ok,"chore: consolidate all skills into .claude/skills/ (#753)
+
+Moves `gh-aw-guide` and `instruction-drift` skills from
+`.github/skills/` to `.claude/skills/` so all 11 skills live in one
+directory. Updated all internal references and recompiled the
+instruction-drift workflow lock file.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-23T16:45:46Z,2026-04-23T16:45:46Z,1,9,24,24,"["".claude/skills/gh-aw-guide/SKILL.md"", "".claude/skills/gh-aw-guide/references/architecture.md"", "".claude/skills/gh-aw-guide/scripts/Check-WorkflowSecurity.ps1"", "".claude/skills/instruction-drift/SKILL.md"", "".claude/skills/instruction-drift/scripts/Check-Staleness.ps1"", "".claude/skills/instruction-drift/scripts/Scan-GhAwUpdates.ps1"", "".github/instructions/gh-aw-workflows.sync.yaml"", "".github/workflows/instruction-drift.agent.lock.yml"", "".github/workflows/instruction-drift.agent.md""]",753,chore: consolidate all skills into .claude/skills/,Moves `gh-aw-guide` and `instruction-drift` skills from `.github/skills/` to `.claude/skills/` so all 11 skills live in one directory. Updated all internal references and recompiled the instruction-drift workflow lock file.,closed,PureWeen,User,[],fix/consolidate-skills,main,2026-04-23T16:38:55Z,2026-04-23T16:45:47Z,https://github.com/PureWeen/PolyPilot/pull/753,2026-11-25T01:16:55Z

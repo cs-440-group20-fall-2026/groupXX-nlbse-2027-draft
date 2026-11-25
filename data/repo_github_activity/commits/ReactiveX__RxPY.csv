@@ -1,0 +1,56 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+ReactiveX/RxPY,8f352fde2030ea718ff8d24a258df1d1b0b65bb3,ok,"chore: add Repo Assist workflow and project agent docs (#752)
+
+Adds the GitHub Agentic Workflows repo-assist to help triage issues,
+comment on contributor questions, create fix PRs, and keep the repo
+moving forward on a 24h schedule (also triggerable via /repo-assist).
+
+Also adds AGENTS.md with full project guidance (architecture, commands,
+conventions, labels) and CLAUDE.md as a thin pointer to it.
+
+Co-authored-by: Claude Sonnet 4.6 <noreply@anthropic.com>",dbrattli,User,2026-04-17T15:48:15Z,2026-04-17T15:48:15Z,1,6,2241,1,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""AGENTS.md"", ""CLAUDE.md""]",752,chore: add Repo Assist workflow and project agent docs,"## Summary
+
+- Adds the [GitHub Agentic Workflows](https://github.github.com/gh-aw/introduction/overview/) `repo-assist` workflow (`.github/workflows/repo-assist.md` + compiled `.lock.yml`) — runs every 24h and can be triggered on-demand via `/repo-assist <instructions>`
+- Adds `AGENTS.md` with full project guidance for AI agents: layout, commands, architecture, operator patterns, testing conventions, and labels
+- Adds `CLAUDE.md` as a thin pointer to `AGENTS.md` with a quick-reference command block
+- Updates `.gitattributes` to mark `*.lock.yml` as linguist-generated (added automatically by `gh aw compile`)
+
+## What Repo Assist does
+
+- Labels and triages open issues
+- Comments helpfully on issues to unblock contributors and onboard newcomers
+- Creates draft fix PRs for bugs
+- Makes engineering investments (dependency updates, CI improvements)
+- Nudges stale PRs waiting on authors
+- Maintains a Monthly Activity Summary issue for maintainer visibility
+
+## Test plan
+
+- [ ] Verify workflow appears under Actions tab after merge
+- [ ] Trigger manually via `workflow_dispatch` to confirm it runs
+- [ ] Try `/repo-assist label all open issues` as a slash command test
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],add-repo-assist,master,2026-04-17T15:44:01Z,2026-04-17T15:48:15Z,https://github.com/ReactiveX/RxPY/pull/752,2026-11-25T01:16:57Z
+ReactiveX/RxPY,e1ead2414b7d5f0ee893931bb31fe25356b4f334,ok,"ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule (#792)
+
+Bumps github/gh-aw-actions/setup v0.68.3 → v0.71.5 and pins
+actions/github-script to v9.0.0; recompiles repo-assist.lock.yml and
+adds the new copilot-setup-steps workflow plus agentic-workflows agent
+emitted by the upgraded toolchain.
+
+Also comments out the repo-assist daily schedule so it only runs via
+manual triggers (workflow_dispatch / /repo-assist slash command / eyes
+reaction) to avoid burning Copilot tokens on autonomous runs.
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-05-09T09:16:47Z,2026-05-09T09:16:47Z,1,5,468,102,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",792,ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule,"## Summary
+- Upgrade `github/gh-aw-actions/setup` v0.68.3 → v0.71.5 and pin `actions/github-script` to v9.0.0 in `.github/aw/actions-lock.json`.
+- Recompile `repo-assist.lock.yml` and add the new `copilot-setup-steps.yml` workflow + `agentic-workflows.agent.md` agent emitted by the upgraded toolchain.
+- Comment out the `schedule: every 24h` trigger in `repo-assist.md` (and the corresponding cron in the lock file) so repo-assist only runs via `workflow_dispatch`, the `/repo-assist` slash command, or the `eyes` reaction — avoiding autonomous token burn.
+
+## Test plan
+- [ ] CI passes on the PR
+- [ ] Confirm no scheduled `repo-assist` run fires on the next 24h boundary
+- [ ] Trigger `repo-assist` manually (Actions tab → Run workflow) to verify manual dispatch still works
+- [ ] Try `/repo-assist <instruction>` on an issue to verify the slash command still triggers
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],ci/upgrade-gh-aw-v0.71.5,master,2026-05-09T08:50:01Z,2026-05-09T09:16:48Z,https://github.com/ReactiveX/RxPY/pull/792,2026-11-25T01:16:59Z

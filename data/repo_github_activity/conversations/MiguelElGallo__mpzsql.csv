@@ -1,0 +1,66 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+MiguelElGallo/mpzsql,89,review,3949966889,copilot-pull-request-reviewer[bot],Bot,2026-03-15T09:21:29Z,COMMENTED,,"## Pull request overview
+
+Adds a gh-aw “Code Simplifier” agentic workflow that periodically reviews recently changed code and (when appropriate) opens a refactoring PR, along with shared prompt fragments and the compiled lock workflow.
+
+**Changes:**
+- Add `code-simplifier.md` agent prompt/workflow manifest (gh-aw) plus shared imported prompt docs.
+- Add compiled GitHub Actions workflow `code-simplifier.lock.yml`.
+- Add `.gitattributes` rule for treating `*.lock.yml` as generated.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/shared/reporting.md | Adds reporting/formatting guidance to be imported into the agent prompt. |
+| .github/workflows/shared/mood.md | Adds a “mood” prompt fragment intended for prompt imports. |
+| .github/workflows/code-simplifier.md | Defines the Code Simplifier gh-aw workflow manifest and agent instructions. |
+| .github/workflows/code-simplifier.lock.yml | Generated compiled workflow that runs the agent and safe-outputs pipeline. |
+| .gitattributes | Marks lock workflows as generated and sets merge behavior. |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/MiguelElGallo/mpzsql/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:13:27Z
+MiguelElGallo/mpzsql,89,review_comment,2936496138,Copilot,Bot,2026-03-15T09:21:28Z,,.gitattributes,"Using `merge=ours` for `.github/workflows/*.lock.yml` will cause future merges to silently keep the target branch’s version of the lock file and drop changes from feature branches. That can prevent legitimate workflow updates (regenerated lock files) from ever landing via PRs. Consider removing `merge=ours` (keeping only `linguist-generated=true`), or ensure there is an automated post-merge regeneration step on the target branch so lock updates aren’t lost.
+",2026-11-25T02:13:27Z
+MiguelElGallo/mpzsql,89,review_comment,2936496140,Copilot,Bot,2026-03-15T09:21:28Z,,.github/workflows/shared/mood.md,"`shared/mood.md` currently contains only a single `.` character. Since this file is imported into the agent prompt, that stray character adds noise and looks like an incomplete placeholder. Consider either making this file empty/meaningful (actual guidance) or removing the import if mood tuning isn’t needed.
+",2026-11-25T02:13:27Z
+MiguelElGallo/mpzsql,89,review_comment,2936496142,Copilot,Bot,2026-03-15T09:21:28Z,,.github/workflows/shared/reporting.md,"This document instructs that reports should “Never use `##` (h2) or `#` (h1) in reports”, but the guidelines themselves introduce a `## Workflow Run References` section. Since this file is used as guidance for automated reporting, it’s better if the examples follow the same rule (e.g., use `### Workflow Run References`).",2026-11-25T02:13:27Z
+MiguelElGallo/mpzsql,89,review_comment,2936496144,Copilot,Bot,2026-03-15T09:21:29Z,,.github/workflows/code-simplifier.md,"`- **Analysis Date**: $(date +%Y-%m-%d)` won’t be evaluated as a command; it will appear literally in the prompt. If you want the rendered date in the prompt, use a GitHub Actions context value (e.g., `github.run_started_at`) or generate the date during prompt construction and substitute it as a placeholder.
+",2026-11-25T02:13:27Z
+MiguelElGallo/mpzsql,95,review,4103576339,copilot-pull-request-reviewer[bot],Bot,2026-04-14T05:42:14Z,COMMENTED,,"## Pull request overview
+
+Updates the Code Simplifier workflow configuration so it no longer runs on a daily schedule and can only be started manually via `workflow_dispatch`.
+
+**Changes:**
+- Removed the `schedule` (cron) trigger from the generated workflow (`code-simplifier.lock.yml`).
+- Updated the workflow’s Markdown source (`code-simplifier.md`) to reflect manual-only dispatch.
+- Minor whitespace cleanup at the end of the `jobs` section in the lock file.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/code-simplifier.md` | Switches the workflow “on” configuration from `schedule: daily` to `workflow_dispatch` in the source manifest. |
+| `.github/workflows/code-simplifier.lock.yml` | Removes the cron schedule trigger from the compiled workflow and trims trailing whitespace. |
+
+
+
+
+
+---
+
+💡 <a href=""/MiguelElGallo/mpzsql/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:13:30Z

@@ -1,0 +1,55 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+NikiforovAll/keycloak-authorization-services-dotnet,1800824d225dd97d5115eaeb61af2e0ef0272421,no_pr,"fix(keybot): bump gh-aw, pin Copilot CLI; fallback-to-issue on push; every 2 days",NikiforovAll,User,2026-05-02T16:09:19Z,2026-05-02T16:09:19Z,1,3,786,492,"["".github/aw/actions-lock.json"", "".github/workflows/keybot.lock.yml"", "".github/workflows/keybot.md""]",,,,,,,,,,,,,2026-11-25T01:15:31Z
+NikiforovAll/keycloak-authorization-services-dotnet,9c8bd32237085a57d6d7e45633efa56b7afdb25c,ok,"🐛 fix(keybot): use correct template variables in status messages (#222)
+
+Replace invalid {run-started}/{run-ended} placeholders with proper
+gh-aw template variables ({event_type}, {run_url}, {status}).",NikiforovAll,User,2026-03-29T14:00:18Z,2026-03-29T14:00:18Z,1,2,33,33,"["".github/workflows/keybot.lock.yml"", "".github/workflows/keybot.md""]",222,fix(keybot): use correct template variables in status messages,"## Summary
+
+- Replace invalid `{run-started}`/`{run-ended}` placeholders with proper gh-aw template variables (`{event_type}`, `{run_url}`, `{status}`)
+- Fixes broken placeholder text appearing in activation comments on issues/PRs
+
+## Test plan
+
+- [ ] Trigger KeyBot via `/keybot` or `workflow_dispatch` and verify status messages render correctly",closed,NikiforovAll,User,[],fix/keybot-messages,main,2026-03-29T13:54:23Z,2026-03-29T14:00:18Z,https://github.com/NikiforovAll/keycloak-authorization-services-dotnet/pull/222,2026-11-25T01:15:33Z
+NikiforovAll/keycloak-authorization-services-dotnet,aee50ce04aa3141371c33c06b3e815d26e66e244,ok,"fix(keybot): use explicit --repo flag in pre-step gh commands (#219)
+
+* 🐛 fix(keybot): use explicit --repo flag in pre-step gh commands
+
+Fixes GH_HOST mismatch error in the task weighting pre-step
+by explicitly targeting the correct repository.
+
+* 🧑‍💻 chore(keybot): recompile lock file",NikiforovAll,User,2026-03-29T13:39:45Z,2026-03-29T13:39:45Z,1,2,30,28,"["".github/workflows/keybot.lock.yml"", "".github/workflows/keybot.md""]",219,fix(keybot): use explicit --repo flag in pre-step gh commands,"## Summary
+
+- Fixes `GH_HOST` mismatch error in KeyBot's task weighting pre-step by using explicit `--repo` flag on `gh issue list` and `gh pr list` commands
+- Recompiled lock file
+
+## Context
+
+The initial KeyBot workflow (#217) was merged before these fixes were pushed to the branch. The pre-step fails with: `none of the git remotes configured for this repository correspond to the GH_HOST environment variable`.
+
+## Test plan
+
+- [x] Trigger KeyBot via workflow_dispatch and verify pre-step passes",closed,NikiforovAll,User,[],fix/keybot-gh-host,main,2026-03-29T13:28:37Z,2026-03-29T13:39:45Z,https://github.com/NikiforovAll/keycloak-authorization-services-dotnet/pull/219,2026-11-25T01:15:34Z
+NikiforovAll/keycloak-authorization-services-dotnet,c17537f1ec156bf7076f3eb66ffe2e020513c7d6,ok,"Add agentic workflow repo-assist (#217)
+
+* Add agentic workflow repo-assist
+
+* ✨ feat: add KeyBot agentic workflow with Keycloak domain expertise
+
+Customize repo-assist workflow as KeyBot with:
+- Keycloak-specific agent knowledge (.github/agents/keycloak-expert.md)
+- MCP script for runtime skill docs lookup (keycloak-docs)
+- Repo-specific build/test/format instructions (Cake, csharpier)
+- Labels matching existing repo scheme + new triage labels
+- Protected files list for build infrastructure
+
+* 🧑‍💻 chore(keybot): rename agent file to .agent.md convention
+
+GitHub Agentic Workflows require .agent.md extension for agent
+definition files in .github/agents/ directory.",NikiforovAll,User,2026-03-29T13:12:27Z,2026-03-29T13:12:27Z,1,6,2154,0,"["".gitattributes"", "".github/agents/keycloak-expert.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/keybot.lock.yml"", "".github/workflows/keybot.md"", ""AGENTS.md""]",217,Add agentic workflow repo-assist,Add agentic workflow repo-assist,closed,NikiforovAll,User,[],add-workflow-repo-assist-5786,main,2026-03-29T12:17:49Z,2026-03-29T13:12:27Z,https://github.com/NikiforovAll/keycloak-authorization-services-dotnet/pull/217,2026-11-25T01:15:36Z
+NikiforovAll/keycloak-authorization-services-dotnet,e514462c28b2bad0af92e01b03ac08254a43c97d,no_pr,"chore: enhance KeyBot functionality with PR cap management
+
+- Introduced a maximum limit for open KeyBot PRs (MAX_KEYBOT_PRS).
+- Added logic to suppress PR-creating tasks when the cap is reached, focusing on landing existing PRs instead.
+- Updated output messages to reflect the PR cap status.
+- Documented the new PR cap behavior in the workflow description.",NikiforovAll,User,2026-04-13T05:57:56Z,2026-04-13T05:57:56Z,1,3,75,64,"["".github/aw/actions-lock.json"", "".github/workflows/keybot.lock.yml"", "".github/workflows/keybot.md""]",,,,,,,,,,,,,2026-11-25T01:15:37Z

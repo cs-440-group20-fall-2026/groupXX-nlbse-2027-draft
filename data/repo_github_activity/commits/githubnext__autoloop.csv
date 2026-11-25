@@ -1,0 +1,199 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+githubnext/autoloop,309390d367a65281ad2bf50d37a6ce611144b6c8,ok,"Remove experiment log issue creation — consolidate iteration tracking on source issue
+
+Agent-Logs-Url: https://github.com/githubnext/autoloop/sessions/da00e65c-be29-4ac2-a848-0e26a65917f1
+
+Co-authored-by: mrjf <180956+mrjf@users.noreply.github.com>",Copilot,Bot,2026-04-03T17:22:07Z,2026-04-03T17:22:07Z,1,8,35,129,"["".github/workflows/autoloop.lock.yml"", "".github/workflows/autoloop.md"", "".gitignore"", ""AGENTS.md"", ""create-program.md"", ""tests/__pycache__/conftest.cpython-312-pytest-9.0.2.pyc"", ""tests/__pycache__/test_scheduling.cpython-312-pytest-9.0.2.pyc"", ""workflows/autoloop.md""]",8,Remove experiment log issue — consolidate iteration tracking on source issue,"Each autoloop run created a separate `[Autoloop: {name}] Experiment Log` issue that duplicated information already present in the source issue's status comment, per-run comments, and the state file's Iteration History. This removes that redundant issue entirely.
+
+### Workflow changes (`workflows/autoloop.md` + deployed copy)
+
+- **Deleted** the entire ""Experiment Log Issue"" section (~38 lines of template + format rules)
+- **Step 5 (Accept/Reject/Error)**: removed experiment log steps from all three paths, renumbered
+- **Steering Issue**: removed experiment log from resource list, body template, and update rules
+- **Status Comment template**: removed `Experiment Log` row
+- **Issue-Based Program Updates**: removed experiment log from description
+- **`create-issue` max**: 2 → 1 (only steering/error issues remain)
+
+### Other files
+
+- **`.github/workflows/autoloop.lock.yml`**: synced description and `create_issue` max across all config locations
+- **`AGENTS.md`**: updated experiment history convention to reference state files + source issue comments
+- **`create-program.md`**: removed experiment log from program resource list",closed,Copilot,Bot,[],copilot/remove-experiment-log-issue,main,2026-04-03T17:16:54Z,2026-04-03T20:05:07Z,https://github.com/githubnext/autoloop/pull/8,2026-11-25T01:43:11Z
+githubnext/autoloop,3faf7015af7ec69cc513add83efac968365a0aeb,ok,"Fix stale branch causing create_pull_request patch failures
+
+Replace simple merge-from-main with reset-if-merged approach in Step 3
+of the autoloop workflow. When a program branch's changes have already
+been merged into main (git diff produces no output), the branch is reset
+to origin/main instead of merging. This prevents format-patch from
+generating patches with already-merged commits that cause git am failures.
+
+Fixes #69
+
+Agent-Logs-Url: https://github.com/githubnext/autoloop/sessions/1aea5829-61b7-4958-bf7e-56e7bd4f6d9d
+
+Co-authored-by: mrjf <180956+mrjf@users.noreply.github.com>",Copilot,Bot,2026-04-04T04:56:14Z,2026-04-04T04:56:14Z,1,2,12,6,"["".github/workflows/autoloop.md"", ""workflows/autoloop.md""]",25,[WIP] Fix stale branch causing create_pull_request patch failures,"- [x] Update Step 3 item 1 in `.github/workflows/autoloop.md` (line 694) to add reset-if-merged logic before falling back to merge
+- [x] Update ""How It Works"" section (lines 647, 651) to reflect the new branch handling behavior
+- [x] Apply same changes to source file `workflows/autoloop.md` to keep both in sync
+- [x] Run existing tests to verify no regressions (88/88 passed)
+- [x] Run validation (code review + CodeQL both passed)",closed,Copilot,Bot,[],copilot/fix-stale-branch-patch-failures,main,2026-04-04T04:52:21Z,2026-04-04T04:56:54Z,https://github.com/githubnext/autoloop/pull/25,2026-11-25T01:43:14Z
+githubnext/autoloop,758a49144e1f8a6c84381e7cd6b7f592666ae89b,ok,"Fix safe-outputs patch size limit and title double-prefixing
+
+- Add max-patch-size: 10240 (10 MB) at top-level safe-outputs to unblock
+  programs whose accumulated branch diffs exceed the 1024 KB default
+  (tsb-perf-evolve at 2548 KB, perf-comparison at 1768 files)
+- Remove title-prefix from create-pull-request and create-issue to stop
+  double-prefixing (e.g. ""[Autoloop] [Autoloop: name]"")
+- Shorten title-prefix on push-to-pull-request-branch and update-issue
+  to ""[Autoloop"" so they match both ""[Autoloop: name]"" and legacy
+  ""[Autoloop] name"" formats
+- Simplify prompt instruction for issue title creation
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",mrjf,User,2026-04-25T14:55:20Z,2026-04-25T14:55:20Z,1,3,31,33,"["".github/workflows/autoloop.lock.yml"", "".github/workflows/autoloop.md"", ""workflows/autoloop.md""]",57,Fix safe-outputs patch size limit and title double-prefixing,"## Summary
+- Add `max-patch-size: 10240` (10 MB, the framework max) at top-level `safe-outputs` to unblock programs whose accumulated branch diffs exceed the 1024 KB default — tsb-perf-evolve was failing at 2548 KB, perf-comparison at 1768 files
+- Remove `title-prefix` from `create-pull-request` and `create-issue` to stop double-prefixing (e.g. `[Autoloop] [Autoloop: tsb-perf-evolve]` → `[Autoloop: tsb-perf-evolve]`)
+- Shorten `title-prefix` on `push-to-pull-request-branch` and `update-issue` to `[Autoloop` (without closing bracket) so target matching works for both `[Autoloop: name]` and legacy `[Autoloop] name` formats
+- Simplify the prompt instruction for issue title creation — remove the confusing parenthetical about auto-prefixing
+
+## Context
+Both autoloop programs on githubnext/tsessebe have been stuck in a failure loop:
+- `perf-comparison`: `E003: Cannot create pull request with more than 100 files (received 1768)`
+- `tsb-perf-evolve`: `Patch size (2548 KB) exceeds maximum allowed size (1024 KB)`
+
+The title double-prefixing was reported on https://github.com/githubnext/tsessebe/issues/219.
+
+## Test plan
+- [ ] Verify `gh aw compile autoloop` succeeds (confirmed locally)
+- [ ] Deploy to tsessebe and confirm next autoloop run succeeds at `safe_outputs`
+- [ ] Confirm new issues/PRs created by autoloop have single-prefix titles
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,mrjf,User,[],fix/safe-outputs-patch-size-and-title-prefix,main,2026-04-25T14:55:37Z,2026-04-25T14:56:38Z,https://github.com/githubnext/autoloop/pull/57,2026-11-25T01:43:15Z
+githubnext/autoloop,7f4a36c653a4215131944c365c29c3a1a94bc453,no_pr,Initial commit,mrjf,User,2026-04-03T06:23:35Z,2026-04-03T06:23:35Z,0,45,9293,0,"["".autoloop/programs/.gitkeep"", "".autoloop/programs/autoresearch/code/prepare.py"", "".autoloop/programs/autoresearch/code/pyproject.toml"", "".autoloop/programs/autoresearch/code/train.py"", "".autoloop/programs/autoresearch/program.md"", "".autoloop/programs/circle_packing/code/config.yaml"", "".autoloop/programs/circle_packing/code/evaluator.py"", "".autoloop/programs/circle_packing/code/initial_program.py"", "".autoloop/programs/circle_packing/code/requirements.txt"", "".autoloop/programs/circle_packing/program.md"", "".autoloop/programs/function_minimization/code/config.yaml"", "".autoloop/programs/function_minimization/code/evaluator.py"", "".autoloop/programs/function_minimization/code/initial_program.py"", "".autoloop/programs/function_minimization/code/requirements.txt"", "".autoloop/programs/function_minimization/program.md"", "".autoloop/programs/signal_processing/code/config.yaml"", "".autoloop/programs/signal_processing/code/evaluator.py"", "".autoloop/programs/signal_processing/code/initial_program.py"", "".autoloop/programs/signal_processing/code/requirements.txt"", "".autoloop/programs/signal_processing/program.md"", "".autoloop/programs/test_coverage/program.md"", "".gitattributes"", "".github/ISSUE_TEMPLATE/autoloop-program.md"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/autoloop.lock.yml"", "".github/workflows/autoloop.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/shared/reporting.md"", "".github/workflows/sync-branches.lock.yml"", "".github/workflows/sync-branches.md"", "".github/workflows/tests.yml"", "".vscode/mcp.json"", "".vscode/settings.json"", ""AGENTS.md"", ""README.md"", ""assets/icon.png"", ""create-program.md"", ""install.md"", ""pyproject.toml"", ""tests/conftest.py"", ""tests/test_scheduling.py"", ""workflows/autoloop.md"", ""workflows/shared/reporting.md"", ""workflows/sync-branches.md""]",,,,,,,,,,,,,2026-11-25T01:43:17Z
+githubnext/autoloop,b0bba6b2ee4cdbe93effcc6548a13a9fe84dba90,ok,"Extract Autoloop scheduler from inline heredoc into workflows/scripts/autoloop_scheduler.py
+
+Agent-Logs-Url: https://github.com/githubnext/autoloop/sessions/c6a28e1a-8d38-4b61-8f7e-ea0c55200db1
+
+Co-authored-by: mrjf <180956+mrjf@users.noreply.github.com>",Copilot,Bot,2026-04-22T22:26:27Z,2026-04-22T22:26:27Z,1,9,1411,1043,"["".github/workflows/autoloop.lock.yml"", "".github/workflows/autoloop.md"", "".github/workflows/scripts/autoloop_scheduler.py"", ""AGENTS.md"", ""tests/conftest.py"", ""tests/test_scheduler_e2e.py"", ""tests/test_scheduling.py"", ""workflows/autoloop.md"", ""workflows/scripts/autoloop_scheduler.py""]",40,Extract Autoloop scheduler from inline heredoc into a committed Python script,"The ~470-line inline `node - << 'JSEOF'` scheduler in `workflows/autoloop.md` is approaching GitHub Actions' compiled `run:` expression size limit, and is unreachable to linters, type-checkers, and unit tests. Sibling proposals add ~30–60 LOC each to the scheduler — extraction is a prerequisite.
+
+### Changes
+
+- **New `workflows/scripts/autoloop_scheduler.py`** — stdlib-only Python (`os`, `re`, `json`, `glob`, `urllib`, `datetime`) with named, importable helpers: `parse_machine_state`, `parse_schedule`, `parse_program_frontmatter`, `is_unconfigured`, `check_skip_conditions`, `select_program`, `slugify_issue_title`, `parse_link_header`, plus a `main()` entry point.
+- **Workflow shrinks** — `workflows/autoloop.md` ""Check which programs are due"" step is now a one-liner; lock file and dogfooded `.github/workflows/autoloop.md` updated in lockstep, and a byte-identical copy of the script lives at `.github/workflows/scripts/` so the install copy step (`cp -r workflows/ .github/workflows/`) needs no change.
+- **Tests rewired** — `tests/conftest.py` imports the script directly via `importlib` (replacing JS-extraction-via-Node.js subprocess). Existing 100 tests in `test_scheduling.py` preserved via thin shims for shape differences.
+- **New `tests/test_scheduler_e2e.py`** — 9 fixture-based subprocess tests exercising `main()`: more-overdue selection, never-run priority, missing state file → first run, `paused`/`completed` → skipped, `AUTOLOOP_PROGRAM=<name>` forced bypass (incl. forcing a paused program), unknown forced name → error, no programs found.
+- `AGENTS.md` documents the new `workflows/scripts/` directory in the repo layout and deployment steps.
+
+```yaml
+  - name: Check which programs are due
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      AUTOLOOP_PROGRAM: ${{ github.event.inputs.program }}
+    run: |
+      python3 .github/workflows/scripts/autoloop_scheduler.py
+```
+
+Net diff: `workflows/autoloop.md` 1179 → 717 lines; `.github/workflows/autoloop.md` 837 → 694 lines; lock file's inline scheduler collapses to one shell line. 109/109 tests pass; CodeQL clean.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/bogus.invalid/bogus/issues`
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py _ _ _ _ -- /tmp/codeql-scratch-dfc165ae3c2123cd/dbs/actions/db-actions /tmp/codeql-scratch-dfc165ae3c2123cd/dbs/actions/trap/actions` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py /tmp/codeql-tNmmIe/pr-diff-range --extension-packs codeql-action/pr-diff-range /tmp/codeql-scratch-dfc165ae3c2123cd/dbs/actions codeql/actions-queries` (http block)
+> - `https://api.github.com/repos/test/test/issues`
+>   - Triggering command: `/usr/bin/python3 python3 /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/githubnext/autoloop/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/extract-scheduler-script,main,2026-04-22T22:16:04Z,2026-04-23T00:34:15Z,https://github.com/githubnext/autoloop/pull/40,2026-11-25T01:43:19Z
+githubnext/autoloop,b8578973ac58f00421f886ba42ea966ce4d09100,ok,"Merge pull request #41 from githubnext/copilot/collapse-steering-issue-experiment-log
+
+Collapse steering issue + experiment log into a single program issue",mrjf,User,2026-04-23T00:40:44Z,2026-04-23T00:40:44Z,2,3,90,107,"["".github/workflows/autoloop.md"", ""AGENTS.md"", ""workflows/autoloop.md""]",41,Collapse steering issue + experiment log into a single program issue,"Autoloop currently spawns up to three issues per program (program issue, steering issue, monthly experiment log). In practice the split is noise: steering issues sit empty and get auto-closed as stale, monthly logs clutter the tracker, and per-iteration activity bypasses the issue users actually subscribe to. This collapses everything into one `[Autoloop: {program-name}]` issue per program.
+
+### Changes
+
+- **`workflows/autoloop.md`** (source of truth)
+  - Replaced `## Steering Issue` and `## Issue-Based Program Updates` with a single `## Program Issue` section covering: auto-creation for file-based programs, the in-place status comment (`<!-- AUTOLOOP:STATUS -->`), per-iteration comments, and human steering via plain prose comments.
+  - Removed the file-based vs issue-based asymmetry — all programs follow the same flow. Step 5 (accept/reject/error) and Halting Condition no longer branch on `selected_issue`.
+  - Renamed state-file field `Steering Issue` → `Issue` in the template, Program Info block, and Machine State field-reference table.
+  - Dropped the `Steering Issue` row from the status comment table; added a `Paused` indicator.
+  - Added a Migration subsection for existing installations (adopt existing `[Autoloop: {name}]` issue if present; legacy `Steering Issue` field copied into `Issue`).
+- **`.github/workflows/autoloop.md`** — synced markdown body from source. Pre-step (`PYEOF` heredoc) untouched.
+- **`AGENTS.md`** — rewrote the conventions bullets to describe the unified program issue.
+
+### Notes
+
+- `safe-outputs.create-issue.max` was already `1` in both files; no change needed.
+- The scheduler JS heredoc was not modified; all 100 existing tests pass. The `parseMachineState` parser is field-agnostic so both legacy `Steering Issue` and new `Issue` rows continue to deserialize.
+- One `create-issue` call per run remains: bootstrapping a file-based program's issue on first run.",closed,Copilot,Bot,[],copilot/collapse-steering-issue-experiment-log,main,2026-04-22T22:26:33Z,2026-04-23T00:40:44Z,https://github.com/githubnext/autoloop/pull/41,2026-11-25T01:43:20Z
+githubnext/autoloop,e24adc527780a9b86b396e48ef6bfea01aa9ee72,ok,"Remove sync-branches workflow (made redundant by per-iteration Step 3)
+
+Agent-Logs-Url: https://github.com/githubnext/autoloop/sessions/4030fa50-bd00-4943-af98-e61bcf257dc6
+
+Co-authored-by: mrjf <180956+mrjf@users.noreply.github.com>",Copilot,Bot,2026-04-23T15:00:53Z,2026-04-23T15:00:53Z,1,9,8,1015,"["".github/workflows/autoloop.md"", "".github/workflows/sync-branches.lock.yml"", "".github/workflows/sync-branches.md"", ""AGENTS.md"", ""README.md"", ""install.md"", ""tests/test_scheduling.py"", ""workflows/autoloop.md"", ""workflows/sync-branches.md""]",53,Remove sync-branches workflow,"The `sync-branches` workflow is redundant since #36 made each iteration's Step 3 fast-forward or merge `origin/main` into the program's `autoloop/*` branch. Leaving it in is actively harmful: it fails to compile under strict mode (#33), silently no-ops without a PAT on most consumer repos, and reports green while doing nothing.
+
+### Changes
+
+- **Delete the workflow**: `workflows/sync-branches.md`, `.github/workflows/sync-branches.md`, `.github/workflows/sync-branches.lock.yml`.
+- **`install.md`**: drop `gh aw compile sync-branches` from Step 4 and the troubleshooting reference.
+- **`AGENTS.md`**: remove from the repo tree and deploy steps; rewrite the ""companion workflow"" paragraph to point at per-iteration Step 3 (Branch Setup).
+- **`README.md`**: remove from the repo-structure tree.
+- **`workflows/autoloop.md`** (and its `.github/workflows/` mirror): remove the ""A sync workflow automatically merges..."" bullet from the ""How It Works"" list.
+- **`tests/test_scheduling.py`**: drop `TestSyncBranchesCredentialOrdering` (3 tests covering a workflow that no longer exists).
+
+### Migration for existing installs
+
+Consumers who previously installed sync-branches should delete `.github/workflows/sync-branches.md` and `.github/workflows/sync-branches.lock.yml` from their repo on upgrade. No state to clean up. Worth calling out in release notes once #46 lands.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/bogus.invalid/bogus/issues`
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py -m owner --uid-owner 0 -j ACCEPT` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py -m conntrack --ctstate INVALID,NEW -j DROP` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py` (http block)
+> - `https://api.github.com/repos/bogus.invalid/bogus/pulls`
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py -m owner --uid-owner 0 -j ACCEPT` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py -m conntrack --ctstate INVALID,NEW -j DROP` (http block)
+>   - Triggering command: `/usr/bin/python /usr/bin/python /home/REDACTED/work/autoloop/autoloop/workflows/scripts/autoloop_scheduler.py` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/githubnext/autoloop/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/remove-sync-branches-workflow,main,2026-04-23T14:57:29Z,2026-04-23T15:17:22Z,https://github.com/githubnext/autoloop/pull/53,2026-11-25T01:43:22Z
+githubnext/autoloop,f83899dce071bce77e6b08aa2f7312f9bbc3c8e1,ok,"Collapse steering issue + experiment log into single program issue
+
+Agent-Logs-Url: https://github.com/githubnext/autoloop/sessions/5f92ae9b-11d7-4da0-92c8-1b3606d1141a
+
+Co-authored-by: mrjf <180956+mrjf@users.noreply.github.com>",Copilot,Bot,2026-04-22T22:33:29Z,2026-04-22T22:33:29Z,1,3,90,107,"["".github/workflows/autoloop.md"", ""AGENTS.md"", ""workflows/autoloop.md""]",41,Collapse steering issue + experiment log into a single program issue,"Autoloop currently spawns up to three issues per program (program issue, steering issue, monthly experiment log). In practice the split is noise: steering issues sit empty and get auto-closed as stale, monthly logs clutter the tracker, and per-iteration activity bypasses the issue users actually subscribe to. This collapses everything into one `[Autoloop: {program-name}]` issue per program.
+
+### Changes
+
+- **`workflows/autoloop.md`** (source of truth)
+  - Replaced `## Steering Issue` and `## Issue-Based Program Updates` with a single `## Program Issue` section covering: auto-creation for file-based programs, the in-place status comment (`<!-- AUTOLOOP:STATUS -->`), per-iteration comments, and human steering via plain prose comments.
+  - Removed the file-based vs issue-based asymmetry — all programs follow the same flow. Step 5 (accept/reject/error) and Halting Condition no longer branch on `selected_issue`.
+  - Renamed state-file field `Steering Issue` → `Issue` in the template, Program Info block, and Machine State field-reference table.
+  - Dropped the `Steering Issue` row from the status comment table; added a `Paused` indicator.
+  - Added a Migration subsection for existing installations (adopt existing `[Autoloop: {name}]` issue if present; legacy `Steering Issue` field copied into `Issue`).
+- **`.github/workflows/autoloop.md`** — synced markdown body from source. Pre-step (`PYEOF` heredoc) untouched.
+- **`AGENTS.md`** — rewrote the conventions bullets to describe the unified program issue.
+
+### Notes
+
+- `safe-outputs.create-issue.max` was already `1` in both files; no change needed.
+- The scheduler JS heredoc was not modified; all 100 existing tests pass. The `parseMachineState` parser is field-agnostic so both legacy `Steering Issue` and new `Issue` rows continue to deserialize.
+- One `create-issue` call per run remains: bootstrapping a file-based program's issue on first run.",closed,Copilot,Bot,[],copilot/collapse-steering-issue-experiment-log,main,2026-04-22T22:26:33Z,2026-04-23T00:40:44Z,https://github.com/githubnext/autoloop/pull/41,2026-11-25T01:43:23Z

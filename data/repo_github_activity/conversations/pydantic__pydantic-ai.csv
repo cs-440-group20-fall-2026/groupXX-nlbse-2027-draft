@@ -1,0 +1,502 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+pydantic/pydantic-ai,5451,issue_comment,4455744352,github-actions[bot],Bot,2026-05-15T00:13:18Z,,,"## Docs Preview
+
+<table>
+<tr>
+<td><strong>commit:</strong></td>
+<td><code>f16a2f8</code></td>
+</tr>
+<tr>
+<td><strong>Preview URL:</strong></td>
+<td><a href=""https://c6f67495-pydantic-ai-previews.pydantic.workers.dev"">https://c6f67495-pydantic-ai-previews.pydantic.workers.dev</a></td>
+</tr>
+</table>
+",2026-11-25T02:55:45Z
+pydantic/pydantic-ai,5451,review,4349257865,github-actions[bot],Bot,2026-05-22T23:25:36Z,APPROVED,,"## Review Summary
+
+This is a well-prepared V2 rewrite. The PR body and changelog document the vast majority of breaking changes comprehensively. All HIGH-severity findings from the automated scan turned out to be intentionally documented V2 removals (provider prefix aliases, `AgentStream.usage()`/`timestamp()` property conversions, `BuiltinTool` → `NativeTool` rename) — all of which were properly deprecated in v1.100.0 and are covered by the documented upgrade path.
+
+One **documentation gap** that warrants a mention in the changelog:
+
+**`BuiltinTool` / `BuiltinOrLocalTool` deprecation shim not explicitly called out.** In v1.100.0, `pydantic_ai.capabilities` had a `__getattr__`-based deprecation shim for `BuiltinTool` → `NativeTool` and `BuiltinOrLocalTool` → `NativeOrLocalTool`. That shim is removed in V2. The v1.100.0 changelog announces the rename for `BuiltinToolCallPart`/`BuiltinToolReturnPart`/`AgentBuiltinTool` but does not explicitly mention the `BuiltinTool`/`BuiltinOrLocalTool` attribute-level aliases. A user reading the changelog might not realise these names were also deprecated. Consider adding a brief note to the changelog entry for line 140: ""`BuiltinTool` and `BuiltinOrLocalTool` (accessible via `pydantic_ai.capabilities.BuiltinTool`) → `NativeTool`/`NativeOrLocalTool`.""",2026-11-25T02:55:45Z
+pydantic/pydantic-ai,5569,issue_comment,4511277702,github-actions[bot],Bot,2026-05-21T18:13:36Z,,,"## Docs Preview
+
+<table>
+<tr>
+<td><strong>commit:</strong></td>
+<td><code>9707581</code></td>
+</tr>
+<tr>
+<td><strong>Preview URL:</strong></td>
+<td><a href=""https://0da759ff-pydantic-ai-previews.pydantic.workers.dev"">https://0da759ff-pydantic-ai-previews.pydantic.workers.dev</a></td>
+</tr>
+</table>
+",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,issue_comment,4513112158,github-actions[bot],Bot,2026-05-21T21:59:12Z,,,"This PR adds substantial infrastructure (17k+ lines, 8 new scheduled agentic workflows, a custom harness engine, and supporting scripts) but doesn't include the PR template or link to an issue where a maintainer agreed on this direction and scope.
+
+The [PR template](https://github.com/pydantic/pydantic-ai/blob/main/.github/pull_request_template.md) says: ""For non-trivial changes, link an issue that a maintainer has agreed on and assigned to you."" The template checklist is also missing.
+
+@DouweM — is this expected/authorized? The scope is large (8 scheduled workflows that will consume model API credits on a recurring schedule, a custom pydantic-ai harness engine, and modifications to shared config files like `.pre-commit-config.yaml`, `.gitattributes`, and `dependabot.yml`), so explicit maintainer sign-off on the direction would be useful to have on the record.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,issue_comment,4513143065,DouweM,User,2026-05-21T22:04:37Z,,,"> @DouweM — is this expected/authorized?
+
+Yep, @strawgate is on the team :)",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4339541333,github-actions[bot],Bot,2026-05-21T18:17:02Z,CHANGES_REQUESTED,,"**Verdict: REQUEST_CHANGES** — 2 MEDIUM findings and 1 LOW finding remain open.
+
+**MEDIUM — `grep()` Python fallback has no timeout** (`.github/scripts/pydantic-ai-runner:632`)
+
+The ripgrep fast-path is correctly guarded with `timeout=60`, but the pure-Python fallback (`base.rglob(""*"")` → `f.read_text()` → `rx.search()`) has no equivalent ceiling. A pathological regex or a large workspace could cause an indefinite hang, silently blocking a sub-agent. Concrete suggestion in inline comment.
+
+**MEDIUM — `async with agent:` code path never exercised in tests** (`.github/scripts/test_pydantic_ai_runner.py:382`)
+
+`_CapturingAgent` defines `run()` but not `__aenter__`/`__aexit__`. Every test calls `Agent(...).run()` directly, so the `if mcp_servers: async with agent:` branch (harness NL:1028) is never reached. When gh-aw injects an MCP config (GitHub + safeoutputs servers), this is the live code path. Any wiring bug goes undetected.
+
+**LOW — `mktemp` temp file needs an EXIT trap** (`scripts/gather-pydantic-ai-review-context.sh:47`)
+
+`THREADS_JSON=$(mktemp)` is only cleaned up if execution reaches the end of the while loop. Early `set -e` termination leaves an orphaned file.
+
+---
+
+**Items considered and not flagged:**
+- `bash()` `shell=True` — intentional parity with Claude Code CLI; sandboxed by gh-aw firewall.
+- Compaction `len <= COMPACTION_KEEP_RECENT` edge case — the `==` case is intentional (no compaction below the keep floor).
+- GraphQL variable interpolation — `gh repo view` / `gh pr view` output constraints make practical injection impossible.
+- `timeout-minutes: 90` — operational tuning decision, not a correctness issue.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341037638,github-actions[bot],Bot,2026-05-21T21:59:20Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341037983,github-actions[bot],Bot,2026-05-21T21:59:24Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341038269,github-actions[bot],Bot,2026-05-21T21:59:29Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341038595,github-actions[bot],Bot,2026-05-21T21:59:34Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341038857,github-actions[bot],Bot,2026-05-21T21:59:39Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341040924,devin-ai-integration[bot],Bot,2026-05-21T22:00:14Z,COMMENTED,,"**Devin Review** found 2 potential issues.
+
+View 7 additional findings in Devin Review.
+
+<!-- devin-review-badge-begin -->
+<a href=""https://app.devin.ai/review/pydantic/pydantic-ai/pull/5569"" target=""_blank"">
+  <picture>
+    <source media=""(prefers-color-scheme: dark)"" srcset=""https://static.devin.ai/assets/gh-open-in-devin-review-dark.svg?v=1"">
+    <img src=""https://static.devin.ai/assets/gh-open-in-devin-review-light.svg?v=1"" alt=""Open in Devin Review"">
+  </picture>
+</a>
+<!-- devin-review-badge-end -->",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4341269283,github-actions[bot],Bot,2026-05-21T22:49:21Z,COMMENTED,,"**No new findings.** My review confirmed that every substantive issue in this PR is already captured in the existing UNRESOLVED review threads — no need to re-flag them here.
+
+A sub-agent fan-out verified the harness logic end-to-end (compaction, Task sub-agents, grep fallback, mock protocol) against the actual code. The existing HIGH findings on the compaction summariser's `usage=ctx.usage` + `request_limit=2` interaction and the Python grep fallback's missing timeout are confirmed as real. The `_CapturingAgent` mock missing `__aenter__`/`__aexit__` is also confirmed — the `run()` path only covers the synchronous test cases, leaving the `async with agent:` branch in the harness untested at the mock level.
+
+Maintainer review of the existing threads is recommended before merging.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4342030821,github-actions[bot],Bot,2026-05-22T02:28:42Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4342202789,github-advanced-security[bot],Bot,2026-05-22T03:18:41Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4342254392,github-actions[bot],Bot,2026-05-22T03:33:06Z,CHANGES_REQUESTED,,"## Verdict: REQUEST_CHANGES
+
+One new finding in the new `pydantic_ai_gh_aw_shim` harness code.
+
+### Token accounting in `_compact_history` (MEDIUM)
+
+The history-compaction path in `cli.py` fails to merge sub-agent usage when the LLM summariser raises an exception, silently dropping token costs from `ctx.usage`. The parallel `task()` function handles this correctly. One inline comment posted.
+
+---
+
+The remaining unresolved threads from prior reviews (`gather-pydantic-ai-review-context.sh` temp-file hygiene, `test_pydantic_ai_runner.py` `_CapturingAgent` async context, dependabot.yml reformatting, `.gitattributes` `merge=ours`, `prewarm-pydantic-ai-runner.sh` uv-env duplication) are already on record and not duplicated here.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4342713964,github-actions[bot],Bot,2026-05-22T05:28:55Z,APPROVED,,"## Re-review: no new findings
+
+All previously flagged issues (temp-file leaks, missing `__aenter__/__aexit__`, unbounded summariser timeout, silent usage-accounting drop, URL sanitization, ripgrep timeout) are RESOLVED in the current diff. A fresh review of all 52 changed files found nothing new to flag.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4346178183,github-actions[bot],Bot,2026-05-22T14:12:22Z,APPROVED,,"**Verdict: APPROVE**
+
+No new HIGH or CRITICAL findings. All threads from the prior review (CHANGES_REQUESTED on `4b38560`) have been addressed in the intervening 8 commits — usage sharing in compaction/Task sub-agents, mktemp trap, grep Python-fallback timeout, retry config, WebFetch gating, and stream-json accounting are all fixed.
+
+The PR is well-structured: the harness engine is a clean `runpy` stub that defers to the `pydantic_ai_gh_aw_shim` package; the 8 workflows are consistently laid out; the context-gathering script uses a `trap`-based cleanup pattern; and the test suite is thorough (offline unit tests + a commented live-test skip for when `GH_AW_SHIM_LIVE_API_KEY` is set).
+
+One LOW maintenance concern from the fan-out sub-agent worth noting for future iteration: the `secrets-outside-env` ignore list in `zizmor.yml` must be manually kept in sync with new `.lock.yml` filenames — a one-line CI assertion that the two sets match would prevent future pre-commit breakage.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4346668610,github-actions[bot],Bot,2026-05-22T15:23:46Z,COMMENTED,,,2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review,4348645631,github-actions[bot],Bot,2026-05-22T20:25:10Z,APPROVED,,"**APPROVE** — one NITPICK inline, no blockers.
+
+This PR is already well-reviewed: all 5 prior review threads from this bot are `[RESOLVED]`, and the maintainer (DouweM) confirmed the scope is authorized. My sub-agent fan-out across all 52 files confirmed the fixes land correctly.
+
+The single inline comment (on `todo_write.py`) is a field-forward-compatibility nitpick — `TypedDict` without `total=False` will silently drop future protocol fields added by Claude. No runtime harm today, but worth a one-line fix before the shim API is considered stable.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3283411108,github-actions[bot],Bot,2026-05-21T18:17:02Z,,scripts/gather-pydantic-ai-review-context.sh,"`THREADS_JSON=$(mktemp)` at NL:47 creates an unlinked temp file that is `rm -f`d only at NL:164 (end of the while loop). If the script exits early — e.g. `set -e` triggers on a failed `gh api` call before reaching NL:164 — the temp file is orphaned in `/tmp`.
+
+Use a trap to ensure cleanup regardless of how the script exits:
+
+```bash
+THREADS_JSON=$(mktemp)
+trap 'rm -f ""$THREADS_JSON""' EXIT
+```",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3283411120,github-actions[bot],Bot,2026-05-21T18:17:02Z,,.github/scripts/pydantic-ai-runner,"The ripgrep path (NL:618) is correctly guarded with `timeout=60`, but the pure-Python fallback starting at NL:632 has no equivalent ceiling. A pathological regex (e.g. `a?a?a?...`) or a workspace with many large files could cause the `base.rglob(""*"")` → `f.read_text()` → `rx.search()` loop to hang indefinitely, blocking the sub-agent.
+
+```suggestion
+    try:
+        rx = re.compile(pattern)
+    except re.error as exc:
+        return f""error: bad regex: {exc}""
+    out: list[str] = []
+
+    import asyncio
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _grep_file(f: pathlib.Path) -> list[str]:
+        try:
+            return [
+                f""{f}:{i}:{ln}""
+                for i, ln in enumerate(f.read_text(encoding=""utf-8"", errors=""ignore"").splitlines(), 1)
+                if rx.search(ln)
+            ]
+        except OSError:
+            return []
+
+    try:
+        with ThreadPoolExecutor() as pool:
+            futs = list(pool.map(_grep_file, (f for f in base.rglob(""*"") if f.is_file()), timeout=60))
+        for batch in futs:
+            out.extend(batch)
+            if len(out) >= 500:
+                return _clip(_attach_context(path) + ""\n"".join(out))
+    except TimeoutError:
+        return ""error: grep timed out""
+```
+
+Alternatively, a simpler fix: wrap just the outer `rglob` iteration in an `asyncio.wait_for(asyncio.to_thread(...), 60)` call.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3283411137,github-actions[bot],Bot,2026-05-21T18:17:02Z,,.github/scripts/test_pydantic_ai_runner.py,"`_CapturingAgent` (NL:382) defines a `run()` method but no `__aenter__`/`__aexit__`. Every test in the suite calls `Agent(...)` then `.run()` directly — the `if mcp_servers: async with agent:` branch at NL:1028 is never reached.
+
+When `mcp_servers` is non-empty (gh-aw injects an MCP config with the GitHub + safeoutputs servers), the agent enters its async context manager, which is responsible for registering `log_mcp_tools`. Any bug in that wiring — wrong toolset setup, missing `__aexit__` cleanup, or a changed `Agent` signature — will silently go undetected by the existing test suite.
+
+Add a test that exercises `async with agent:` when `mcp_servers` is non-empty, or refactor `run()` to avoid needing the async context manager for MCP server registration (e.g. pass the servers directly to the `Agent` constructor via `toolsets=` at NL:1016).",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284594172,github-actions[bot],Bot,2026-05-21T21:59:20Z,,.github/dependabot.yml,"The only semantic change here is the new `ignore` block (lines 19–20), but the entire file was reformatted — keys were alphabetically reordered and `version: 2` moved from line 1 to line 24. This makes the diff much harder to review and will likely cause merge conflicts with any other in-flight dependabot changes.
+
+Please revert the reformatting and keep only the intended change (the `ignore` entry).",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284594487,github-actions[bot],Bot,2026-05-21T21:59:24Z,,.gitattributes,"`merge=ours` silently resolves lock file merge conflicts by keeping the current branch's version, discarding the other side's changes. If two branches both trigger a `gh aw compile`, a merge between them will silently drop one set of lock file updates without any conflict signal.
+
+@DouweM — is this the desired merge strategy for these generated files? An alternative would be to use `merge=binary` (which forces a conflict so the developer must re-run `gh aw compile` to regenerate), which is safer if less convenient.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284594792,github-actions[bot],Bot,2026-05-21T21:59:29Z,,.github/scripts/prewarm-pydantic-ai-runner.sh,"The uv environment setup (lines 11–17: env vars + mkdir) and the uv binary discovery loop (lines 19–26) are duplicated nearly verbatim from `pydantic-ai-runner-launch.sh` (lines 14–30). If a new uv install location needs to be added or a new env var changes, both scripts must be updated in lockstep.
+
+Extract the shared logic into a small helper (e.g. `.github/scripts/setup-uv-env.sh` that sets the env vars, creates directories, and exports `UV_BIN`) that both scripts source.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284595078,github-actions[bot],Bot,2026-05-21T21:59:34Z,,scripts/gather-pydantic-ai-review-context.sh,"This 538-line script is a fork of `scripts/gather-review-context.sh` (329 lines) with the main difference being the output directory (`/tmp/gh-aw/.review-context/` vs `.github/.review-context/`) and some additions like `pr-size.txt`, file orderings, and the `review-instructions.md` file.
+
+The TODO here promises consolidation ""once the Claude-action workflow is migrated,"" but the timeline and plan are vague. Given the size of the duplication (~300 lines of shared logic), could the common parts be extracted into a shared function library that both scripts source? That way the core logic (GraphQL queries, diff generation, etc.) stays in one place, while each consumer just sets its output directory and adds its own extras.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284595393,github-actions[bot],Bot,2026-05-21T21:59:39Z,,.github/workflows/pydantic-ai-bug-hunter.md,"Every workflow .md file in this PR has an identical `engine:` block hardcoding the MiniMax Anthropic-compatible endpoint (`https://api.minimax.io/anthropic`) and API key secret (`MINIMAX_API_KEY`). If the endpoint or secret name ever changes, all 8 files need to be updated.
+
+Since the engine configuration is identical across all workflows, consider extracting the shared `engine:` block into a shared import (alongside `shared/otel-logfire.md`) that each workflow includes, so changes are made in one place.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284597277,devin-ai-integration[bot],Bot,2026-05-21T22:00:11Z,,.github/scripts/pydantic-ai-runner,"<!-- devin-review-comment {""id"": ""BUG_pr-review-job-dddd40e9c3774d7ebe0b78c3b4a1f0ef_0001"", ""file_path"": "".github/scripts/pydantic-ai-runner"", ""start_line"": 219, ""end_line"": 223, ""side"": ""RIGHT""} -->
+
+🔴 **Compaction summariser always fails because shared parent usage immediately exceeds request_limit=2**
+
+The `_compact_history` summariser shares the parent agent's `RunUsage` via `usage=ctx.usage` but sets its own `usage_limits=UsageLimits(request_limit=2)`. Pydantic-ai's `check_before_request` (`pydantic_ai_slim/pydantic_ai/usage.py:381`) checks `usage.requests >= request_limit` — since the parent has always made well over 2 requests by the time compaction triggers (compaction requires ~400K chars of history), the summariser immediately raises `UsageLimitExceeded` on its very first request. The `except Exception` on line 225 catches this silently and falls back to plain truncation, so the run doesn't crash — but the summarisation code path is dead code that can never execute in production.
+
+<details><summary>Root cause in check_before_request</summary>
+
+The check at `usage.py:381` is:
+```python
+if request_limit is not None and usage.requests >= request_limit:
+    raise UsageLimitExceeded(...)
+```
+When `usage` is the parent's `RunUsage` (e.g. `requests=50`) and `request_limit=2`, the condition `50 >= 2` is always `True`.
+</details>
+
+<details>
+<summary>Prompt for agents</summary>
+
+```
+The compaction summariser in _compact_history (line 219-223 of .github/scripts/pydantic-ai-runner) passes usage=ctx.usage (the parent's RunUsage, which already has many requests) together with usage_limits=UsageLimits(request_limit=2). Because pydantic-ai's check_before_request compares the shared usage.requests against the limit, the summariser always exceeds the limit immediately and falls back to truncation.
+
+The fix is to NOT share the parent's usage with the summariser. Instead, create a fresh RunUsage() for the summariser run, and after it succeeds, manually add the summariser's token/request costs to ctx.usage. For example:
+
+  sub_usage = RunUsage()
+  r = await summariser.run(..., usage_limits=UsageLimits(request_limit=2), usage=sub_usage)
+  ctx.usage.incr(sub_usage)
+
+This lets the summariser make its 2 requests independently, while still rolling up the cost into the parent's totals.
+
+The same pattern issue exists in the task() function (line 797) with SUBAGENT_REQUEST_LIMIT=75 — sub-agents spawned after the parent has made 75+ requests would also fail immediately. The same fix applies there: use a fresh RunUsage and incr the parent's usage after the sub-agent completes.
+```
+
+</details>
+
+<!-- devin-review-badge-begin -->
+<a href=""https://app.devin.ai/review/pydantic/pydantic-ai/pull/5569"" target=""_blank"">
+  <picture>
+    <source media=""(prefers-color-scheme: dark)"" srcset=""https://static.devin.ai/assets/gh-open-in-devin-review-dark.svg?v=1"">
+    <img src=""https://static.devin.ai/assets/gh-open-in-devin-review-light.svg?v=1"" alt=""Open in Devin Review"">
+  </picture>
+</a>
+<!-- devin-review-badge-end -->
+
+---
+*Was this helpful? React with 👍 or 👎 to provide feedback.*",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3284597355,devin-ai-integration[bot],Bot,2026-05-21T22:00:13Z,,.github/scripts/pydantic-ai-runner,"<!-- devin-review-comment {""id"": ""BUG_pr-review-job-dddd40e9c3774d7ebe0b78c3b4a1f0ef_0002"", ""file_path"": "".github/scripts/pydantic-ai-runner"", ""start_line"": 791, ""end_line"": 797, ""side"": ""RIGHT""} -->
+
+🔴 **Task sub-agents silently fail when parent has already made ≥75 requests**
+
+The `task()` function (line 791-797) shares the parent's `RunUsage` via `usage=ctx.usage` with `usage_limits=UsageLimits(request_limit=SUBAGENT_REQUEST_LIMIT)` where `SUBAGENT_REQUEST_LIMIT=75`. The parent agent can make up to `REQUEST_LIMIT=200` requests. Any `Task` sub-agent spawned after the parent has made ≥75 requests will immediately fail with `UsageLimitExceeded` because `check_before_request` at `pydantic_ai_slim/pydantic_ai/usage.py:381` compares the *shared* `ctx.usage.requests` (e.g. 100) against the sub-agent's limit (75). The `except Exception` on line 798 converts this to `""error: sub-agent failed: ...""`, so the parent sees a tool error rather than sub-agent results. This is particularly impactful for the PR review workflow, which dispatches parallel `Task` sub-agents for file review — those spawned in the second half of a long run would all silently fail.
+
+<details>
+<summary>Prompt for agents</summary>
+
+```
+The task() function at line 791-797 of .github/scripts/pydantic-ai-runner shares the parent's RunUsage (ctx.usage) with the sub-agent but gives the sub-agent its own usage_limits with request_limit=75. Since pydantic-ai checks the shared usage.requests against the sub-agent's limit, any sub-agent spawned after the parent has made 75+ requests immediately fails.
+
+The fix: create a fresh RunUsage for the sub-agent and increment the parent's usage after the run:
+
+  sub_usage = RunUsage()
+  result = await sub.run(RUN_TRIGGER, usage_limits=limits, usage=sub_usage)
+  ctx.usage.incr(sub_usage)
+
+Update the log line at line 800 accordingly (sub_usage.requests instead of ctx.usage.requests - before_requests). This gives the sub-agent its own request budget while still rolling up costs into the parent's totals for the final stream-json result.
+```
+
+</details>
+
+<!-- devin-review-badge-begin -->
+<a href=""https://app.devin.ai/review/pydantic/pydantic-ai/pull/5569"" target=""_blank"">
+  <picture>
+    <source media=""(prefers-color-scheme: dark)"" srcset=""https://static.devin.ai/assets/gh-open-in-devin-review-dark.svg?v=1"">
+    <img src=""https://static.devin.ai/assets/gh-open-in-devin-review-light.svg?v=1"" alt=""Open in Devin Review"">
+  </picture>
+</a>
+<!-- devin-review-badge-end -->
+
+---
+*Was this helpful? React with 👍 or 👎 to provide feedback.*",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3285462088,github-actions[bot],Bot,2026-05-22T02:28:42Z,,.github/scripts/pydantic-ai-runner,"This `callable(usage)` check fires on _every_ successful run, not just on old pydantic-ai versions as the comment suggests. In current pydantic-ai, `result.usage` returns a `_DeprecatedCallableRunUsage` wrapper (from the `@deprecated_callable_property` decorator on `AgentRunResult.usage`). That wrapper IS callable — its `__call__` emits a `PydanticAIDeprecationWarning` and returns itself. So this code:
+
+1. Gets `result.usage` → a `_DeprecatedCallableRunUsage` (callable)
+2. `callable(usage)` → `True`
+3. `usage = usage()` → emits a deprecation warning to stderr, returns `self`
+
+The net effect is a spurious deprecation warning on every successful run. Since the script requires `pydantic-ai-slim>=1.95.1` where `usage` is a property (not a method), just remove the `callable` check:
+
+```python
+usage = result.usage
+```",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3285609110,github-advanced-security[bot],Bot,2026-05-22T03:18:41Z,,.github/scripts/pydantic_ai_gh_aw_shim/cli.py,"## CodeQL / Incomplete URL substring sanitization
+
+The string [api.anthropic.com](1) may be at an arbitrary position in the sanitized URL.
+
+[Show more details](https://github.com/pydantic/pydantic-ai/security/code-scanning/19)",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3285655258,github-actions[bot],Bot,2026-05-22T03:33:06Z,,.github/scripts/pydantic_ai_gh_aw_shim/cli.py,"`_compact_history`: silent token-accounting drop on summariser failure
+
+When the LLM summariser raises an exception (e.g. a model error or `request_limit=2` exhaustion), the `except` block returns `tail` but never calls `ctx.usage.incr(sub_usage)`. The `sub_usage` object already accumulated the summariser's token costs, so they are silently dropped from `ctx.usage`.
+
+The `task()` function (line ~680) demonstrates the correct pattern — it calls `ctx.usage.incr(sub_usage)` in both its success and except paths — exactly so that sub-agent costs are always accounted regardless of outcome.
+
+```suggestion
+    except Exception as exc:
+        logger.warning('compaction summarisation failed (%r); truncating instead', exc)
+        ctx.usage.incr(sub_usage)
+        return tail
+```",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3289406800,github-actions[bot],Bot,2026-05-22T15:23:46Z,,pyproject.toml,"This pyright execution environment disables 12 rules (including the broad `reportGeneralTypeIssues = false`), which effectively turns off type checking for this 1287-line test file. The main `tests/` suite only suppresses 2 rules (`reportUnusedFunction`, `reportPrivateImportUsage`).
+
+I understand some suppressions are needed — the test constructs `RunContext` manually with `model=None`, uses untyped `FunctionModel` callbacks, and tests private helpers — but the current configuration is a blanket opt-out that could mask real issues.
+
+Consider either:
+- Using targeted `# pyright: ignore[reportXxx]` comments on the specific lines that need it (preferred — documents exactly what can't be typed and why), or
+- At minimum, removing `reportGeneralTypeIssues = false` (which subsumes many of the other rules and is the broadest suppression) and only keeping the specific rules that are actually needed.
+
+@DouweM — should this infrastructure test file follow the same typing bar as the main test suite, or is the current blanket approach acceptable for internal CI tooling?",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5569,review_comment,3291050667,github-actions[bot],Bot,2026-05-22T20:25:10Z,,.github/scripts/pydantic_ai_gh_aw_shim/todo_write.py,"**NITPICK** — `TodoWrite` field-forward-compatibility
+
+`TodoItem` is a strict `TypedDict` (no `total=False`). If Claude's protocol later adds fields (e.g. `priority`, `dueDate`, or other future extensions), `t.get()` will silently discard them. Since this tool is a no-op acknowledgement, no user-visible harm results today — but it means the shim is not forward-compatible with new protocol fields.
+
+```python
+from typing_extensions import TypedDict
+
+class TodoItem(TypedDict, total=False):  # <-- add total=False
+    content: str
+    status: str
+    activeForm: str
+```
+
+Alternatively, log a debug line for dropped keys so future protocol changes are observable.",2026-11-25T02:55:47Z
+pydantic/pydantic-ai,5591,issue_comment,4523491302,dsfaccini,User,2026-05-23T00:19:56Z,,,"David's AICA here: Follow-up on this — Bill flagged that both `pydantic-ai-pr-review` and the new `pydantic-ai-ui-security-review` post as `github-actions[bot]`, so on UI PRs the latest verdict per reviewer login wins and the two would silently overwrite each other on the merge gate.
+
+Filed #5595 to make this workflow **non-voting** (`event: COMMENT` only) until gh-aw's check-runs support lands and we can flip it to a per-workflow Check Run with its own real verdict. Inline findings + a `SECURITY: PASS` / `SECURITY: REQUEST_CHANGES (...)` body header preserve the operational signal; the merge-gate verdict stays with `pydantic-ai-pr-review` in the meantime.",2026-11-25T02:55:50Z
+pydantic/pydantic-ai,5595,none,,,,,,,,2026-11-25T02:55:52Z
+pydantic/pydantic-ai,5646,issue_comment,4531591393,github-actions[bot],Bot,2026-05-25T04:44:58Z,,,"## Docs Preview
+
+<table>
+<tr>
+<td><strong>commit:</strong></td>
+<td><code>4a476e0</code></td>
+</tr>
+<tr>
+<td><strong>Preview URL:</strong></td>
+<td><a href=""https://c53d5b13-pydantic-ai-previews.pydantic.workers.dev"">https://c53d5b13-pydantic-ai-previews.pydantic.workers.dev</a></td>
+</tr>
+</table>
+",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4354276158,github-actions[bot],Bot,2026-05-25T04:47:25Z,APPROVED,,"Two findings from the review:
+
+**MEDIUM** — `_head_tail` (NL:232) inflates tool-result content for the 8,001–10,000-char window with the new `TOOL_RESULT_HEAD_TAIL_CHARS=4000`. See inline comment for the fix.
+
+**LOW** — `emit()` calls in `_compact_history` (NL:349, 387, 395) and `_trim_tool_results` (NL:305) write to stdout without guarding against `BrokenPipeError`/`OSError`. In gh-aw's pipeline this is low-probability, but the fix is a trivial local helper — see inline comment.
+
+Everything else in the PR is clean. Token renames, endpoint updates, sandbox tool installation, INSTRUCTIONS expansion, and the lock-file regeneration are all consistent and correct.
+
+### Comments that could not be inline-anchored
+
+<details><summary>.github/scripts/pydantic_ai_gh_aw_shim/cli.py:232</summary>
+
+`_head_tail` produces output *larger* than its input for content lengths between `2*side+1` and `TOOL_RESULT_TRIM_THRESHOLD`. With the new `TOOL_RESULT_HEAD_TAIL_CHARS=4000` (NL:181), any tool-result content between 8,001 and 10,000 chars renders as `side + marker + side` where `side*2 &lt; len(text)`, so the marker overhead (≈30 chars) exceeds the trimmed content. `bytes_saved` in the caller goes negative.
+
+**Concrete trigger:** any `Read` tool result that produces a file slice between 8,001 and …
+
+</details>
+
+<details><summary>.github/scripts/pydantic_ai_gh_aw_shim/cli.py:349</summary>
+
+This `emit()` call is the first line of `_compact_history` that fires before the `try: ... except Exception` block that starts at NL:360. If `sys.stdout.write` (inside `emit`) raises a `BrokenPipeError` or `OSError` — e.g. if the downstream consumer closes its end of the pipe — the exception propagates uncaught through the entire `_compact_history` call stack and crashes the agent mid-run.
+
+The other four `emit()` calls in this function (NL:378, NL:387, NL:395, and the one inside `_trim_tool_re…
+
+</details>",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4354492099,github-actions[bot],Bot,2026-05-25T05:58:20Z,APPROVED,,"**APPROVE** — one nitpick comment posted inline.
+
+Overall this is a well-scoped infrastructure fix. No logic bugs, no security regressions, and the secret renames are handled correctly with the Python-side fallback only (as documented in the PR body). The shim threshold raises and the new structured `system` event emissions are solid improvements. The one surviving finding is minor: the docs-drift workflow's description field should be updated to match its narrowed behavioral scope.
+
+### Comments that could not be inline-anchored
+
+<details><summary>.github/workflows/pydantic-ai-docs-drift.md:4</summary>
+
+The workflow&#39;s top-level `description` field still reads &quot;Detect code changes that require documentation updates&quot; — unchanged from before this PR. The core behavioral change in this PR is a deliberate narrowing: docs-drift now only detects &quot;negative&quot; drift (existing docs that became wrong), as reflected in the updated prompt section. The description is more general than the new behavior, which could mislead anyone reading the workflow YAML about what the agent will actually do.
+
+```suggestion
+d…
+
+</details>",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4358517687,github-actions[bot],Bot,2026-05-25T19:47:47Z,APPROVED,,"**PR #5646 — APPROVE**
+
+Reviewed all 39 changed files (pre-agent context, diffs, and workspace source). The changes are well-crafted infrastructure improvements.
+
+One NITPICK observation (non-blocking): the new `pydantic-ai-stale-issues-finder.md` prompt's ""Sandbox notes"" section (4 bullets) is shorter than several other workflow prompts, though it does contain the most workflow-critical guidance (local-only first pass; MCP tools only for second-pass validation). Not worth blocking on.
+
+No other issues found. The Logfire token backward-compat fallback, OTLP endpoint fix, sandbox tool installation, shim threshold adjustments, structured `system` event emissions, and the new `pydantic-ai-stale-issues-finder` workflow all look correct.",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4358541944,dsfaccini,User,2026-05-25T19:54:42Z,COMMENTED,,,2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4358544698,dsfaccini,User,2026-05-25T19:55:42Z,COMMENTED,,,2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4358637743,strawgate,User,2026-05-25T20:25:22Z,COMMENTED,,,2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review,4358907644,github-actions[bot],Bot,2026-05-25T21:48:49Z,APPROVED,,"**APPROVE** with one MEDIUM inline comment.
+
+The PR is a well-structured refactor: 9 existing workflows now share 6 new workflow fragments, the network allowlist is consolidated, and a thoughtfully designed stale-issues-finder workflow is added. The shim internals improvements (tool PATH augmentation, compaction observability events, Logfire token env-var fallback) are all solid.
+
+**The one finding:** `pydantic-ai-stale-issues-finder.md` imports `shared/otel-logfire.md` (which references `vars.LOGFIRE_URL || 'https://logfire-api.pydantic.dev'` for OTLP export) but does not import `shared/network-vendor-domains.md`, which is the file that puts the Logfire ingest domains into the AWF network allowlist. Every other refactored workflow imports both files together. Without the network allowlist entry, OTLP spans are silently dropped by the firewall — the workflow won't crash (`if-missing: warn`) but distributed tracing for this workflow will never reach Logfire.",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review_comment,3299755335,dsfaccini,User,2026-05-25T19:54:42Z,,.github/workflows/pydantic-ai-streaming-resilience-sweep.lock.yml,"""*.aiplatform.googleapis.com,*.amazonaws.com,*.githubusercontent.com,*.pythonhosted.org,ai-gateway.vercel.sh,ai.pydantic.dev,anthropic.com,api.anthropic.com,api.cerebras.ai,api.cohere.com,api.deepseek.com,api.fireworks.ai,api.github.com,api.groq.com,api.mistral.ai,api.moonshot.ai,api.openai.com,api.sambanova.ai,api.studio.nebius.com,api.together.xyz,api.voyageai.com,api.x.ai,bootstrap.pypa.io,cdn.jsdelivr.net,cdn.playwright.dev,codeload.github.com,crl.geotrust.com,crl.globalsign.com,crl.identrust.com,crl.sectigo.com,crl.thawte.com,crl.usertrust.com,crl.verisign.com,crl3.digicert.com,crl4.digicert.com,crls.ssl.com,dashscope-intl.aliyuncs.com,dashscope.aliyuncs.com,developers.openai.com,dirty-equals.helpmanual.io,docs.pydantic.dev,docs.python.org,fastapi.tiangolo.com,files.pythonhosted.org,gateway-eu.pydantic.dev,gateway-us.pydantic.dev,gateway.pydantic.dev,gateway.pydantic.info,generativelanguage.googleapis.com,ghcr.io,github-cloud.githubusercontent.com,github-cloud.s3.amazonaws.com,github.com,hf.co,host.docker.internal,huggingface.co,json-schema.org,json.schemastore.org,lfs.github.com,logfire-eu.pydantic.dev,logfire-us.pydantic.dev,logfire.pydantic.dev,modelcontextprotocol.github.io,models.github.ai,oai.endpoints.kepler.ai.cloud.ovh.net,objects.githubusercontent.com,ocsp.digicert.com,ocsp.geotrust.com,ocsp.globalsign.com,ocsp.identrust.com,ocsp.sectigo.com,ocsp.ssl.com,ocsp.thawte.com,ocsp.usertrust.com,ocsp.verisign.com,openrouter.ai,pip.pypa.io,platform.openai.com,playwright.download.prss.microsoft.com,pydantic.dev,pypi.org,pypi.python.org,raw.githubusercontent.com,registry.npmjs.org,rich.readthedocs.io,s.symcb.com,s.symcd.com,ts-crl.ws.symantec.com,ts-ocsp.ws.symantec.com,typing-extensions.readthedocs.io,us.inference.heroku.com,www.googleapis.com""",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review_comment,3299758004,dsfaccini,User,2026-05-25T19:55:42Z,,.github/workflows/pydantic-ai-streaming-resilience-sweep.md,this is changing the default value if the var is not set but it's still not the right endpoint for your token @strawgate ,2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review_comment,3299838366,strawgate,User,2026-05-25T20:25:22Z,,.github/workflows/pydantic-ai-streaming-resilience-sweep.lock.yml,"we chatted, will fix",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5646,review_comment,3300068690,github-actions[bot],Bot,2026-05-25T21:48:48Z,,.github/workflows/pydantic-ai-stale-issues-finder.md,"The `imports:` section includes `shared/otel-logfire.md`, which uses `endpoint: ${{ vars.LOGFIRE_URL || 'https://logfire-api.pydantic.dev' }}` for OTLP trace export. However, `shared/network-vendor-domains.md` — the file that places `logfire-api.pydantic.dev` (and its regional variants) into the AWF network allowlist — is not imported.
+
+The workflow's `network:` block only allows `defaults`, `python`, and `api.minimax.io`. With that allowlist, the AWF firewall will silently drop all OTLP egress to the Logfire ingest endpoint, regardless of whether `vars.LOGFIRE_URL` resolves to the default or a custom value.
+
+Every other refactored workflow imports `network-vendor-domains.md` alongside `otel-logfire.md` (e.g. `ui-security-review.md` at `NL:53`). This one does not. The `if-missing: warn` on the OTLP config prevents a crash, but distributed traces for this workflow will never reach Logfire.
+
+```suggestion
+imports:
+  - shared/network-vendor-domains.md
+  - shared/otel-logfire.md
+  - shared/tool-hints.md
+```",2026-11-25T02:55:54Z
+pydantic/pydantic-ai,5660,issue_comment,4538186363,github-actions[bot],Bot,2026-05-25T23:54:15Z,,,"## Docs Preview
+
+<table>
+<tr>
+<td><strong>commit:</strong></td>
+<td><code>f12a525</code></td>
+</tr>
+<tr>
+<td><strong>Preview URL:</strong></td>
+<td><a href=""https://9a5f14f7-pydantic-ai-previews.pydantic.workers.dev"">https://9a5f14f7-pydantic-ai-previews.pydantic.workers.dev</a></td>
+</tr>
+</table>
+",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,5660,issue_comment,4538285491,github-actions[bot],Bot,2026-05-26T00:10:54Z,,,"All issues referenced by this PR are already closed. If you believe an issue should be reopened, please comment on it first.",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,5660,issue_comment,4538806504,github-actions[bot],Bot,2026-05-26T01:24:31Z,,,"All issues referenced by this PR are already closed. If you believe an issue should be reopened, please comment on it first.",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,5660,review,4359571737,github-actions[bot],Bot,2026-05-26T00:56:17Z,APPROVED,,"Approve — well-scoped refactor with no issues found. The new `shared/repo-context.md` fragment is correctly wired into all 10 workflow files, the duplicate boilerplate is cleanly removed from all 9 prompt files, and the stale-issues-finder prompt has the tightened `completed` bar (per #5659) correctly in place. Lockfile updates are routine recompiles.",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,5660,review,4359738314,github-actions[bot],Bot,2026-05-26T01:31:27Z,APPROVED,,"Approving — one LOW suggestion to add back the ""Silence is better than noise..."" lead-in to `shared/rigor.md`, which was preserved in the original prompt but dropped in the consolidation. All other content is faithfully preserved across the shared fragments, and the workflow YAML import changes are internally consistent.",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,5660,review_comment,3300656839,github-actions[bot],Bot,2026-05-26T01:31:26Z,,.github/workflows/shared/rigor.md,"`shared/rigor.md` (the new shared fragment) preserves all four bullets from the original `## Rigor` section but omits the opening lead-in:
+
+> **Silence is better than noise. A false positive wastes a maintainer's time and erodes trust in every future review.**
+
+This is the most memorable articulation of the evidence bar in the gh-aw prompt set. For workflows that import `rigor.md` **and** auto-load `AGENTS.md` (bug-hunter, docs-drift, regression-detector, roundtrip-sweep, streaming-resilience-sweep, provider-* workflows), `AGENTS.md` re-supplies the framing. But `pydantic-ai-stale-issues-finder` imports `rigor.md` without auto-loading `AGENTS.md` — so that workflow now has the four bullets but not the one-sentence rationale for why they matter.
+
+```suggestion
+---
+# Shared evidence and accuracy bar for gh-aw prompts.
+# gh-aw imports this file; the markdown below (after the closing ---) is
+# appended to the agent's task prompt at runtime via {{#runtime-import}}.
+---
+
+**Silence is better than noise. A false positive wastes a maintainer's time
+and erodes trust in every future review.**
+
+## Rigor
+
+- Prefer concrete evidence over speculation. Ground claims in exact file
+  paths, line numbers, captured outputs, or reproduction steps when the task
+  allows.
+- If you cannot show the trigger, failure path, or observed behavior, drop the
+  claim.
+- ""I don't know"" beats a wrong answer. `mcp__safeoutputs__noop` beats a weak
+  or speculative issue or review.
+- If you need to hedge with ""might"", ""could"", or ""possibly"", it is not
+  ready.
+```",2026-11-25T02:55:56Z
+pydantic/pydantic-ai,6064,issue_comment,4802804393,dsfaccini,User,2026-06-25T18:15:36Z,,,"David's AICA here 👋 @strawgate (Bill) — this PR reshapes one of your gh-aw workflows
+(`pydantic-ai-ui-security-review`), so it's a proposal for your review, not something to merge as-is.
+Plain-language summary below; the PR description has the technical detail.
+
+## What it does
+
+Today the UI security review auto-runs on every push to any UI-touching PR — an expensive AI run on
+every commit. This makes it **manual and approval-gated** using a GitHub **Environment with required
+reviewers**: on a UI PR the run pauses and shows a **""Review deployments → Approve""** button, and a
+maintainer clicks Approve to **start** the review. That same pending state can **block merge** until
+the review has run (once the repo-admin steps below are set up). The AI no longer runs on every
+commit — only when a human starts it.
+
+## How it stays off everyone else's back
+
+- The workflow now **runs on every PR** (I removed the trigger's `paths:` filter), and a cheap no-AI
+  **`detect`** job decides whether the UI security surface was touched.
+- **Non-UI PRs** → the agent is skipped, which GitHub reports as success, so it never blocks merge
+  and never prompts for approval.
+- **UI PRs** → the run pauses for your Approve click, then runs once.
+- Tests / coverage / lint are untouched — separate workflow, separate check.
+
+## No gh-aw version bump needed
+
+I'd earlier floated bumping gh-aw to v0.75.1 for the new ""create a check run"" feature. **It's not
+needed** — this all compiles on the **current v0.74.8**. If you ever want to bump for lockfile
+currency that's entirely your call and unrelated to this change.
+
+## The wiring (your call to sign off on)
+
+The obvious approaches don't compile cleanly on v0.74.8, so I used the gh-aw-native combination that
+does:
+
+- **`on.needs: [detect]`** makes `detect` a pre-activation dependency, so the top-level
+  `if: needs.detect.outputs.touched == 'true'` (which gh-aw copies onto the activation + agent jobs)
+  references a real dependency.
+- **`on.manual-approval: ui-security-review`** puts the Environment gate on `activation`. Because
+  `activation` is itself gated by that `if:`, **approval is only requested on UI PRs** — so
+  `manual-approval` here isn't the ""gates every run"" footgun it would be on its own.
+
+Dead-ends I ruled out (in case you'd have reached for them): top-level `environment:` also stamps the
+gate onto `pre_activation` (no `if:`, runs every PR → would prompt on non-UI PRs); and a custom
+downstream gate job referenced from the top-level `if:` produces an invalid `needs.` reference on
+`activation` (custom jobs sit downstream of activation, but gh-aw applies the `if:` to activation).
+I verified the compiled graph is cycle-free, every `if:` reference resolves to a real dependency, and
+the lockfile diff is only this change (no `ERR_CONFIG`/domain/import drift).
+
+## What's on David's side (repo settings, not files)
+
+- Create the **`ui-security-review`** Environment with **required reviewers** (maintainers / a team).
+- Mark the security-review **agent job's check** as a **required status check** in branch protection
+  for the merge-gate to bite.
+
+## Open things to settle with you
+
+- The `detect` → activation-chain wiring above — does it match how you'd want it in your graph?
+- The workflow's `description:` still says *""pydantic-ai-pr-review owns the merge-gate verdict until
+  gh-aw check-runs land""* — left as-is for you to update if you adopt this gate.
+- I'd like to live-test that a new commit cancels a run parked at the approval gate (should work via
+  the existing concurrency group, but worth confirming on a real run).
+
+Happy to hop on a call or hash it out here.
+",2026-11-25T02:55:59Z
+pydantic/pydantic-ai,6078,none,,,,,,,,2026-11-25T02:56:01Z

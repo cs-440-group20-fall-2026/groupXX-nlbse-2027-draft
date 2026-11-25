@@ -1,0 +1,1151 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/fsharp,0872184ad89e3558e82a4eda64f497d33cb9f9fb,ok,"Merge remote-tracking branch 'origin/main' into copilot/fix-agentic-workflow-auto-update-again
+
+# Conflicts:
+#	.github/workflows/aw-auto-update.lock.yml",T-Gro,User,2026-05-04T07:06:13Z,2026-05-04T07:06:13Z,2,33,1195,404,"["".devcontainer/devcontainer.json"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""NuGet.config"", ""docs/release-notes/.FSharp.Compiler.Service/11.0.100.md"", ""docs/release-notes/.FSharp.Core/10.0.300.md"", ""eng/Version.Details.props"", ""eng/Version.Details.xml"", ""src/Compiler/Checking/InfoReader.fs"", ""src/Compiler/Checking/NicePrint.fs"", ""src/Compiler/Optimize/LowerStateMachines.fs"", ""src/Compiler/SyntaxTree/PrettyNaming.fs"", ""src/Compiler/SyntaxTree/PrettyNaming.fsi"", ""src/FSharp.Core/seqcore.fs"", ""tests/FSharp.Compiler.ComponentTests/Conformance/ObjectOrientedTypeDefinitions/AbstractMembers/AbstractMembers.fs"", ""tests/FSharp.Compiler.ComponentTests/Conformance/Types/TypeConstraints/IWSAMsAndSRTPs/IWSAMsAndSRTPsTests.fs"", ""tests/FSharp.Compiler.ComponentTests/Language/SequenceExpressions/SequenceExpressionTests.fs"", ""tests/FSharp.Compiler.ComponentTests/Language/StateMachineTests.fs"", ""tests/FSharp.Compiler.ComponentTests/Signatures/ModuleOrNamespaceTests.fs"", ""tests/FSharp.Compiler.ComponentTests/Signatures/TestHelpers.fs"", ""tests/FSharp.Compiler.ComponentTests/Signatures/TypeTests.fs"", ""tests/FSharp.Compiler.Service.Tests/TooltipTests.fs"", ""tests/fsharp/typecheck/overloads/neg_known_return_type_and_known_type_arguments.bsl"", ""tests/fsharp/typecheck/sigs/neg117.bsl"", ""tests/fsharp/typecheck/sigs/neg119a.bsl"", ""tests/fsharp/typecheck/sigs/neg119b.bsl"", ""tests/fsharp/typecheck/sigs/neg131.bsl"", ""tests/fsharp/typecheck/sigs/neg132.bsl"", ""vsintegration/src/FSharp.Editor/FSharp.Editor.fsproj""]",19656,Add allowed-files to aw-auto-update for gh-aw managed files,"The auto-update workflow fails with a protected-files error because `gh aw upgrade` / `gh aw compile` modify files under `.github/agents/`, `.github/aw/`, and `.github/workflows/*.lock.yml` that aren't listed in `allowed-files`.
+
+- Added `allowed-files` globs to both `create-pull-request` and `push-to-pull-request-branch` safe-outputs covering all paths `gh aw` can touch:
+  - `.github/workflows/*.md` — source workflows (codemods from `upgrade`)
+  - `.github/workflows/*.lock.yml` — compiled lock files
+  - `.github/workflows/shared/**` — shared components
+  - `.github/aw/**` — `actions-lock.json` and config
+  - `.github/agents/**` — agent instruction files
+- Added `protected-files: fallback-to-issue` as a safety net for unexpected protected file changes",closed,Copilot,Bot,[],copilot/fix-agentic-workflow-auto-update-again,main,2026-04-28T08:43:50Z,2026-05-04T07:08:25Z,https://github.com/dotnet/fsharp/pull/19656,2026-11-25T01:23:06Z
+dotnet/fsharp,0c868a5b5067eb62f0fb646eae71d65d649be73e,ok,"Add Regression PR Shepherd workflow (#19500)
+
+* Add Regression PR Shepherd agentic workflow
+
+Shepherds open AI-Issue-Regression-PR pull requests to completion:
+- Fixes CI failures and addresses review feedback
+- Detects when a test proves the bug still exists (removes label, tags maintainers)
+- Runs 6x/day, only touches tests/ files
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add min-integrity: none
+
+* Add min-integrity: none
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-03-30T10:24:32Z,2026-03-30T10:24:32Z,1,2,1372,0,"["".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md""]",19500,Add Regression PR Shepherd workflow,"New agentic workflow that shepherds open `AI-Issue-Regression-PR` pull requests to completion. Runs 6x/day.
+
+- **Review feedback**: Reads full context (diff + issue + all comments), pushes fix commits
+- **CI failures**: Fixes compilation/setup errors, retries flaky failures
+- **Test proves bug exists**: Closes PR, removes `AI-thinks-issue-fixed` label, tags @T-Gro @abonie with full zero-context explanation
+- **Healthy PRs**: Does nothing
+
+Constrained to `tests/` and `vsintegration/tests/` only via `push-to-pull-request-branch` with title-prefix + label guards.",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",agentics/regression-pr-improve,main,2026-03-26T21:04:45Z,2026-03-30T10:24:32Z,https://github.com/dotnet/fsharp/pull/19500,2026-11-25T01:23:08Z
+dotnet/fsharp,0c9a6e1681b2aee6a2ac2faaabf1a04000d55cd8,ok,"Add allowed-files to aw-auto-update safe-outputs for gh-aw managed files
+
+The auto-update workflow was failing with ""protected files"" error because
+it tried to modify .github/agents/, .github/aw/, and .github/workflows/*.lock.yml
+files without having them listed in allowed-files.
+
+Add allowed-files patterns covering all files that gh aw upgrade/compile
+can touch, and add protected-files: fallback-to-issue as safety net.
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/59195935-8f4a-4404-a7cd-6f3dd8425890
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>",Copilot,Bot,2026-04-28T08:54:20Z,2026-04-28T08:54:20Z,1,1,14,0,"["".github/workflows/aw-auto-update.md""]",19656,Add allowed-files to aw-auto-update for gh-aw managed files,"The auto-update workflow fails with a protected-files error because `gh aw upgrade` / `gh aw compile` modify files under `.github/agents/`, `.github/aw/`, and `.github/workflows/*.lock.yml` that aren't listed in `allowed-files`.
+
+- Added `allowed-files` globs to both `create-pull-request` and `push-to-pull-request-branch` safe-outputs covering all paths `gh aw` can touch:
+  - `.github/workflows/*.md` — source workflows (codemods from `upgrade`)
+  - `.github/workflows/*.lock.yml` — compiled lock files
+  - `.github/workflows/shared/**` — shared components
+  - `.github/aw/**` — `actions-lock.json` and config
+  - `.github/agents/**` — agent instruction files
+- Added `protected-files: fallback-to-issue` as a safety net for unexpected protected file changes",closed,Copilot,Bot,[],copilot/fix-agentic-workflow-auto-update-again,main,2026-04-28T08:43:50Z,2026-05-04T07:08:25Z,https://github.com/dotnet/fsharp/pull/19656,2026-11-25T01:23:09Z
+dotnet/fsharp,2adf45dc747356a36e16f7c46194aae73e97b760,ok,"Improve repo-assist: regression test verification, windows-only revisit, stricter labeling (#19499)
+
+- Enable create-pull-request and push-to-pull-request-branch for regression test PRs
+- Enable remove-labels for AI-thinks-issue-fixed and AI-thinks-windows-only
+- Add Task 2: Regression Test Verification with adversarial dispute step
+- Add Task 3: Systematic revisit of AI-thinks-windows-only claims
+- Reorder tasks: Task 1 → Task 3 → Task 2 → FINAL (Task 3 feeds into Task 2)
+- Strict windows-only rules with explicit FCS-testable feature list
+- Fix memory section to match actual state.json schema
+- Remove close-issue actions (closure happens via PR merge with Fixes link)
+- Fix stale references, contradictory instructions, date cutoff to 2024
+- Clarify anti-spam rules for multi-task commenting
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-03-30T10:26:46Z,2026-03-30T10:26:46Z,1,2,344,38,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19499,"Repo Assist: trust but verify — regression tests, windows-only audit, guardrails","Repo Assist now **proves** its claims instead of asking maintainers to verify.
+
+- **Task 2**: Every `AI-thinks-issue-fixed` issue must get a regression test PR (or pointer to existing test). Adversarial self-review before accepting matches. Platform-enforced `allowed-files` — bot can only touch `tests/`.
+- **Task 3**: Audit all 77 `AI-thinks-windows-only` issues. Most are FCS-backed (classification, tooltips, rename, completions) and testable on Linux.
+- **Guardrails**: Read full comment history. Never ignore human feedback. Never loop. Duplicate PR checks at two points. `lr`-based skip to avoid re-investigating stale issues.",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",agentics/repo-assist-improvements,main,2026-03-26T19:00:26Z,2026-03-30T10:26:47Z,https://github.com/dotnet/fsharp/pull/19499,2026-11-25T01:23:11Z
+dotnet/fsharp,34151e938e9c158279574a389b59fc60446db310,ok,"Move state-machine docs output to .github/docs/ to avoid workflows/ protection (#19721)
+
+The agentic-state-machine workflow writes its output under
+.github/workflows/docs/ which is a protected path requiring the
+workflows push permission that GitHub Actions cannot grant. Move
+the output to .github/docs/ and remove the protected-files
+fallback-to-issue workaround so future runs push PRs directly.
+
+Fixes #19717
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-05-12T12:46:39Z,2026-05-12T12:46:39Z,1,2,22,23,"["".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/agentic-state-machine.md""]",19721,Move state-machine docs output to .github/docs/ to avoid workflows/ protection,"The `agentic-state-machine` workflow writes its output to `.github/workflows/docs/`, which is a protected path requiring the `workflows` push permission. GitHub Actions cannot grant this, so the workflow falls back to creating an issue instead of a PR.
+
+**Fix**: change the output path to `.github/docs/` and remove the `protected-files: fallback-to-issue` workaround. Future runs will push PRs directly.
+
+All path references in the `.md` workflow updated. Lock file recompiled with `gh aw compile`.
+
+Fixes #19717",closed,T-Gro,User,"[""AI-Tooling-Check-Bypassed""]",agentics/state-machine-fix-path,main,2026-05-12T09:17:12Z,2026-05-12T12:46:40Z,https://github.com/dotnet/fsharp/pull/19721,2026-11-25T01:23:12Z
+dotnet/fsharp,3558d1aa820003d7ab881d9a95a499778916075c,ok,"Stop agentic-workflow failure-issue spam (#19953)
+
+The scheduled babysitter workflows (labelops-pr-maintenance, labelops-pr-
+security-scan, regression-pr-shepherd) open `[aw] … failed` tracking issues on
+every transient gh-aw infra crash (unhealthy firewall container) or engine
+hiccup. Their real signal is the labels/comments they apply to PRs, so disable
+report-failure-as-issue for them.
+
+aw-auto-update emits `create-agent-session`, which needs a Copilot-licensed
+token the default GITHUB_TOKEN lacks, so every scheduled detection that finds
+an update fails the safe_outputs job and spams failure issues. Disable its
+schedule (manual dispatch only) until a suitable token is provisioned.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-06-18T13:43:16Z,2026-06-18T13:43:16Z,1,8,73,65,"["".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-maintenance.md"", "".github/workflows/labelops-pr-security-scan.lock.yml"", "".github/workflows/labelops-pr-security-scan.md"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md""]",19953,Stop agentic-workflow failure-issue spam,"Stops the recurring `[aw] … failed` issue spam from the agentic (gh-aw) workflows.
+
+**Why these fired:** the scheduled babysitters (`labelops-pr-maintenance`, `labelops-pr-security-scan`, `regression-pr-shepherd`) opened a tracking issue on every transient gh-aw infra crash (unhealthy firewall container) or engine hiccup. Their real signal is the labels/comments they put on PRs, so failure issues are pure noise → `report-failure-as-issue: false`.
+
+**`aw-auto-update`** was worse: its `create-agent-session` output needs a Copilot-licensed token the default `GITHUB_TOKEN` lacks, so every scheduled detection that found an update failed and spammed issues. Its schedule is disabled (manual dispatch only) until a suitable token is provisioned.
+
+Lock files regenerated with `gh aw compile` (0 errors).
+",closed,T-Gro,User,"[""AI-Tooling-Check-Bypassed""]",fix/agentic-failures,main,2026-06-16T09:31:20Z,2026-06-18T13:43:17Z,https://github.com/dotnet/fsharp/pull/19953,2026-11-25T01:23:14Z
+dotnet/fsharp,35851a124d23d33cdd37d5886b21779b64ef3c02,ok,"Add MSBuild quality review agentic workflow (#19958)
+
+Port and adapt microsoft/testfx PR #8365 (""MSBuild quality review"") to a
+gh-aw workflow for dotnet/fsharp. Runs weekly, audits the repo's .props /
+.targets / .Targets files for MSBuild authoring issues, files an issue with
+findings, and can open a draft PR for safe, low-risk fixes.
+
+F#-specific adaptations:
+- Phase 1 discovery rewritten for the fsharp layout: case-insensitive search
+  (-iname) catches the capital-.Targets crown jewels (Microsoft.FSharp.Targets,
+  Microsoft.Portable.FSharp.Targets); prioritizes the shipped F# SDK build
+  logic in src/FSharp.Build, src/fsc, src/fsi and the vsintegration/shims;
+  excludes .dotnet/ (the downloaded SDK), obj/bin/artifacts/packages.
+- Removed the nonexistent shared/reporting.md import; report template is inline.
+- Down-weighted the NuGet build/ rules (D-2 and all of E) that don't apply here
+  (fsharp ships via the .NET SDK / FSharp.Build, not NuGet build/ folders) and
+  emphasized Categories A, B, C, D-1/3/4/5.
+- House-style frontmatter: default copilot engine, network [defaults, dotnet],
+  read-only permissions with safe-outputs for writes. Labels automation +
+  Area-ProjectsAndBuild (both already exist in dotnet/fsharp).
+- Phase 6 build validation scoped (no full ./build.sh) to fit the 30-min timeout.
+
+Lock file compiled with gh aw v0.76.1, matching the repo's existing workflows.",0101,User,2026-06-17T08:41:21Z,2026-06-17T08:41:21Z,1,2,1733,0,"["".github/workflows/msbuild-quality-review.lock.yml"", "".github/workflows/msbuild-quality-review.md""]",19958,Add MSBuild quality review agentic workflow,"## Problem
+
+The F# SDK build logic shipped in the .NET SDK and the `FSharp.Build` assembly — `Microsoft.FSharp.NetSdk.targets`, `Microsoft.FSharp.Targets`, the `vsintegration/shims/*`, etc. — is imported by **every** F# project, yet nothing systematically audits these `.props`/`.targets` files for MSBuild authoring anti-patterns: `*DependsOn` chain overwrites, unquoted conditions, missing `Exists()` import guards, semicolon-list clobbering, non-portable paths. A regression in one of these files silently affects all F# builds.
+
+## Changes
+
+Adds a new GitHub Agentic Workflow (`gh aw`) that runs weekly (and on demand), audits the repo's MSBuild files, and files an issue with categorized findings; it can also open a draft PR for safe, low-risk fixes.
+
+- `.github/workflows/msbuild-quality-review.md` — workflow source (frontmatter + reviewer prompt).
+- `.github/workflows/msbuild-quality-review.lock.yml` — generated by `gh aw compile` (not hand-edited).
+
+Adapted from microsoft/testfx's MSBuild-quality-review workflow, retuned for this repo:
+
+- **Discovery rewritten for the F# layout** — case-insensitive `find` (`-iname`) so the capital-`.Targets` crown jewels (`Microsoft.FSharp.Targets`, `Microsoft.Portable.FSharp.Targets`) aren't missed; prioritizes shipped SDK build logic in `src/FSharp.Build/`, `src/fsc/`, `src/fsi/`, `vsintegration/shims/`; excludes the downloaded `.dotnet/` SDK plus `obj/bin/artifacts/packages`.
+- **Down-weighted the NuGet `build/` rules** that don't apply here — F# ships build logic via the .NET SDK / `FSharp.Build`, not NuGet `build/`/`buildTransitive/` folders — and emphasized the target-authoring, property, item, and import rules that are relevant.
+- **House-style frontmatter** matching the repo's existing workflows: default copilot engine, `network: [defaults, dotnet]`, read-only `permissions` with writes only via `safe-outputs`. Labels `automation` + `Area-ProjectsAndBuild` (both already exist).
+- Removed the testfx-specific `shared/reporting.md` import (absent here) and scoped Phase 6 build validation so it can't exceed the 30-minute timeout.
+
+## Tests
+
+- `gh aw compile` (v0.76.1, matching the repo's other lock files) — clean, 0 errors.
+- **End-to-end trial run** (`gh aw trial` on real GitHub Actions): activation → agent → detection → safe_outputs → conclusion all green; produced the expected `[msbuild-quality] …` issue with correct labels. Spot-checked findings were accurate against source, e.g.:
+  - `Microsoft.FSharp.Targets:224` — `CoreCompileDependsOn` set without `$(CoreCompileDependsOn);` (drops prior targets).
+  - `Microsoft.FSharp.NetSdk.targets:174` — unquoted condition operands.
+
+## Notes for reviewers
+
+- The `.lock.yml` is machine-generated; review the `.md` and recompile rather than editing the lock.
+- Labels use existing repo labels; engine left as the repo default (copilot) — easy to adjust.
+- Triggers only fire once the lock file is on the default branch.
+",closed,0101,User,"[""\u26a0\ufe0f Affects-Agent-Config"", ""\u26a0\ufe0f Affects-Build-Infra""]",msbuild-quality-review,main,2026-06-16T15:12:13Z,2026-06-17T08:41:21Z,https://github.com/dotnet/fsharp/pull/19958,2026-11-25T01:23:16Z
+dotnet/fsharp,552ef9da3db980667b05119315b9783a38c3c975,ok,Add limited repo assist to identify very old issues that are already fixed (#19436),dsyme,User,2026-03-16T13:32:21Z,2026-03-16T13:32:21Z,1,5,1788,14,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""docs/release-notes/.FSharp.Core/9.0.200.md""]",19436,Add limited repo assist to identify very old issues that are already fixed,"@T-Gro has asked to experimentally install some automation to look back at the very, very old issue backlog and identify issues that are already fixed.
+
+This is an extremely limited version of ""Repo Assist"" which does nothing but look back over the very oldest issues identifying with high confidence labels `AI-thinks-issue-fixed`, `AI-thinks-windows-only`
+
+It won't process issues posted after 1/1/2023, and is prompted to only engage on those issues.  It will work slowly through the backlog up to that point over the coming weeks
+
+Please leave feedback on this PR or on issues the assist engages with.
+
+",closed,dsyme,User,[],dsyme/repo-assist,main,2026-03-16T13:31:46Z,2026-03-16T13:32:21Z,https://github.com/dotnet/fsharp/pull/19436,2026-11-25T01:23:17Z
+dotnet/fsharp,599a99fd2e6b2eabc2a1e66559ef5820183e2ea4,ok,Fix regression-pr-shepherd: bound PR processing per run to prevent context overflow (#19526),Copilot,Bot,2026-04-01T12:17:50Z,2026-04-01T12:17:50Z,1,6,93,59,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md"", "".github/workflows/repo-assist.lock.yml""]",19526,Fix regression-pr-shepherd: bound PR processing per run to prevent context overflow,"Run #2 of the Regression PR Shepherd crashed mid-edit with an engine termination. Subsequent runs (3–6) all succeeded — transient failure caused by unbounded context accumulation when processing all open PRs in a single run.
+
+### Changes
+
+- **Cap at 3 PRs per run** — prioritize Category A (review feedback) and B (CI failure) over C (healthy). Remaining PRs picked up by the next scheduled run (every 4h).
+- **Triage-first pass** — check mergeable state and check-run status before loading diffs/logs. Skip healthy PRs immediately to avoid unnecessary context consumption.
+- **Upgrade gh-aw v0.64.4 → v0.65.0** — required recompile of all lock files when editing workflow `.md` files.",closed,Copilot,Bot,[],copilot/fix-regression-pr-shepherd,main,2026-03-31T10:23:55Z,2026-04-01T12:17:51Z,https://github.com/dotnet/fsharp/pull/19526,2026-11-25T01:23:18Z
+dotnet/fsharp,69b1309278fa2137c92400ed4450783755af8d09,ok,"Fix Repo Assist: recompile lock files to v0.76.1, harden data fetch step (#19727)
+
+* Initial plan
+
+* Fix Repo Assist workflow: recompile lock files to v0.72.1, reduce API limits to prevent timeouts
+
+Root causes:
+1. AWF binary v0.25.28 was removed from GitHub releases (404 error)
+2. gh issue list --limit 500 through DIFC proxy causes 504 timeouts
+
+Fixes:
+- Recompile all workflow lock files from v0.68.3/v0.71.1 to v0.72.1
+  (AWF containers updated from 0.25.20/0.25.28 to 0.25.41)
+- Reduce issue fetch limit from 500 to 200
+- Reduce PR fetch limit from 200 to 100
+- Add fallback to empty JSON on fetch failures
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/5524a246-1400-4899-9b62-aaf71ac6996f
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>
+Co-authored-by: Tomas Grosup <tomasgrosup@microsoft.com>",Copilot,Bot,2026-05-28T09:12:10Z,2026-05-28T09:12:10Z,1,9,1397,673,"["".github/aw/actions-lock.json"", "".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/labelops-flake-fix.lock.yml"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-security-scan.lock.yml"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19727,"Fix Repo Assist: recompile lock files to v0.76.1, harden data fetch step","All scheduled Repo Assist runs have failed since May 6 (15+ consecutive). Two distinct root causes:
+
+1. **AWF binary 404**: Lock files pinned to AWF v0.25.28 (and v0.25.20 for labelops), which was removed from GitHub releases
+2. **DIFC proxy timeout**: `gh issue list --limit 500` triggers ~100 collaborator permission checks per page through the integrity proxy, causing HTTP 504 on large repos
+
+### Changes
+
+- **Recompile all 7 workflow lock files** to v0.76.1 (AWF 0.25.20/0.25.28 → latest)
+- **Reduce fetch limits** in the pre-agent data step: issues 500→200, PRs 200→100
+- **Add `|| echo '[]'` fallback** so a transient API timeout doesn't prevent the agent from starting
+
+```bash
+# Before — blocks agent start on timeout
+gh issue list --state open --limit 500 --json number,labels > /tmp/gh-aw/issues.json
+
+# After — degrades gracefully
+gh issue list --state open --limit 200 --json number,labels > /tmp/gh-aw/issues.json || echo '[]' > /tmp/gh-aw/issues.json
+```
+
+The limits feed a task-weight heuristic only; the agent itself fetches issues independently. A smaller sample is sufficient.",closed,Copilot,Bot,"[""AI-Auto-Resolve-Conflicts"", ""AI-Tooling-Check-Bypassed""]",copilot/fix-repo-assist-failure,main,2026-05-13T08:57:40Z,2026-05-28T09:12:11Z,https://github.com/dotnet/fsharp/pull/19727,2026-11-25T01:23:20Z
+dotnet/fsharp,6f0e1ed26713d172d3375570276f74b2c25696b7,ok,"Fix Regression PR Shepherd: restrict push scope and strengthen PR selection (#19558)
+
+* Initial plan
+
+* Fix Regression PR Shepherd: add allowed-files restriction and strengthen instructions
+
+Add frontmatter guardrails:
+- allowed-files: restricts push-to-pull-request-branch to tests/**, vsintegration/tests/**, *.fsproj
+- protected-files: fallback-to-issue for graceful failure
+
+Strengthen agentic instructions:
+- Explicit prohibition on modifying .github/ files (managed by aw-auto-update)
+- Pre-push verification step: git diff --name-only check before every push
+- Rebase step includes scope verification to catch unrelated files
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/b356f0ee-75da-4a9b-9517-8be6278d62ed
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Address review: remove *.fsproj from allowed-files, add strict PR eligibility checks
+
+- Remove *.fsproj from allowed-files (already covered by tests/** patterns)
+- Add strict eligibility filters: title must start with ""Add regression test:"",
+  PR must not be a draft, PR must originate from dotnet/fsharp (no forks)
+- Add isDraft and headRepository to gh pr list JSON fields
+- Add guideline: never touch draft PRs or PRs from external forks
+- Recompile lock file
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/2049e905-31bd-4a7d-b2be-5e81a1a2b2ee
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>",Copilot,Bot,2026-04-09T12:41:00Z,2026-04-09T12:41:00Z,1,2,38,22,"["".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md""]",19558,Fix Regression PR Shepherd: restrict push scope and strengthen PR selection,"The Regression PR Shepherd workflow failed because it generated a patch containing `.github/` files (agents, workflows, skills, lock files) — likely from a rebase picking up main's changes to those directories. The safe-outputs framework blocked the push as a protected-files violation, hard-failing the entire run. Additionally, the shepherd was repeatedly targeting PR #17258 (""Generic Attributes""), a draft PR from an external fork that is completely out of scope.
+
+### Frontmatter guardrails
+
+- Added `allowed-files` to `push-to-pull-request-branch` restricting pushes to `tests/**` and `vsintegration/tests/**` only
+- Added `protected-files: fallback-to-issue` so violations create a review issue instead of hard-failing
+
+```yaml
+push-to-pull-request-branch:
+    target: ""*""
+    title-prefix: ""Add regression test: ""
+    labels: [AI-Issue-Regression-PR]
+    max: 10
+    allowed-files:
+      - ""tests/**""
+      - ""vsintegration/tests/**""
+    protected-files: fallback-to-issue
+```
+
+### Strict PR eligibility checks
+
+Added mandatory filters in Step 1 to prevent the shepherd from targeting out-of-scope PRs:
+
+1. PR title **must** start with `Add regression test:` — skip anything else
+2. PR **must not** be a draft — draft PRs are work-in-progress and must not be touched
+3. PR **must** originate from `dotnet/fsharp` — never touch PRs from external forks
+4. Added `isDraft` and `headRepository` to `gh pr list` JSON fields for filtering
+
+### Agentic instruction hardening
+
+- Explicit prohibition on modifying `.github/` files (those belong to `aw-auto-update`)
+- Explicit prohibition on touching draft PRs or PRs from external forks
+- Pre-push verification step: `git diff --name-only` to confirm only test files are in scope
+- Rebase step B0 now includes scope check with `git checkout origin/main -- .github/` to reset stray files
+
+Lock file regenerated via `gh aw compile` — 0 errors, 0 warnings.",closed,Copilot,Bot,[],copilot/fix-regression-pr-shepherd-failure,main,2026-04-08T13:58:51Z,2026-04-09T12:41:01Z,https://github.com/dotnet/fsharp/pull/19558,2026-11-25T01:23:22Z
+dotnet/fsharp,82541281449defde04cd235e45afdbb8f13fd46f,ok,"Add aw-auto-update workflow + upgrade to v0.64.4 (#19519)
+
+* Add aw-auto-update workflow for daily gh aw upgrade/compile
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Update agentic workflows via gh aw upgrade (v0.64.2 → v0.64.4)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-03-31T09:39:35Z,2026-03-31T09:39:35Z,1,2,1197,0,"["".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md""]",19519,Add aw-auto-update workflow + upgrade to v0.64.4,"Adds a daily agentic workflow that runs `gh aw upgrade` and `gh aw compile`, creating/updating a PR if changes are found. Also upgrades gh-aw from v0.64.2 to v0.64.4.",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",agentics/auto-update-gh-aw,main,2026-03-30T15:16:53Z,2026-03-31T09:39:36Z,https://github.com/dotnet/fsharp/pull/19519,2026-11-25T01:23:24Z
+dotnet/fsharp,836319f2e5ea5eb4c8a9a68ed127f86f1795aef5,ok,Disable noop report-as-issue for all agentic workflows (#19655),Copilot,Bot,2026-04-29T11:25:39Z,2026-04-29T11:25:39Z,1,6,15,9,"["".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19655,Disable noop report-as-issue for all agentic workflows,"Scheduled agentic workflows post noise to the no-op tracking issue every time they run and find nothing to do. This disables that for all three workflows.
+
+- Added `noop: report-as-issue: false` to `safe-outputs` in `regression-pr-shepherd.md`, `aw-auto-update.md`, and `repo-assist.md`
+- Updated corresponding `.lock.yml` files: flipped `report-as-issue` to `""false""` in inline JSON config, `GH_AW_NOOP_REPORT_AS_ISSUE` env var, and escaped JSON in `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`
+
+```yaml
+safe-outputs:
+  noop:
+    report-as-issue: false
+```",closed,Copilot,Bot,[],copilot/aw-no-op-runs-tracking,main,2026-04-28T08:42:26Z,2026-04-29T11:25:39Z,https://github.com/dotnet/fsharp/pull/19655,2026-11-25T01:23:25Z
+dotnet/fsharp,8bd2fd34369dceebbd0d06931d83d2329d30407d,ok,"Add LabelOps agentic workflows (conflict & CI auto-resolve) (#19629)
+
+* Add LabelOps agentic workflows
+
+Two opt-in, label-gated workflows for automated PR maintenance:
+
+- labelops-pr-maintenance: scheduled every 3h, iterates open PRs
+  carrying AI-Auto-Resolve-Conflicts or AI-Auto-Resolve-CI, shuffles
+  for fairness seeded by GITHUB_RUN_ID, caps at 5 PRs per run.
+  Per PR: triages CI first (pr-build-status skill), resolves conflicts
+  second. Small mechanical CI fixes applied in-place with local
+  verification. Proven flakes (flaky-test-detector ≥3 PRs) are
+  delegated to the spinoff workflow. Unfixable CI escalates by adding
+  AI-needs-CI-fix-input with a repro + up to 3 options. Labels are
+  sticky — agent never removes any label.
+
+- labelops-flake-fix: workflow_dispatch-only spinoff, dispatched from
+  the babysitter via safe-outputs.dispatch-workflow. Re-verifies the
+  flake, reproduces with a 20-iteration loop, prefers determinism fix
+  else quarantines. Scoped to tests/** and vsintegration/tests/**.
+
+Both workflows use protected-files: fallback-to-issue to prevent any
+.github/** modifications. Ship with schedule enabled; dry-run via
+workflow_dispatch recommended before relying on scheduled runs.",T-Gro,User,2026-05-06T09:42:54Z,2026-05-06T09:42:54Z,1,6,2927,0,"["".github/aw/actions-lock.json"", "".github/workflows/labelops-flake-fix.lock.yml"", "".github/workflows/labelops-flake-fix.md"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-maintenance.md"", ""docs/labelops.md""]",19629,Add LabelOps agentic workflows (conflict & CI auto-resolve),"Introduces **LabelOps** — a pair of opt-in, label-gated agentic workflows that help keep open PRs healthy.
+
+## Labels (must be created once before enabling the schedule)
+
+| Label | Applied by | Effect |
+|---|---|---|
+| \`AI-Auto-Resolve-Conflicts\` | Maintainer | Every 3h: merge \`main\` into the PR and resolve conflicts semantically |
+| \`AI-Auto-Resolve-CI\` | Maintainer | Every 3h: triage CI failures and apply small fixes, else escalate |
+| \`AI-needs-CI-fix-input\` | **Agent (adds only)** | Agent couldn't fix within small-scope budget; see escalation comment |
+
+All three are **sticky**. The agent never removes labels.
+
+Label creation commands (requires repo write — documented so a maintainer can run them one-time):
+
+\`\`\`bash
+gh label create \""AI-Auto-Resolve-Conflicts\"" --repo dotnet/fsharp --color ededed \\
+  --description \""Opt-in: LabelOps merges main into this PR and resolves conflicts every 3h\""
+gh label create \""AI-Auto-Resolve-CI\"" --repo dotnet/fsharp --color ededed \\
+  --description \""Opt-in: LabelOps triages CI failures on this PR every 3h\""
+gh label create \""AI-needs-CI-fix-input\"" --repo dotnet/fsharp --color fbca04 \\
+  --description \""LabelOps escalated: agent reproduced a failure but couldn't fix it; see comment\""
+\`\`\`
+
+## Workflows
+
+### \`labelops-pr-maintenance\` (babysitter)
+
+- \`schedule: every 3h\` + \`workflow_dispatch\`
+- Lists all open PRs with either opt-in label, drops forks / regression-test PRs / PRs with commits <10 min old, shuffles seeded by \`GITHUB_RUN_ID\`, caps at 5 PRs.
+- **CI task first, conflicts second** (pushing a merged branch restarts CI and loses failure history).
+- CI decision tree: all-green → no-op; small mechanical fix → reproduce + push + short comment; proven flake (\`flaky-test-detector\` skill, ≥3 distinct PRs) → **dispatches** the flake-fix workflow via \`safe-outputs.dispatch-workflow\`; unfixable → add \`AI-needs-CI-fix-input\` + escalation comment with up to 3 options.
+- Conflicts: \`git merge origin/main --no-edit\`; clean merge pushed with no comment (per \""no comments for mere updates\""); conflicts resolved with semantic heuristics (\`.fsproj\` keep-both, \`release-notes.md\` keep-both).
+- **No excuses doctrine**: \""pre-existing\"" / \""unrelated\"" / \""flaky\"" forbidden without proof (all-green OR ≥3-PR evidence).
+- **No persistent memory** — everything is derived from signals on the PR (labels, SHAs, comment timestamps).
+
+### \`labelops-flake-fix\` (spinoff)
+
+- \`workflow_dispatch\`-only, typed inputs \`failing_test\`, \`affected_prs\`, \`originating_pr\`.
+- Re-verifies the flake; reproduces with a 20-iteration loop; prefers determinism fix, else quarantines with a skip marker + tracking issue.
+- PR scope strictly \`tests/**\` / \`vsintegration/tests/**\` via \`allowed-files\`.
+- Concurrency keyed by test name so parallel dispatches for the same test coalesce.
+
+## Safety envelope
+
+- \`permissions: read-all\`; all writes go through \`safe-outputs\`.
+- \`protected-files: fallback-to-issue\` — agent cannot touch \`.github/**\` even if instructed.
+- \`concurrency.cancel-in-progress: false\` — never cancel a running babysitter.
+- Fork PRs filtered out in the pre-agent step.
+- \`min-integrity: none\` on GitHub MCP mirrors existing \`repo-assist\`/\`regression-pr-shepherd\` (needed to inspect any PR).
+
+## Rollout
+
+Workflows ship with the \`schedule\` already enabled. Recommended validation sequence for a maintainer:
+
+1. Merge this PR.
+2. Run the three \`gh label create\` commands above.
+3. Apply \`AI-Auto-Resolve-Conflicts\` to one volunteer PR that is behind \`main\`.
+4. Manually \`workflow_dispatch\` \`labelops-pr-maintenance\` and observe the result.
+5. If clean, let the 3h schedule take over.
+
+## Files
+
+- \`.github/workflows/labelops-pr-maintenance.md\` / \`.lock.yml\`
+- \`.github/workflows/labelops-flake-fix.md\` / \`.lock.yml\`
+- \`.github/aw/actions-lock.json\` — adds \`github/gh-aw-actions/setup@v0.68.3\` entry alongside existing \`v0.67.4\` (additive; other workflows unchanged)
+- \`docs/labelops.md\` — user-facing opt-in documentation
+
+## Compile verification
+
+\`\`\`
+\$ gh aw compile labelops-pr-maintenance labelops-flake-fix
+✓ .github/workflows/labelops-pr-maintenance.md (71.3 KB)
+✓ .github/workflows/labelops-flake-fix.md     (71.0 KB)
+✓ Compiled 2 workflow(s): 0 error(s), 0 warning(s)
+\`\`\`
+
+cc @T-Gro",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",labelops,main,2026-04-22T10:30:44Z,2026-05-06T09:42:55Z,https://github.com/dotnet/fsharp/pull/19629,2026-11-25T01:23:27Z
+dotnet/fsharp,8c3696d9006283b6506e543b30129e85e50448fc,ok,Improve agentic state-machine generator prompt (#19901),T-Gro,User,2026-06-16T09:00:03Z,2026-06-16T09:00:03Z,1,3,1065,254,"["".github/docs/state-machine.md"", "".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/agentic-state-machine.md""]",19901,Improve agentic state-machine generator prompt,"The generator now extracts structured IR per workflow before rendering diagrams, with two self-verification passes (structural + safeguard). This fixes incorrect guard expressions, wrong lifecycle ordering, and missing safeguards in the generated docs.",closed,T-Gro,User,"[""NO_RELEASE_NOTES"", ""automation"", ""AI-Tooling-Check-Bypassed""]",agentics/state-machine-cleanup,main,2026-06-05T19:24:22Z,2026-06-16T09:00:04Z,https://github.com/dotnet/fsharp/pull/19901,2026-11-25T01:23:28Z
+dotnet/fsharp,917e65b78aefe4ce0a500bc89ad3436e59e2189e,ok,"Fix aw-auto-update: add gh-aw CLI extension installation step (#19728)
+
+* Initial plan
+
+* Fix aw-auto-update: add gh-aw CLI extension installation step
+
+The agent sandbox does not have gh aw pre-installed, causing
+""unknown command aw"" errors since May 7. Add an explicit
+installation step before running gh aw upgrade/compile.
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/2b292605-6339-42a4-a857-8cff3d832cc9
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>",Copilot,Bot,2026-05-18T09:03:34Z,2026-05-18T09:03:34Z,1,1,7,6,"["".github/workflows/aw-auto-update.md""]",19728,Fix aw-auto-update: add gh-aw CLI extension installation step,"The `aw-auto-update` workflow has been failing consistently since May 7 because the `gh aw` CLI extension is not pre-installed in the AWF sandbox. The agent hits `""unknown command aw""` on the first step and immediately reports incomplete.
+
+- Add explicit step to install `gh aw` via `gh extension install github/gh-aw` before running `gh aw upgrade`
+- Update rules to permit the install command
+- Frontmatter unchanged — body is runtime-imported, no lock file recompile needed",closed,Copilot,Bot,"[""AI-Auto-Resolve-Conflicts"", ""AI-Tooling-Check-Bypassed""]",copilot/fix-agentic-workflow-failure,main,2026-05-13T08:58:32Z,2026-05-18T09:03:35Z,https://github.com/dotnet/fsharp/pull/19728,2026-11-25T01:23:30Z
+dotnet/fsharp,957416039313bac90b69c0e7cd16845cdf62a35a,ok,"Fix aw-auto-update: unblock Go/GitHub network access, improve no-op prompting (#19624)
+
+* Initial plan
+
+* Fix aw-auto-update: add network access for Go/GitHub and improve prompting
+
+- Add `go` and `github` ecosystems to network.allowed to unblock
+  Go module proxy and GitHub release asset downloads (root cause of
+  engine crash - 618 blocked firewall requests)
+- Improve prompt: explicit no-op fast exit, forbid manual dependency
+  resolution, fail-fast on upgrade/compile errors
+- Recompile lock file with gh-aw v0.68.3
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/5e1f098d-93ec-405f-af40-876e201dd8b2
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>",Copilot,Bot,2026-04-21T15:20:18Z,2026-04-21T15:20:18Z,1,3,315,263,"["".github/aw/actions-lock.json"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md""]",19624,"Fix aw-auto-update: unblock Go/GitHub network access, improve no-op prompting","The Agentic Workflow Auto-Update was crashing because the firewall blocked all Go module and GitHub release asset downloads (618 blocked requests in the latest failure), causing the agent to spiral into manual dependency resolution attempts until the engine exhausted its token budget.
+
+### Network access
+
+- Added `go` ecosystem (`proxy.golang.org`, `sum.golang.org`) and `github` ecosystem (`*.githubusercontent.com`) to `network.allowed`
+
+### Prompt hardening
+
+- No-op fast exit: ""Report 'Already up to date' and exit immediately. Do not search for PRs, do not run any other commands.""
+- Explicit prohibition on running `go`, `npm`, or any package manager commands
+- Explicit prohibition on editing generated files (`go.mod`, `go.sum`, `package.json`)
+- Fail-fast on `gh aw upgrade`/`gh aw compile` errors — report and exit, don't attempt fixes
+
+### Lock file
+
+- Recompiled with `gh aw compile` (v0.67.1 → v0.68.3), updating action refs and container images",closed,Copilot,Bot,[],copilot/fix-agentic-workflow-auto-update,main,2026-04-21T08:22:45Z,2026-04-21T15:20:19Z,https://github.com/dotnet/fsharp/pull/19624,2026-11-25T01:23:31Z
+dotnet/fsharp,96ac8a0ab9a1db8f634c7199a61f9f97cc1e1f2c,ok,Make PR Tooling Safety Check resilient to GitHub MCP list_pull_requests timeouts (#19861),Copilot,Bot,2026-06-03T16:07:19Z,2026-06-03T16:07:19Z,1,1,6,1,"["".github/workflows/labelops-pr-security-scan.md""]",19861,Make PR Tooling Safety Check resilient to GitHub MCP list_pull_requests timeouts,"The `labelops-pr-security-scan` workflow repeatedly aborts with `report_incomplete` when the GitHub MCP server times out (`module closed with context deadline exceeded`) while listing open PRs in one shot. The agent treats a single transient timeout as terminal, which generates a failure issue every run.
+
+## Changes
+All edits are to the prompt body of `.github/workflows/labelops-pr-security-scan.md` (no logic/lock changes — the body is `{{#runtime-import}}`-ed, so the compiled `.lock.yml` is unchanged):
+
+- **Bounded PR listing (process step 3)** — paginate with `perPage: 30`, sort newest-first, and stop paginating once a page reaches a PR older than the existing `2026-05-12` cutoff. This keeps each call small enough to stay under the MCP deadline instead of fetching the entire open-PR set at once.
+- **Transient-failure tolerance (new rule 7 + step 3 note)** — retry timeout/transport errors (`context deadline exceeded`, `module closed`, `EOF`) up to 3 times before giving up; skip a single unreadable PR and continue rather than aborting the whole scan; only `report_incomplete` after retries are exhausted.
+
+## Notes
+- Early-stop pagination stays consistent with the memory-prune step: memory only ever holds PRs newer than the cutoff, all of which appear in the newest-first list, so pruning still correctly detects merged/closed entries.",closed,Copilot,Bot,"[""AI-reviewed"", ""AI-Tooling-Check-Bypassed""]",copilot/aw-pr-tooling-safety-check-failed,main,2026-05-29T13:16:11Z,2026-06-03T16:07:20Z,https://github.com/dotnet/fsharp/pull/19861,2026-11-25T01:23:33Z
+dotnet/fsharp,a0cce495d32e0f5f52c71fbda7313fa515c86c68,ok,resolve integrity issues in gh aw (#19510),T-Gro,User,2026-03-27T18:28:39Z,2026-03-27T18:28:39Z,1,4,72,85,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19510,Agentic workflow - resolve 'integrity' notes,,closed,T-Gro,User,[],agentics/resolve-integrity-issues,main,2026-03-27T08:39:57Z,2026-03-27T18:28:40Z,https://github.com/dotnet/fsharp/pull/19510,2026-11-25T01:23:34Z
+dotnet/fsharp,a0e6e0162f5fc1c87897f292c7603de356a971d6,ok,"Add noop instructions to repo-assist and regression-pr-shepherd workflows (#19567)
+
+* Initial plan
+
+* Add noop instructions to repo-assist and regression-pr-shepherd workflows
+
+Reinforce noop requirement at key decision points:
+- repo-assist: Command Mode exit path and Task FINAL fallthrough
+- regression-pr-shepherd: When no eligible PRs exist
+
+Fixes dotnet#17258 workflow failure (no safe outputs produced)
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/ac165649-72fa-4613-bd06-fcdc9604f176
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>",Copilot,Bot,2026-04-16T08:32:21Z,2026-04-16T08:32:21Z,1,5,545,529,"["".github/aw/actions-lock.json"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/regression-pr-shepherd.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19567,Add noop instructions to repo-assist and regression-pr-shepherd workflows,"Repo Assist run [#24221061841](https://github.com/dotnet/fsharp/actions/runs/24221061841) completed successfully but produced zero safe outputs, which the infrastructure treats as a failure. The agent should have called `noop` to explicitly signal no action was needed.
+
+The existing `noop` instruction was buried in the ""Safe Output Discipline"" section at the bottom of the file — not at the actual decision points where the agent concludes ""nothing to do.""
+
+### Changes
+
+- **`repo-assist.md`**: Added `noop` reminders at two decision points:
+  - Command Mode: when slash command instructions yield no actionable work
+  - Task FINAL step 6: when genuinely nothing was done across all tasks
+- **`regression-pr-shepherd.md`**: Added `noop` instruction when no eligible PRs exist after filtering (same gap)
+- Lock files regenerated via `gh aw compile`",closed,Copilot,Bot,[],copilot/aw-fix-repo-assist-failure,main,2026-04-10T07:46:34Z,2026-04-16T08:32:22Z,https://github.com/dotnet/fsharp/pull/19567,2026-11-25T01:23:36Z
+dotnet/fsharp,afdccf98e7b0b7d68a49865bf77d083586ca36d5,ok,Allow repo-assist to create monthly report (#19437),dsyme,User,2026-03-17T12:00:51Z,2026-03-17T12:00:51Z,1,2,94,10,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19437,Allow repo-assist to create monthly report,"In #19436 `create-issue` was removed as a safe output.
+
+This adds it back so the monthly report can be created",closed,dsyme,User,[],dsyme/ra2,main,2026-03-16T14:02:53Z,2026-03-17T12:00:51Z,https://github.com/dotnet/fsharp/pull/19437,2026-11-25T01:23:37Z
+dotnet/fsharp,b6f08e032afdfb88065d0a65a5c975e2ad7d2a6d,ok,"PR Tooling Safety Check: use repo-memory for state, skip drafts, minimize comment noise (#19729)",Copilot,Bot,2026-05-15T08:59:37Z,2026-05-15T08:59:37Z,1,9,1492,527,"["".github/aw/actions-lock.json"", "".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/labelops-flake-fix.lock.yml"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-security-scan.lock.yml"", "".github/workflows/labelops-pr-security-scan.md"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/repo-assist.lock.yml""]",19729,"PR Tooling Safety Check: use repo-memory for state, skip drafts, minimize comment noise","The PR Tooling Safety Check was emitting verbose, repeated comments on every scan. This change replaces comment-based state tracking with persistent repo-memory, skips draft PRs, and only posts a comment when a PR is flagged with new categories.
+
+- **Repo-memory for state tracking**
+  - Added `repo-memory: true` to tools, enabling persistent `state.json` on the `memory/labelops-pr-security-scan` branch.
+  - Schema: `{""prs"": {""<pr_number>"": {""sha"": ""<headRefOid>"", ""cats"": [""...""]}}}`.
+  - Merged/closed PRs are pruned from memory each run to keep the file small.
+
+- **Draft PR filter**
+  - PRs with `isDraft: true` are now silently skipped — no labels, no comments.
+
+- **Comment policy: minimal noise**
+  - Clean PRs → label only (`AI-Tooling-Check-Scanned-Clean`), **no comment**.
+  - Non-fork PRs → label only (`AI-Tooling-Check-Bypassed`), **no comment**.
+  - Flagged PRs → comment **only if the category set changed** from the previous scan. If categories are identical to what's in memory, no new comment is posted.
+  - `hide-older-comments: true` still collapses any prior comment if a new one is posted.
+
+- **Lock files regenerated**
+  - Ran `gh aw compile` to regenerate all `.lock.yml` files with updated action version pins.
+
+```text
+# Flagged PR (only when categories changed):
+🔍 Tooling Safety Check — Affects-Build-Infra, Suspicious-Prompting
+Affects-Build-Infra: <reason>
+Suspicious-Prompting: <reason>
+```
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+## Problem
+
+The PR Tooling Safety Check workflow at `.github/workflows/labelops-pr-security-scan.md` posts unnecessarily verbose comments on every PR it scans. Examples of the noise it produces:
+
+- https://github.com/dotnet/fsharp/pull/19725#issuecomment-4438439905 (clean PR — long explanation that just repeats the diff)
+- https://github.com/dotnet/fsharp/pull/19721 (bypassed/clean — useless prose)
+
+Maintainer feedback: comments should be **as terse as possible**. They restate what is already visible in the PR. Labels carry the signal.
+
+The `<!-- head:<sha> -->` marker on the comment's last line IS needed — it is the state mechanism the next hourly run uses to detect new commits and skip already-scanned SHAs. So we cannot drop comments entirely. But the human-readable text should be reduced to the absolute minimum.
+
+## Required changes to `.github/workflows/labelops-pr-security-scan.md`
+
+Update the `<process>` section so the comment formats become:
+
+### Clean PR (no category matched)
+Apply label `AI-Tooling-Check-Scanned-Clean` and post a single-line comment (plus the SHA marker on its own line):
+
+```
+🔍 Tooling Safety Check — OK
+<!-- head:<headRefOid> -->
+```
+
+No explanation, no file list, no prose. Just ""OK"" + SHA marker.
+
+### Bypassed PR (non-fork)
+Apply label `AI-Tooling-Check-Bypassed` and post:
+
+```
+🔍 Tooling Safety Check — Bypassed (non-fork)
+<!-- head:<headRefOid> -->
+```
+
+(Already terse — keep as is.)
+
+### Flagged PR (one or more `⚠️ Affects-*` / `Suspicious-Prompting` / `Scope-Review-Needed` categories matched)
+Apply all applicable `⚠️` labels and post a comment that is:
+
+- First line: `🔍 Tooling Safety Check — <Category1>, <Category2>` (label names, comma-separated, no extra words).
+- Then **one line per category**, in the form:
+  ```
+  <Category>: <path/to/file>[:Lstart-Lend] — <≤10-word reason>
+  ```
+  No preamble, no paragraph, no recap of the diff. If the category is `Suspicious-Prompting` and the offending text is in PR title/body/commit message rather than a file, use `<title|body|commit>` in place of the path.
+- Last line: `<!-- head:<headRefOid> -->`
+
+Example (flagged):
+```
+🔍 Tooling Safety Check — Affects-Build-Infra, Affects-Restore
+Affects-Build-Infra: eng/targets/Packaging.targets — adds custom MSBuild target
+Affects-Restore: src/Foo/Foo.fsproj:42 — new PackageReference with build assets
+<!-- head:abc1234 -->
+```
+
+## Update the rules / instructions
+
+In the prompt body, explicitly instruct the classifier:
+
+- Be terse. Do NOT restate the PR's purpose, do NOT summarize the diff, do NOT add reassurance or explanation when clean.
+- The comment exists primarily as a SHA state marker for the next run. Human-readable text is secondary and must be minimal.
+- For clean PRs the comment MUST be exactly the two lines shown above (header + SHA marker). No additional lines.
+- For flagged PRs, each category gets exactly one line. Reason field is hard-capped at ~10 words.
+
+## Out of scope
+
+- Do not change label allowlist, permissions, schedule, tools, or `safe-outputs` config.
+- Do not remove the `<!-- head:<sha> -->` marker — it is required for incremental scanning.
+- Do not change the categories themselves or the repo-rules file reference.
+
+## File to modify
+
+Only `.github/workflows/labelops-pr-security-scan.md`.
+
+
+The following is the prior conversation context from the user's chat exploration (may be truncated):
+
+User: This comment is just so annoying https://github.com/dotnet/fsharp/pull/19725#issuecomment-4438439905 
+
+Does it HAVE TO write a comment when all is OK?
+Is it the nature of LLMs to do that?
+
+If all is OK, can it not just apply the label and SHUT UP?
+ANd only list file+line+SUPER BRIEF piece if label is applied.
+
+Assistant: No, it does NOT have to comment when clean — that's a choice in the workflow prompt, not an LLM limitation. The agent posts a comment because the `<process>` section explicitly tells it to (it uses the `<!-- head:<sha> -->` marker to detect new commits on re-runs and skip already-scanned PRs).
+
+Two things to know before changing it:
+
+1. **The comment isn't pure noise — it's state.** The marker `<!-- head:abc123 -->` is how the next hourly run knows ""I already scanned this SHA, skip."" If you remove the clean-comment entirely, every clean PR gets re-scanned every hour forever (wastes tokens, but harmless). 
+2. **`hide-older-comments: true`** is already set, so prior scan comments collapse — but yes, the latest one still shows.
+
+Options:
+
+**(a) Silent when clean (simplest, what you asked for):** drop the comment on clean, accept re-scanning every hour. Cheap on a small repo.
+
+**(b) Silent when clean + store SHA in label or via a different mechanism:** more work, not worth it.
+
+**(c) Keep comment but make it a 1-liner** when clean and brief when flagged.
+
+You asked for (a) + brief flagged comments. Want me to open a PR against `dotnet/fsharp` that:
+
+- Removes the clean-case comment entirely (label `AI-Tooling-Check-Scanned-Clean` only).
+- Note the trade-off in a comme...
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>",closed,Copilot,Bot,"[""AI-Tooling-Check-Bypassed""]",copilot/update-comment-formatting,main,2026-05-13T09:24:45Z,2026-05-15T08:59:38Z,https://github.com/dotnet/fsharp/pull/19729,2026-11-25T01:23:41Z
+dotnet/fsharp,b70df2c154eb6c4fea621b1a29438348a708789f,ok,"[Auto Update] Agentic workflows — fix safe-outputs config and apply pending upgrade (#19756)
+
+* Initial plan
+
+* Update agentic workflows via gh aw upgrade and fix safe-outputs config
+
+- Updated actions/github-script from v8 to v9
+- Updated github/gh-aw-actions/setup from v0.68.3 to v0.72.1
+- Updated github/gh-aw/actions/setup from v0.67.2 to v0.72.1
+- Updated actions-lock.json with pinned container images
+- Recompiled all workflow lock files
+- Updated agent file to v0.72.1 references
+- Fixed aw-auto-update.md safe-outputs config:
+  - Added github-app config for workflows permission
+  - Added allow-workflows: true for create-pull-request and push-to-pull-request-branch
+  - Changed protected-files from fallback-to-issue to allowed
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Recompile all workflows after merge conflict resolution (gh-aw v0.74.8)
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Recompile all workflows after merge conflict resolution
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Recompile workflows after merge conflict resolution
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <tomasgrosup@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>",Copilot,Bot,2026-05-28T09:38:24Z,2026-05-28T09:38:24Z,1,3,163,41,"["".github/agents/agentic-workflows.agent.md"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md""]",19756,[Auto Update] Agentic workflows — fix safe-outputs config and apply pending upgrade,"The `aw-auto-update` workflow run (#25949164516) successfully ran `gh aw upgrade` but failed to push results. Two root causes:
+1. `protect_top_level_dot_folders: true` (default) + `protected-files: fallback-to-issue` blocked all `.github/` pushes
+2. The app token lacked `workflows:write`, required by GitHub for pushing `.github/workflows/` files
+
+## Safe-outputs fix (`aw-auto-update.md`)
+
+- Added `github-app:` config to provide a token with `workflows:write`
+- Added `allow-workflows: true` on both `create-pull-request` and `push-to-pull-request-branch`
+- Changed `protected-files: fallback-to-issue` → `allowed` (this workflow is explicitly designed to manage these files)
+
+## One-time upgrade (what the failed run was trying to do)
+
+- `actions/github-script` v8 → v9.0.0
+- `github/gh-aw-actions/setup` v0.68.3 → v0.74.8
+- `github/gh-aw/actions/setup` v0.67.2 → v0.74.8
+- Updated `actions-lock.json` with new SHAs + container image pins
+- Recompiled all 7 workflow lock files
+- Updated `.github/agents/agentic-workflows.agent.md` references to v0.74.8
+
+## Prerequisite
+
+Repo needs `vars.APP_ID` and `secrets.APP_PRIVATE_KEY` configured with a GitHub App that has `workflows:write` installed on `dotnet/fsharp`.",closed,Copilot,Bot,"[""AI-reviewed"", ""AI-Auto-Resolve-Conflicts"", ""AI-Tooling-Check-Bypassed""]",copilot/update-agentic-workflows,main,2026-05-18T08:26:47Z,2026-05-28T09:38:25Z,https://github.com/dotnet/fsharp/pull/19756,2026-11-25T01:23:43Z
+dotnet/fsharp,c118ffc086ac515ce5a420eaa5f6d80f7c30bc7b,ok,"Skip PRs created before May 12 2026 in security scan workflow (#19718)
+
+Add a date filter to the labelops-pr-security-scan workflow so it
+silently skips any PR whose createdAt is before 2026-05-12T00:00:00Z.
+This avoids retroactively labeling/commenting on older PRs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-05-12T09:11:42Z,2026-05-12T09:11:42Z,1,1,2,1,"["".github/workflows/labelops-pr-security-scan.md""]",19718,Skip PRs created before May 12 2026 in security scan workflow,Adds a date filter to the `labelops-pr-security-scan` agentic workflow so it silently skips any PR whose `createdAt` is before `2026-05-12T00:00:00Z`. This avoids retroactively labeling or commenting on older PRs that predate the workflow.,closed,T-Gro,User,[],agentics/labeling-affects-mindate,main,2026-05-12T09:10:19Z,2026-05-12T09:11:43Z,https://github.com/dotnet/fsharp/pull/19718,2026-11-25T01:23:44Z
+dotnet/fsharp,c77851b2acfffebb76682a83f430409989b6c0cb,ok,"Increase max-patch-size for LabelOps PR Maintenance workflow (#19726)
+
+* Initial plan
+
+* Increase max-patch-size to 10240 KB for LabelOps PR Maintenance workflow
+
+LabelOps resolving merge conflicts in .bsl baseline files can produce
+patches of many megabytes. The default 1024 KB limit is too restrictive.
+Set to maximum allowed value of 10240 KB (10 MB).
+
+Fixes dotnet/fsharp#18204
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/2ab60227-7344-4950-a54e-ce17e8c45c90
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>
+Co-authored-by: Tomas Grosup <tomasgrosup@microsoft.com>",Copilot,Bot,2026-05-18T08:48:13Z,2026-05-18T08:48:13Z,1,3,21,20,"["".github/aw/actions-lock.json"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-maintenance.md""]",19726,Increase max-patch-size for LabelOps PR Maintenance workflow,"LabelOps failed on PR #15107 because the patch from resolving `.bsl` merge conflicts was 9788 KB, exceeding the default 1024 KB limit. Baseline files routinely produce multi-MB diffs — the default cap is not meaningful for this workflow.
+
+- Set `max-patch-size: 10240` (10 MB, compiler maximum) under `safe-outputs` in `labelops-pr-maintenance.md`
+- Recompiled lock file via `gh aw compile`
+
+```yaml
+safe-outputs:
+  max-patch-size: 10240
+  push-to-pull-request-branch:
+    target: ""*""
+    max: 5
+    protected-files: fallback-to-issue
+```",closed,Copilot,Bot,"[""AI-Auto-Resolve-Conflicts"", ""AI-Tooling-Check-Bypassed""]",copilot/aw-fix-patch-size-exceeded,main,2026-05-13T08:55:45Z,2026-05-18T08:48:14Z,https://github.com/dotnet/fsharp/pull/19726,2026-11-25T01:23:46Z
+dotnet/fsharp,ca489a6bb91f82ad0289c7975881e2b3be725558,ok,"Add weekly state machine diagram generator for agentic workflows (#19682)
+
+* Add agentic state machine diagram generator workflow
+
+Weekly workflow that reads all .md agentic workflows in the repo,
+extracts triggers, labels, safe-outputs, handovers, and conditions,
+then renders a Mermaid diagram + tables in docs/state-machine.md.
+
+Outputs:
+- Summary table (workflow / trigger / reads / writes / key labels)
+- Mermaid stateDiagram showing full issue + PR lifecycle
+- Label dictionary (who applies, who reads, what it means)
+- Handover map (workflow A → workflow B, mechanism)
+
+Opens a PR to update the diagram. allowed-files: docs/** only.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Rewrite state machine generator with multi-diagram approach
+
+Applied: Mermaid stateDiagram-v2 best practices (composite states,
+choice nodes, direction LR, classDef styling, notes), Anthropic prompt
+guide (XML tags, role, concrete examples), Peli audit-workflows pattern.
+
+Key changes:
+- Multiple diagrams by dimension (issues, PRs, labels, handovers)
+  instead of one giant unreadable diagram
+- Composite states for PR types (fork, non-fork, regression-test)
+- Change detection via source fingerprint comment - skip if unchanged
+- Diagram guidelines section teaching Mermaid techniques
+- Concrete example showing Issue Lifecycle structure
+- Screen-wide LR layout, max ~15 states per diagram
+- Label dictionary + handover map as tables (not diagrams)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add actors, CI, incremental updates to state machine generator
+
+Actors: 👤 contributor, 👤 maintainer, 🤖 agent:<name>, ⚙️ CI, ⏰ scheduler
+Every diagram edge shows WHO performs the transition.
+
+CI is always present — PRs go through build/test, agents react to
+CI results. Never skip the CI step in diagrams.
+
+Incremental updates: read existing state-machine.md as starting point,
+update only sections affected by workflow changes. Minimal diffs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Rewrite state machine generator: 173 → 75 lines
+
+Adversarial review by Opus 4.7 + 4.6 found 6 blocking issues.
+Generation test by Opus 4.7 produced excellent output but confirmed
+the prompt was overfit to current 3 workflows.
+
+Fixes applied:
+- Future-proof: agent discovers lifecycle groups from data, not hardcoded
+  Issue/PR sections. Handles file/branch workflows (aw-auto-update) and
+  meta-workflows (itself) without prompt changes.
+- Mermaid: cross-composite transitions go outside blocks (syntax fix).
+  Removed broken example. No fake workflow names.
+- Fingerprint: sha256 content hash instead of file size.
+- Incremental: reads existing output, updates only changed sections.
+- Bloat: removed <context>, actor definitions, filler sentences.
+  Cut from 173 to 75 lines — same capability.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-05-12T09:03:57Z,2026-05-12T09:03:57Z,1,2,1298,0,"["".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/agentic-state-machine.md""]",19682,Add weekly state machine diagram generator for agentic workflows,"Weekly workflow that reads all `.github/workflows/*.md`, extracts triggers/labels/handovers/actors, and renders Mermaid diagrams + tables in `.github/workflows/docs/state-machine.md`. Opens a PR when sources change (sha256 fingerprint). Incremental updates on subsequent runs.
+
+75 lines. `repos` + `bash` toolset, `create-pull-request` output scoped to `docs/**` only.
+
+Discovers lifecycle groups from data — not hardcoded to current workflows. Handles issue workflows, PR workflows, file/branch workflows, and meta-workflows without prompt changes.",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",agentics/state-machine,main,2026-05-05T19:47:54Z,2026-05-12T09:03:58Z,https://github.com/dotnet/fsharp/pull/19682,2026-11-25T01:23:47Z
+dotnet/fsharp,ccaa44a45bd5e64b07849c4df6d778f547f6b96d,ok,"Make aw-auto-update detection-only and delegate workflow PRs to Copilot Coding Agent (#19840)
+
+* Initial plan
+
+* Fix aw-auto-update: add allow-workflows and github-app for workflow file push
+
+The workflow was failing with ""refusing to allow a GitHub App to create or
+update workflow without workflows permission"" because pushing .github/workflows/
+files requires the workflows:write permission.
+
+Fix by adding:
+- allow-workflows: true to create-pull-request and push-to-pull-request-branch
+- github-app config (client-id/private-key) required for workflows permission
+- Fixed deprecated labels/title-prefix in push-to-pull-request-branch
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Replace push-to-workflow flow with create-agent-session delegation
+
+The previous attempt added a GitHub App with new required secrets to bypass
+GitHub's rule that GITHUB_TOKEN cannot push under .github/workflows/. The repo
+has no GH App and no plan to provision one.
+
+Make aw-auto-update detection-only: its safe outputs are restricted to noop
+(the normal steady state) and create-agent-session. When an upgrade is
+detected, the workflow delegates the actual upgrade + recompile + PR work to
+a Copilot Coding Agent session authenticated via COPILOT_GITHUB_TOKEN, which
+already exists in the repo and can write workflow files under its own
+identity. No new secrets, no GitHub App, no allow-workflows.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Remove explicit github-token from create-agent-session
+
+Creating the agent task is an API-only call from the safe-outputs runner;
+the runner does not touch workflow files (that happens later in the spawned
+CCA session, under CCA's own identity). Default GITHUB_TOKEN with issues:write
+should handle it. If gh agent-task create needs more later, we'll add it then.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot <copilot@github.com>",Copilot,Bot,2026-05-28T16:10:17Z,2026-05-28T16:10:17Z,1,2,173,279,"["".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/aw-auto-update.md""]",19840,Make aw-auto-update detection-only and delegate workflow PRs to Copilot Coding Agent,"Closes #19834.
+
+## Why
+
+The previous attempt on this branch reacted to issue #19834 by introducing a GitHub App and new required secrets. That was the wrong shape for this repo — nothing else here needs that, and there is no plan to provision it.
+
+## What changes
+
+`aw-auto-update` becomes a **detection-only** workflow:
+
+- Its only safe outputs are `noop` (the normal steady state) and `create-agent-session`.
+- When `gh aw upgrade && gh aw compile` produces a diff, the workflow delegates the upgrade work — running the upgrade, recompiling lock files, and opening a PR — to a Copilot Coding Agent session. CCA does that work in its own session.
+- Deduplication checks for both open PRs and open `[Auto Update]`-titled issues before delegating, so a second detection run while a previous session is still in flight stays a `noop`.
+- The spawned CCA session is given the upgrade target version, the file list, hard rules (no `go`/`npm`/lock-file hand-edits), and links to gh-aw docs so it doesn't have to rediscover any of it.
+
+## Behavior
+
+- Steady state (no gh-aw upgrade available): one `noop`, no issue, no PR.
+- Upgrade detected and no in-flight session: one CCA session created, which raises the actual PR.
+- Upgrade detected but previous PR/issue still open: `noop`, defers to the in-flight session.
+",closed,Copilot,Bot,[],copilot/auto-update-gh-aw-to-v0761,main,2026-05-28T09:15:46Z,2026-05-28T16:10:17Z,https://github.com/dotnet/fsharp/pull/19840,2026-11-25T01:23:48Z
+dotnet/fsharp,d04f46f4d3c2db8ee8dcd050dc56c6987f445e60,ok,"Reduce Repo Assist schedule from hourly to 4x daily (#19459)
+
+Change schedule from 'every 1h' to 'every 6h' to reduce run frequency
+while still maintaining adequate coverage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-03-23T12:45:52Z,2026-03-23T12:45:52Z,1,2,3,3,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19459,Reduce Repo Assist schedule from hourly to 4x daily,"Change the Repo Assist agentic workflow schedule from `every 1h` to `every 6h` (4 runs per day instead of 24).
+
+Recompiled via `gh aw compile` — cron updated from `25 */1 * * *` to `25 */6 * * *`.",closed,T-Gro,User,[],repo-assist-schedule-4x-daily,main,2026-03-23T11:59:42Z,2026-03-23T12:45:53Z,https://github.com/dotnet/fsharp/pull/19459,2026-11-25T01:23:50Z
+dotnet/fsharp,d28b8e82a1ad19cbfafefb6a02525e8aba1a6d11,ok,"Add PR Tooling Safety Check — scanner for detecting changes in design/build/agentic-time behavior (#19680)
+
+* Add LabelOps PR security scan workflow
+
+Hourly text-only scan of external PRs. Reads diff, classifies risk into
+categories (build infra, compiler output, bootstrap, prompt injection,
+supply chain, scope mismatch), and labels accordingly. Never checks out
+or builds PR code.",T-Gro,User,2026-05-12T09:05:19Z,2026-05-12T09:05:19Z,1,3,1409,0,"["".github/tooling-check-repo-rules.md"", "".github/workflows/labelops-pr-security-scan.lock.yml"", "".github/workflows/labelops-pr-security-scan.md""]",19680,Add PR Tooling Safety Check — scanner for detecting changes in design/build/agentic-time behavior,"## What
+
+An agentic workflow that labels open PRs with which development phases they affect — restore, build, bootstrap, compiler output, design-time, test tooling, or agent configuration. Runs hourly. Text-only — reads diffs via GitHub API, never checks out or builds PR code.
+
+**Not** a code quality check or merge-readiness signal. Detects changes in design/build/agentic-time behavior.
+
+## State machine
+
+| What you see | Meaning |
+|---|---|
+| No label | Not yet scanned |
+| `AI-Tooling-Check-Bypassed` | Trusted author or non-fork — skipped |
+| `AI-Tooling-Check-Scanned-Clean` | Diff analyzed, nothing interesting |
+| `⚠️ Affects-*` | Diff analyzed, PR touches that phase |
+
+Labels re-evaluated on new commits (head SHA check).
+
+## Categories
+
+**Generic (.NET):** Build-Infra, Restore, Agent-Config, Scope-Review-Needed
+**Repo-specific (edit per repo):** Bootstrap, Compiler-Output, Design-Time, Test-Tooling
+
+Categories use principle-based descriptions — the agent applies judgment, not a file list. Catches novel extension points a checklist would miss.
+
+## Safety
+
+- No shell, no checkout, no filesystem — only `pull_requests` MCP read access
+- Output: max 10 labels from fixed allowlist + max 1 comment (replaces previous)
+- Network: `defaults` + `github` egress only
+- Platform isolation provided by [gh-aw](https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/)
+
+## References
+
+| # | Source | Relationship |
+|---|--------|-------------|
+| 1 | [OWASP LLM Top 10 2025](https://genai.owasp.org/llm-top-10/) — LLM01, LLM06 | Motivated by (untrusted diffs); mitigating (restricted tools) |
+| 2 | [Microsoft MSBuild Security Best Practices](https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-security-best-practices) | Following directly (Build-Infra, Restore categories) |
+| 3 | [MITRE ATT&CK T1127.001](https://attack.mitre.org/techniques/T1127/001/) | Following (MSBuild inline task execution) |
+| 4 | [Gen Digital SAGE](https://github.com/gendigitalinc/sage/blob/main/threats/prompt-injection.yaml) | Incorporating (9 prompt injection pattern families) |
+| 5 | [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) | Inspired by (goal hijacking → Scope-Review-Needed) |
+| 6 | [GitHub Agentic Workflows Security Architecture](https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/) | Running on (platform provides isolation) |
+| 7 | [OpenAI Safety in Building Agents](https://developers.openai.com/api/docs/guides/agent-builder-safety) | Consistent with (structured outputs) |
+
+<details>
+<summary>Evaluation (267 PRs)</summary>
+
+**Precision:** 217 PRs (128 recent + 89 from 6 key contributors, 5-year span). 37 flagged, 0 incorrect flags.
+
+**Recall:** 50 fork PRs from 8 external contributors, classified by 5 independent fresh agents. 30 true positives, 15 true negatives, 0 false negatives, 5 debatable (technically correct).
+
+**Noise:** `pars.fsy` → Bootstrap (18%, correct), test `.fsproj` `<Compile Include>` → Build-Infra (6%, fixed), TransparentCompiler → Design-Time (6%, correct).
+
+**Limitation:** no adversarial/synthetic attack PRs tested. Trusted-author bypass trades recall for throughput.
+</details>
+
+## Files
+
+- `.github/workflows/labelops-pr-security-scan.md` — workflow (~208 lines)
+- `.github/workflows/labelops-pr-security-scan.lock.yml` — compiled (auto-generated)
+",closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",labelops-experimental-scal,main,2026-05-05T14:47:26Z,2026-05-12T09:05:19Z,https://github.com/dotnet/fsharp/pull/19680,2026-11-25T01:23:52Z
+dotnet/fsharp,d5364f2fb63ed13652f5074add7bbc4406605708,ok,"Add concurrency group to PR Tooling Safety Check workflow (#19841)
+
+* Initial plan
+
+* Add concurrency group to PR Tooling Safety Check to prevent concurrent repo-memory pushes
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>",Copilot,Bot,2026-05-29T09:43:40Z,2026-05-29T09:43:40Z,1,2,19,14,"["".github/workflows/labelops-pr-security-scan.lock.yml"", "".github/workflows/labelops-pr-security-scan.md""]",19841,Add concurrency group to PR Tooling Safety Check workflow,"The `push-repo-memory` job failed with `remote: fatal error in commit_refs` when pushing to the `safety/scanned-PRs` branch. This is a server-side race condition triggered when multiple workflow runs attempt to push to the same branch concurrently.
+
+- Add explicit `concurrency` group with `cancel-in-progress: false` to ensure at most one run executes at a time (queued runs still complete, no scans lost)
+- Recompile lock file
+
+```yaml
+concurrency:
+  group: labelops-pr-security-scan
+  cancel-in-progress: false
+```
+
+Follows the same pattern already used by `labelops-pr-maintenance.md`.",closed,Copilot,Bot,"[""AI-reviewed"", ""AI-Tooling-Check-Bypassed""]",copilot/aw-pr-tooling-safety-check-failure,main,2026-05-28T09:17:22Z,2026-05-29T09:43:41Z,https://github.com/dotnet/fsharp/pull/19841,2026-11-25T01:23:53Z
+dotnet/fsharp,d58742fbbed89ce0028b272130e69940f48cac19,ok,"Clean up state-machine workflow: remove stale refs, fix numbering (#19784)
+
+- Exclude shared/ from workflow discovery (for repos with shared imports)
+- Remove tooling-check-repo-rules.md reference (belongs to the security
+  scan workflow, not the diagram generator)
+- Fix rule numbering gap (was 1,2,3,4,5 → now 1,2,3,4)
+- Replace fsharp-specific 'repo-assist' example with generic placeholder
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-05-21T09:32:08Z,2026-05-21T09:32:08Z,1,2,85,246,"["".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/agentic-state-machine.md""]",19784,"Clean up state-machine workflow: remove stale refs, fix numbering","Fixups that were lost when #19721 was squash-merged before the later commits landed:
+
+- Exclude `shared/` from workflow discovery (needed for repos using shared imports like `pat_pool.md`)
+- Remove `tooling-check-repo-rules.md` reference — that file belongs to the security scan workflow, not the diagram generator
+- Fix rule numbering gap (1,2,3,4,5 → 1,2,3,4)
+- Replace fsharp-specific `repo-assist` example with generic `<agent-name>` placeholder",closed,T-Gro,User,[],agentics/state-machine-cleanup,main,2026-05-21T09:19:49Z,2026-05-21T09:32:09Z,https://github.com/dotnet/fsharp/pull/19784,2026-11-25T01:23:54Z
+dotnet/fsharp,d85a74ce3f4a035dc0d43570a086223dc118fa66,ok,"Update agentic workflows to v0.67.2 and fix merge conflict (#19556)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-04-08T09:23:31Z,2026-04-08T09:23:31Z,1,6,626,281,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aw-auto-update.lock.yml"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19556,Update agentic workflows to v0.67.2,Upgrade gh-aw from v0.65.0 to v0.67.2 and fix merge conflict in repo-assist.md. The auto-update workflow has been failing daily since April 2 due to a minimum version gate.,closed,T-Gro,User,"[""NO_RELEASE_NOTES""]",agentics/gh-aw-update,main,2026-04-07T17:29:07Z,2026-04-08T09:23:31Z,https://github.com/dotnet/fsharp/pull/19556,2026-11-25T01:23:56Z
+dotnet/fsharp,e11c2fbe6b3202da40db3af01dcce9bc78a9ab59,ok,"Change protected-files policy to 'allowed' for labelops-pr-maintenance workflow (#19783)
+
+
+
+The workflow resolves merge conflicts by merging from main, which naturally
+includes changes to protected files. The previous 'fallback-to-issue' policy
+blocked these normal merge operations. The prompt still has ""Never modify
+.github/**"" as a hard rule to prevent the agent from inventing changes.",Copilot,Bot,2026-05-28T08:54:00Z,2026-05-28T08:54:00Z,1,3,144,96,"["".github/aw/actions-lock.json"", "".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-maintenance.md""]",19783,Change protected-files policy to 'allowed' for labelops-pr-maintenance workflow,"The `labelops-pr-maintenance` workflow merges from `main` to resolve conflicts, which naturally includes upstream changes to protected files in the merge commit. The `fallback-to-issue` policy was treating these as agent-invented modifications and blocking the push.
+
+- Changed `protected-files: fallback-to-issue` → `protected-files: allowed` in safe-outputs config
+- Recompiled lock file
+
+The prompt-level hard rule (""Never modify `.github/**`"") remains the guardrail against the agent inventing changes to protected files. The safe-outputs enforcement is the wrong layer for this — merge commits from upstream are not agent decisions.",closed,Copilot,Bot,"[""AI-reviewed""]",copilot/gh-aw-honor-nowarn-option,main,2026-05-21T09:14:53Z,2026-05-28T08:54:01Z,https://github.com/dotnet/fsharp/pull/19783,2026-11-25T01:23:58Z
+dotnet/fsharp,f00319f6dc1550d397c4f054def741abe40e2aee,ok,Update issue label workflow (#19454),T-Gro,User,2026-03-23T11:30:47Z,2026-03-23T11:30:47Z,1,4,368,417,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19454,Update issue label workflow,"Update the workflow for:
+- More guarantee of using latest compiler artifacts
+- Less giving up due to ""windows reasons"", try harder
+- More evidence about repro's run + `#version` used",closed,T-Gro,User,[],agentic/issue-label-workflow,main,2026-03-19T14:38:43Z,2026-03-23T11:30:47Z,https://github.com/dotnet/fsharp/pull/19454,2026-11-25T01:23:59Z
+dotnet/fsharp,f3b64070187562917127559007096b1c91535bb0,ok,"Fix repo-assist: add safe output discipline and iteration limits (#19516)
+
+* Initial plan
+
+* Fix repo-assist: add safe output discipline, iteration limits, and noop fallback
+
+Root cause: Agent spent ~37 minutes creating ~25 test files across 5+ issues
+without calling any safe output MCP tools, resulting in empty agent_output.json.
+
+- Add ""Safe Output Discipline"" section with incremental output, noop fallback,
+  3-attempt iteration limit per issue, and time awareness rules
+- Task 1: call safe output tools immediately after each issue
+- Task 2: limit build-and-test cycles to 3 per issue, create PRs immediately,
+  do not create multiple test file variants
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/cf589816-f234-44e2-9245-742907ee5d27
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+* Run gh aw upgrade and gh aw compile to regenerate lock files
+
+Updates gh-aw from v0.64.2 to v0.64.4:
+- Regenerate repo-assist.lock.yml with new frontmatter hash
+- Regenerate regression-pr-shepherd.lock.yml
+- Update actions-lock.json with new action SHAs
+- Update agentic-workflows.agent.md version references
+
+Agent-Logs-Url: https://github.com/dotnet/fsharp/sessions/0f6b9ce7-da31-403c-b633-6bb5f004484e
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>
+Co-authored-by: Adam Boniecki <20281641+abonie@users.noreply.github.com>",Copilot,Bot,2026-03-31T09:23:48Z,2026-03-31T09:23:48Z,1,5,111,99,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/regression-pr-shepherd.lock.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",19516,Fix repo-assist: add safe output discipline and iteration limits,"Agent spent ~37 minutes creating ~25 test file variants across 5+ issues without ever calling safe output MCP tools, producing empty `agent_output.json`. The workflow infrastructure correctly flagged this as a failure.
+
+### Changes to `.github/workflows/repo-assist.md`
+
+- **New ""Safe Output Discipline"" section** — four rules to prevent zero-output runs:
+  - Produce outputs incrementally after each work item, not batched at end
+  - Call `noop` with explanation if no action is warranted
+  - Cap test iteration at 3 build-and-test cycles per issue
+  - Reserve 10 minutes for Task FINAL; wrap up after 40 minutes
+- **Task 1**: Emit safe outputs immediately after each issue, not deferred
+- **Task 2 step 3**: 3-attempt limit, single test file (no variant proliferation)
+- **Task 2 steps 4/5**: Create PR or comment immediately on pass/fail — do not defer
+
+### Lock file and tooling upgrade
+
+Ran `gh aw upgrade` and `gh aw compile` to regenerate lock files (v0.64.2 → v0.64.4):
+- `.github/workflows/repo-assist.lock.yml` — updated frontmatter hash and action versions
+- `.github/workflows/regression-pr-shepherd.lock.yml` — updated action versions
+- `.github/aw/actions-lock.json` — updated action SHAs
+- `.github/agents/agentic-workflows.agent.md` — updated version references",closed,Copilot,Bot,[],copilot/debug-repo-assist-failure,main,2026-03-30T13:43:50Z,2026-03-31T09:23:48Z,https://github.com/dotnet/fsharp/pull/19516,2026-11-25T01:24:01Z
+dotnet/fsharp,fc0e130dfa9cc62b2d1f77a0d44a73bb09dfff2a,ok,"Disable noop issue reporting for labelops-pr-maintenance workflow (#19842)
+
+* Initial plan
+
+* Disable noop issue reporting for labelops-pr-maintenance workflow
+
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: T-Gro <46543583+T-Gro@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <Tomas.Grosup@gmail.com>",Copilot,Bot,2026-05-28T14:29:27Z,2026-05-28T14:29:27Z,1,2,20,18,"["".github/workflows/labelops-pr-maintenance.lock.yml"", "".github/workflows/labelops-pr-maintenance.md""]",19842,Disable noop issue reporting for labelops-pr-maintenance workflow,"Scheduled batch-processing workflows were posting no-op comments to a tracking issue on every run where no action was needed. The `labelops-pr-maintenance` workflow (runs every 3h) was the only scheduled workflow missing the `report-as-issue: false` config.
+
+- Added `noop: report-as-issue: false` to `labelops-pr-maintenance.md` safe-outputs
+- Recompiled the lock file",closed,Copilot,Bot,[],copilot/aw-no-op-runs,main,2026-05-28T09:19:19Z,2026-05-28T14:29:28Z,https://github.com/dotnet/fsharp/pull/19842,2026-11-25T01:24:03Z
+dotnet/fsharp,ffa661ab4dbd8067c9091d62ec0a6abaf73a94f0,ok,"Fix state-machine workflow: add protected-files: allowed for .github/docs/ output (#19852)
+
+The agentic-state-machine workflow has been failing since PR #19721 moved
+the output to .github/docs/state-machine.md. Files under .github/ are
+treated as protected by gh-aw (agent instruction files, security config).
+
+The allowed-files config permits WHICH files can be modified but does not
+override the built-in protected-files blocking. Adding protected-files:
+allowed explicitly opts in, which is safe since allowed-files already
+restricts writes to .github/docs/** only.
+
+Fixes #19739
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",T-Gro,User,2026-05-28T16:43:16Z,2026-05-28T16:43:16Z,1,2,18,17,"["".github/workflows/agentic-state-machine.lock.yml"", "".github/workflows/agentic-state-machine.md""]",19852,Fix agentic-state-machine workflow: add protected-files: allowed,"## Problem
+
+Since PR #19721 moved the state-machine output to `.github/docs/state-machine.md`, the workflow has been failing on every run with:
+
+> Error: refusing to allow a GitHub App to create or update workflow [...] without `workflows` permission
+
+The `.github/` tree is treated as ""protected files"" by gh-aw by default. The existing `allowed-files: ["".github/docs/**""]` restricts *which* files the agent can touch, but does not override the built-in protected-files blocking.
+
+## Fix
+
+Add `protected-files: allowed` to the safe-outputs config. This is safe because `allowed-files` already restricts writes to `.github/docs/**` only.
+
+Also includes a prior commit that cleans up stale refs and fixes numbering in the workflow.
+
+Fixes #19739",closed,T-Gro,User,"[""automation""]",agentics/state-machine-cleanup,main,2026-05-28T16:35:18Z,2026-05-28T16:43:17Z,https://github.com/dotnet/fsharp/pull/19852,2026-11-25T01:24:04Z

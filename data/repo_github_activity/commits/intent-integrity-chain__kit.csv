@@ -1,0 +1,99 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+intent-integrity-chain/kit,aa919411c8ad091db4747b493f7d6c9b54ddc756,ok,ci(review): add jbaruch/coding-policy PR review workflows,jbaruch,User,2026-05-22T16:45:51Z,2026-05-22T16:45:51Z,1,6,3421,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/review-anthropic.lock.yml"", "".github/workflows/review-anthropic.md"", "".github/workflows/review-openai.lock.yml"", "".github/workflows/review-openai.md""]",64,ci(review): add jbaruch/coding-policy PR review workflows,"**Author-Model:** claude-opus-4-7
+
+## What this PR adds
+
+Two gh-aw workflows that install `jbaruch/coding-policy` at runtime and review every pull request against it:
+
+- `.github/workflows/review-openai.md` — OpenAI/Codex reviewer
+- `.github/workflows/review-anthropic.md` — Anthropic/Claude reviewer
+
+Each reviewer self-gates on the PR's `Author-Model:` declaration so the active reviewer is **cross-family** whenever the declaration permits — avoiding self-review bias per `jbaruch/coding-policy: author-model-declaration`. When the declaration spans both paired families (or neither), both reviewers run as the documented fallback.
+
+## Required secrets — set BEFORE merging
+
+| Secret | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI billing account for the Codex reviewer |
+| `ANTHROPIC_API_KEY` | Anthropic billing account for the Claude Code reviewer |
+| `TESSL_TOKEN` | Generated at https://tessl.io/account/api-keys — used by the workflow's `tessl install` step |
+
+Merging without all three secrets set will cause the workflows to fail on their first run.
+
+## Load indicator
+
+Each reviewer's verdict begins with a one-line load indicator:
+
+```
+Policy loaded: N rule files from /tmp/gh-aw/coding-policy/.tessl/tiles/jbaruch/coding-policy/rules/ (installed tile).
+```
+
+Confirms at a glance whether the workflow's `tessl install` step actually loaded the policy at runtime.
+
+## Security review notes (gh-aw safe-update warnings)
+
+Compilation surfaced safe-update warnings on first install — these are expected and accounted for here:
+
+**New restricted secrets** (all consumer-controlled, listed above):
+- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TESSL_TOKEN`, `CODEX_API_KEY`
+
+**New action**: `tesslio/setup-tessl` — official Tessl Setup action used to install the policy tile at runtime. Safe to add.
+
+Test plan
+- [ ] Repo secrets configured before merge
+- [ ] Confirm the next PR after merge triggers both reviewer workflows
+- [ ] Confirm the active reviewer matches the cross-family expectation given the PR's `Author-Model:`",closed,jbaruch,User,[],feat/add-coding-policy-review,main,2026-05-22T16:46:30Z,2026-05-22T17:22:42Z,https://github.com/intent-integrity-chain/kit/pull/64,2026-11-25T01:44:15Z
+intent-integrity-chain/kit,ae87bb9e28d72c0ac2e067d5ff917af34c2d00c9,ok,"fix: rename .tessl/tiles/ to .tessl/plugins/ for Tessl 0.81+ paths
+
+Tessl CLI 0.81+ installs tiles to .tessl/plugins/<workspace>/<tile>/
+instead of .tessl/tiles/<workspace>/<tile>/. Updates every hardcoded
+reference in the repo:
+
+- CI workflows (ci.yml, e2e-nightly.yml)
+- gh-aw policy-reviewer prompts (review-openai.md, review-anthropic.md)
+- Every iikit-*/SKILL.md invoking a script
+- Pre/post-commit hooks (bash + powershell)
+- Dev-time symlink at the new path
+- Source/tile test scripts and their pattern strings
+- .gitignore allowlist rules
+
+Without this fix the CI E2E install test fails on every PR, the OpenAI
+gh-aw reviewer posts ""Policy load failed"" CHANGES_REQUESTED on every PR,
+and end-users on Tessl 0.81+ hit ""No such file or directory"" when
+invoking any iikit skill. 237/237 local tests pass.
+
+Mechanical rename only — no behavior change.
+
+Closes #80
+
+Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>",jbaruch,User,2026-06-02T08:35:34Z,2026-06-02T08:35:34Z,1,27,172,169,"["".claude/skills/iikit-00-constitution/SKILL.md"", "".claude/skills/iikit-01-specify/SKILL.md"", "".claude/skills/iikit-02-plan/SKILL.md"", "".claude/skills/iikit-02-plan/references/tessl-tile-discovery.md"", "".claude/skills/iikit-03-checklist/SKILL.md"", "".claude/skills/iikit-04-testify/SKILL.md"", "".claude/skills/iikit-05-tasks/SKILL.md"", "".claude/skills/iikit-06-analyze/SKILL.md"", "".claude/skills/iikit-07-implement/SKILL.md"", "".claude/skills/iikit-08-taskstoissues/SKILL.md"", "".claude/skills/iikit-bugfix/SKILL.md"", "".claude/skills/iikit-clarify/SKILL.md"", "".claude/skills/iikit-core/SKILL.md"", "".claude/skills/iikit-core/scripts/bash/post-commit-hook.sh"", "".claude/skills/iikit-core/scripts/bash/pre-commit-hook.sh"", "".claude/skills/iikit-core/scripts/powershell/post-commit-hook.ps1"", "".claude/skills/iikit-core/scripts/powershell/pre-commit-hook.ps1"", "".github/workflows/ci.yml"", "".github/workflows/e2e-nightly.yml"", "".github/workflows/review-anthropic.md"", "".github/workflows/review-openai.md"", "".gitignore"", "".tessl/plugins/tessl-labs/intent-integrity-kit"", ""CHANGELOG.md"", ""tests/run-source-tests.sh"", ""tests/run-tile-tests.sh"", ""tiles/intent-integrity-kit/rules/dashboard-refresh.md""]",81,fix(tessl-paths): rename .tessl/tiles/ to .tessl/plugins/ for Tessl 0.81+,"**Author-Model:** claude-opus-4-7
+
+Closes #80. Blocks #79.
+
+## Summary
+
+Tessl CLI 0.81+ installs tiles to `.tessl/plugins/<workspace>/<tile>/` instead of `.tessl/tiles/<workspace>/<tile>/`. Mechanical rename across the whole repo to match — no behavior change.
+
+Files touched (26 files, 172/-169 lines):
+- `.github/workflows/ci.yml`, `e2e-nightly.yml`, `review-openai.md`, `review-anthropic.md`
+- Every `iikit-*/SKILL.md` invoking a script (12 skills)
+- Pre/post-commit hooks (bash + powershell)
+- `.gitignore` allowlist rules
+- `tests/run-source-tests.sh`, `tests/run-tile-tests.sh` (patterns + log strings)
+- `tiles/intent-integrity-kit/rules/dashboard-refresh.md` (tile-only standalone copy)
+- Dev-time symlink moved from `.tessl/tiles/tessl-labs/intent-integrity-kit` → `.tessl/plugins/tessl-labs/intent-integrity-kit` (git tracks as 100% rename)
+
+## Why
+
+Without this fix:
+- **CI is red on every PR.** `ci.yml` E2E install test fails at `test -f .tessl/tiles/.../testify-tdd.sh` — the file is at `.tessl/plugins/...` now.
+- **OpenAI gh-aw reviewer posts `CHANGES_REQUESTED` on every PR.** Its prompt reads from `/tmp/gh-aw/coding-policy/.tessl/tiles/jbaruch/coding-policy/rules/` — empty — so it falls through to ""Policy load failed"".
+- **Every IIKit end-user on Tessl 0.81+ is broken.** Every skill instructs the agent to `bash .tessl/tiles/.../script.sh`, which no longer exists.
+
+## Test plan
+
+- [x] `bash tests/run-source-tests.sh` — 114/114 pass locally
+- [x] `bash tests/run-tile-tests.sh` — 123/123 pass locally
+- [x] Local repro of the E2E install test confirmed the new path resolves
+- [ ] CI `Unit & Source Tests` E2E install step passes
+- [ ] OpenAI gh-aw reviewer loads the policy successfully (no ""Policy load failed"")",closed,jbaruch,User,[],fix/tessl-plugins-path,main,2026-06-02T08:36:01Z,2026-06-02T17:51:16Z,https://github.com/intent-integrity-chain/kit/pull/81,2026-11-25T01:44:17Z

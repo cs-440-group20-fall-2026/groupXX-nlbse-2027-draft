@@ -1,0 +1,43 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+hatch3r/hatch3r,cd72ff650f126c9d2b405684fed1882f1473f3a0,no_pr,"feat(docs): add Docusaurus documentation site with deploy workflow and github aw for docs (#18)
+
+* feat(docs): add Docusaurus documentation website
+
+- Add website with docs structure (getting-started, guides, reference)
+- Add .gitattributes for linguist-generated workflow lock files
+- Add gh-aw daily-repo-status workflow
+
+Made-with: Cursor
+
+* feat(docs): add Docusaurus documentation site with deploy workflow
+
+- Add Docusaurus config, homepage, and styling
+- Replace daily-repo-status workflow with generate-docusaurus-docs
+- Add deploy-docs workflow for documentation deployment
+- Add egg logo, social card, and dino images
+
+Made-with: Cursor
+
+* test: add coverage tests and fix init test flakiness
+
+- Add targeted tests for sync and validate commands (Option C) to meet
+  branch coverage thresholds
+- Refactor init tests: hoist module import to beforeAll, mock process.cwd
+  instead of process.chdir to avoid global state and cascading failures
+- Add vitest testTimeout, hookTimeout, and coverage.exclude for
+  website, cli index, and type-only files
+
+Made-with: Cursor
+
+* fix(test): scope coverage to src/ to prevent dist artifacts from failing CI
+
+The CI build step creates dist/ before running tests, causing built
+files (0% coverage) to tank statement/line averages below thresholds.
+Replace broad exclude with include: [""src/**""] so only source files
+are measured.
+
+Made-with: Cursor
+
+---------
+
+Co-authored-by: root <root@vicgaming.localdomain>",vicdotdevelop,User,2026-03-02T06:54:18Z,2026-03-02T06:54:18Z,1,43,22444,31,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/deploy-docs.yml"", "".github/workflows/generate-docusaurus-docs.lock.yml"", "".github/workflows/generate-docusaurus-docs.md"", "".gitignore"", ""src/__tests__/cli/init.test.ts"", ""src/__tests__/cli/sync.test.ts"", ""src/__tests__/cli/validate.test.ts"", ""vitest.config.ts"", ""website/.gitignore"", ""website/README.md"", ""website/docs/getting-started/introduction.md"", ""website/docs/getting-started/quick-start.md"", ""website/docs/getting-started/supported-tools.md"", ""website/docs/getting-started/what-you-get.md"", ""website/docs/guides/agent-teams.md"", ""website/docs/guides/board-management.md"", ""website/docs/guides/customization.md"", ""website/docs/guides/mcp-setup.md"", ""website/docs/guides/model-selection.md"", ""website/docs/guides/sub-agentic-architecture.md"", ""website/docs/guides/workflow.md"", ""website/docs/reference/adapter-capability-matrix.md"", ""website/docs/reference/agents.md"", ""website/docs/reference/commands/agent-commands.md"", ""website/docs/reference/commands/cli-commands.md"", ""website/docs/reference/rules.md"", ""website/docs/reference/skills.md"", ""website/docs/troubleshooting.md"", ""website/docusaurus.config.ts"", ""website/package-lock.json"", ""website/package.json"", ""website/sidebars.ts"", ""website/src/css/custom.css"", ""website/src/pages/index.module.css"", ""website/src/pages/index.tsx"", ""website/static/.nojekyll"", ""website/static/img/dino.jpeg"", ""website/static/img/egg-logo.png"", ""website/static/img/favicon.ico"", ""website/static/img/hatch3r-social-card.png"", ""website/tsconfig.json""]",,,,,,,,,,,,,2026-11-25T01:43:31Z

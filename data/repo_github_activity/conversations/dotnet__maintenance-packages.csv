@@ -1,0 +1,42 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+dotnet/maintenance-packages,260,issue_comment,4023649412,ViktorHofer,User,2026-03-09T13:07:56Z,,,"@copilot+claude-opus-4.6 don't we need the ""firewall"" section that specifies that the workflow is allowed to read nuget.org?",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4023671474,Copilot,Bot,2026-03-09T13:10:30Z,,,"
+> @copilot+claude-opus-4.6 don't we need the ""firewall"" section that specifies that the workflow is allowed to read nuget.org?
+
+Yes, good catch! Added the `network:` firewall section with `defaults` + `dotnet` (which covers nuget.org and .NET package mirrors) in 95b947e.",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4023732317,ViktorHofer,User,2026-03-09T13:17:46Z,,,@copilot+claude-opus-4.6 change the workflow trigger to 'daily' instead of hardcoded 8 UTC.,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4023741541,Copilot,Bot,2026-03-09T13:19:12Z,,,"
+> @copilot+claude-opus-4.6 change the workflow trigger to 'daily' instead of hardcoded 8 UTC.
+
+Changed the schedule from the hardcoded cron `""0 8 * * *""` to the agentic workflow `daily` shorthand in b987721. This uses fuzzy scheduling to scatter execution times automatically.",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4023745289,ViktorHofer,User,2026-03-09T13:19:49Z,,,@copilot+claude-opus-4.6 can you fix the 'L' casing differences for the `ApiCompatBaselineVersion` property that you documented in the workflow and update the workflow? It should we lower-case.,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4023756401,Copilot,Bot,2026-03-09T13:21:41Z,,,"
+> @copilot+claude-opus-4.6 can you fix the 'L' casing differences for the `ApiCompatBaselineVersion` property that you documented in the workflow and update the workflow? It should we lower-case.
+
+Fixed the `PackageValidationBaseLineVersion` casing to lowercase `Baseline` in `System.Reflection.DispatchProxy.csproj` (the only file with that variant), and simplified the workflow to only handle the canonical `PackageValidationBaselineVersion` spelling in d403f24.",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4024996115,ViktorHofer,User,2026-03-09T16:22:44Z,,,@copilot+claude-opus-4.6 add an AGENTS.md file that explains how to build this repository. How: Invoke build.cmd or build.sh depending on the operating system. Pass in the `-pack` switch when nuget packages should be generated. Update this this agentic workflow to build the repository and generate nuget packages.,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,issue_comment,4025012966,Copilot,Bot,2026-03-09T16:25:13Z,,,"
+> @copilot+claude-opus-4.6 add an AGENTS.md file that explains how to build this repository. How: Invoke build.cmd or build.sh depending on the operating system. Pass in the `-pack` switch when nuget pa...
+
+Added `AGENTS.md` with build instructions (build.cmd/build.sh + `-pack` switch), updated the agentic workflow to run `./build.sh -pack` after applying version changes (step 4), and added .NET SDK setup to `copilot-setup-steps.yml` so the build can execute in the sandbox. See 77e735f.",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,review,3916582013,ericstj,User,2026-03-09T16:17:15Z,COMMENTED,,,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,review,3916626764,ericstj,User,2026-03-09T16:24:04Z,APPROVED,,Looks good.  We could test it by undoing some recent branding and see if it fixes it.,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,review,3916635149,copilot-swe-agent[bot],Bot,2026-03-09T16:25:16Z,COMMENTED,,,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,review_comment,2906484035,ericstj,User,2026-03-09T16:17:15Z,,.github/workflows/version-maintenance.md,Should we also ask it to do a build?,2026-11-25T02:24:04Z
+dotnet/maintenance-packages,260,review_comment,2906531381,Copilot,Bot,2026-03-09T16:25:16Z,,.github/workflows/version-maintenance.md,"Added a build + pack step (step 4) to the workflow that runs `./build.sh -pack` after applying version changes, so the PR is only created if the build succeeds. See 77e735f.",2026-11-25T02:24:04Z
+dotnet/maintenance-packages,262,issue_comment,4031730651,ViktorHofer,User,2026-03-10T14:17:37Z,,,"Feel free to push into this PR with a simplified version. I didn't write this myself, this is the output of an LLM prompt. Most other agentic workflows that we are building in other repos also tend to be more verbose.",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,issue_comment,4032201005,ViktorHofer,User,2026-03-10T15:15:07Z,,,"These are instructions for an LLM running as part of gh agentic workflows under a restrictive environment - not for a human. Most of the prompt is handling these special requirements, i.e. providing a script and explaining how to handle the firewall section. The actual rules are roughly 10 sentences.",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3922704556,ericstj,User,2026-03-10T14:08:50Z,COMMENTED,,,2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3922749802,ericstj,User,2026-03-10T14:14:21Z,COMMENTED,,"This is a whole lot more text for the simple rule of ""If IsPackable is true, and the Packable version exists on  nuget, set IsPackable to false and increment all versions within the servicing property group in the same file"".  Can we try leaving it minimal and just referencing a ""good"" example commit?",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3922784494,ViktorHofer,User,2026-03-10T14:18:19Z,COMMENTED,,,2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3922861501,ericstj,User,2026-03-10T14:27:45Z,APPROVED,,"It's OK if it works, just more verbose than I'd prefer.  I remember when you pushed for this versioning scheme when creating maintenance-packages you had in mind a very simple set of rules for incrementing.",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3922871868,ericstj,User,2026-03-10T14:28:53Z,COMMENTED,,,2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review,3923224631,ViktorHofer,User,2026-03-10T15:12:04Z,COMMENTED,,,2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review_comment,2912016714,ericstj,User,2026-03-10T14:08:50Z,,.github/workflows/version-maintenance.md,"Should we mention that if IsPackable is not set to false then no increment should be done, or are you trying to make all the rules independent?",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review_comment,2912083582,ViktorHofer,User,2026-03-10T14:18:19Z,,.github/workflows/version-maintenance.md,"The workflow sets IsPackable back to false when it sees it. The intent is that IsPackable is set to true for a short period of time until the official build is produced and packages are released and afterwards switched back to false. This workflow is doing that.
+
+It runs weekly now and can also be manually triggered. This workflow is supposed to do the full of set of servicing activities (all four rules).",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review_comment,2912154881,ericstj,User,2026-03-10T14:28:53Z,,.github/workflows/version-maintenance.md,"I understand that, I was imagining that IsPackable would only be set to false once the version was released, and once that determination was made all actions would follow. ",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,262,review_comment,2912484137,ViktorHofer,User,2026-03-10T15:12:04Z,,.github/workflows/version-maintenance.md,"IMO that would cause an un-natural delay. If an m-p release would take not a day but weeks due to packages releasing as part of Patch Tuesday or together with a specific .NET release, then IsPackable would be kept to true.",2026-11-25T02:24:06Z
+dotnet/maintenance-packages,265,issue_comment,4080377052,ViktorHofer,User,2026-03-18T07:40:04Z,,,@ericstj please approve,2026-11-25T02:24:08Z
+dotnet/maintenance-packages,265,review,3969509286,ericstj,User,2026-03-18T17:10:22Z,APPROVED,,,2026-11-25T02:24:08Z

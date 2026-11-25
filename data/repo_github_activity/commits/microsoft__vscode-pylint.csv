@@ -1,0 +1,112 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/vscode-pylint,0c2335f62be516eb3f325ce1157beab6c6ac14b0,ok,"Rewrite extension-template-sync to detect unsynced PRs and create issues (#721)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-03T18:17:17Z,2026-03-03T18:17:17Z,1,6,731,942,"["".github/aw/actions-lock.json"", "".github/workflows/check-python-versions.lock.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",721,Rewrite extension-template-sync to detect unsynced PRs and create issues,"Rewrite the extension-template-sync agentic workflow and remove noop from issue-triage.
+
+### extension-template-sync changes
+- **Trigger**: Daily schedule + manual workflow_dispatch (removed PR-number input)
+- **Detection**: Compares the last 50 merged template PRs against this repo's files to detect missing changes
+- **Output**: Creates an issue per unsynced template PR (instead of a sync PR with code changes)
+- **Issue content**: Title, summary, differing files, suggested fix, and link to source PR
+- **Dedup**: Skips creating issues if one already exists for the same template PR
+- **Removed 
+oop** from safe-outputs to prevent unwanted issue creation on no-op runs
+
+### issue-triage changes
+- **Removed 
+oop** from safe-outputs and all prompt references to prevent unwanted issue creation
+
+### Infrastructure
+- Upgraded gh-aw from v0.47.5 to v0.51.6
+- Recompiled all workflows with new version",closed,edvilme,User,"[""debt""]",eduardovil/sync-workflow-issue-only,main,2026-03-03T01:01:25Z,2026-03-03T18:17:17Z,https://github.com/microsoft/vscode-pylint/pull/721,2026-11-25T01:53:42Z
+microsoft/vscode-pylint,0e02d687ba37115021f79b009f7647fe7b58653a,ok,Agentic Workflow: Update Python requirements annually (#685),edvilme,User,2026-02-17T21:42:37Z,2026-02-17T21:42:37Z,1,4,1168,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md""]",685,Agentic Workflow: Update Python requirements annually,"This pull request introduces automation for managing Python version support in the repository's CI and configuration files. It adds a workflow to annually check for the latest supported Python versions and update relevant files, and also includes configuration to treat workflow lock files as generated.
+
+Key changes:
+
+**Automation for Python version updates:**
+- Added `.github/workflows/check-python-versions.md`, a detailed workflow and agent description for automatically checking and updating supported Python versions across CI workflows, Azure Pipelines, source code, and related files. This ensures the repository stays current with actively maintained Python versions.
+
+**Workflow and repository configuration:**
+- Added `.github/aw/actions-lock.json` to lock specific GitHub Actions versions and SHAs for reproducibility and security in workflows.
+- Updated `.gitattributes` to mark `.github/workflows/*.lock.yml` files as generated and to use the `merge=ours` strategy, preventing merge conflicts on these files.",closed,edvilme,User,"[""debt""]",python-update-agent,main,2026-02-17T21:40:02Z,2026-02-17T21:42:37Z,https://github.com/microsoft/vscode-pylint/pull/685,2026-11-25T01:53:43Z
+microsoft/vscode-pylint,3cff4cd78bfd2facc1f35086389ba66c5a688d87,ok,"Don't open issues on agentic workflow no-op runs (#839)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-06-23T19:22:55Z,2026-06-23T19:22:55Z,1,6,11,6,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",839,Don't open issues on agentic workflow no-op runs,"## Summary
+Agentic workflows (gh-aw) currently open a GitHub issue whenever a run is a **no-op** (the agent has nothing to do). This adds `safe-outputs.noop.report-as-issue: false` to all three agentic workflows so a no-op is logged instead of filing an issue.
+
+## Changes
+For `check-python-versions`, `extension-template-sync`, and `issue-triage`:
+- `.md`: add `noop.report-as-issue: false` under `safe-outputs`.
+- `.lock.yml`: `GH_AW_NOOP_REPORT_AS_ISSUE` flips `'true'` → `'false'` (+ frontmatter hash). No other behavior changes.
+
+Generated with `gh aw compile` (v0.51.6); lock diffs kept minimal.",closed,edvilme,User,"[""debt""]",disable-noop-issues,main,2026-06-23T19:10:16Z,2026-06-23T19:22:55Z,https://github.com/microsoft/vscode-pylint/pull/839,2026-11-25T01:53:45Z
+microsoft/vscode-pylint,56fdb0049cd68a608c4b9ebfcf424b066391b896,ok,"Fix: Add self-checkout step to issue-triage workflow (#703)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-25T01:21:59Z,2026-02-25T01:21:59Z,1,2,9,1,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",703,Fix: Add self-checkout step to issue-triage workflow,"Adds the missing \Checkout repository\ step to the issue-triage agentic workflow. Without this, the agent encounters \atal: not a git repository\ because only the template repo was checked out.
+
+Follow-up to #699.",closed,edvilme,User,"[""debt""]",agent-triage-fix,main,2026-02-25T01:19:57Z,2026-02-25T01:21:59Z,https://github.com/microsoft/vscode-pylint/pull/703,2026-11-25T01:53:46Z
+microsoft/vscode-pylint,7fd1948af2442ba294f461c8a09f873fba16866c,ok,"Template sync: skip dependency update PRs (#759)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-25T16:28:30Z,2026-03-25T16:28:30Z,1,1,1,1,"["".github/workflows/extension-template-sync.md""]",759,Template sync: skip dependency update PRs,"The template sync workflow was creating issues for dependency version bump PRs from the upstream template. These are already handled by Dependabot in this repo, so the workflow should skip them entirely.",closed,edvilme,User,"[""debt""]",template-sync-avoid-dependencies,main,2026-03-24T01:04:22Z,2026-03-25T16:28:31Z,https://github.com/microsoft/vscode-pylint/pull/759,2026-11-25T01:53:48Z
+microsoft/vscode-pylint,876fad48de7b582a258d70b23d2fe383017697fc,ok,"Agentic Workflow: Extension template sync (#701)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-25T18:46:09Z,2026-02-25T18:46:09Z,1,2,1319,0,"["".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md""]",701,Agentic Workflow: Extension template sync,"Adds a new agentic workflow (\xtension-template-sync.md\) that keeps this repository in sync with the upstream [vscode-python-tools-extension-template](https://github.com/microsoft/vscode-python-tools-extension-template).
+
+### How it works
+- **Daily schedule**: Checks for PRs merged in the template repo within the last 24 hours and opens a sync PR if any changes are relevant.
+- **On-demand**: Can be triggered manually via \workflow_dispatch\ with a specific template PR number.
+
+The agent reads the template PR diff, determines which files are shared vs. tool-specific, applies applicable changes while preserving Pylint-specific customizations, and opens a draft PR for review.",closed,edvilme,User,"[""debt""]",template-sync-workflow,main,2026-02-25T01:10:48Z,2026-02-25T18:46:09Z,https://github.com/microsoft/vscode-pylint/pull/701,2026-11-25T01:53:49Z
+microsoft/vscode-pylint,b8d47774c661926066dcb4f0bee275ac4417a37b,ok,"Add loading message and related issues section to triage workflow (#714)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-27T19:57:22Z,2026-02-27T19:57:22Z,1,2,15,1,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",714,Add loading message and related issues section to triage workflow,"- Add run-started message so reporters see immediate feedback when the triage agent starts
+- Add **Related Issues & Pull Requests** section to the analysis comment template
+- Update agent instructions to search for related PRs during investigation",closed,edvilme,User,"[""debt""]",eduardovil/triage-loading-message,main,2026-02-27T19:50:17Z,2026-02-27T19:57:22Z,https://github.com/microsoft/vscode-pylint/pull/714,2026-11-25T01:53:51Z
+microsoft/vscode-pylint,bd7abc69d2d672f6777c0b2cde63ec6491271441,ok,"Update template sync workflow and add copilot instructions (#713)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-27T17:32:43Z,2026-02-27T17:32:43Z,1,2,16,2,"["".github/copilot-instructions.md"", "".github/workflows/extension-template-sync.md""]",713,Update template sync workflow and add copilot instructions,"## Changes
+
+- Update PR title format in extension-template-sync.md to use Template Sync: prefix
+- Add Related Issues section to PR body template
+- Add workflow attribution footer with link to workflow file
+- Add/update copilot-instructions.md with development guidelines",closed,edvilme,User,"[""debt""]",agent-sync-update,main,2026-02-27T01:45:05Z,2026-02-27T17:32:44Z,https://github.com/microsoft/vscode-pylint/pull/713,2026-11-25T01:53:52Z
+microsoft/vscode-pylint,d1a83ba2e06bc799e3171176178fa5b02fa54189,ok,"Fix template sync: limit to 48h PRs, prevent duplicate issues (#757)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-20T19:58:14Z,2026-03-20T19:58:14Z,1,4,19,17,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml""]",757,"Fix template sync: limit to 48h PRs, prevent duplicate issues","## Changes
+
+- **48-hour window**: Only consider template PRs merged in the last 48 hours (instead of fetching the last 50 merged PRs)
+- **Duplicate prevention**: Search open AND closed issues and PRs before creating new ones (previously only checked open issues)
+- **Full URLs**: Use full GitHub URLs for template PR references to avoid confusion with this repo's own issues/PRs
+
+These changes reduce noise from the daily sync workflow and prevent duplicate issue creation.",closed,edvilme,User,"[""debt""]",fix/template-sync-dedup-and-48h,main,2026-03-20T17:50:06Z,2026-03-20T19:58:14Z,https://github.com/microsoft/vscode-pylint/pull/757,2026-11-25T01:53:54Z
+microsoft/vscode-pylint,d394367d7735d148ad4e66d48cc6d7d46f75f339,ok,"Agentic Workflow: Check tool repo for issue triage (#699)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-25T01:01:26Z,2026-02-25T01:01:26Z,1,2,75,29,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",699,Agentic Workflow: Check tool repo for issue triage,"This pull request updates the issue triage agentic workflow to:
+
+- **Trigger on \/triage-issue\ comments** in addition to new issues (adds \issue_comment\ event)
+- **Search upstream Pylint repository** (\pylint-dev/pylint\) for related open issues
+- **Rename workflow** from 'Issue Root-Cause & Template Check' to 'Issue Triage' for clarity
+- **Add upstream issues section** to the analysis comment template
+- **Add re-triage instructions** so maintainers can re-run analysis with \/triage-issue\
+
+Mirrors the changes from https://github.com/microsoft/vscode-isort/pull/538.",closed,edvilme,User,"[""debt""]",agent-triage,main,2026-02-25T00:36:22Z,2026-02-25T01:01:26Z,https://github.com/microsoft/vscode-pylint/pull/699,2026-11-25T01:53:55Z
+microsoft/vscode-pylint,ea9cac585a2e23909ddcc66e2358fb5e3afc2afe,ok,Agentic Workflow: Update Python versions using JSON endpoint (#692),edvilme,User,2026-02-24T01:14:11Z,2026-02-24T01:14:11Z,1,2,15,10,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md""]",692,Agentic Workflow: Update Python versions using JSON endpoint,"This pull request updates the annual Python version check workflow to use the new authoritative source for supported Python versions and expands the network/domain allowlist for improved reliability. The workflow now fetches version data from `peps.python.org` instead of `devguide.python.org`, updates documentation and descriptions accordingly, and ensures all relevant domains are permitted for network access.
+
+**Source and Documentation Updates:**
+* Changed the source for Python version information from `devguide.python.org` to `peps.python.org` in workflow descriptions, documentation, and PR templates. [[1]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL24-R26) [[2]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL906-R906) [[3]](diffhunk://#diff-f5072532f1d5917c72578d15db9af4687f85c7028f4d23b813f2a82bfc4160f9L3-R8) [[4]](diffhunk://#diff-f5072532f1d5917c72578d15db9af4687f85c7028f4d23b813f2a82bfc4160f9L38-R45) [[5]](diffhunk://#diff-f5072532f1d5917c72578d15db9af4687f85c7028f4d23b813f2a82bfc4160f9L97-R102)
+* Updated the instructions to fetch and parse the JSON from `https://peps.python.org/api/release-cycle.json` for determining supported Python versions, reflecting the new format and status fields.
+
+**Network and Domain Allowlist Enhancements:**
+* Added `peps.python.org`, `defaults`, and several other domains (including various Ubuntu, Microsoft, and certificate authority endpoints) to the allowed domains in the workflow configuration and environment variables to ensure all necessary network access for the workflow. [[1]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL137-R137) [[2]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL594-R594) [[3]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL673-R673) [[4]](diffhunk://#diff-f5072532f1d5917c72578d15db9af4687f85c7028f4d23b813f2a82bfc4160f9R21-R23)
+
+**Workflow Metadata and Configuration:**
+* Updated metadata such as `frontmatter-hash` and added new fields (`strict: false`, `engine: copilot`) to the workflow markdown file to align with current standards. [[1]](diffhunk://#diff-016e7eb881b5c83ee9644733a710812d40dc9bd3d34a7e660020a6a9fa14b4ddL24-R26) [[2]](diffhunk://#diff-f5072532f1d5917c72578d15db9af4687f85c7028f4d23b813f2a82bfc4160f9L3-R8)
+
+These changes ensure the workflow remains accurate and robust as the source of truth for supported Python versions moves to `peps.python.org` and as network requirements evolve.",closed,edvilme,User,"[""debt""]",agent-python-update,main,2026-02-20T00:06:11Z,2026-02-24T01:14:11Z,https://github.com/microsoft/vscode-pylint/pull/692,2026-11-25T01:53:57Z
+microsoft/vscode-pylint,f0f7949ca817723d096bf959c869342f5d27130b,ok,"Repo refactoring: shared package triage + fork guards (#821)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-06-09T17:34:01Z,2026-06-09T17:34:01Z,1,10,65,11,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md"", "".github/workflows/codeql-analysis.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-labels.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-labels.yml"", "".github/workflows/push-check.yml""]",821,Repo refactoring: shared package triage + fork guards,"## Summary
+
+- **Add shared package checks to issue triage workflow**: Updated the issue-triage agentic workflow to also investigate whether issues originate from the `vscode-common-python-lsp` shared package. Adds checkout step, new analysis step (Step 5), comment template section, and security allowlist entry.
+
+- **Disable non-essential workflows in forks**: Added `if: github.repository_owner == 'microsoft'` to all workflows except `pr-check.yml` so that forks do not run scheduled jobs, issue triage, label automation, or template sync workflows.",closed,edvilme,User,"[""debt""]",repo-refactoring,main,2026-06-09T17:22:28Z,2026-06-09T17:34:01Z,https://github.com/microsoft/vscode-pylint/pull/821,2026-11-25T01:53:58Z

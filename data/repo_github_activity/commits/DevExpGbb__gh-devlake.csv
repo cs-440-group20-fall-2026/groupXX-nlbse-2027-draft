@@ -1,0 +1,54 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+DevExpGbb/gh-devlake,663597361deba1f2223a2d36579f4ee398f26223,ok,"Add workflow for daily documentation updates (#132)
+
+* Initial plan
+
+* Add daily docs-sync agentic workflow
+
+Creates a GitHub Agentic Workflow that runs daily on weekdays
+to identify documentation files that have drifted from recent
+code changes and opens a pull request with the necessary updates.
+
+Uses Copilot engine with GitHub MCP tools, bash, and edit tools.
+Read-only permissions with safe-outputs for PR creation.
+
+Co-authored-by: ewega <26189114+ewega@users.noreply.github.com>
+
+* Restrict docs-sync workflow tools and paths for safety
+
+- Restrict bash to specific safe commands (git, cat, grep, find, ls,
+  head, tail, wc) instead of bash: true — eliminates --allow-all-tools
+- Add engine.args --allow-paths to restrict file edits to README.md
+  and docs/** only
+- Remove AGENTS.md from editable targets (compiler protects it)
+- Update prompt to clarify AGENTS.md is read-only
+
+Co-authored-by: ewega <26189114+ewega@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: ewega <26189114+ewega@users.noreply.github.com>",Copilot,Bot,2026-03-11T22:30:31Z,2026-03-11T22:30:31Z,1,2,1300,0,"["".github/workflows/docs-sync.lock.yml"", "".github/workflows/docs-sync.md""]",132,Add workflow for daily documentation updates,"Adds a GitHub Agentic Workflow (gh-aw) that runs daily on weekdays to detect documentation drift in `gh-devlake` and open a single docs-only PR with fixes.
+
+## Changes
+
+- **Workflow definition** (`.github/workflows/docs-sync.md`): Defines the agent's docs-sync task — gathers recent code changes, compares against `README.md` and `docs/`, edits stale sections, and opens a PR via safe-outputs.
+- **Compiled workflow** (`.github/workflows/docs-sync.lock.yml`): Auto-generated GitHub Actions YAML that runs the Copilot CLI agent on a fuzzy weekday schedule and via manual dispatch.
+
+## Safety Configuration
+
+- **Read-only permissions**: `contents: read`, `issues: read`, `pull-requests: read` — all writes go through `safe-outputs.create-pull-request`.
+- **Restricted bash commands**: Only `git`, `cat`, `grep`, `find`, `ls`, `head`, `tail`, `wc` are allowed (no `--allow-all-tools`).
+- **Path-restricted editing**: `engine.args` injects `--allow-paths ""README.md,docs/**""` to limit file edits to documentation targets only.
+- **Protected files respected**: `AGENTS.md` is excluded from editable targets since the compiler's `protected_files` list blocks modifications to it. The agent reads it as a reference and notes drift in the PR body instead.
+- **Auto-expiring PRs**: Created PRs expire after 7 days if not merged.
+
+## Notes
+
+- The `edit:` (null) syntax is the correct gh-aw format for enabling the edit tool — `edit: true` is rejected by the compiler schema (requires null or object, not boolean).
+- The compiler adds `--allow-all-paths` automatically for any `safe-outputs.create-pull-request` workflow; the `--allow-paths` flag from `engine.args` adds a more restrictive layer on top.
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/create-daily-doc-update-workflow,main,2026-03-05T17:43:05Z,2026-03-11T22:30:31Z,https://github.com/DevExpGbb/gh-devlake/pull/132,2026-11-25T01:13:00Z

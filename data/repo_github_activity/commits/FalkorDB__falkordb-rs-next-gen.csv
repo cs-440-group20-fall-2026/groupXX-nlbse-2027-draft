@@ -1,0 +1,541 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+FalkorDB/falkordb-rs-next-gen,18a623f0cbff8d43094df177a6630ba938884830,ok,"Add on-demand flow-test reproduction via gh-aw dispatch-workflow
+
+The flaky-test-rca agent now dispatches a separate reproduction workflow
+(flaky-test-reproduce.yml) for flow-test failures classified as
+flaky-instrumented or flaky-timing. The reproduction workflow re-runs each
+named test N times (default 10, max 30) in the toolchain container, then
+posts a single comment back to the issue summarising pass/fail counts.
+
+Safety:
+- flow_tests input is JSON-parsed and each id must match a tight regex
+  rejecting path traversal and shell metachars.
+- sha must be a full 40-hex commit id.
+- coverage flavour is explicitly rejected (not yet supported).
+- summary artifacts (uploaded by the test runner) are parsed as
+  key=value data with a Python script — never sourced — so a
+  compromised test cannot inject shell into the comment job.
+- jq is fed the issue title via --arg, not string interpolation.
+
+The comment job runs only when reproduce succeeded or failed (not when
+validate-inputs rejected the call). RCA prompt tells the agent to pass
+the full prefixed issue title (matching the safe-outputs prefix) and to
+skip dispatch for coverage-flow / non-flow jobs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-04T08:16:08Z,2026-06-04T08:16:08Z,1,3,463,19,"["".github/workflows/flaky-test-rca.lock.yml"", "".github/workflows/flaky-test-rca.md"", "".github/workflows/flaky-test-reproduce.yml""]",552,ci: add flaky-test RCA agentic workflow (gh-aw) [#548],"Closes #548.
+
+## What
+
+Adds a single GitHub Agentic Workflow (`gh-aw`) that fires on every failed `Rust Push` run on `main` and, for each genuinely-failed test job, either comments on a matching existing **Flaky Test** issue or files a new one.
+
+## Why gh-aw
+
+- Agent runs with a **read-only token** inside a sandbox behind the Agent Workflow Firewall, with built-in threat-detection scanning.
+- All issue / comment / label mutations flow through **`safe-outputs`** gated jobs (`max: 10 / 10 / 5`) — prompt injection from test-log content is structurally neutralized.
+- Distinct failures get distinct issues (`create-issue.max: 10` + `deduplicate-by-title: 3`).
+- The workflow is ~170 lines of declarative markdown + prose instead of a hand-rolled bash pipeline.
+
+## Files
+
+- **`.github/workflows/flaky-test-rca.md`** — the agentic workflow (frontmatter + prompt body).
+- **`.github/workflows/flaky-test-rca.lock.yml`** — `gh aw compile` output, committed so reviewers can audit the actual generated GitHub Actions YAML.
+- **`.github/aw/actions-lock.json`** + **`.gitattributes`** + **`.github/dependabot.yml`** — `gh-aw` side-files (pinned-actions lock, generated-file marker, dependabot ignore for gh-aw-pinned actions).
+
+## Trigger / flow
+
+1. `Rust Push` workflow finishes on `main` with `conclusion == failure`.
+2. Agent enumerates failed jobs, drops the infra/promote skip-list (`docker`, `promote-edge`, `find-pr`, `check-files`, `benchmark`).
+3. For each remaining job: pulls the failed step's log section + any matching `*-flow-{svc,spawn}-logs-*` / `coverage-flow-logs-*` / `fuzzing-artifacts-*` artifact.
+4. Classifies (`flaky-instrumented` / `flaky-timing` / `flaky-network` / `real-regression` / `infrastructure`).
+5. Searches open `Flaky Test` issues for a near-match.
+6. Match → `add-comment`; no match → `create-issue` (+ `add-labels: [""bug""]` if `real-regression`); `infrastructure` is dropped silently.
+
+Also includes `workflow_dispatch` with a `run_id` input so a maintainer can safely replay any historical failed run.
+
+## One-time setup before the workflow can run
+
+Add the repo secret **`COPILOT_GITHUB_TOKEN`** — a fine-grained user PAT with **Copilot Requests: read** (no repo scopes needed). See [gh-aw auth docs](https://github.github.com/gh-aw/reference/auth/#copilot_github_token). Can be set in one line:
+
+```
+gh aw secrets set COPILOT_GITHUB_TOKEN --value ""<your-PAT>""
+```
+
+## Verification plan (post-merge)
+
+Trigger via `workflow_dispatch` with a known failed historical `run_id`. Confirm:
+1. `safe-outputs` gating works end-to-end.
+2. Distinct failures produce distinct issues.
+3. A second replay against the same `run_id` results in `add-comment` on the existing issue, not a duplicate `create-issue`.
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+## Summary by CodeRabbit
+
+* **New Features**
+  * Added automated flaky test detection and root cause analysis system that runs on workflow failures.
+  * Flaky tests are now automatically tracked with issue creation and pattern analysis.
+
+* **Chores**
+  * Pinned GitHub Actions to specific versions for reproducibility.
+  * Reformatted dependency update configuration.
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,DvirDukhan,User,[],dvirdukhan/flaky-test-agent-flow,main,2026-06-01T16:35:15Z,2026-06-04T14:14:57Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/552,2026-11-25T01:13:02Z
+FalkorDB/falkordb-rs-next-gen,23cdaba93b1f7b3480919c5e55a61689a3a848af,ok,"Clarify in prompt that workflow_dispatch is a supported trigger
+
+The opening line of the agent prompt implied the workflow only runs on
+automatic Rust Push failures. The workflow already accepts workflow_dispatch
+with a run_id input for manual replay — make that explicit so the agent
+doesn't infer it can only handle the workflow_run event shape.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-04T08:43:13Z,2026-06-04T08:43:13Z,1,2,8,4,"["".github/workflows/flaky-test-rca.lock.yml"", "".github/workflows/flaky-test-rca.md""]",552,ci: add flaky-test RCA agentic workflow (gh-aw) [#548],"Closes #548.
+
+## What
+
+Adds a single GitHub Agentic Workflow (`gh-aw`) that fires on every failed `Rust Push` run on `main` and, for each genuinely-failed test job, either comments on a matching existing **Flaky Test** issue or files a new one.
+
+## Why gh-aw
+
+- Agent runs with a **read-only token** inside a sandbox behind the Agent Workflow Firewall, with built-in threat-detection scanning.
+- All issue / comment / label mutations flow through **`safe-outputs`** gated jobs (`max: 10 / 10 / 5`) — prompt injection from test-log content is structurally neutralized.
+- Distinct failures get distinct issues (`create-issue.max: 10` + `deduplicate-by-title: 3`).
+- The workflow is ~170 lines of declarative markdown + prose instead of a hand-rolled bash pipeline.
+
+## Files
+
+- **`.github/workflows/flaky-test-rca.md`** — the agentic workflow (frontmatter + prompt body).
+- **`.github/workflows/flaky-test-rca.lock.yml`** — `gh aw compile` output, committed so reviewers can audit the actual generated GitHub Actions YAML.
+- **`.github/aw/actions-lock.json`** + **`.gitattributes`** + **`.github/dependabot.yml`** — `gh-aw` side-files (pinned-actions lock, generated-file marker, dependabot ignore for gh-aw-pinned actions).
+
+## Trigger / flow
+
+1. `Rust Push` workflow finishes on `main` with `conclusion == failure`.
+2. Agent enumerates failed jobs, drops the infra/promote skip-list (`docker`, `promote-edge`, `find-pr`, `check-files`, `benchmark`).
+3. For each remaining job: pulls the failed step's log section + any matching `*-flow-{svc,spawn}-logs-*` / `coverage-flow-logs-*` / `fuzzing-artifacts-*` artifact.
+4. Classifies (`flaky-instrumented` / `flaky-timing` / `flaky-network` / `real-regression` / `infrastructure`).
+5. Searches open `Flaky Test` issues for a near-match.
+6. Match → `add-comment`; no match → `create-issue` (+ `add-labels: [""bug""]` if `real-regression`); `infrastructure` is dropped silently.
+
+Also includes `workflow_dispatch` with a `run_id` input so a maintainer can safely replay any historical failed run.
+
+## One-time setup before the workflow can run
+
+Add the repo secret **`COPILOT_GITHUB_TOKEN`** — a fine-grained user PAT with **Copilot Requests: read** (no repo scopes needed). See [gh-aw auth docs](https://github.github.com/gh-aw/reference/auth/#copilot_github_token). Can be set in one line:
+
+```
+gh aw secrets set COPILOT_GITHUB_TOKEN --value ""<your-PAT>""
+```
+
+## Verification plan (post-merge)
+
+Trigger via `workflow_dispatch` with a known failed historical `run_id`. Confirm:
+1. `safe-outputs` gating works end-to-end.
+2. Distinct failures produce distinct issues.
+3. A second replay against the same `run_id` results in `add-comment` on the existing issue, not a duplicate `create-issue`.
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+## Summary by CodeRabbit
+
+* **New Features**
+  * Added automated flaky test detection and root cause analysis system that runs on workflow failures.
+  * Flaky tests are now automatically tracked with issue creation and pattern analysis.
+
+* **Chores**
+  * Pinned GitHub Actions to specific versions for reproducibility.
+  * Reformatted dependency update configuration.
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,DvirDukhan,User,[],dvirdukhan/flaky-test-agent-flow,main,2026-06-01T16:35:15Z,2026-06-04T14:14:57Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/552,2026-11-25T01:13:03Z
+FalkorDB/falkordb-rs-next-gen,84c4f828accb24e323d7a66c72b7d7f8c5a9738b,ok,"ci(flow-tests-migration): harden prompt-injection defenses; drop README
+
+- Expand Step 7 guardrails: list every attack surface (upstream file content, upstream filenames, dedup-source PR titles, third-party comment bodies); require strict filename regex; forbid touching anything outside tests/flow/; forbid secret echo; forbid bash commands outside the allowlist; emit missing-data on anything suspicious.
+
+- Expand safe-outputs excluded-files backstop to deny .github/**, src/**, graph/**, scripts/**, all helpers in tests/flow/, Makefiles, shell scripts, configs, lockfiles, Cargo.*, Dockerfile*.
+
+- Drop tests/flow/README.md per review feedback.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-01T17:41:36Z,2026-06-01T17:41:36Z,1,3,104,88,"["".github/workflows/flow-tests-migration.lock.yml"", "".github/workflows/flow-tests-migration.md"", ""tests/flow/README.md""]",554,ci: flow-tests migration via per-upstream-PR mirror + Coding Agent RCA [#553],"Closes #553.
+
+## What this adds
+
+Two gh-aw agentic workflows that keep the rust port's `tests/flow/` in sync with the upstream C repo (`FalkorDB/FalkorDB`) and auto-escalate failures to Copilot Coding Agent.
+
+### 1. `flow-tests-migration.md` — mirror upstream PRs
+
+Replaces the previous ""one missing file → one draft PR"" approach with **one upstream PR → one downstream draft PR**.
+
+Triggers (A + C model):
+
+| Trigger | Source | Purpose |
+| --- | --- | --- |
+| `repository_dispatch: upstream-flow-test-merge` | Upstream `notify-rust-port.yml` (see [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096)) | Push: opens the mirror PR within seconds of upstream merge. |
+| `schedule` (hourly) | Cron | Backstop in case a dispatch is dropped/throttled. Scans last 6h of merged upstream PRs. |
+| `workflow_dispatch` | Manual | Backfill a specific `upstream_pr_number`. |
+
+Behavior:
+
+- For each upstream PR, fetch its `tests/flow/**` changes at the merge SHA, classify cluster vs non-cluster (kept the existing per-file heuristic for mixed PRs), and open **one** draft mirror PR per upstream PR.
+- **Dedupe:** strong key is the branch name (`flow-migration/upstream-pr-<N>`). HTML comment markers `<!-- upstream-pr-N -->` and `<!-- upstream-merge-sha: ... -->` in the body act as search hints; branch name wins on disagreement.
+- **PR body documents the test env** (`FALKORDB_HOST=falkordb`, `FALKORDB_PORT=6379`, RC image `ghcr.io/falkordb/falkordb-rs:edge`, `./flow.sh` for spawn/cluster) so both human reviewers and the RCA agent know how to reproduce.
+- Wires `github-token-for-extra-empty-commit: ${{ secrets.RUST_PORT_DISPATCH_TOKEN }}` so auto-opened PRs actually trigger `rust-pr.yml` CI (the `GITHUB_TOKEN`-authored PR cascade gotcha).
+- Reads `client_payload.*` via `jq ""$GITHUB_EVENT_PATH""` because gh-aw's expression allow-list (anti-injection) blocks direct interpolation. Untrusted shapes (PR numbers, SHAs, branch names) are regex-validated before use.
+
+### 2. `flow-migration-rca.md` — escalate failing mirror PRs to Copilot Coding Agent
+
+Listens on `workflow_run: [""Rust PR""]` failures restricted to `branches: [""flow-migration/**""]` and:
+
+- Bails when the PR isn't labeled `flow-tests-migration`, is closed/merged, or is human-authored.
+- Extracts the upstream PR number from the migration PR body marker (with branch-name fallback) and fetches the upstream PR metadata + full C-side diff.
+- Bundles everything (upstream PR title/body, C-side diff, failing CI log, env-wiring repro steps) into `custom-instructions` and assigns Copilot Coding Agent **to the migration PR itself** so it can push fixes directly to the PR branch.
+- 24h cool-down via `add-comment` when the agent is already engaged.
+- Anti-paper-over rules baked into `custom-instructions`: no `@pytest.mark.flaky`, no `time.sleep()` to hide flakes, no retry decorators, no commenting out assertions. Skip-with-tracking-issue is the only allowed escape when a feature genuinely isn't implemented in the port yet.
+
+## External pieces required for this to work
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Upstream notify workflow | `.github/workflows/notify-rust-port.yml` in `FalkorDB/FalkorDB` | PR open: [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096) |
+| `RUST_PORT_DISPATCH_TOKEN` secret in `FalkorDB/FalkorDB` | Fine-grained PAT, `Contents: Write` on `falkordb-rs-next-gen` | needs creation |
+| `RUST_PORT_DISPATCH_TOKEN` secret in this repo | Same PAT — used to push the empty commit that retriggers CI | needs creation |
+| `GH_AW_AGENT_TOKEN` in this repo | Existing | already present; must be org-owned PAT with Issues/PRs Write so it can resolve the `copilot-swe-agent` bot |
+| `COPILOT_GITHUB_TOKEN` in this repo | Existing | already present |
+
+A single fine-grained PAT scoped to `falkordb-rs-next-gen` with `Contents: Write` can back both `RUST_PORT_DISPATCH_TOKEN` entries.
+
+## Files
+
+- `.github/workflows/flow-tests-migration.md` — rewritten end-to-end
+- `.github/workflows/flow-migration-rca.md` — new
+- `.github/workflows/flow-tests-migration.lock.yml`, `.github/workflows/flow-migration-rca.lock.yml` — `gh aw compile --approve` output (0 errors, 0 warnings)
+
+## Out of scope
+
+- Adding the upstream notify workflow — that's [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096).
+- PAT creation/SSO authorization — repo admin task documented above.",closed,DvirDukhan,User,[],dvirdukhan/issue-553-flow-tests-migration-workflow,main,2026-06-01T17:22:43Z,2026-06-11T11:20:16Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/554,2026-11-25T01:13:05Z
+FalkorDB/falkordb-rs-next-gen,a38539b7fb521d00fccb36c081066a0ea721c41e,ok,"ci: add flow-tests-migration agentic workflow (gh-aw) [#553]
+
+Daily-scheduled gh-aw workflow that tracks flow tests added in upstream FalkorDB/FalkorDB and opens one draft PR per missing test in this repo, so the rust port doesn't silently lose coverage as upstream evolves.
+
+Each PR is classified (services-bucket / spawn-bucket / cluster / split) and the body links the upstream permalink at a pinned SHA plus a checklist reminding the reviewer to register the new file in rust-pr.yml.
+
+The companion RCA leg (extending PR #552's flaky-test-rca.md to comment on first-failure of these draft PRs, with per-(PR x head-sha) idempotency to avoid spam on WIP re-runs) lands as a follow-up after #552 merges.
+
+Closes #553.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-01T17:21:42Z,2026-06-01T17:24:34Z,1,3,1927,0,"["".github/workflows/flow-tests-migration.lock.yml"", "".github/workflows/flow-tests-migration.md"", ""tests/flow/README.md""]",554,ci: flow-tests migration via per-upstream-PR mirror + Coding Agent RCA [#553],"Closes #553.
+
+## What this adds
+
+Two gh-aw agentic workflows that keep the rust port's `tests/flow/` in sync with the upstream C repo (`FalkorDB/FalkorDB`) and auto-escalate failures to Copilot Coding Agent.
+
+### 1. `flow-tests-migration.md` — mirror upstream PRs
+
+Replaces the previous ""one missing file → one draft PR"" approach with **one upstream PR → one downstream draft PR**.
+
+Triggers (A + C model):
+
+| Trigger | Source | Purpose |
+| --- | --- | --- |
+| `repository_dispatch: upstream-flow-test-merge` | Upstream `notify-rust-port.yml` (see [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096)) | Push: opens the mirror PR within seconds of upstream merge. |
+| `schedule` (hourly) | Cron | Backstop in case a dispatch is dropped/throttled. Scans last 6h of merged upstream PRs. |
+| `workflow_dispatch` | Manual | Backfill a specific `upstream_pr_number`. |
+
+Behavior:
+
+- For each upstream PR, fetch its `tests/flow/**` changes at the merge SHA, classify cluster vs non-cluster (kept the existing per-file heuristic for mixed PRs), and open **one** draft mirror PR per upstream PR.
+- **Dedupe:** strong key is the branch name (`flow-migration/upstream-pr-<N>`). HTML comment markers `<!-- upstream-pr-N -->` and `<!-- upstream-merge-sha: ... -->` in the body act as search hints; branch name wins on disagreement.
+- **PR body documents the test env** (`FALKORDB_HOST=falkordb`, `FALKORDB_PORT=6379`, RC image `ghcr.io/falkordb/falkordb-rs:edge`, `./flow.sh` for spawn/cluster) so both human reviewers and the RCA agent know how to reproduce.
+- Wires `github-token-for-extra-empty-commit: ${{ secrets.RUST_PORT_DISPATCH_TOKEN }}` so auto-opened PRs actually trigger `rust-pr.yml` CI (the `GITHUB_TOKEN`-authored PR cascade gotcha).
+- Reads `client_payload.*` via `jq ""$GITHUB_EVENT_PATH""` because gh-aw's expression allow-list (anti-injection) blocks direct interpolation. Untrusted shapes (PR numbers, SHAs, branch names) are regex-validated before use.
+
+### 2. `flow-migration-rca.md` — escalate failing mirror PRs to Copilot Coding Agent
+
+Listens on `workflow_run: [""Rust PR""]` failures restricted to `branches: [""flow-migration/**""]` and:
+
+- Bails when the PR isn't labeled `flow-tests-migration`, is closed/merged, or is human-authored.
+- Extracts the upstream PR number from the migration PR body marker (with branch-name fallback) and fetches the upstream PR metadata + full C-side diff.
+- Bundles everything (upstream PR title/body, C-side diff, failing CI log, env-wiring repro steps) into `custom-instructions` and assigns Copilot Coding Agent **to the migration PR itself** so it can push fixes directly to the PR branch.
+- 24h cool-down via `add-comment` when the agent is already engaged.
+- Anti-paper-over rules baked into `custom-instructions`: no `@pytest.mark.flaky`, no `time.sleep()` to hide flakes, no retry decorators, no commenting out assertions. Skip-with-tracking-issue is the only allowed escape when a feature genuinely isn't implemented in the port yet.
+
+## External pieces required for this to work
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Upstream notify workflow | `.github/workflows/notify-rust-port.yml` in `FalkorDB/FalkorDB` | PR open: [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096) |
+| `RUST_PORT_DISPATCH_TOKEN` secret in `FalkorDB/FalkorDB` | Fine-grained PAT, `Contents: Write` on `falkordb-rs-next-gen` | needs creation |
+| `RUST_PORT_DISPATCH_TOKEN` secret in this repo | Same PAT — used to push the empty commit that retriggers CI | needs creation |
+| `GH_AW_AGENT_TOKEN` in this repo | Existing | already present; must be org-owned PAT with Issues/PRs Write so it can resolve the `copilot-swe-agent` bot |
+| `COPILOT_GITHUB_TOKEN` in this repo | Existing | already present |
+
+A single fine-grained PAT scoped to `falkordb-rs-next-gen` with `Contents: Write` can back both `RUST_PORT_DISPATCH_TOKEN` entries.
+
+## Files
+
+- `.github/workflows/flow-tests-migration.md` — rewritten end-to-end
+- `.github/workflows/flow-migration-rca.md` — new
+- `.github/workflows/flow-tests-migration.lock.yml`, `.github/workflows/flow-migration-rca.lock.yml` — `gh aw compile --approve` output (0 errors, 0 warnings)
+
+## Out of scope
+
+- Adding the upstream notify workflow — that's [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096).
+- PAT creation/SSO authorization — repo admin task documented above.",closed,DvirDukhan,User,[],dvirdukhan/issue-553-flow-tests-migration-workflow,main,2026-06-01T17:22:43Z,2026-06-11T11:20:16Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/554,2026-11-25T01:13:06Z
+FalkorDB/falkordb-rs-next-gen,a6502ced7cf47076d2929093d33433d86de81af3,ok,"ci: add flaky-test RCA agentic workflow (gh-aw)
+
+Fixes #548. Adds a single GitHub Agentic Workflow that fires on every
+failed ""Rust Push"" run on main and, for each genuinely-failed test job,
+either comments on a matching existing ""Flaky Test"" issue or files a
+new one.
+
+Built on gh-aw so that:
+
+- the agent runs with a read-only token in a sandbox behind the Agent
+  Workflow Firewall, with built-in threat-detection scanning;
+- all issue/comment/label mutations flow through safe-outputs gated jobs
+  (max 10 issues / 10 comments / 5 labels per run), so prompt injection
+  from test-log content is structurally neutralized;
+- distinct failures get distinct issues (create-issue.max: 10,
+  deduplicate-by-title: 3 at the framework level).
+
+Also includes:
+
+- workflow_dispatch with a run_id input for safe replay of historical
+  failed runs;
+- compiled .lock.yml so PR reviewers can audit the exact GitHub Actions
+  YAML that will run;
+- skip-list for non-test jobs (docker promote, find-pr, check-files,
+  benchmark gh-pages push);
+- gh-aw side-files (.gitattributes for generated lock.yml, dependabot
+  ignore for gh-aw-pinned actions, actions-lock.json).
+
+One-time setup: maintainer must add the repo secret
+`COPILOT_GITHUB_TOKEN` (fine-grained user PAT with Copilot Requests:
+read) before the workflow can run.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-01T16:34:44Z,2026-06-01T16:34:44Z,1,5,1775,10,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/flaky-test-rca.lock.yml"", "".github/workflows/flaky-test-rca.md""]",552,ci: add flaky-test RCA agentic workflow (gh-aw) [#548],"Closes #548.
+
+## What
+
+Adds a single GitHub Agentic Workflow (`gh-aw`) that fires on every failed `Rust Push` run on `main` and, for each genuinely-failed test job, either comments on a matching existing **Flaky Test** issue or files a new one.
+
+## Why gh-aw
+
+- Agent runs with a **read-only token** inside a sandbox behind the Agent Workflow Firewall, with built-in threat-detection scanning.
+- All issue / comment / label mutations flow through **`safe-outputs`** gated jobs (`max: 10 / 10 / 5`) — prompt injection from test-log content is structurally neutralized.
+- Distinct failures get distinct issues (`create-issue.max: 10` + `deduplicate-by-title: 3`).
+- The workflow is ~170 lines of declarative markdown + prose instead of a hand-rolled bash pipeline.
+
+## Files
+
+- **`.github/workflows/flaky-test-rca.md`** — the agentic workflow (frontmatter + prompt body).
+- **`.github/workflows/flaky-test-rca.lock.yml`** — `gh aw compile` output, committed so reviewers can audit the actual generated GitHub Actions YAML.
+- **`.github/aw/actions-lock.json`** + **`.gitattributes`** + **`.github/dependabot.yml`** — `gh-aw` side-files (pinned-actions lock, generated-file marker, dependabot ignore for gh-aw-pinned actions).
+
+## Trigger / flow
+
+1. `Rust Push` workflow finishes on `main` with `conclusion == failure`.
+2. Agent enumerates failed jobs, drops the infra/promote skip-list (`docker`, `promote-edge`, `find-pr`, `check-files`, `benchmark`).
+3. For each remaining job: pulls the failed step's log section + any matching `*-flow-{svc,spawn}-logs-*` / `coverage-flow-logs-*` / `fuzzing-artifacts-*` artifact.
+4. Classifies (`flaky-instrumented` / `flaky-timing` / `flaky-network` / `real-regression` / `infrastructure`).
+5. Searches open `Flaky Test` issues for a near-match.
+6. Match → `add-comment`; no match → `create-issue` (+ `add-labels: [""bug""]` if `real-regression`); `infrastructure` is dropped silently.
+
+Also includes `workflow_dispatch` with a `run_id` input so a maintainer can safely replay any historical failed run.
+
+## One-time setup before the workflow can run
+
+Add the repo secret **`COPILOT_GITHUB_TOKEN`** — a fine-grained user PAT with **Copilot Requests: read** (no repo scopes needed). See [gh-aw auth docs](https://github.github.com/gh-aw/reference/auth/#copilot_github_token). Can be set in one line:
+
+```
+gh aw secrets set COPILOT_GITHUB_TOKEN --value ""<your-PAT>""
+```
+
+## Verification plan (post-merge)
+
+Trigger via `workflow_dispatch` with a known failed historical `run_id`. Confirm:
+1. `safe-outputs` gating works end-to-end.
+2. Distinct failures produce distinct issues.
+3. A second replay against the same `run_id` results in `add-comment` on the existing issue, not a duplicate `create-issue`.
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+## Summary by CodeRabbit
+
+* **New Features**
+  * Added automated flaky test detection and root cause analysis system that runs on workflow failures.
+  * Flaky tests are now automatically tracked with issue creation and pattern analysis.
+
+* **Chores**
+  * Pinned GitHub Actions to specific versions for reproducibility.
+  * Reformatted dependency update configuration.
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,DvirDukhan,User,[],dvirdukhan/flaky-test-agent-flow,main,2026-06-01T16:35:15Z,2026-06-04T14:14:57Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/552,2026-11-25T01:13:08Z
+FalkorDB/falkordb-rs-next-gen,a68f679944d7cf477a8b12e581cd0d15b89c492f,ok,"Switch flow-tests migration to per-upstream-PR mirror + Coding Agent RCA
+
+flow-tests-migration.md (rewrite):
+- Trigger from upstream via repository_dispatch (event type
+  upstream-flow-test-merge) emitted by FalkorDB/FalkorDB's notify-rust-port
+  workflow on PR merge. Hourly cron acts as backstop; workflow_dispatch
+  accepts an upstream_pr_number for manual backfill.
+- Stop opening one PR per missing file. Instead, identify the upstream
+  PR (from client_payload, dispatch input, or cron scan), fetch its
+  changed tests/flow/* files at the merge SHA, and open ONE downstream
+  draft PR mirroring the whole upstream PR.
+- Strong dedupe key: branch name (flow-migration/upstream-pr-<N>); HTML
+  comment marker as a hint, validated against branch name on disagreement.
+- PR body now documents the FALKORDB_HOST/FALKORDB_PORT wiring used by
+  the services-bucket and the spawn/cluster execution model for the
+  reviewer (and the RCA agent).
+- Wire github-token-for-extra-empty-commit to RUST_PORT_DISPATCH_TOKEN
+  so auto-opened PRs trigger rust-pr.yml CI.
+- Keep cluster/non-cluster file split for mixed upstream files.
+- Read client_payload via jq $GITHUB_EVENT_PATH (gh-aw expression
+  allowlist blocks direct client_payload.* interpolation).
+
+flow-migration-rca.md (new):
+- Triggers on workflow_run of 'Rust PR' completion, branch-restricted to
+  flow-migration/** for safety.
+- Bails when the triggering PR doesn't carry the flow-tests-migration
+  label, is closed/merged, or is human-authored.
+- Reads the upstream PR number from the migration PR body marker (with
+  branch-name fallback), fetches the upstream PR + its full file diff,
+  and bundles it with the failing CI log into custom-instructions for
+  Copilot Coding Agent.
+- Assigns Coding Agent to the migration PR (not a new issue) so it can
+  push directly to the PR branch. Includes env wiring (FALKORDB_HOST/PORT,
+  RC image tag, ./flow.sh for spawn/cluster) and explicit ban on
+  papering over failures with retries/sleeps/@flaky decorators.
+- 24h cooldown via add-comment when a Coding Agent session is already
+  active on the PR.
+
+Deleted flow-tests-reproduce.yml? — not in this PR. The flaky-test path
+(merged separately) is unchanged. This PR is purely the migration loop.
+
+Refs #553.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-04T15:31:29Z,2026-06-04T15:31:29Z,1,4,2343,277,"["".github/workflows/flow-migration-rca.lock.yml"", "".github/workflows/flow-migration-rca.md"", "".github/workflows/flow-tests-migration.lock.yml"", "".github/workflows/flow-tests-migration.md""]",554,ci: flow-tests migration via per-upstream-PR mirror + Coding Agent RCA [#553],"Closes #553.
+
+## What this adds
+
+Two gh-aw agentic workflows that keep the rust port's `tests/flow/` in sync with the upstream C repo (`FalkorDB/FalkorDB`) and auto-escalate failures to Copilot Coding Agent.
+
+### 1. `flow-tests-migration.md` — mirror upstream PRs
+
+Replaces the previous ""one missing file → one draft PR"" approach with **one upstream PR → one downstream draft PR**.
+
+Triggers (A + C model):
+
+| Trigger | Source | Purpose |
+| --- | --- | --- |
+| `repository_dispatch: upstream-flow-test-merge` | Upstream `notify-rust-port.yml` (see [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096)) | Push: opens the mirror PR within seconds of upstream merge. |
+| `schedule` (hourly) | Cron | Backstop in case a dispatch is dropped/throttled. Scans last 6h of merged upstream PRs. |
+| `workflow_dispatch` | Manual | Backfill a specific `upstream_pr_number`. |
+
+Behavior:
+
+- For each upstream PR, fetch its `tests/flow/**` changes at the merge SHA, classify cluster vs non-cluster (kept the existing per-file heuristic for mixed PRs), and open **one** draft mirror PR per upstream PR.
+- **Dedupe:** strong key is the branch name (`flow-migration/upstream-pr-<N>`). HTML comment markers `<!-- upstream-pr-N -->` and `<!-- upstream-merge-sha: ... -->` in the body act as search hints; branch name wins on disagreement.
+- **PR body documents the test env** (`FALKORDB_HOST=falkordb`, `FALKORDB_PORT=6379`, RC image `ghcr.io/falkordb/falkordb-rs:edge`, `./flow.sh` for spawn/cluster) so both human reviewers and the RCA agent know how to reproduce.
+- Wires `github-token-for-extra-empty-commit: ${{ secrets.RUST_PORT_DISPATCH_TOKEN }}` so auto-opened PRs actually trigger `rust-pr.yml` CI (the `GITHUB_TOKEN`-authored PR cascade gotcha).
+- Reads `client_payload.*` via `jq ""$GITHUB_EVENT_PATH""` because gh-aw's expression allow-list (anti-injection) blocks direct interpolation. Untrusted shapes (PR numbers, SHAs, branch names) are regex-validated before use.
+
+### 2. `flow-migration-rca.md` — escalate failing mirror PRs to Copilot Coding Agent
+
+Listens on `workflow_run: [""Rust PR""]` failures restricted to `branches: [""flow-migration/**""]` and:
+
+- Bails when the PR isn't labeled `flow-tests-migration`, is closed/merged, or is human-authored.
+- Extracts the upstream PR number from the migration PR body marker (with branch-name fallback) and fetches the upstream PR metadata + full C-side diff.
+- Bundles everything (upstream PR title/body, C-side diff, failing CI log, env-wiring repro steps) into `custom-instructions` and assigns Copilot Coding Agent **to the migration PR itself** so it can push fixes directly to the PR branch.
+- 24h cool-down via `add-comment` when the agent is already engaged.
+- Anti-paper-over rules baked into `custom-instructions`: no `@pytest.mark.flaky`, no `time.sleep()` to hide flakes, no retry decorators, no commenting out assertions. Skip-with-tracking-issue is the only allowed escape when a feature genuinely isn't implemented in the port yet.
+
+## External pieces required for this to work
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Upstream notify workflow | `.github/workflows/notify-rust-port.yml` in `FalkorDB/FalkorDB` | PR open: [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096) |
+| `RUST_PORT_DISPATCH_TOKEN` secret in `FalkorDB/FalkorDB` | Fine-grained PAT, `Contents: Write` on `falkordb-rs-next-gen` | needs creation |
+| `RUST_PORT_DISPATCH_TOKEN` secret in this repo | Same PAT — used to push the empty commit that retriggers CI | needs creation |
+| `GH_AW_AGENT_TOKEN` in this repo | Existing | already present; must be org-owned PAT with Issues/PRs Write so it can resolve the `copilot-swe-agent` bot |
+| `COPILOT_GITHUB_TOKEN` in this repo | Existing | already present |
+
+A single fine-grained PAT scoped to `falkordb-rs-next-gen` with `Contents: Write` can back both `RUST_PORT_DISPATCH_TOKEN` entries.
+
+## Files
+
+- `.github/workflows/flow-tests-migration.md` — rewritten end-to-end
+- `.github/workflows/flow-migration-rca.md` — new
+- `.github/workflows/flow-tests-migration.lock.yml`, `.github/workflows/flow-migration-rca.lock.yml` — `gh aw compile --approve` output (0 errors, 0 warnings)
+
+## Out of scope
+
+- Adding the upstream notify workflow — that's [FalkorDB/FalkorDB#2096](https://github.com/FalkorDB/FalkorDB/pull/2096).
+- PAT creation/SSO authorization — repo admin task documented above.",closed,DvirDukhan,User,[],dvirdukhan/issue-553-flow-tests-migration-workflow,main,2026-06-01T17:22:43Z,2026-06-11T11:20:16Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/554,2026-11-25T01:13:09Z
+FalkorDB/falkordb-rs-next-gen,e86892593ed505045bb6b10600d5e693bf8c3ebd,ok,"Switch flaky-test agent flow to Copilot Coding Agent escalation
+
+- Remove flaky-test-reproduce.yml (deterministic N-time re-runs) in favour
+  of having Copilot Coding Agent reproduce, debug, and (optionally) fix
+  the flake inside its own dev container.
+- Add safe-outputs.create-issue.assignees: [copilot] so every new
+  [Flaky] issue auto-assigns Copilot Coding Agent.
+- Add safe-outputs.assign-to-agent so the RCA agent can re-engage Coding
+  Agent on recurring known flakes (>7d since last agent activity).
+- Drop dispatch-workflow safe-output and rewrite prompt step 8 as the
+  dupe-path re-engagement rule.
+- Rewrite create-issue body template with a 'For Copilot Coding Agent'
+  section: reproduction command, container image, and explicit ban on
+  papering over flakes with retries / sleeps / @flaky decorators.
+- Move flaky-network into the non-filing bucket (missing-data note only)
+  to keep the 'every filed issue gets Coding Agent' invariant clean.
+
+Refs #548.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",DvirDukhan,User,2026-06-04T09:08:43Z,2026-06-04T09:08:43Z,1,3,178,476,"["".github/workflows/flaky-test-rca.lock.yml"", "".github/workflows/flaky-test-rca.md"", "".github/workflows/flaky-test-reproduce.yml""]",552,ci: add flaky-test RCA agentic workflow (gh-aw) [#548],"Closes #548.
+
+## What
+
+Adds a single GitHub Agentic Workflow (`gh-aw`) that fires on every failed `Rust Push` run on `main` and, for each genuinely-failed test job, either comments on a matching existing **Flaky Test** issue or files a new one.
+
+## Why gh-aw
+
+- Agent runs with a **read-only token** inside a sandbox behind the Agent Workflow Firewall, with built-in threat-detection scanning.
+- All issue / comment / label mutations flow through **`safe-outputs`** gated jobs (`max: 10 / 10 / 5`) — prompt injection from test-log content is structurally neutralized.
+- Distinct failures get distinct issues (`create-issue.max: 10` + `deduplicate-by-title: 3`).
+- The workflow is ~170 lines of declarative markdown + prose instead of a hand-rolled bash pipeline.
+
+## Files
+
+- **`.github/workflows/flaky-test-rca.md`** — the agentic workflow (frontmatter + prompt body).
+- **`.github/workflows/flaky-test-rca.lock.yml`** — `gh aw compile` output, committed so reviewers can audit the actual generated GitHub Actions YAML.
+- **`.github/aw/actions-lock.json`** + **`.gitattributes`** + **`.github/dependabot.yml`** — `gh-aw` side-files (pinned-actions lock, generated-file marker, dependabot ignore for gh-aw-pinned actions).
+
+## Trigger / flow
+
+1. `Rust Push` workflow finishes on `main` with `conclusion == failure`.
+2. Agent enumerates failed jobs, drops the infra/promote skip-list (`docker`, `promote-edge`, `find-pr`, `check-files`, `benchmark`).
+3. For each remaining job: pulls the failed step's log section + any matching `*-flow-{svc,spawn}-logs-*` / `coverage-flow-logs-*` / `fuzzing-artifacts-*` artifact.
+4. Classifies (`flaky-instrumented` / `flaky-timing` / `flaky-network` / `real-regression` / `infrastructure`).
+5. Searches open `Flaky Test` issues for a near-match.
+6. Match → `add-comment`; no match → `create-issue` (+ `add-labels: [""bug""]` if `real-regression`); `infrastructure` is dropped silently.
+
+Also includes `workflow_dispatch` with a `run_id` input so a maintainer can safely replay any historical failed run.
+
+## One-time setup before the workflow can run
+
+Add the repo secret **`COPILOT_GITHUB_TOKEN`** — a fine-grained user PAT with **Copilot Requests: read** (no repo scopes needed). See [gh-aw auth docs](https://github.github.com/gh-aw/reference/auth/#copilot_github_token). Can be set in one line:
+
+```
+gh aw secrets set COPILOT_GITHUB_TOKEN --value ""<your-PAT>""
+```
+
+## Verification plan (post-merge)
+
+Trigger via `workflow_dispatch` with a known failed historical `run_id`. Confirm:
+1. `safe-outputs` gating works end-to-end.
+2. Distinct failures produce distinct issues.
+3. A second replay against the same `run_id` results in `add-comment` on the existing issue, not a duplicate `create-issue`.
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+## Summary by CodeRabbit
+
+* **New Features**
+  * Added automated flaky test detection and root cause analysis system that runs on workflow failures.
+  * Flaky tests are now automatically tracked with issue creation and pattern analysis.
+
+* **Chores**
+  * Pinned GitHub Actions to specific versions for reproducibility.
+  * Reformatted dependency update configuration.
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,DvirDukhan,User,[],dvirdukhan/flaky-test-agent-flow,main,2026-06-01T16:35:15Z,2026-06-04T14:14:57Z,https://github.com/FalkorDB/falkordb-rs-next-gen/pull/552,2026-11-25T01:13:11Z

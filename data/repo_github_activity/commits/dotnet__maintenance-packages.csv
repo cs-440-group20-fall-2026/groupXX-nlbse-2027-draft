@@ -1,0 +1,119 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/maintenance-packages,14e29655e53aec37342e933bfd7ba574167453ff,ok,"Don't create a noop issue by the version-maintenance workflow (#265)
+
+* Don't create a noop issue by the version-maintenance workflow
+
+* Update lock file and aw version",ViktorHofer,User,2026-03-18T17:10:25Z,2026-03-18T17:10:25Z,1,3,17,9,"["".github/aw/actions-lock.json"", "".github/workflows/version-maintenance.lock.yml"", "".github/workflows/version-maintenance.md""]",265,Don't create a noop issue by the version-maintenance workflow,This repository is by definition low churn and will often for many weeks not receive any source changes or package updates. Silence the no-op issue that got created here: https://github.com/dotnet/maintenance-packages/issues/264,closed,ViktorHofer,User,[],ViktorHofer-patch-1,main,2026-03-10T15:42:49Z,2026-03-18T17:10:26Z,https://github.com/dotnet/maintenance-packages/pull/265,2026-11-25T01:24:58Z
+dotnet/maintenance-packages,3865f9c2ef0c5ade03d7ba9d72962eb22ceecab7,ok,"Improve version maintenance agentic workflow (#262)
+
+* Improve version maintenance workflow
+
+- Fix NuGet API calls: use curl instead of urllib.request for proxy/SSL
+  compatibility in the sandboxed AWF container
+- Add Python and .NET runtimes to workflow frontmatter
+- Distinguish unconditional vs conditional VersionPrefix: unconditional
+  is set to latest NuGet version, conditional is patch-incremented
+- Only bump AssemblyVersion when VersionPrefix actually changes
+- Change schedule from daily to weekly
+- Use package names instead of file paths in PR summary table
+- Remove copilot-setup-steps.yml (replaced by runtimes frontmatter)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix conditional VersionPrefix: derive from NuGet version, skip if correct
+
+The conditional VersionPrefix is now set to bump_patch(latest_nuget_version)
+rather than blindly incrementing its current value. If it already has the
+correct value, no change is made.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-03-10T15:15:27Z,2026-03-10T15:15:27Z,1,3,108,51,"["".github/workflows/copilot-setup-steps.yml"", "".github/workflows/version-maintenance.lock.yml"", "".github/workflows/version-maintenance.md""]",262,Improve version maintenance agentic workflow,"Fixes issues from the first run of the version maintenance workflow (https://github.com/dotnet/maintenance-packages/actions/runs/22864461699):
+
+## Changes
+
+- **Fix NuGet API calls** - Use curl instead of Python's urllib.request for proxy/SSL compatibility in the sandboxed AWF container. The previous run failed to update PackageValidationBaselineVersion because urllib.request couldn't complete SSL handshakes through the Squid CONNECT-tunnel proxy.
+- **Add runtimes** - Declare Python 3.x and .NET 8.0 in the workflow frontmatter (replaces copilot-setup-steps.yml).
+- **Fix VersionPrefix logic** - Unconditional VersionPrefix is now set to the latest NuGet version (same as PackageValidationBaselineVersion); conditional VersionPrefix with Condition is patch-incremented as before.
+- **Conditional AssemblyVersion bumps** - Only increment AssemblyVersion when a VersionPrefix in the same file was actually changed.
+- **Schedule** - Changed from daily to weekly.
+- **PR body formatting** - Use package names instead of full file paths in the summary table.
+",closed,ViktorHofer,User,[],improve-version-maintenance-workflow,main,2026-03-09T17:53:55Z,2026-03-10T15:15:28Z,https://github.com/dotnet/maintenance-packages/pull/262,2026-11-25T01:25:00Z
+dotnet/maintenance-packages,e5aa18b677b7553d8972b71afdff9665f745746e,ok,"Add GitHub Agentic Workflow for post-servicing version maintenance (#260)
+
+* Initial plan
+
+* Add version maintenance workflow and script
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* Replace YAML workflow with GitHub Agentic Workflow (.md format)
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* Fix unclosed file handles in example Python code
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* hello
+
+* Add network firewall section to allow NuGet API access
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* Change schedule trigger from hardcoded cron to 'daily'
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* Fix PackageValidationBaseLineVersion casing to lowercase Baseline
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+* Update lock file
+
+* Add AGENTS.md and update workflow to build and generate NuGet packages
+
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+Co-authored-by: Viktor Hofer <viktor.hofer@microsoft.com>",Copilot,Bot,2026-03-09T16:47:44Z,2026-03-09T16:47:44Z,1,7,1441,1,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/version-maintenance.lock.yml"", "".github/workflows/version-maintenance.md"", ""AGENTS.md"", ""src/System.Reflection.DispatchProxy/src/System.Reflection.DispatchProxy.csproj""]",260,Add GitHub Agentic Workflow for post-servicing version maintenance,"Adds a daily (+ manually triggerable) agentic workflow that scans source projects under `src/` and applies post-servicing version updates automatically via Copilot.
+
+### `version-maintenance.md`
+
+Agentic workflow (`.md` format) with four rules applied to all `.csproj`, `.ilproj`, and `.props` files under `src/` (excluding `tests/`):
+
+- **Rule 1** – Update `PackageValidationBaselineVersion` to the latest stable version on nuget.org
+- **Rule 2** – Reset `<IsPackable>true</IsPackable>` → `false`
+- **Rule 3** – Increment `VersionPrefix` patch component: `X.X.Y` → `X.X.(Y+1)`
+- **Rule 4** – Increment `AssemblyVersion` third component: `X.X.Y.Z` → `X.X.(Y+1).Z`, skipping lines marked `NO-INCREMENT`
+
+After applying version changes, the workflow builds the repository and generates NuGet packages (`./build.sh -pack`) to verify the changes produce a valid build before creating a PR.
+
+Includes a reference Python implementation the agent can use directly, with NuGet API queries, BOM-preserving I/O, and line-ending detection. Safe-outputs are scoped to a single PR creation. Network firewall is configured with `defaults` + `dotnet` to allow NuGet API access. Schedule uses the `daily` shorthand for fuzzy scheduling.
+
+### `PackageValidationBaselineVersion` casing fix
+
+Fixed the non-standard `PackageValidationBaseLineVersion` (capital L) spelling in `System.Reflection.DispatchProxy.csproj` to use the canonical lowercase `PackageValidationBaselineVersion`, so all source projects now use consistent casing.
+
+### `AGENTS.md`
+
+Added `AGENTS.md` at the repository root with build instructions: invoke `build.cmd` (Windows) or `./build.sh` (Linux/macOS), and pass `-pack` to generate NuGet packages.
+
+### `copilot-setup-steps.yml`
+
+Standard environment setup (checkout, Python, and .NET SDK via `global.json`) for the Copilot coding agent sandbox.
+
+### Post-merge
+
+Run `gh aw compile` to generate the `.lock.yml` before the workflow can execute.
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/dotnet/maintenance-packages/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-github-agentic-workflow-again,main,2026-03-09T11:46:14Z,2026-03-09T16:47:44Z,https://github.com/dotnet/maintenance-packages/pull/260,2026-11-25T01:25:01Z

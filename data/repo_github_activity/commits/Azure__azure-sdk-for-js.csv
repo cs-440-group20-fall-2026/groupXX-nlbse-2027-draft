@@ -1,0 +1,1816 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/azure-sdk-for-js,0773edb848abdcf2669d2847af34fe8d11b66098,ok,"Add security review agent and guidelines (#37497)
+
+Adds an agentic workflow that reviews pull requests for security issues:
+- Credential exposure (logging, serialization, URL params)
+- Input validation (URL, command, header, path injection)
+- Dangerous JS patterns (eval, innerHTML, child_process.exec)
+- Unsafe type assertions on untrusted data
+- Error handling information disclosure
+- Environment variable handling for secrets
+- Cryptographic concerns (weak algorithms, TLS bypass)
+- Authorization and access control gaps
+- Browser security (XSS, CORS, postMessage)
+- Supply chain risks (CVEs, install scripts)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T18:57:04Z,2026-03-24T18:57:04Z,1,4,1861,0,"["".github/agents/sentinel.agent.md"", "".github/prompts/security-review-guidelines.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md""]",37497,Add security review agent and guidelines,"Adds an agentic workflow that reviews pull requests for security issues:
+- Credential exposure (logging, serialization, URL params)
+- Input validation (URL, command, header, path injection)
+- Dangerous JS patterns (eval, innerHTML, child_process.exec)
+- Unsafe type assertions on untrusted data
+- Error handling information disclosure
+- Environment variable handling for secrets
+- Cryptographic concerns (weak algorithms, TLS bypass)
+- Authorization and access control gaps
+- Browser security (XSS, CORS, postMessage)
+- Supply chain risks (CVEs, install scripts)",closed,deyaaeldeen,User,[],security-reviewer,main,2026-03-06T01:25:28Z,2026-03-24T18:57:07Z,https://github.com/Azure/azure-sdk-for-js/pull/37497,2026-11-25T01:09:38Z
+Azure/azure-sdk-for-js,13242d2eca3244fbe4257a08aae662c5220be3d6,ok,"Fix the pnpm-lock file conflict issue in mgmt review workflow (#38012)
+
+Fix the pnpm-lock file conflict issue
+
+---------
+
+Co-authored-by: Mary Gao <yanmeigao1210@gmail.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",v-jiaodi,User,2026-04-07T03:21:08Z,2026-04-07T03:21:08Z,1,2,33,22,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38012,Fix the pnpm-lock file conflict issue in mgmt review workflow,"Fix the pnpm-lock file conflict issue
+",closed,v-jiaodi,User,[],update-mgmt-review47,main,2026-04-07T03:05:56Z,2026-04-07T03:21:09Z,https://github.com/Azure/azure-sdk-for-js/pull/38012,2026-11-25T01:09:40Z
+Azure/azure-sdk-for-js,1542db35fd16ca22d802352e25c09a4a083cfc6a,ok,"Expand the timeout limit and adjust the logging lookingup logic (#37925)
+
+Expand the timeout and adjust the logging lookingup logic",v-jiaodi,User,2026-04-01T09:17:24Z,2026-04-01T09:17:24Z,1,2,25,8,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",37925,Expand the timeout limit and adjust the logging lookingup logic,Expand the timeout and adjust the logging lookingup logic,closed,v-jiaodi,User,[],fix-pipeline-logging-reading-2,main,2026-04-01T09:07:53Z,2026-04-01T09:17:25Z,https://github.com/Azure/azure-sdk-for-js/pull/37925,2026-11-25T01:09:41Z
+Azure/azure-sdk-for-js,161cd7cba774b37658a572d0ab38561f99f00f21,ok,"Add test coverage review agent and guidelines (#37509)
+
+Adds an agentic workflow that reviews pull requests for test quality:
+- Coverage for new public APIs (happy path, error, edge cases, abort)
+- Recorder setup (beforeEach/afterEach, sanitizers, client injection)
+- Test mode awareness (playback timing, unique names,
+envSetupForPlayback)
+- Credential handling (createTestCredential, no hardcoded secrets)
+- Error assertion patterns (assert.fail in try-catch, specific messages)
+- Pagination testing (item/page iteration, continuation, empty results)
+- LRO testing (poll-to-completion, intervals, cancellation, resume)
+- Test isolation (no .only, no unexplained .skip, proper cleanup)
+- Removed coverage detection (unjustified test deletions)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T19:34:07Z,2026-03-24T19:34:07Z,1,4,1797,0,"["".github/agents/tester.agent.md"", "".github/prompts/test-review-guidelines.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",37509,Add test coverage review agent and guidelines,"Adds an agentic workflow that reviews pull requests for test quality:
+- Coverage for new public APIs (happy path, error, edge cases, abort)
+- Recorder setup (beforeEach/afterEach, sanitizers, client injection)
+- Test mode awareness (playback timing, unique names, envSetupForPlayback)
+- Credential handling (createTestCredential, no hardcoded secrets)
+- Error assertion patterns (assert.fail in try-catch, specific messages)
+- Pagination testing (item/page iteration, continuation, empty results)
+- LRO testing (poll-to-completion, intervals, cancellation, resume)
+- Test isolation (no .only, no unexplained .skip, proper cleanup)
+- Removed coverage detection (unjustified test deletions)",closed,deyaaeldeen,User,[],test-reviewer,main,2026-03-06T18:12:32Z,2026-03-24T19:34:07Z,https://github.com/Azure/azure-sdk-for-js/pull/37509,2026-11-25T01:09:43Z
+Azure/azure-sdk-for-js,3030b931235d7379e1c3fd1e2375fcecc79a1d58,ok,"[engSys] Add weekly agent-observability workflow (#38929)
+
+Adds a weekly **agent observability** workflow for this repo. It's a
+companion to the eval framework (#38890) and docs consolidation
+(#38927), but where those are about tests, this is about **real
+measurements trended over time** — the Tier-1 ""leading indicators"" from
+the AI-Forward Starter Kit, plus a way to track Copilot Code Review
+(CCR) quality.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",maorleger,User,2026-06-15T18:51:55Z,2026-06-15T18:51:55Z,1,5,1780,0,"["".github/CODEOWNERS"", "".github/workflows/agent-observability-collect.sh"", "".github/workflows/agent-observability.lock.yml"", "".github/workflows/agent-observability.md"", "".gitignore""]",38929,[engSys] Add weekly agent-observability workflow,"Adds a weekly **agent observability** workflow for this repo. It's a companion to the eval framework (#38890) and docs consolidation (#38927), but where those are about tests, this is about **real measurements trended over time** — the Tier-1 ""leading indicators"" from the AI-Forward Starter Kit, plus a way to track Copilot Code Review (CCR) quality.
+
+The ask for the team: **react to CCR review comments with 👍/👎.** That's the one bit of human diligence this depends on — the more we react, the more meaningful the helpful-rate trend becomes. Coverage is low today, which is itself a baseline worth watching.
+
+### What it does
+
+A [`gh-aw`](https://github.github.com/gh-aw/) agentic workflow that posts a single, structured comment to a long-lived tracking issue (#38930) each run. It's read-only except for that one comment — no PRs, no edits, no new issues.
+
+### What it measures
+
+- **CCR review-comment reactions** — for Copilot's inline review comments, tally 👍/👎 and report helpful rate + coverage.
+- **Context layer health** — presence + days-since-last-commit for `AGENTS.md`, every `SKILL.md`, and the reviewer instruction files.
+- **CI speed** — median + p95 for `js - pullrequest`, from the GitHub check-runs API (no Azure DevOps dependency).
+- **Codebase hygiene** — `eslint-disable`, `.skip(`, `.only(` counts under `sdk/`.
+- **Stale docs (>30d)** — including a `taste/` folder freshness check (we don't have one; it surfaces as a gap).
+- **""What I'm noticing""** — a short agentic reflection naming the single most actionable signal.
+
+### Rollout plan
+
+Phased, on purpose:
+1. **On demand first** (`workflow_dispatch`) — run it a handful of times, confirm the output is stable and useful, demo it to the team.
+2. **Then weekly** — uncomment the `schedule:` block (Monday cron) once we trust it.
+
+The schedule is intentionally left off in this PR for step 1.
+
+### Architecture — follows gh-aw best practices
+
+I used the gh-aw guidance docs as source of truth:
+
+- **DataOps pattern** ([docs](https://github.github.com/gh-aw/patterns/data-ops/), called ""the single biggest optimization"" in the [token-optimization guide](https://github.com/github/gh-aw/blob/main/.github/aw/token-optimization.md)): all data is gathered by a deterministic, **authenticated** shell step (`GH_TOKEN` → 5000 req/hr, outside the agent sandbox) that writes compact JSON to `/tmp/gh-aw/agent/`. The agent makes **zero** API calls — it only reads the JSON and writes the narrative. Deterministic, rate-limit-safe (~60 PRs/week would blow the 60/hr unauthenticated limit), full-coverage, cheap on tokens. See the [pre-step data fetching pattern](https://github.com/github/gh-aw/blob/main/.github/aw/workflow-patterns.md).
+- **Report style** ([report guide](https://github.com/github/gh-aw/blob/main/.github/aw/report.md)): `###`/`####` headers, GitHub alerts (`> [!NOTE/WARNING/CAUTION]`) instead of emoji severity, `<details>` for the long table, and `mentions: false` + `allowed-github-references: []` so we don't spam notifications/backlinks on every cited PR each week.
+- **Collection logic in a committed script** (`agent-observability-collect.sh`) rather than inline YAML, so it gets shellcheck, LSP, highlighting, and clean diffs. shellcheck immediately caught two unguarded `cd` calls (now fixed).
+
+### Validation
+
+Validated end-to-end via `gh aw trial` against `Azure/azure-sdk-for-js` (run [27393339977](https://github.com/maorleger/gh-aw-trial/actions/runs/27393339977)): clean, fully-populated report, all metrics at full coverage, no errors. A sample report lives on the tracking issue. The collection script is shellcheck-clean and verified standalone against live data.
+
+### Reviewer notes
+
+- **`gh aw` version:** compiled with `v0.77.5` to match the repo's other workflows — **no `actions-lock.json` churn** (the shared pins are untouched).
+- **Tracking issue number is a literal** in the `add-comment` `target:` — gh-aw requires a literal there (a `${{ vars.* }}` expression silently disables fixed-target mode and breaks posting). Documented inline; change it per deployment.
+- **`gh aw trial` can't exercise the extracted script** (trial checks out the `--logical-repo`, where the unmerged script is absent). Documented in the workflow. Production is unaffected — the agent job sparse-checks-out `.github`, so the script is on disk; the first real `workflow_dispatch` run after merge exercises the wired-up path, and the identical logic already passed a full trial inline.
+",closed,maorleger,User,[],agent-observability,main,2026-06-11T19:43:02Z,2026-06-15T18:51:56Z,https://github.com/Azure/azure-sdk-for-js/pull/38929,2026-11-25T01:09:44Z
+Azure/azure-sdk-for-js,3075b0fab6f84f07974264a67e18400ead07f918,ok,"Add mgmt review agent and agentic workflow (#37579)
+
+**Background**
+All management SDKs are auto generated and their PR reviewings are
+mainly rule-based. The internal implementation seems un-necessary and
+direct suggested changes are wrong guidances. So we build the rule-based
+review process in agentica workflow to highlight checkpoints mgmt
+reviewers care and provide correct suggestions when issue happens.
+
+**How to trigger?**
+Adding the label `mgmt-review-needed` would automatcially trigger our
+rule-based reviews.
+
+**Detail**
+Add management SDK review agent and agentic workflow that triggers when
+the 'mgmt-review-needed' label is added to a PR. The reviews for public
+API design issues including breaking changes, naming conventions and API
+consistency and tool validation rules to detect any tool issues during
+preparing AutoPRs.
+
+This is the first version and we would continue improving its quality
+https://github.com/Azure/azure-sdk-for-js/issues/37631.
+
+**Testing PRs**
+- https://github.com/MaryGao/azure-sdk-for-js/pull/17
+- https://github.com/MaryGao/azure-sdk-for-js/pull/18
+- https://github.com/MaryGao/azure-sdk-for-js/pull/19
+
+---------
+
+Co-authored-by: Mary Gao <marygao@microsoft.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Jeremy Meng <jeremy.ymeng@gmail.com>",MaryGao,User,2026-03-17T17:07:02Z,2026-03-17T17:07:02Z,1,6,1662,0,"["".github/agents/mgmt-review.agent.md"", "".github/aw/actions-lock.json"", "".github/prompts/mgmt-review-guidelines.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", ""eng/ignore-links.txt""]",37579,Add mgmt review agent and agentic workflow,"**Background**
+All management SDKs are auto generated and their PR reviewings are mainly rule-based. The internal implementation seems un-necessary and direct suggested changes are wrong guidances.  So we build the rule-based review process in agentica workflow to highlight checkpoints mgmt reviewers care and provide correct suggestions when issue happens.
+
+**How to trigger?**
+Adding the label `mgmt-review-needed` would automatcially trigger our rule-based reviews.
+
+**Detail**
+Add management SDK review agent and agentic workflow that triggers when the 'mgmt-review-needed' label is added to a PR. The reviews for public API design issues including breaking changes, naming conventions and API consistency and tool validation rules to detect any tool issues during preparing AutoPRs. 
+
+This is the first version and we would continue improving its quality https://github.com/Azure/azure-sdk-for-js/issues/37631.
+
+**Testing PRs**
+- https://github.com/MaryGao/azure-sdk-for-js/pull/17
+- https://github.com/MaryGao/azure-sdk-for-js/pull/18
+- https://github.com/MaryGao/azure-sdk-for-js/pull/19",closed,MaryGao,User,[],mgmt-review-agentic-workflow,main,2026-03-11T03:35:16Z,2026-03-17T17:07:03Z,https://github.com/Azure/azure-sdk-for-js/pull/37579,2026-11-25T01:09:46Z
+Azure/azure-sdk-for-js,33a4c7d3a81083b855f8e936541cecc21a24791e,ok,"Updating permissions for agentic workflows (#39071)
+
+## Updating permissions for agentic workflows
+
+Adds the `copilot-requests: write` permission to the GitHub Agentic
+Workflow definitions and recompiles their generated lock files.
+
+### What changed
+- Added `copilot-requests: write` under `permissions:` in each agentic
+workflow `.md` source file.
+- Recompiled every corresponding `.lock.yml` via `gh aw compile` so the
+generated output matches the source.
+
+As a result of recompiling, the workflows now rely on the
+`copilot-requests: write` permission instead of the
+`COPILOT_GITHUB_TOKEN` secret, so the lock files drop the
+`COPILOT_GITHUB_TOKEN` secret reference and its validation step.
+
+### Affected workflows
+- agent-observability
+- archie
+- dash
+- dexter
+- docs-consistency-check
+- fix-test-failures
+- issue-triage
+- mgmt-guidance
+- mgmt-review
+- scribe
+- sentinel
+- tester
+- upgrade-agentic-workflows
+
+### Checklist
+- [x] Add `copilot-requests: write` permission to workflow `.md` sources
+- [x] Recompile `.lock.yml` files from their `.md` counterparts
+- [x] Add PR description
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: xirzec <639216+xirzec@users.noreply.github.com>",Copilot,Bot,2026-06-24T22:56:27Z,2026-06-24T22:56:27Z,1,26,291,343,"["".github/workflows/agent-observability.lock.yml"", "".github/workflows/agent-observability.md"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-guidance.lock.yml"", "".github/workflows/mgmt-guidance.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",39071,Updating permissions for agentic workflows,"## Updating permissions for agentic workflows
+
+Adds the `copilot-requests: write` permission to the GitHub Agentic Workflow definitions and recompiles their generated lock files.
+
+### What changed
+- Added `copilot-requests: write` under `permissions:` in each agentic workflow `.md` source file.
+- Recompiled every corresponding `.lock.yml` via `gh aw compile` so the generated output matches the source.
+
+As a result of recompiling, the workflows now rely on the `copilot-requests: write` permission instead of the `COPILOT_GITHUB_TOKEN` secret, so the lock files drop the `COPILOT_GITHUB_TOKEN` secret reference and its validation step.
+
+### Affected workflows
+- agent-observability
+- archie
+- dash
+- dexter
+- docs-consistency-check
+- fix-test-failures
+- issue-triage
+- mgmt-guidance
+- mgmt-review
+- scribe
+- sentinel
+- tester
+- upgrade-agentic-workflows
+
+### Checklist
+- [x] Add `copilot-requests: write` permission to workflow `.md` sources
+- [x] Recompile `.lock.yml` files from their `.md` counterparts
+- [x] Add PR description",closed,Copilot,Bot,[],copilot/update-agentic-workflows-permission,main,2026-06-24T22:44:44Z,2026-06-24T22:56:27Z,https://github.com/Azure/azure-sdk-for-js/pull/39071,2026-11-25T01:09:47Z
+Azure/azure-sdk-for-js,3c12e712b89f5ef8fe8e13b23de8ced35706a0b8,ok,"Add failing build log links to CI test failure report (#38882)
+
+### Packages impacted by this PR
+
+None. This updates the `Analyze CI Test Failures` agentic workflow
+prompt (`.github/workflows/fix-test-failures.md`).
+
+### Issues associated with this PR
+
+N/A
+
+### Describe the problem that is addressed by this PR
+
+The report produced by the `Analyze CI Test Failures` workflow did not
+link to the failing public CI builds, so anyone reading the generated
+issue had no quick way to jump to the actual failure logs. They had to
+manually hunt down the corresponding build in Azure DevOps.
+
+### What are the possible designs available to address the problem? If
+there are more than one possible design, why was the one in this PR
+chosen?
+
+The fix is entirely in the workflow prompt, so no code/lock regeneration
+was needed (the `.lock.yml` imports the markdown body at runtime via
+`{{#runtime-import ...}}`). The prompt now:
+
+- Clarifies the existing ""do not follow `details_url`"" constraint to
+note that the link may still be *included* in the issue (the agent just
+must not fetch it itself, since Azure DevOps is unreachable from the
+workflow environment).
+- Adds a Step 1 instruction to record each failing check run's
+`html_url` (GitHub check-run page) and `details_url`/`target_url` (the
+Azure DevOps build, which has the full failure logs at the
+`dev.azure.com/azure-sdk/public/_build/results?buildId=...` URL), keyed
+to each service/package.
+- Adds a `**Failing CI build:**` link line to each package section of
+the generated issue template.
+
+This keeps the change minimal and consistent with how `mgmt-review.md`
+already surfaces Azure DevOps build links.
+
+### Are there test cases added in this PR? _(If not, why?)_
+
+No. This is a prompt/documentation change for an agentic workflow; there
+is no automated test harness for the generated issue content. `gh aw
+compile` was run (with the repo's pinned compiler v0.72.1) and passed
+with 0 errors and 0 warnings.
+
+### Provide a list of related PRs _(if any)_
+
+N/A
+
+### Command used to generate this PR:**_(Applicable only to SDK release
+request PRs)_
+
+N/A
+
+### Checklists
+- [ ] Added impacted package name to the issue description
+- [ ] Does this PR needs any fixes in the SDK Generator?** _(If so,
+create an Issue in the
+[Autorest/typescript](https://github.com/Azure/autorest.typescript)
+repository and link it here)_
+- [ ] Added a changelog (if necessary)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",jeremymeng,User,2026-06-17T20:29:03Z,2026-06-17T20:29:03Z,1,1,13,1,"["".github/workflows/fix-test-failures.md""]",38882,Add failing build log links to CI test failure report,"### Packages impacted by this PR
+
+None. This updates the `Analyze CI Test Failures` agentic workflow prompt (`.github/workflows/fix-test-failures.md`).
+
+### Issues associated with this PR
+
+N/A
+
+### Describe the problem that is addressed by this PR
+
+The report produced by the `Analyze CI Test Failures` workflow did not link to the failing public CI builds, so anyone reading the generated issue had no quick way to jump to the actual failure logs. They had to manually hunt down the corresponding build in Azure DevOps.
+
+### What are the possible designs available to address the problem? If there are more than one possible design, why was the one in this PR chosen?
+
+The fix is entirely in the workflow prompt, so no code/lock regeneration was needed (the `.lock.yml` imports the markdown body at runtime via `{{#runtime-import ...}}`). The prompt now:
+
+- Clarifies the existing ""do not follow `details_url`"" constraint to note that the link may still be *included* in the issue (the agent just must not fetch it itself, since Azure DevOps is unreachable from the workflow environment).
+- Adds a Step 1 instruction to record each failing check run's `html_url` (GitHub check-run page) and `details_url`/`target_url` (the Azure DevOps build, which has the full failure logs at the `dev.azure.com/azure-sdk/public/_build/results?buildId=...` URL), keyed to each service/package.
+- Adds a `**Failing CI build:**` link line to each package section of the generated issue template.
+
+This keeps the change minimal and consistent with how `mgmt-review.md` already surfaces Azure DevOps build links.
+
+### Are there test cases added in this PR? _(If not, why?)_
+
+No. This is a prompt/documentation change for an agentic workflow; there is no automated test harness for the generated issue content. `gh aw compile` was run (with the repo's pinned compiler v0.72.1) and passed with 0 errors and 0 warnings.
+
+### Provide a list of related PRs _(if any)_
+
+N/A
+
+### Command used to generate this PR:**_(Applicable only to SDK release request PRs)_
+
+N/A
+
+### Checklists
+- [ ] Added impacted package name to the issue description
+- [ ] Does this PR needs any fixes in the SDK Generator?** _(If so, create an Issue in the [Autorest/typescript](https://github.com/Azure/autorest.typescript) repository and link it here)_
+- [ ] Added a changelog (if necessary)",closed,jeremymeng,User,"[""peer-review-needed""]",jeremymeng/ci-failure-report-links,main,2026-06-09T16:51:55Z,2026-06-17T20:29:04Z,https://github.com/Azure/azure-sdk-for-js/pull/38882,2026-11-25T01:09:49Z
+Azure/azure-sdk-for-js,3cab999f941805c95ae327ec53755c030a977d18,ok,"Enable fork PR support and fix race condition in review workflows (#38105)
+
+## What
+
+Switch all 7 review workflows (archie, dash, dexter, mgmt-review,
+scribe, sentinel, tester) from `pull_request` to `pull_request_target`
+to enable reviews on fork PRs. This follows the pattern established in
+[azure-rest-api-specs#42268](https://github.com/Azure/azure-rest-api-specs/pull/42268).
+
+## Changes
+
+- **`pull_request` → `pull_request_target`** with `forks: [""*""]` —
+allows workflows to run on fork PRs
+- **`workflow_dispatch`** with `item_number` input — enables manual
+re-runs
+- **Label removal step** in `on.steps` (pre-activation) — removes the
+trigger label since `label_command` isn't used with
+`pull_request_target`
+- **Removed `fork == false` guard** from `if:` conditions — no longer
+needed since the label gate (only collaborators can apply labels)
+provides the security boundary
+- **Label-aware concurrency group** — includes `github.event.label.name`
+in the concurrency key to prevent a race condition where applying
+multiple review labels simultaneously causes one workflow run to cancel
+another (see #38093)
+
+## Security
+
+`pull_request_target` runs from the base branch context with write token
+access. This is safe because:
+1. Only collaborators can apply trigger labels (label gate)
+2. The workflows read PR content via API calls, not by checking out fork
+code
+3. No untrusted code from the fork is executed
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-04-13T16:14:29Z,2026-04-13T16:14:29Z,1,14,674,170,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",38105,Enable fork PR support and fix race condition in review workflows,"## What
+
+Switch all 7 review workflows (archie, dash, dexter, mgmt-review, scribe, sentinel, tester) from `pull_request` to `pull_request_target` to enable reviews on fork PRs. This follows the pattern established in [azure-rest-api-specs#42268](https://github.com/Azure/azure-rest-api-specs/pull/42268).
+
+## Changes
+
+- **`pull_request` → `pull_request_target`** with `forks: [""*""]` — allows workflows to run on fork PRs
+- **`workflow_dispatch`** with `item_number` input — enables manual re-runs
+- **Label removal step** in `on.steps` (pre-activation) — removes the trigger label since `label_command` isn't used with `pull_request_target`
+- **Removed `fork == false` guard** from `if:` conditions — no longer needed since the label gate (only collaborators can apply labels) provides the security boundary
+- **Label-aware concurrency group** — includes `github.event.label.name` in the concurrency key to prevent a race condition where applying multiple review labels simultaneously causes one workflow run to cancel another (see #38093)
+
+## Security
+
+`pull_request_target` runs from the base branch context with write token access. This is safe because:
+1. Only collaborators can apply trigger labels (label gate)
+2. The workflows read PR content via API calls, not by checking out fork code
+3. No untrusted code from the fork is executed",closed,deyaaeldeen,User,[],fix/workflow-fork-support,main,2026-04-10T23:39:50Z,2026-04-13T16:14:29Z,https://github.com/Azure/azure-sdk-for-js/pull/38105,2026-11-25T01:09:50Z
+Azure/azure-sdk-for-js,4002949513c3f2087f41c630452696bec0f1398b,ok,"Add dependency review agent and guidelines (#37488)
+
+Adds an agentic workflow that audits dependency changes in pull
+requests:
+- Workspace protocol compliance (workspace:^ for in-repo packages)
+- Catalog usage (pnpm-workspace.yaml catalog references)
+- Version range conventions (^, catalog:, no pinning)
+- New dependency evaluation (necessity, size, license, maintenance)
+- Dev vs runtime boundary enforcement
+- Cross-package circular dependency detection
+- Peer dependency consistency
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T19:42:57Z,2026-03-24T19:42:57Z,1,4,1760,0,"["".github/agents/dexter.agent.md"", "".github/prompts/dependency-review-guidelines.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md""]",37488,Add dependency review agent and guidelines,"Adds an agentic workflow that audits dependency changes in pull requests:
+- Workspace protocol compliance (workspace:^ for in-repo packages)
+- Catalog usage (pnpm-workspace.yaml catalog references)
+- Version range conventions (^, catalog:, no pinning)
+- New dependency evaluation (necessity, size, license, maintenance)
+- Dev vs runtime boundary enforcement
+- Cross-package circular dependency detection
+- Peer dependency consistency",closed,deyaaeldeen,User,[],dep-auditor,main,2026-03-05T23:02:59Z,2026-03-24T19:42:58Z,https://github.com/Azure/azure-sdk-for-js/pull/37488,2026-11-25T01:09:52Z
+Azure/azure-sdk-for-js,40bfc8ca5041a45badd23f450f5ad843f35601e6,ok,"Add issue-triage gh-aw workflow (#38153)
+
+## What
+Port the intelligent issue triage workflow from
+[azure-sdk-for-net](https://github.com/Azure/azure-sdk-for-net/blob/main/.github/workflows/issue-triage.md)
+to this repository.
+
+## Why
+Automate initial issue triage to reduce manual effort — classify issues,
+predict labels, look up owners, and route to the right team members.
+
+## What the workflow does
+1. **Retrieve & validate** — fetches new issue, skips if already labeled
+2. **Customer evaluation** — classifies author as team member, customer,
+or bot using `author_association`
+3. **Label prediction** — predicts category (`Client`/`Mgmt`) and
+service labels from issue content
+4. **Deprecated package check** — queries npm registry; auto-closes
+issues for fully deprecated packages
+5. **Owner lookup** — scans `CODEOWNERS` `ServiceLabel` entries
+bottom-to-top, assigns owners
+6. **Routing comment** — pings owners via `mention_owners` step
+7. **Analysis comment** — posts structured triage summary with label
+confidence and routing details
+
+## Adaptations from .NET
+- npm registry instead of NuGet for deprecation checks
+- JS category labels (`Client`, `Mgmt`, `Central-EngSys`, `Mgmt-EngSys`,
+`Service`)
+- Package naming (`@azure/storage-blob` format)
+- CODEOWNERS examples updated for JS repo structure
+- Created `bot` label for bot-filed issue classification
+- Compiled with gh-aw v0.68.3
+
+---------
+
+Co-authored-by: Deyaa Eldeen <deyaaeldeen@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-04-16T16:52:30Z,2026-04-16T16:52:30Z,1,3,2100,0,"["".github/CODEOWNERS"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",38153,Add issue-triage gh-aw workflow,"## What
+Port the intelligent issue triage workflow from [azure-sdk-for-net](https://github.com/Azure/azure-sdk-for-net/blob/main/.github/workflows/issue-triage.md) to this repository.
+
+## Why
+Automate initial issue triage to reduce manual effort — classify issues, predict labels, look up owners, and route to the right team members.
+
+## What the workflow does
+1. **Retrieve & validate** — fetches new issue, skips if already labeled
+2. **Customer evaluation** — classifies author as team member, customer, or bot using `author_association`
+3. **Label prediction** — predicts category (`Client`/`Mgmt`) and service labels from issue content
+4. **Deprecated package check** — queries npm registry; auto-closes issues for fully deprecated packages
+5. **Owner lookup** — scans `CODEOWNERS` `ServiceLabel` entries bottom-to-top, assigns owners
+6. **Routing comment** — pings owners via `mention_owners` step
+7. **Analysis comment** — posts structured triage summary with label confidence and routing details
+
+## Adaptations from .NET
+- npm registry instead of NuGet for deprecation checks
+- JS category labels (`Client`, `Mgmt`, `Central-EngSys`, `Mgmt-EngSys`, `Service`)
+- Package naming (`@azure/storage-blob` format)
+- CODEOWNERS examples updated for JS repo structure
+- Created `bot` label for bot-filed issue classification
+- Compiled with gh-aw v0.68.3",closed,deyaaeldeen,User,[],feature/issue-triage-workflow,main,2026-04-15T18:21:44Z,2026-04-16T16:52:30Z,https://github.com/Azure/azure-sdk-for-js/pull/38153,2026-11-25T01:09:53Z
+Azure/azure-sdk-for-js,488b8c7f323635847aade861604683601254f9ac,ok,"feat(workflows): Add 3-state label system for review workflows (#38439)
+
+## Summary
+
+Updates all 7 review agent workflows to use a 3-label state system for
+better UX:
+
+| State | Label | Description |
+|-------|-------|-------------|
+| Request | `*-needed` | User adds to request review |
+| Running | `*-in-progress` | Auto-swapped when workflow starts |
+| Complete | `*-added` | Auto-swapped when review finishes |
+
+## Motivation
+
+Previously, the trigger label was removed immediately when the workflow
+started, which was confusing during long-running reviews. Users couldn't
+tell if the review was in progress or had been cancelled.
+
+Addresses:
+https://github.com/Azure/azure-sdk-for-js/pull/38105#discussion_r3193705875
+
+## Changes
+
+### Workflows Updated
+- archie (architecture review)
+- dash (performance review)
+- dexter (dependency review)
+- mgmt-review (management SDK review)
+- scribe (documentation review)
+- sentinel (security review)
+- tester (test review)
+
+### New Labels Created
+14 new labels (7 `-in-progress` + 7 `-added`) have already been created
+in the repository.
+
+## Testing
+
+To test, add any `*-needed` label to a PR and observe:
+1. Label swaps to `*-in-progress` when workflow starts
+2. Label swaps to `*-added` when review completes
+
+Co-authored-by: Deyaa Eldeen <deyaaeldeen@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-05-06T17:52:09Z,2026-05-06T17:52:09Z,1,18,2199,902,"["".github/aw/actions-lock.json"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",38439,feat(workflows): Add 3-state label system for review workflows,"## Summary
+
+Updates all 7 review agent workflows to use a 3-label state system for better UX:
+
+| State | Label | Description |
+|-------|-------|-------------|
+| Request | `*-needed` | User adds to request review |
+| Running | `*-in-progress` | Auto-swapped when workflow starts |
+| Complete | `*-added` | Auto-swapped when review finishes |
+
+## Motivation
+
+Previously, the trigger label was removed immediately when the workflow started, which was confusing during long-running reviews. Users couldn't tell if the review was in progress or had been cancelled.
+
+Addresses: https://github.com/Azure/azure-sdk-for-js/pull/38105#discussion_r3193705875
+
+## Changes
+
+### Workflows Updated
+- archie (architecture review)
+- dash (performance review)
+- dexter (dependency review)
+- mgmt-review (management SDK review)
+- scribe (documentation review)
+- sentinel (security review)
+- tester (test review)
+
+### New Labels Created
+14 new labels (7 `-in-progress` + 7 `-added`) have already been created in the repository.
+
+## Testing
+
+To test, add any `*-needed` label to a PR and observe:
+1. Label swaps to `*-in-progress` when workflow starts
+2. Label swaps to `*-added` when review completes",closed,deyaaeldeen,User,[],review-workflow-labels,main,2026-05-06T17:37:22Z,2026-05-06T17:52:10Z,https://github.com/Azure/azure-sdk-for-js/pull/38439,2026-11-25T01:09:55Z
+Azure/azure-sdk-for-js,4ce70154782121f690768907de1701b68b04cd98,ok,"Fix upgrade-agentic-workflows: fallback-to-issue + upgrade gh-aw to v0.77.5 (#38885)
+
+## Summary
+
+Fixes two distinct failures in the `Upgrade Agentic Workflows`
+workflow's `safe_outputs` job.
+
+Original failing run:
+https://github.com/Azure/azure-sdk-for-js/actions/runs/27221700747
+
+### Fix 1 — `protected-files: fallback-to-issue`
+
+`create-pull-request` defaults to `protected-files: blocked`, which
+hard-blocks any patch touching sensitive files. This workflow's entire
+purpose is to regenerate exactly those files (every `.lock.yml`,
+`copilot-setup-steps.yml`, `agentic-workflows.agent.md`,
+`actions-lock.json`), so the patch was always refused.
+
+Set `protected-files: fallback-to-issue` under
+`safe-outputs.create-pull-request` in
+`.github/workflows/upgrade-agentic-workflows.md`. Instead of
+hard-failing, the workflow now pushes a branch and opens a review issue
+with the diff for a human to review/merge — preserving the branch (vs.
+plain `create-issue`, which would only post a 750 KB+ diff with nothing
+to merge). This avoids needing a `github-app` token (which
+`protected-files: allowed` would require, since `.github/workflows/`
+changes need `workflows: write` that `GITHUB_TOKEN` cannot hold).
+
+### Fix 2 — Upgrade gh-aw v0.72.1 → v0.77.5 (one-time bootstrap)
+
+A test run with Fix 1 got past the protected-files block but then hit a
+**separate bug in the v0.72.1-generated safe-outputs runtime**: `Failed
+to apply bundle: couldn't find remote ref ... (git exit 128)`. This bug
+is baked into the `.lock.yml` files at compile time, creating a
+chicken-and-egg: the deployed buggy runtime can't ship its own fix.
+
+Broke the cycle manually:
+- Recompiled all 11 workflows with gh-aw v0.77.5 (regenerates lock files
+with the fixed bundle handler).
+- Bumped the pinned action ref + version in
+`.github/workflows/copilot-setup-steps.yml` (`setup-cli@bc56a0c #
+v0.72.1` → `@3ea13c0 # v0.77.5`).
+- Updated all `github/gh-aw/blob/v0.72.1/...` references in
+`.github/agents/agentic-workflows.agent.md` to `v0.77.5`.
+
+After merge, the repo runs on the fixed v0.77.5 runtime, so future
+automated upgrades work normally.
+
+## Files changed
+
+- `.github/workflows/upgrade-agentic-workflows.md` — `protected-files:
+fallback-to-issue`
+- `.github/workflows/*.lock.yml` (all 11) — regenerated via `gh aw
+compile` (v0.77.5)
+- `.github/aw/actions-lock.json` — regenerated
+- `.github/workflows/copilot-setup-steps.yml` — version pin bump
+- `.github/agents/agentic-workflows.agent.md` — version reference bump
+
+## Verification
+
+- [x] `gh aw compile` (v0.77.5) exits cleanly: 11 workflows, 0 errors, 0
+warnings
+- [x] Lock file contains `""protected_files_policy"":""fallback-to-issue""`
+- [x] Pinned `setup-cli` ref + `version` and all agent-doc URLs updated
+to v0.77.5",jeremymeng,User,2026-06-11T20:25:47Z,2026-06-11T20:25:47Z,1,15,2157,1112,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/archie.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dash.lock.yml"", "".github/workflows/dexter.lock.yml"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/scribe.lock.yml"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/tester.lock.yml"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",38885,Fix upgrade-agentic-workflows: fallback-to-issue + upgrade gh-aw to v0.77.5,"## Summary
+
+Fixes two distinct failures in the `Upgrade Agentic Workflows` workflow's `safe_outputs` job.
+
+Original failing run: https://github.com/Azure/azure-sdk-for-js/actions/runs/27221700747
+
+### Fix 1 — `protected-files: fallback-to-issue`
+
+`create-pull-request` defaults to `protected-files: blocked`, which hard-blocks any patch touching sensitive files. This workflow's entire purpose is to regenerate exactly those files (every `.lock.yml`, `copilot-setup-steps.yml`, `agentic-workflows.agent.md`, `actions-lock.json`), so the patch was always refused.
+
+Set `protected-files: fallback-to-issue` under `safe-outputs.create-pull-request` in `.github/workflows/upgrade-agentic-workflows.md`. Instead of hard-failing, the workflow now pushes a branch and opens a review issue with the diff for a human to review/merge — preserving the branch (vs. plain `create-issue`, which would only post a 750 KB+ diff with nothing to merge). This avoids needing a `github-app` token (which `protected-files: allowed` would require, since `.github/workflows/` changes need `workflows: write` that `GITHUB_TOKEN` cannot hold).
+
+### Fix 2 — Upgrade gh-aw v0.72.1 → v0.77.5 (one-time bootstrap)
+
+A test run with Fix 1 got past the protected-files block but then hit a **separate bug in the v0.72.1-generated safe-outputs runtime**: `Failed to apply bundle: couldn't find remote ref ... (git exit 128)`. This bug is baked into the `.lock.yml` files at compile time, creating a chicken-and-egg: the deployed buggy runtime can't ship its own fix.
+
+Broke the cycle manually:
+- Recompiled all 11 workflows with gh-aw v0.77.5 (regenerates lock files with the fixed bundle handler).
+- Bumped the pinned action ref + version in `.github/workflows/copilot-setup-steps.yml` (`setup-cli@bc56a0c # v0.72.1` → `@3ea13c0 # v0.77.5`).
+- Updated all `github/gh-aw/blob/v0.72.1/...` references in `.github/agents/agentic-workflows.agent.md` to `v0.77.5`.
+
+After merge, the repo runs on the fixed v0.77.5 runtime, so future automated upgrades work normally.
+
+## Files changed
+
+- `.github/workflows/upgrade-agentic-workflows.md` — `protected-files: fallback-to-issue`
+- `.github/workflows/*.lock.yml` (all 11) — regenerated via `gh aw compile` (v0.77.5)
+- `.github/aw/actions-lock.json` — regenerated
+- `.github/workflows/copilot-setup-steps.yml` — version pin bump
+- `.github/agents/agentic-workflows.agent.md` — version reference bump
+
+## Verification
+
+- [x] `gh aw compile` (v0.77.5) exits cleanly: 11 workflows, 0 errors, 0 warnings
+- [x] Lock file contains `""protected_files_policy"":""fallback-to-issue""`
+- [x] Pinned `setup-cli` ref + `version` and all agent-doc URLs updated to v0.77.5
+",closed,jeremymeng,User,[],agentic-workflows/fallback-to-issue,main,2026-06-09T17:25:00Z,2026-06-11T20:25:48Z,https://github.com/Azure/azure-sdk-for-js/pull/38885,2026-11-25T01:09:57Z
+Azure/azure-sdk-for-js,4d309af7d5bbe9d6f0c378f70d9ff0053fc65dda,ok,"Restrict bash tools for read-only reviewer agents (#37927)
+
+## What
+
+Restrict the `bash` tool in 5 read-only reviewer workflows from
+unrestricted (`bash: true`) to an explicit safe-command allowlist. This
+causes `gh-aw` to compile `--allow-tool shell(...)` instead of
+`--allow-all-tools`, reducing the attack surface for prompt injection on
+`pull_request_target` workflows.
+
+## Changes
+
+| Agent | Before | After |
+|-------|--------|-------|
+| **archie** | `bash: true` | `bash:
+[""cat"",""date"",""echo"",""git:*"",""grep"",""head"",""ls"",""pwd"",""sort"",""tail"",""uniq"",""wc""]`
+|
+| **dexter** | `bash: true` | `bash:
+[""cat"",""date"",""echo"",""grep"",""head"",""ls"",""pwd"",""sort"",""tail"",""uniq"",""wc""]`
+|
+| **sentinel** | `bash: true` | same as dexter |
+| **tester** | `bash: true` | same as dexter |
+| **scribe** | *(undeclared)* | same as dexter |
+
+**dash** and **mgmt-review** are unchanged — they need unrestricted bash
+for benchmarking and code fixes respectively.
+
+## Why
+
+All reviewer agents run on `pull_request_target` and process untrusted
+PR content. With `bash: true`, the compiled lock file includes
+`--allow-all-tools`, granting the Copilot CLI agent access to
+file-write, file-edit, and arbitrary shell execution — none of which
+read-only reviewers need.
+
+## Verification
+
+All 5 lock files now compile with explicit `--allow-tool` flags instead
+of `--allow-all-tools`:
+- `--allow-tool github`
+- `--allow-tool safeoutputs`
+- `--allow-tool write`
+- `--allow-tool shell(cat)`, `shell(grep)`, `shell(head)`, etc.
+- archie additionally gets `--allow-tool shell(git:*)` for API report
+diffing
+
+Resolves github/gh-aw#23198
+
+Co-authored-by: Deyaa Eldeen <deyaaeldeen@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-04-01T20:42:22Z,2026-04-01T20:42:22Z,1,16,1449,1343,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",37927,Restrict bash tools for read-only reviewer agents,"## What
+
+Restrict the `bash` tool in 5 read-only reviewer workflows from unrestricted (`bash: true`) to an explicit safe-command allowlist. This causes `gh-aw` to compile `--allow-tool shell(...)` instead of `--allow-all-tools`, reducing the attack surface for prompt injection on `pull_request_target` workflows.
+
+## Changes
+
+| Agent | Before | After |
+|-------|--------|-------|
+| **archie** | `bash: true` | `bash: [""cat"",""date"",""echo"",""git:*"",""grep"",""head"",""ls"",""pwd"",""sort"",""tail"",""uniq"",""wc""]` |
+| **dexter** | `bash: true` | `bash: [""cat"",""date"",""echo"",""grep"",""head"",""ls"",""pwd"",""sort"",""tail"",""uniq"",""wc""]` |
+| **sentinel** | `bash: true` | same as dexter |
+| **tester** | `bash: true` | same as dexter |
+| **scribe** | *(undeclared)* | same as dexter |
+
+**dash** and **mgmt-review** are unchanged — they need unrestricted bash for benchmarking and code fixes respectively.
+
+## Why
+
+All reviewer agents run on `pull_request_target` and process untrusted PR content. With `bash: true`, the compiled lock file includes `--allow-all-tools`, granting the Copilot CLI agent access to file-write, file-edit, and arbitrary shell execution — none of which read-only reviewers need.
+
+## Verification
+
+All 5 lock files now compile with explicit `--allow-tool` flags instead of `--allow-all-tools`:
+- `--allow-tool github`
+- `--allow-tool safeoutputs`
+- `--allow-tool write`
+- `--allow-tool shell(cat)`, `shell(grep)`, `shell(head)`, etc.
+- archie additionally gets `--allow-tool shell(git:*)` for API report diffing
+
+Resolves github/gh-aw#23198",closed,deyaaeldeen,User,[],restrict-reviewer-bash-tools,main,2026-04-01T13:59:43Z,2026-04-01T20:42:22Z,https://github.com/Azure/azure-sdk-for-js/pull/37927,2026-11-25T01:09:59Z
+Azure/azure-sdk-for-js,4d8cb2f707ada6fa3ff5f51d244ed2c71b825828,ok,"Fix pnpm lock autofix (#38025)
+
+Fix pnpm lock autofix",v-jiaodi,User,2026-04-07T10:02:42Z,2026-04-07T10:02:42Z,1,2,68,37,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38025,Fix pnpm lock autofix,Fix pnpm lock autofix,closed,v-jiaodi,User,[],update-mgmt-review473,main,2026-04-07T09:39:44Z,2026-04-07T10:02:43Z,https://github.com/Azure/azure-sdk-for-js/pull/38025,2026-11-25T01:10:01Z
+Azure/azure-sdk-for-js,4eec35a39ca31c5bf0edce3627e2aa14367304b6,ok,"refine the mgmt.-review agentic workflow and fix compile issue (#38071)
+
+refine the mgmt.-review agentic workflow and fix compile issue
+
+Co-authored-by: Kyle Zhang <v-zhanh@microsoft.com>",skywing918,User,2026-04-09T05:54:04Z,2026-04-09T05:54:04Z,1,2,90,105,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38071,refine the mgmt.-review agentic workflow and fix compile issue,refine the mgmt.-review agentic workflow and fix compile issue,closed,skywing918,User,[],mgmt-review,main,2026-04-09T05:52:04Z,2026-04-09T05:54:05Z,https://github.com/Azure/azure-sdk-for-js/pull/38071,2026-11-25T01:10:02Z
+Azure/azure-sdk-for-js,5511b307e806db9f5b472f97ebb66b7c76329ac4,ok,"fix: add safe-output targets for pull_request_target context (#37832)
+
+With `pull_request_target`, the safe output handler can't auto-detect
+the PR context, causing all review comments to fail with:
+
+> Target is ""triggering"" but not running in pull request context,
+skipping review comment creation
+
+This adds explicit `target` fields to
+`create-pull-request-review-comment` and `submit-pull-request-review` in
+all 6 review agent workflows, matching the pattern already used by
+mgmt-review.
+
+Also upgrades compiled lock files from gh-aw v0.56.2 to v0.63.1.
+
+**Failing run:**
+https://github.com/Azure/azure-sdk-for-js/actions/runs/23555872650
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-25T21:44:00Z,2026-03-25T21:44:00Z,1,12,1386,2118,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",37832,fix: add safe-output targets for pull_request_target context,"With `pull_request_target`, the safe output handler can't auto-detect the PR context, causing all review comments to fail with:
+
+> Target is ""triggering"" but not running in pull request context, skipping review comment creation
+
+This adds explicit `target` fields to `create-pull-request-review-comment` and `submit-pull-request-review` in all 6 review agent workflows, matching the pattern already used by mgmt-review.
+
+Also upgrades compiled lock files from gh-aw v0.56.2 to v0.63.1.
+
+**Failing run:** https://github.com/Azure/azure-sdk-for-js/actions/runs/23555872650",closed,deyaaeldeen,User,[],fix-safe-output-target,main,2026-03-25T18:45:33Z,2026-03-25T21:44:00Z,https://github.com/Azure/azure-sdk-for-js/pull/37832,2026-11-25T01:10:04Z
+Azure/azure-sdk-for-js,58627b65d9b8bd219ccaf23ef0a56500e84a46c7,ok,"chore: remove explicit lockdown from review agents (#37823)
+
+All 6 review agents (Archie, Dexter, Scribe, Tester, Sentinel, Dash) had
+`lockdown: true` in their GitHub toolset config, which requires a
+`GH_AW_GITHUB_TOKEN` repo secret that isn't configured. This causes all
+agents to fail at the activation step.
+
+Switches to automatic lockdown detection (same pattern as mgmt-review)
+so agents work with the default GITHUB_TOKEN.
+
+**Failing run:**
+https://github.com/Azure/azure-sdk-for-js/actions/runs/23523314993
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-25T17:51:05Z,2026-03-25T17:51:05Z,1,12,78,36,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",37823,chore: remove explicit lockdown from review agents,"All 6 review agents (Archie, Dexter, Scribe, Tester, Sentinel, Dash) had `lockdown: true` in their GitHub toolset config, which requires a `GH_AW_GITHUB_TOKEN` repo secret that isn't configured. This causes all agents to fail at the activation step.
+
+Switches to automatic lockdown detection (same pattern as mgmt-review) so agents work with the default GITHUB_TOKEN.
+
+**Failing run:** https://github.com/Azure/azure-sdk-for-js/actions/runs/23523314993",closed,deyaaeldeen,User,[],fix-lockdown,main,2026-03-25T03:33:37Z,2026-03-25T17:51:06Z,https://github.com/Azure/azure-sdk-for-js/pull/37823,2026-11-25T01:10:05Z
+Azure/azure-sdk-for-js,5ab9c69bcf878b4579e8f5b7de1cf6d525fd368c,ok,"Fix mgmt-review workflow issue  (#37767)
+
+Co-authored-by: Mary Gao <marygao@microsoft.com>",kazrael2119,User,2026-03-23T06:58:41Z,2026-03-23T06:58:41Z,1,2,7,12,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",37767,Fix mgmt-review workflow issue ,,closed,kazrael2119,User,"[""Mgmt"", ""mgmt-review-needed""]",test-label,main,2026-03-23T06:36:55Z,2026-03-23T06:58:42Z,https://github.com/Azure/azure-sdk-for-js/pull/37767,2026-11-25T01:10:07Z
+Azure/azure-sdk-for-js,6bc735c9bac8e720b4c69f371958fda919a4d64e,ok,"Switch agentic workflows from pull_request_target to pull_request with fork guard (#38035)
+
+## Security: Replace `pull_request_target` with `pull_request` in
+agentic workflows
+
+Switches all 7 agentic review workflows (archie, dash, dexter,
+mgmt-review, scribe, sentinel, tester) from `pull_request_target` to
+`pull_request` to reduce their privilege surface.
+
+### Why this matters
+
+`pull_request_target` runs in the **base branch context** with full
+access to repository secrets and a write-enabled `GITHUB_TOKEN` — even
+for PRs from forks. This is an unnecessary privilege escalation for
+workflows that only perform read-only AI-powered code reviews.
+
+Using `pull_request` instead follows the [principle of least
+privilege](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#understanding-the-risk-of-script-injections):
+no secrets are exposed for fork PRs and the token is read-only.
+
+### What changed
+
+1. **Trigger**: `pull_request_target` → `pull_request` across all 7
+workflow `.md` and `.lock.yml` files.
+2. **Fork guard**: Added `github.event.pull_request.head.repo.fork ==
+false` to job conditions so workflows skip gracefully on forked PRs
+(where secrets are unavailable) instead of failing.
+3. **Removed workaround**: Deleted the `pull_request_target` checkout
+instructions from `mgmt-review.md` that were only needed because the old
+trigger checked out the base branch instead of the PR branch.
+
+### References
+
+- [GitHub Security Lab — Preventing pwn
+requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)
+- [GitHub Docs — Security hardening for GitHub
+Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+- [GitHub Blog — `pull_request_target` and branch protection
+changes](https://github.blog/changelog/2025-11-07-actions-pull_request_target-and-environment-branch-protections-changes/)
+
+### Packages impacted
+
+None — workflow/CI changes only.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: deyaaeldeen <6074665+deyaaeldeen@users.noreply.github.com>",Copilot,Bot,2026-04-08T17:09:15Z,2026-04-08T17:09:15Z,1,14,35,47,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",38035,Switch agentic workflows from pull_request_target to pull_request with fork guard,"## Security: Replace `pull_request_target` with `pull_request` in agentic workflows
+
+Switches all 7 agentic review workflows (archie, dash, dexter, mgmt-review, scribe, sentinel, tester) from `pull_request_target` to `pull_request` to reduce their privilege surface.
+
+### Why this matters
+
+`pull_request_target` runs in the **base branch context** with full access to repository secrets and a write-enabled `GITHUB_TOKEN` — even for PRs from forks. This is an unnecessary privilege escalation for workflows that only perform read-only AI-powered code reviews.
+
+Using `pull_request` instead follows the [principle of least privilege](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#understanding-the-risk-of-script-injections): no secrets are exposed for fork PRs and the token is read-only.
+
+### What changed
+
+1. **Trigger**: `pull_request_target` → `pull_request` across all 7 workflow `.md` and `.lock.yml` files.
+2. **Fork guard**: Added `github.event.pull_request.head.repo.fork == false` to job conditions so workflows skip gracefully on forked PRs (where secrets are unavailable) instead of failing.
+3. **Removed workaround**: Deleted the `pull_request_target` checkout instructions from `mgmt-review.md` that were only needed because the old trigger checked out the base branch instead of the PR branch.
+
+### References
+
+- [GitHub Security Lab — Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)
+- [GitHub Docs — Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+- [GitHub Blog — `pull_request_target` and branch protection changes](https://github.blog/changelog/2025-11-07-actions-pull_request_target-and-environment-branch-protections-changes/)
+
+### Packages impacted
+
+None — workflow/CI changes only.
+",closed,Copilot,Bot,[],copilot/update-agentic-workflows-pull-request,main,2026-04-08T02:41:05Z,2026-04-08T17:09:16Z,https://github.com/Azure/azure-sdk-for-js/pull/38035,2026-11-25T01:10:08Z
+Azure/azure-sdk-for-js,74eba7703b2c07718a477ad23c1a7cbe60c163c9,ok,"Add documentation review agent and guidelines (#37508)
+
+Adds an agentic workflow that reviews pull requests for documentation
+completeness and consistency across all artifacts:
+- README structure and section order
+- Snippet consistency (snippets.spec.ts ↔ README code fences)
+- CHANGELOG format (sections, dates, PR links)
+- TSDoc comments on all public symbols (@param, @returns, @example)
+- Samples in samples-dev/ with @summary tags
+- API report alignment (review/*.api.md exports ↔ docs)
+- Cross-reference validity (npm links, PR links, sample links)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T18:58:58Z,2026-03-24T18:58:58Z,1,4,1804,0,"["".github/agents/scribe.agent.md"", "".github/prompts/documentation-review-guidelines.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md""]",37508,Add documentation review agent and guidelines,"Adds an agentic workflow that reviews pull requests for documentation completeness and consistency across all artifacts:
+- README structure and section order
+- Snippet consistency (snippets.spec.ts ↔ README code fences)
+- CHANGELOG format (sections, dates, PR links)
+- TSDoc comments on all public symbols (@param, @returns, @example)
+- Samples in samples-dev/ with @summary tags
+- API report alignment (review/*.api.md exports ↔ docs)
+- Cross-reference validity (npm links, PR links, sample links)",closed,deyaaeldeen,User,[],docs-reviewer,main,2026-03-06T17:46:12Z,2026-03-24T18:59:00Z,https://github.com/Azure/azure-sdk-for-js/pull/37508,2026-11-25T01:10:10Z
+Azure/azure-sdk-for-js,76ad64deff713d5c8211bdcf3dbf1f14eba3374d,ok,"fix: teach Archie to compare against GA baseline before flagging breaking changes (#37840)
+
+Archie was incorrectly flagging beta-only API removals as breaking
+changes (e.g., in
+[#37650](https://github.com/Azure/azure-sdk-for-js/pull/37650)) because
+the API report marks everything as `// @public` — no `@beta` TSDoc tags
+are used in this repo.
+
+### Fix
+
+Adds instructions to the architecture review guidelines and workflow to
+use `git tag` to find the last GA release and compare API reports before
+flagging breaking changes:
+
+1. `git tag -l '@azure/<pkg>_*' | grep -v beta | sort -V | tail -1` →
+find GA tag
+2. `git show ""<tag>:sdk/.../review/*.api.md""` → retrieve GA API surface
+3. Only flag as breaking if the removed API existed in the GA report
+
+This is the same approach a human reviewer would use — deterministic and
+precise.
+
+### Also
+
+Recompiles `archie.lock.yml` with gh-aw v0.64.0.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-26T03:15:21Z,2026-03-26T03:15:21Z,1,3,203,150,"["".github/prompts/architecture-review-guidelines.md"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md""]",37840,fix: teach Archie to compare against GA baseline before flagging breaking changes,"Archie was incorrectly flagging beta-only API removals as breaking changes (e.g., in [#37650](https://github.com/Azure/azure-sdk-for-js/pull/37650)) because the API report marks everything as `// @public` — no `@beta` TSDoc tags are used in this repo.
+
+### Fix
+
+Adds instructions to the architecture review guidelines and workflow to use `git tag` to find the last GA release and compare API reports before flagging breaking changes:
+
+1. `git tag -l '@azure/<pkg>_*' | grep -v beta | sort -V | tail -1` → find GA tag
+2. `git show ""<tag>:sdk/.../review/*.api.md""` → retrieve GA API surface
+3. Only flag as breaking if the removed API existed in the GA report
+
+This is the same approach a human reviewer would use — deterministic and precise.
+
+### Also
+
+Recompiles `archie.lock.yml` with gh-aw v0.64.0.",closed,deyaaeldeen,User,[],fix-archie-ga-baseline,main,2026-03-26T01:43:54Z,2026-03-26T03:15:22Z,https://github.com/Azure/azure-sdk-for-js/pull/37840,2026-11-25T01:10:11Z
+Azure/azure-sdk-for-js,78d372071a3edd0943f7081cb0ca0d0e64d53c10,ok,"Add network node ecosystem to mgmt-review workflow  (#38019)
+
+Add network node ecosystem to mgmt-review workflow for pnpm install s…",v-jiaodi,User,2026-04-07T06:54:17Z,2026-04-07T06:54:17Z,1,2,25,21,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38019,Add network node ecosystem to mgmt-review workflow ,Add network node ecosystem to mgmt-review workflow for pnpm install s…,closed,v-jiaodi,User,[],update-mgmt-review471,main,2026-04-07T05:33:30Z,2026-04-07T06:54:18Z,https://github.com/Azure/azure-sdk-for-js/pull/38019,2026-11-25T01:10:13Z
+Azure/azure-sdk-for-js,7b19042ec80e85f3b185b4f0ee9828682ea69923,ok,"Fix pnpm lock autofix (#38024)
+
+Fix pnpm lock autofix",v-jiaodi,User,2026-04-07T09:00:20Z,2026-04-07T09:00:20Z,1,1,1,1,"["".github/workflows/mgmt-review.md""]",38024,Fix pnpm lock autofix,Fix pnpm lock autofix,closed,v-jiaodi,User,[],update-mgmt-review472,main,2026-04-07T08:57:49Z,2026-04-07T09:00:21Z,https://github.com/Azure/azure-sdk-for-js/pull/38024,2026-11-25T01:10:14Z
+Azure/azure-sdk-for-js,7d3e29e5def67d7236a85effc1ba188b5568f48d,ok,"Fix race condition in label-triggered review workflows (#38093)
+
+### Problem
+
+When multiple review labels (e.g. `docs-review-needed` +
+`test-review-needed`) are applied to a PR simultaneously, review
+workflows silently fail to run.
+
+**Root cause**: GitHub Actions `pull_request: types: [labeled]` fires
+for *any* label — there is no way to filter by specific label at the
+trigger level. So each label event triggers **all 7** review workflows.
+The `if:` condition on each job correctly skips non-matching labels, but
+the concurrency group (`gh-aw-<workflow>-<PR#>`) is evaluated first.
+
+When the same workflow is triggered twice in quick succession (once per
+label event), `cancel-in-progress: true` cancels the first run — which
+may be the one whose label actually matched. The second run then skips
+because its label does not match. Net result: the workflow never
+completes.
+
+**Example**: On
+[#37993](https://github.com/Azure/azure-sdk-for-js/pull/37993) at
+`2026-04-10T15:32:11Z`, Documentation Review was cancelled by a
+`test-review-needed` label event and never ran.
+
+### Fix
+
+Include `github.event.label.name` in the concurrency group for all 7
+label-triggered review workflows.
+
+- **Same workflow + same label** → same group → `cancel-in-progress`
+works as intended
+- **Same workflow + different label** → different groups → no
+interference
+
+### Why not make the trigger more specific?
+
+GitHub Actions does not support filtering `labeled` events by label name
+at the trigger level. Filtering can only happen via job-level `if:`
+conditions, which execute after the concurrency group is resolved. The
+concurrency group fix is the only viable approach.
+
+### Affected workflows
+
+`archie`, `dash`, `dexter`, `mgmt-review`, `scribe`, `sentinel`,
+`tester`
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-04-10T18:30:16Z,2026-04-10T18:30:16Z,1,14,107,86,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",38093,Fix race condition in label-triggered review workflows,"### Problem
+
+When multiple review labels (e.g. `docs-review-needed` + `test-review-needed`) are applied to a PR simultaneously, review workflows silently fail to run.
+
+**Root cause**: GitHub Actions `pull_request: types: [labeled]` fires for *any* label — there is no way to filter by specific label at the trigger level. So each label event triggers **all 7** review workflows. The `if:` condition on each job correctly skips non-matching labels, but the concurrency group (`gh-aw-<workflow>-<PR#>`) is evaluated first.
+
+When the same workflow is triggered twice in quick succession (once per label event), `cancel-in-progress: true` cancels the first run — which may be the one whose label actually matched. The second run then skips because its label does not match. Net result: the workflow never completes.
+
+**Example**: On [#37993](https://github.com/Azure/azure-sdk-for-js/pull/37993) at `2026-04-10T15:32:11Z`, Documentation Review was cancelled by a `test-review-needed` label event and never ran.
+
+### Fix
+
+Include `github.event.label.name` in the concurrency group for all 7 label-triggered review workflows.
+
+- **Same workflow + same label** → same group → `cancel-in-progress` works as intended
+- **Same workflow + different label** → different groups → no interference
+
+### Why not make the trigger more specific?
+
+GitHub Actions does not support filtering `labeled` events by label name at the trigger level. Filtering can only happen via job-level `if:` conditions, which execute after the concurrency group is resolved. The concurrency group fix is the only viable approach.
+
+### Affected workflows
+
+`archie`, `dash`, `dexter`, `mgmt-review`, `scribe`, `sentinel`, `tester`",closed,deyaaeldeen,User,[],fix/workflow-label-concurrency-race,main,2026-04-10T16:32:43Z,2026-04-10T18:30:17Z,https://github.com/Azure/azure-sdk-for-js/pull/38093,2026-11-25T01:10:16Z
+Azure/azure-sdk-for-js,7f2aa7409dd80fea929d22b139afd0b0e1c9a79f,ok,"update mgmt-review workflow to support auto-formatting and enhance safe outputs configuration (#38716)
+
+fixes https://github.com/Azure/azure-sdk-for-js/issues/38663
+
+This pull request introduces a new workflow for automated formatting
+fixes on SDK packages and integrates it into the management review
+system. The changes enable the review workflow to trigger the new
+formatting workflow as an auto-fix step, improving automation and
+developer experience. The most important changes are grouped below:
+
+**New Workflow for Automated Formatting Fixes:**
+
+* Added `.github/workflows/format-auto-fix.yml`, a workflow that can be
+manually triggered to run `pnpm format` on only the affected SDK
+packages in a pull request, committing and pushing any needed formatting
+changes.
+
+**Integration with Management Review Workflow:**
+
+* Updated `.github/workflows/mgmt-review.lock.yml` to:
+- Add the `dispatch_workflow` tool (specifically for the
+`format-auto-fix` workflow) to the list of safe output tools, including
+its configuration, permissions, and dynamic tool schema.
+[[1]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L246-R261)
+[[2]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L522-R524)
+[[3]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L537-R556)
+[[4]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38R1116)
+[[5]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38R1592)
+[[6]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L1640-R1661)
+- Update prompt and config section references to include the new tool
+and ensure proper workflow dispatch integration.
+[[1]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L246-R261)
+[[2]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L290-R295)
+[[3]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L810-R829)
+[[4]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L851-R870)
+
+**Safe Outputs and Documentation Updates:**
+
+* Modified `.github/workflows/mgmt-review.md` to declare
+`dispatch-workflow` as a safe output tool (for `format-auto-fix`) and
+clarified that the failure list is used for both auto-fix attempts and
+the final PR comment.
+[[1]](diffhunk://#diff-ae74de47651b0c8ae1e83ec072c67e4a205d707e00a47869e3fee7c60a8c0b8cR85-R86)
+[[2]](diffhunk://#diff-ae74de47651b0c8ae1e83ec072c67e4a205d707e00a47869e3fee7c60a8c0b8cL213-R215)
+
+**Metadata Updates:**
+
+* Updated metadata and manifest hashes in
+`.github/workflows/mgmt-review.lock.yml` to reflect the new tool and
+workflow integration.
+
+These changes collectively enable the management review workflow to
+automatically trigger formatting fixes on PRs, streamlining the review
+and merge process.
+<img width=""1043"" height=""702"" alt=""image""
+src=""https://github.com/user-attachments/assets/ae9d8624-3759-473a-ac1b-c0ce78f0cae5""
+/>
+
+
+
+### SDK Format Auto-Fix
+https://github.com/skywing918/azure-sdk-for-js/actions/runs/26567029742
+### Test PR
+https://github.com/skywing918/azure-sdk-for-js/pull/21
+
+---------
+
+Co-authored-by: Kyle Zhang <v-zhanh@microsoft.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",skywing918,User,2026-06-12T03:14:14Z,2026-06-12T03:14:14Z,1,3,244,26,"["".github/workflows/format-auto-fix.yml"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38716,update mgmt-review workflow to support auto-formatting and enhance safe outputs configuration,"fixes https://github.com/Azure/azure-sdk-for-js/issues/38663
+
+This pull request introduces a new workflow for automated formatting fixes on SDK packages and integrates it into the management review system. The changes enable the review workflow to trigger the new formatting workflow as an auto-fix step, improving automation and developer experience. The most important changes are grouped below:
+
+**New Workflow for Automated Formatting Fixes:**
+
+* Added `.github/workflows/format-auto-fix.yml`, a workflow that can be manually triggered to run `pnpm format` on only the affected SDK packages in a pull request, committing and pushing any needed formatting changes.
+
+**Integration with Management Review Workflow:**
+
+* Updated `.github/workflows/mgmt-review.lock.yml` to:
+  - Add the `dispatch_workflow` tool (specifically for the `format-auto-fix` workflow) to the list of safe output tools, including its configuration, permissions, and dynamic tool schema. [[1]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L246-R261) [[2]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L522-R524) [[3]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L537-R556) [[4]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38R1116) [[5]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38R1592) [[6]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L1640-R1661)
+  - Update prompt and config section references to include the new tool and ensure proper workflow dispatch integration. [[1]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L246-R261) [[2]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L290-R295) [[3]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L810-R829) [[4]](diffhunk://#diff-ec7c512e34bd102351ce8e65b9c53d8c0010c066539bfe6483014f883225ec38L851-R870)
+
+**Safe Outputs and Documentation Updates:**
+
+* Modified `.github/workflows/mgmt-review.md` to declare `dispatch-workflow` as a safe output tool (for `format-auto-fix`) and clarified that the failure list is used for both auto-fix attempts and the final PR comment. [[1]](diffhunk://#diff-ae74de47651b0c8ae1e83ec072c67e4a205d707e00a47869e3fee7c60a8c0b8cR85-R86) [[2]](diffhunk://#diff-ae74de47651b0c8ae1e83ec072c67e4a205d707e00a47869e3fee7c60a8c0b8cL213-R215)
+
+**Metadata Updates:**
+
+* Updated metadata and manifest hashes in `.github/workflows/mgmt-review.lock.yml` to reflect the new tool and workflow integration.
+
+These changes collectively enable the management review workflow to automatically trigger formatting fixes on PRs, streamlining the review and merge process.
+<img width=""1043"" height=""702"" alt=""image"" src=""https://github.com/user-attachments/assets/ae9d8624-3759-473a-ac1b-c0ce78f0cae5"" />
+
+
+
+### SDK Format Auto-Fix
+https://github.com/skywing918/azure-sdk-for-js/actions/runs/26567029742
+### Test PR
+https://github.com/skywing918/azure-sdk-for-js/pull/21",closed,skywing918,User,[],formatAutoFix,main,2026-05-28T07:47:37Z,2026-06-12T03:14:15Z,https://github.com/Azure/azure-sdk-for-js/pull/38716,2026-11-25T01:10:17Z
+Azure/azure-sdk-for-js,816a4bf8c709293cf2a29039df6e72dcae6684f6,ok,"Update fix-test-failures workflow to skip known pre-existing failures (#37865)
+
+## What
+
+Updates the `fix-test-failures` workflow to:
+
+1. **Filter out live-test pipeline failures** — Only analyze CI pipeline
+(`ci.yml`) check runs. Ignore live-test pipeline (`tests.yml`) check
+runs, which are identified by `- tests` in the check-run name (e.g. `js
+- attestation - tests`). Both pipelines report against the same commit
+because Azure Pipelines always reports check runs against the
+checked-out SHA regardless of trigger type.
+
+2. **Skip known pre-existing failures** — Check tracking issue #37864
+before filing new issues.
+
+## Why
+
+[Issue #37849](https://github.com/Azure/azure-sdk-for-js/issues/37849)
+was a false positive — all reported test failures came from scheduled
+live-test pipelines, while the actual CI (playback) pipelines were
+green.
+
+## Testing
+
+Recompiled via `gh aw compile`.
+
+---------
+
+Co-authored-by: Deyaaeldeen Almahallawi <deyaa@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-27T18:14:23Z,2026-03-27T18:14:23Z,1,3,417,383,"["".github/aw/actions-lock.json"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md""]",37865,Update fix-test-failures workflow to skip known pre-existing failures,"## What
+
+Updates the `fix-test-failures` workflow to:
+
+1. **Filter out live-test pipeline failures** — Only analyze CI pipeline (`ci.yml`) check runs. Ignore live-test pipeline (`tests.yml`) check runs, which are identified by `- tests` in the check-run name (e.g. `js - attestation - tests`). Both pipelines report against the same commit because Azure Pipelines always reports check runs against the checked-out SHA regardless of trigger type.
+
+2. **Skip known pre-existing failures** — Check tracking issue #37864 before filing new issues.
+
+## Why
+
+[Issue #37849](https://github.com/Azure/azure-sdk-for-js/issues/37849) was a false positive — all reported test failures came from scheduled live-test pipelines, while the actual CI (playback) pipelines were green.
+
+## Testing
+
+Recompiled via `gh aw compile`.
+",closed,deyaaeldeen,User,[],fix/workflow-skip-known-failures,main,2026-03-27T04:34:53Z,2026-03-27T18:14:24Z,https://github.com/Azure/azure-sdk-for-js/pull/37865,2026-11-25T01:10:19Z
+Azure/azure-sdk-for-js,896d1dc8a6a298ec73dff80be25b21010bf3c2aa,ok,"Add performance review agent and guidelines (#37530)
+
+Adds an agentic workflow that reviews pull requests for performance
+issues:
+- Pagination and lazy iteration (PagedAsyncIterableIterator,
+maxPageSize)
+- AbortSignal propagation through async chains and loops
+- Memory allocation anti-patterns (deep clones, buffer concat, eager
+materialization)
+- Streaming and backpressure (highWaterMark, unbounded buffering)
+- HTTP efficiency (keep-alive, redundant serialization, batching)
+- Retry and polling overhead (backoff, interval floors, retriable
+errors)
+- Synchronous blocking (sync I/O, ReDoS, CPU-bound without yielding)
+- Bundle size impact (large deps, Node-only code in browser paths)
+- Async patterns (sequential awaits, unbounded Promise.all)
+- Caching and memoization (regex hoisting, unbounded caches)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T18:51:23Z,2026-03-24T18:51:23Z,1,4,1766,0,"["".github/agents/dash.agent.md"", "".github/prompts/performance-review-guidelines.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md""]",37530,Add performance review agent and guidelines,"Adds an agentic workflow that reviews pull requests for performance issues:
+- Pagination and lazy iteration (PagedAsyncIterableIterator, maxPageSize)
+- AbortSignal propagation through async chains and loops
+- Memory allocation anti-patterns (deep clones, buffer concat, eager materialization)
+- Streaming and backpressure (highWaterMark, unbounded buffering)
+- HTTP efficiency (keep-alive, redundant serialization, batching)
+- Retry and polling overhead (backoff, interval floors, retriable errors)
+- Synchronous blocking (sync I/O, ReDoS, CPU-bound without yielding)
+- Bundle size impact (large deps, Node-only code in browser paths)
+- Async patterns (sequential awaits, unbounded Promise.all)
+- Caching and memoization (regex hoisting, unbounded caches)",closed,deyaaeldeen,User,[],perf-reviewer,main,2026-03-09T00:37:15Z,2026-03-24T18:51:25Z,https://github.com/Azure/azure-sdk-for-js/pull/37530,2026-11-25T01:10:20Z
+Azure/azure-sdk-for-js,92f6542b669e1ce22312a2b750ee39e588c358e8,ok,"Fix test failures workflow (#37448)
+
+Creates a GitHub Agentic Workflow that:
+- Runs daily on weekdays and on manual dispatch
+- Detects test failures on the main branch CI
+- Reproduces failures locally, analyzes root causes
+- Makes minimal fixes to source or test code
+- Creates a PR with all fixes
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-04T20:28:46Z,2026-03-04T20:28:46Z,1,3,1235,0,"["".github/aw/actions-lock.json"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md""]",37448,Fix test failures workflow,"Creates a GitHub Agentic Workflow that:
+- Runs daily on weekdays and on manual dispatch
+- Detects test failures on the main branch CI
+- Reproduces failures locally, analyzes root causes
+- Makes minimal fixes to source or test code
+- Creates a PR with all fixes",closed,deyaaeldeen,User,[],fix-test-failures-workflow,main,2026-03-04T01:02:26Z,2026-03-04T20:28:46Z,https://github.com/Azure/azure-sdk-for-js/pull/37448,2026-11-25T01:10:22Z
+Azure/azure-sdk-for-js,93dd58cd672d95e139130410071d2f6146149343,ok,"Adopt copilot-requests: write permission for agentic workflows (#38944)
+
+## What
+
+Adds the `copilot-requests: write` permission to the frontmatter of all
+11 GitHub Agentic Workflows (gh-aw) and regenerates their compiled
+`.lock.yml` files.
+
+## Why
+
+This is the [recommended Copilot inference
+authentication](https://github.github.com/gh-aw/reference/auth/#copilot-requests-write-permission)
+for gh-aw. With `copilot-requests: write` present:
+
+- gh-aw uses the **built-in GitHub Actions token** for Copilot inference
+- no PAT required.
+- The `COPILOT_GITHUB_TOKEN` secret is no longer needed for inference
+(tokens are minted per-run and auto-revoked).
+- Billing flows through the organization''s Copilot subscription rather
+than an individual''s quota.
+
+## Changes
+
+Each workflow''s frontmatter gains a single line:
+
+```yaml
+permissions:
+  ...
+  copilot-requests: write
+```
+
+Recompiling with `gh aw compile` (v0.77.5, matching the existing lock
+files) produces the corresponding `.lock.yml` updates:
+
+- `COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}` ->
+`COPILOT_GITHUB_TOKEN: ${{ github.token }}`
+- adds `copilot-requests: write` to the relevant job `permissions`
+blocks
+- adds `S2STOKENS: true` to the agent/detection env
+- drops the now-unnecessary `Validate COPILOT_GITHUB_TOKEN secret` step
+and related secret-verification plumbing
+
+Workflows updated: archie, dash, dexter, docs-consistency-check,
+fix-test-failures, issue-triage, mgmt-review, scribe, sentinel, tester,
+upgrade-agentic-workflows.
+
+## Notes
+
+- Lock files were regenerated with the same compiler version (`v0.77.5`)
+already recorded in their metadata, so the diff is limited to the auth
+change.
+- A pre-existing manual edit in `mgmt-review.lock.yml` (a
+`continue-on-error: true` on the *Checkout PR branch* step) was
+preserved to keep this PR scoped strictly to the permission change.
+
+Generated with Copilot CLI
+
+Co-authored-by: xirzec <223556219+Copilot@users.noreply.github.com>",xirzec,User,2026-06-12T20:56:59Z,2026-06-12T20:56:59Z,1,22,246,290,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",38944,Adopt copilot-requests: write permission for agentic workflows,"## What
+
+Adds the `copilot-requests: write` permission to the frontmatter of all 11 GitHub Agentic Workflows (gh-aw) and regenerates their compiled `.lock.yml` files.
+
+## Why
+
+This is the [recommended Copilot inference authentication](https://github.github.com/gh-aw/reference/auth/#copilot-requests-write-permission) for gh-aw. With `copilot-requests: write` present:
+
+- gh-aw uses the **built-in GitHub Actions token** for Copilot inference - no PAT required.
+- The `COPILOT_GITHUB_TOKEN` secret is no longer needed for inference (tokens are minted per-run and auto-revoked).
+- Billing flows through the organization''s Copilot subscription rather than an individual''s quota.
+
+## Changes
+
+Each workflow''s frontmatter gains a single line:
+
+```yaml
+permissions:
+  ...
+  copilot-requests: write
+```
+
+Recompiling with `gh aw compile` (v0.77.5, matching the existing lock files) produces the corresponding `.lock.yml` updates:
+
+- `COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}` -> `COPILOT_GITHUB_TOKEN: ${{ github.token }}`
+- adds `copilot-requests: write` to the relevant job `permissions` blocks
+- adds `S2STOKENS: true` to the agent/detection env
+- drops the now-unnecessary `Validate COPILOT_GITHUB_TOKEN secret` step and related secret-verification plumbing
+
+Workflows updated: archie, dash, dexter, docs-consistency-check, fix-test-failures, issue-triage, mgmt-review, scribe, sentinel, tester, upgrade-agentic-workflows.
+
+## Notes
+
+- Lock files were regenerated with the same compiler version (`v0.77.5`) already recorded in their metadata, so the diff is limited to the auth change.
+- A pre-existing manual edit in `mgmt-review.lock.yml` (a `continue-on-error: true` on the *Checkout PR branch* step) was preserved to keep this PR scoped strictly to the permission change.
+
+Generated with Copilot CLI
+",closed,xirzec,User,[],copilot-requests-permission,main,2026-06-12T20:34:25Z,2026-06-12T20:57:00Z,https://github.com/Azure/azure-sdk-for-js/pull/38944,2026-11-25T01:10:23Z
+Azure/azure-sdk-for-js,95fa082699cae90208b4ae8072224083aeff081f,ok,"[engsys] Upgrade gh-aw to 0.72.1 (#38547)
+
+Upgrading our gh-aw dependency and workflows.",xirzec,User,2026-05-18T20:19:39Z,2026-05-18T20:19:39Z,1,20,794,843,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",38547,[engsys] Upgrade gh-aw to 0.72.1,Upgrading our gh-aw dependency and workflows.,closed,xirzec,User,[],upgradeWorkflows,main,2026-05-14T21:48:43Z,2026-05-18T20:19:39Z,https://github.com/Azure/azure-sdk-for-js/pull/38547,2026-11-25T01:10:25Z
+Azure/azure-sdk-for-js,aaea332ab01a2aa9df7c92a4156b232250d4f2d8,ok,"Fix the fake ado links in mgmt assistant workflow (#37940)
+
+Fix the fake ado links in mgmt assistant workflow
+
+---------
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",v-jiaodi,User,2026-04-02T08:51:36Z,2026-04-02T08:51:36Z,1,2,32,46,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",37940,Fix the fake ado links in mgmt assistant workflow,Fix the fake ado links in mgmt assistant workflow,closed,v-jiaodi,User,[],fix-longging-link-issue,main,2026-04-02T08:38:27Z,2026-04-02T08:51:37Z,https://github.com/Azure/azure-sdk-for-js/pull/37940,2026-11-25T01:10:26Z
+Azure/azure-sdk-for-js,b1e58a8b7bef8b707c3da8624925139206c80108,ok,"Add architecture review agent (#37418)
+
+Add archie, architecture review agent and agentic workflow that triggers
+when the 'architecture-review-needed' label is added to a PR. The agent
+reviews for public API design issues including breaking changes, naming
+conventions, core package usage, and API consistency.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-24T21:46:48Z,2026-03-24T21:46:48Z,1,4,1797,0,"["".github/agents/archie.agent.md"", "".github/prompts/architecture-review-guidelines.md"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md""]",37418,Add architecture review agent,"Add archie, architecture review agent and agentic workflow that triggers when the 'architecture-review-needed' label is added to a PR. The agent reviews for public API design issues including breaking changes, naming conventions, core package usage, and API consistency.",closed,deyaaeldeen,User,[],code-review,main,2026-03-01T07:26:16Z,2026-03-24T21:46:49Z,https://github.com/Azure/azure-sdk-for-js/pull/37418,2026-11-25T01:10:28Z
+Azure/azure-sdk-for-js,b71dd5d1c302b43d3b1aac0a016d9f038d0bf3f6,ok,"Revert ""Adopt copilot-requests: write permission for agentic workflows"" (#38947)
+
+Reverts Azure/azure-sdk-for-js#38944
+
+Not seemingly supported yet: 
+
+> 400 400 checking server-to-server token: bad request: GitHub App
+Server-To-Server Tokens are not supported for this endpoint
+
+see
+https://github.com/Azure/azure-sdk-for-js/actions/runs/27445813556/job/81130472451
+for more",xirzec,User,2026-06-12T22:50:20Z,2026-06-12T22:50:20Z,1,22,290,246,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",38947,"Revert ""Adopt copilot-requests: write permission for agentic workflows""","Reverts Azure/azure-sdk-for-js#38944
+
+Not seemingly supported yet: 
+
+> 400 400 checking server-to-server token: bad request: GitHub App Server-To-Server Tokens are not supported for this endpoint
+
+see https://github.com/Azure/azure-sdk-for-js/actions/runs/27445813556/job/81130472451 for more",closed,xirzec,User,[],revert-38944-copilot-requests-permission,main,2026-06-12T22:47:38Z,2026-06-12T22:50:21Z,https://github.com/Azure/azure-sdk-for-js/pull/38947,2026-11-25T01:10:29Z
+Azure/azure-sdk-for-js,b782e7c73875b1806789a93dc822fb1909936133,ok,"Fix agentic workflow compiler warnings and unblock firewall domain (#38325)
+
+The issue triage workflow was getting blocked by the firewall on
+releaseassets.githubusercontent.com. Fixed that and while at it switched
+all workflows to use ecosystem identifiers (node, github, etc.) instead
+of raw domain names per compiler recommendation.
+
+Also added the missing vulnerability-alerts permission to dexter and
+switched the docs-consistency-check schedule from a fixed cron to a
+fuzzy weekly schedule.
+
+Recompiled everything with gh-aw v0.71.1, all 10 workflows now compile
+with 0 errors and 0 warnings.
+
+Co-authored-by: Deyaa Eldeen <deyaaeldeen@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-04-28T19:41:55Z,2026-04-28T19:41:55Z,1,15,1973,1176,"["".github/aw/actions-lock.json"", "".github/workflows/archie.lock.yml"", "".github/workflows/dash.lock.yml"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/scribe.lock.yml"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/tester.lock.yml""]",38325,Fix agentic workflow compiler warnings and unblock firewall domain,"The issue triage workflow was getting blocked by the firewall on releaseassets.githubusercontent.com. Fixed that and while at it switched all workflows to use ecosystem identifiers (node, github, etc.) instead of raw domain names per compiler recommendation.
+
+Also added the missing vulnerability-alerts permission to dexter and switched the docs-consistency-check schedule from a fixed cron to a fuzzy weekly schedule.
+
+Recompiled everything with gh-aw v0.71.1, all 10 workflows now compile with 0 errors and 0 warnings.",closed,deyaaeldeen,User,[],fix/agentic-workflow-warnings,main,2026-04-28T16:35:42Z,2026-04-28T19:41:56Z,https://github.com/Azure/azure-sdk-for-js/pull/38325,2026-11-25T01:10:31Z
+Azure/azure-sdk-for-js,b7ba38c46bfa135a5590f5445aced1c6a5dc38d9,ok,"[engsys] Update gh-aw to latest version and enable new billing option (#39089)
+
+This PR updates gh-aw to the latest version (0.81.3) and updates our
+permissions to use the new `copilot-requests: write` permission per
+https://github.github.com/gh-aw/reference/auth/#copilot-requests-write-permission
+
+Previous attempts at this failed because the version was outdated.
+During my efforts to upgrade this, I also noticed that gh-aw's MCP
+server does not seem to work with copilot (fails to initialize) so I
+have removed that entry from mcp.json.
+
+As proof that this *actually* works this time (unlike in #39071 and
+#38944) I was able to run a successful agent against the PR branch:
+https://github.com/Azure/azure-sdk-for-js/actions/runs/28194833437/job/83518875360",xirzec,User,2026-06-25T20:11:44Z,2026-06-25T20:11:44Z,1,32,5188,2295,"["".github/agents/agentic-workflows.md"", "".github/aw/actions-lock.json"", "".github/skills/agentic-workflows/SKILL.md"", "".github/workflows/agent-observability.lock.yml"", "".github/workflows/agent-observability.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-guidance.lock.yml"", "".github/workflows/mgmt-guidance.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md"", "".mcp.json""]",39089,[engsys] Update gh-aw to latest version and enable new billing option,"This PR updates gh-aw to the latest version (0.81.3) and updates our permissions to use the new `copilot-requests: write` permission per https://github.github.com/gh-aw/reference/auth/#copilot-requests-write-permission
+
+Previous attempts at this failed because the version was outdated. During my efforts to upgrade this, I also noticed that gh-aw's MCP server does not seem to work with copilot (fails to initialize) so I have removed that entry from mcp.json.
+
+As proof that this *actually* works this time (unlike in #39071 and #38944) I was able to run a successful agent against the PR branch: https://github.com/Azure/azure-sdk-for-js/actions/runs/28194833437/job/83518875360
+
+",closed,xirzec,User,[],workflowBilling,main,2026-06-25T19:27:17Z,2026-06-25T20:11:44Z,https://github.com/Azure/azure-sdk-for-js/pull/39089,2026-11-25T01:10:33Z
+Azure/azure-sdk-for-js,c0bdbf5cc899f255fc44900a7ca4c2f6b8413739,ok,"fix: set min-integrity to unapproved so review agents can read PRs (#37841)
+
+The default integrity filter requires PR content to be ""approved"" before
+agents can read it. Since review agents need to review PRs **before**
+approval, this blocks them from reading the PR diff.
+
+Observed in [Dash's review of
+#37835](https://github.com/Azure/azure-sdk-for-js/pull/37835#pullrequestreview-4010990873):
+
+> 🔒 Integrity filter blocked 2 items
+> `pull_request_read`: has lower integrity than agent requires. The
+agent cannot read data with integrity below ""approved"".
+
+Adds `min-integrity: unapproved` to all 6 review agents' GitHub toolset
+config.
+
+Also recompiles lock files with gh-aw v0.64.0.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-27T17:03:04Z,2026-03-27T17:03:04Z,1,12,1036,959,"["".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md""]",37841,fix: set min-integrity to unapproved so review agents can read PRs,"The default integrity filter requires PR content to be ""approved"" before agents can read it. Since review agents need to review PRs **before** approval, this blocks them from reading the PR diff.
+
+Observed in [Dash's review of #37835](https://github.com/Azure/azure-sdk-for-js/pull/37835#pullrequestreview-4010990873):
+
+> 🔒 Integrity filter blocked 2 items
+> `pull_request_read`: has lower integrity than agent requires. The agent cannot read data with integrity below ""approved"".
+
+Adds `min-integrity: unapproved` to all 6 review agents' GitHub toolset config.
+
+Also recompiles lock files with gh-aw v0.64.0.",closed,deyaaeldeen,User,[],fix-min-integrity,main,2026-03-26T02:19:48Z,2026-03-27T17:03:04Z,https://github.com/Azure/azure-sdk-for-js/pull/37841,2026-11-25T01:10:35Z
+Azure/azure-sdk-for-js,c6d6ec3c4ba13e3608881330bc995baa70f41719,ok,"[engsys] Experiment: an Agentic Workflow to clean up our docs (#37343)
+
+This is an experiment with [GitHub Agentic
+Workflows](https://github.github.com/gh-aw/), which is a new way to
+stand up AI agents that can perform actions in the repo based on a
+trigger. For example, an Agentic Workflow could be triggered on a pull
+request, a regular schedule, or any other event that GitHub Actions
+supports.
+
+This PR is the result of running `gh aw init` on the JS SDK repo,
+setting it up for Agentic Workflows. The init script sets up a new MCP
+server and a custom agent to help with authoring workflows.
+
+The PR here also adds stands up an agentic workflow that runs weekly,
+scanning the docs in our `documentation/` folder for inconsistencies,
+and creating a PR with fixes. I tried it on my fork and an example of
+the resulting PR is here:
+https://github.com/timovv/azure-sdk-for-js/pull/6.
+
+If this works out it would be neat to try Agentic Workflows in other
+places. Keeping our docs up to date is an obvious example, but it could
+also be used to review PRs, perform toil tasks like version upgrades in
+the repo, etc.. There are a lot of possibilities.",timovv,User,2026-02-25T21:55:38Z,2026-02-25T21:55:38Z,1,6,1324,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".vscode/mcp.json""]",37343,[engsys] Experiment: an Agentic Workflow to clean up our docs,"This is an experiment with [GitHub Agentic Workflows](https://github.github.com/gh-aw/), which is a new way to stand up AI agents that can perform actions in the repo based on a trigger. For example, an Agentic Workflow could be triggered on a pull request, a regular schedule, or any other event that GitHub Actions supports.
+
+This PR is the result of running `gh aw init` on the JS SDK repo, setting it up for Agentic Workflows. The init script sets up a new MCP server and a custom agent to help with authoring workflows.
+
+The PR here also adds stands up an agentic workflow that runs weekly, scanning the docs in our `documentation/` folder for inconsistencies, and creating a PR with fixes. I tried it on my fork and an example of the resulting PR is here: https://github.com/timovv/azure-sdk-for-js/pull/6.
+
+If this works out it would be neat to try Agentic Workflows in other places. Keeping our docs up to date is an obvious example, but it could also be used to review PRs, perform toil tasks like version upgrades in the repo, etc.. There are a lot of possibilities.",closed,timovv,User,[],agentic-workflow/weekly-doc-cleanup,main,2026-02-20T19:33:01Z,2026-02-25T21:55:38Z,https://github.com/Azure/azure-sdk-for-js/pull/37343,2026-11-25T01:10:36Z
+Azure/azure-sdk-for-js,c756da65d2673ee9c43d23f168b5d25a3e59afcd,ok,"Enhance dash performance reviewer with micro-benchmark verification (#37892)
+
+Add micro-benchmarking capabilities to the dash performance review
+workflow, inspired by PR #37882.
+
+Changes:
+- Add Step 2.5 (Micro-Benchmark Verification) to dash.md workflow with
+clear when-to/when-not-to guidance and cleanup instructions
+- Add Section 12 (Micro-benchmark verification) to guidelines with a
+reusable Node.js benchmark template, methodology rules, and materiality
+assessment thresholds
+- Add Section 13 (Optimization justification) to guidelines teaching the
+agent to question whether optimizations should exist at all, check for
+existing alternatives, and detect net-negative changes
+- Add Confirmed severity level for positively validating high-impact
+improvements with benchmark data
+- Update output format and examples to include benchmark tables and
+three new example patterns (regression, confirmation, questioning)
+- Update dash.agent.md checklist with items 12-13
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-30T18:27:39Z,2026-03-30T18:27:39Z,1,3,284,13,"["".github/agents/dash.agent.md"", "".github/prompts/performance-review-guidelines.md"", "".github/workflows/dash.md""]",37892,Enhance dash performance reviewer with micro-benchmark verification,"Add micro-benchmarking capabilities to the dash performance review workflow, inspired by PR #37882.
+
+Changes:
+- Add Step 2.5 (Micro-Benchmark Verification) to dash.md workflow with clear when-to/when-not-to guidance and cleanup instructions
+- Add Section 12 (Micro-benchmark verification) to guidelines with a reusable Node.js benchmark template, methodology rules, and materiality assessment thresholds
+- Add Section 13 (Optimization justification) to guidelines teaching the agent to question whether optimizations should exist at all, check for existing alternatives, and detect net-negative changes
+- Add Confirmed severity level for positively validating high-impact improvements with benchmark data
+- Update output format and examples to include benchmark tables and three new example patterns (regression, confirmation, questioning)
+- Update dash.agent.md checklist with items 12-13",closed,deyaaeldeen,User,[],improve-dash-microbenchmarks,main,2026-03-30T16:40:29Z,2026-03-30T18:27:39Z,https://github.com/Azure/azure-sdk-for-js/pull/37892,2026-11-25T01:10:38Z
+Azure/azure-sdk-for-js,ce3befbbda5d0a7d79d2db7270834d61f8438a09,ok,"Remove the lockdown mode for mgmt agentic workflow since no `GH_AW_GITHUB_TOKEN` env var (#37701)
+
+Remove the lockdown mode for mgmt agentic workflow to fix the pipeline
+issue because we don't have `GH_AW_GITHUB_TOKEN` env set in SDK repo -
+https://github.com/Azure/azure-sdk-for-js/actions/runs/23225975982/job/67508665602?pr=37700
+
+```
+GH_AW_GITHUB_TOKEN configured: false
+GH_AW_GITHUB_MCP_SERVER_TOKEN configured: false
+Custom github-token configured: false
+Error: Lockdown mode is enabled (lockdown: true) but no custom GitHub token is configured.\n\nPlease configure one of the following as a repository secret:\n  - GH_AW_GITHUB_TOKEN (recommended)\n  - GH_AW_GITHUB_MCP_SERVER_TOKEN (alternative)\n  - Custom github-token in your workflow frontmatter\n\nSee: [https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx\n\nTo](https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx/n/nTo) set a token:\n  gh aw secrets set GH_AW_GITHUB_TOKEN --value ""YOUR_FINE_GRAINED_PAT""
+Error: Unhandled error: Error: Lockdown mode is enabled (lockdown: true) but no custom GitHub token is configured.\n\nPlease configure one of the following as a repository secret:\n  - GH_AW_GITHUB_TOKEN (recommended)\n  - GH_AW_GITHUB_MCP_SERVER_TOKEN (alternative)\n  - Custom github-token in your workflow frontmatter\n\nSee: [https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx\n\nTo](https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx/n/nTo) set a token:\n  gh aw secrets set GH_AW_GITHUB_TOKEN --value ""YOUR_FINE_GRAINED_PAT""
+```
+
+Testing is done by this link:
+https://github.com/MaryGao/azure-sdk-for-js/actions/runs/23226288983/job/67509586847
+
+Co-authored-by: Mary Gao <marygao@microsoft.com>",MaryGao,User,2026-03-18T02:48:05Z,2026-03-18T02:48:05Z,1,2,15,7,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",37701,Remove the lockdown mode for mgmt agentic workflow since no `GH_AW_GITHUB_TOKEN` env var,"Remove the lockdown mode for mgmt agentic workflow to fix the pipeline issue because we don't have `GH_AW_GITHUB_TOKEN` env set in SDK repo - https://github.com/Azure/azure-sdk-for-js/actions/runs/23225975982/job/67508665602?pr=37700
+
+```
+GH_AW_GITHUB_TOKEN configured: false
+GH_AW_GITHUB_MCP_SERVER_TOKEN configured: false
+Custom github-token configured: false
+Error: Lockdown mode is enabled (lockdown: true) but no custom GitHub token is configured.\n\nPlease configure one of the following as a repository secret:\n  - GH_AW_GITHUB_TOKEN (recommended)\n  - GH_AW_GITHUB_MCP_SERVER_TOKEN (alternative)\n  - Custom github-token in your workflow frontmatter\n\nSee: [https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx\n\nTo](https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx/n/nTo) set a token:\n  gh aw secrets set GH_AW_GITHUB_TOKEN --value ""YOUR_FINE_GRAINED_PAT""
+Error: Unhandled error: Error: Lockdown mode is enabled (lockdown: true) but no custom GitHub token is configured.\n\nPlease configure one of the following as a repository secret:\n  - GH_AW_GITHUB_TOKEN (recommended)\n  - GH_AW_GITHUB_MCP_SERVER_TOKEN (alternative)\n  - Custom github-token in your workflow frontmatter\n\nSee: [https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx\n\nTo](https://github.com/github/gh-aw/blob/main/docs/src/content/docs/reference/auth.mdx/n/nTo) set a token:\n  gh aw secrets set GH_AW_GITHUB_TOKEN --value ""YOUR_FINE_GRAINED_PAT""
+```
+
+Testing is done by this link: https://github.com/MaryGao/azure-sdk-for-js/actions/runs/23226288983/job/67509586847",closed,MaryGao,User,[],fix-review-permission-issue,main,2026-03-18T02:23:26Z,2026-03-18T02:48:05Z,https://github.com/Azure/azure-sdk-for-js/pull/37701,2026-11-25T01:10:39Z
+Azure/azure-sdk-for-js,cf754a9f191e593b4a4ae2dca541fc5e83add47d,ok,"decouple ""next step to merge"" from mgmt.-review (#38978)
+
+fixes https://github.com/Azure/azure-sdk-tools/issues/16048
+This pull request removes support for the `add-comment` tool from the
+management-plane SDK review workflows, both in the workflow YAML and in
+the safe outputs configuration. This change affects how comments are
+posted during the review process, streamlining the available actions and
+focusing on review comments and labels instead. The PR also updates
+documentation and workflow descriptions for clarity.
+test pipleline: https://github.com/skywing918/azure-sdk-for-js/pull/37
+
+---------
+
+Co-authored-by: Kyle Zhang <v-zhanh@microsoft.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",skywing918,User,2026-06-18T09:11:37Z,2026-06-18T09:11:37Z,1,5,1751,157,"["".github/CODEOWNERS"", "".github/workflows/mgmt-guidance.lock.yml"", "".github/workflows/mgmt-guidance.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38978,"decouple ""next step to merge"" from mgmt.-review","fixes https://github.com/Azure/azure-sdk-tools/issues/16048
+This pull request removes support for the `add-comment` tool from the management-plane SDK review workflows, both in the workflow YAML and in the safe outputs configuration. This change affects how comments are posted during the review process, streamlining the available actions and focusing on review comments and labels instead. The PR also updates documentation and workflow descriptions for clarity.
+test pipleline: https://github.com/skywing918/azure-sdk-for-js/pull/37",closed,skywing918,User,[],decoupleMgmtReview,main,2026-06-16T02:11:03Z,2026-06-18T09:11:37Z,https://github.com/Azure/azure-sdk-for-js/pull/38978,2026-11-25T01:10:41Z
+Azure/azure-sdk-for-js,d17730f06025840abc538f96c52508f3760b62f7,ok,"Revert ""Updating permissions for agentic workflows"" (#39073)
+
+Reverts Azure/azure-sdk-for-js#39071
+
+same error as last time `400 400 checking server-to-server token: bad
+request: GitHub App Server-To-Server Tokens are not supported for this
+endpoint`",xirzec,User,2026-06-24T23:27:22Z,2026-06-24T23:27:22Z,1,26,343,291,"["".github/workflows/agent-observability.lock.yml"", "".github/workflows/agent-observability.md"", "".github/workflows/archie.lock.yml"", "".github/workflows/archie.md"", "".github/workflows/dash.lock.yml"", "".github/workflows/dash.md"", "".github/workflows/dexter.lock.yml"", "".github/workflows/dexter.md"", "".github/workflows/docs-consistency-check.lock.yml"", "".github/workflows/docs-consistency-check.md"", "".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/mgmt-guidance.lock.yml"", "".github/workflows/mgmt-guidance.md"", "".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", "".github/workflows/scribe.lock.yml"", "".github/workflows/scribe.md"", "".github/workflows/sentinel.lock.yml"", "".github/workflows/sentinel.md"", "".github/workflows/tester.lock.yml"", "".github/workflows/tester.md"", "".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",39073,"Revert ""Updating permissions for agentic workflows""","Reverts Azure/azure-sdk-for-js#39071
+
+same error as last time `400 400 checking server-to-server token: bad request: GitHub App Server-To-Server Tokens are not supported for this endpoint`",closed,xirzec,User,[],revert-39071-copilot/update-agentic-workflows-permission,main,2026-06-24T23:03:43Z,2026-06-24T23:27:22Z,https://github.com/Azure/azure-sdk-for-js/pull/39073,2026-11-25T01:10:42Z
+Azure/azure-sdk-for-js,e02edbe174af07df63fc0e9c92d5ef16032efdc3,ok,"Add network allowlist for Analyze CI Test Failures workflow (#37464)
+
+Add network section to frontmatter to allow domains needed at runtime:
+- defaults: infrastructure (CRL, OCSP, mirrors)
+- node: npm registry
+- github: github.com, api.github.com, *.githubusercontent.com
+- api.githubcopilot.com: Copilot API
+- pkgs.dev.azure.com: Azure DevOps npm feed
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",deyaaeldeen,User,2026-03-05T22:11:36Z,2026-03-05T22:11:36Z,1,2,15,7,"["".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md""]",37464,Add network allowlist for Analyze CI Test Failures workflow,"Add network section to frontmatter to allow domains needed at runtime:
+- defaults: infrastructure (CRL, OCSP, mirrors)
+- node: npm registry
+- github: github.com, api.github.com, *.githubusercontent.com
+- api.githubcopilot.com: Copilot API
+- pkgs.dev.azure.com: Azure DevOps npm feed",closed,deyaaeldeen,User,[],fix/aw-network-allowlist,main,2026-03-04T22:15:07Z,2026-03-05T22:11:36Z,https://github.com/Azure/azure-sdk-for-js/pull/37464,2026-11-25T01:10:44Z
+Azure/azure-sdk-for-js,e6f51622f0d8ec8eb5f9bf1ab40946d32a5f31a1,ok,"Add scheduled workflow to upgrade gh-aw agentic workflows (#38829)
+
+Keeping `gh-aw` and the compiled `.lock.yml` files current is currently
+a manual chore that has to be remembered and repeated whenever upstream
+cuts a release. This adds a scheduled agentic workflow that does the
+upgrade end-to-end and proposes the result as a single PR for review.
+
+## Approach
+
+A new workflow at `.github/workflows/upgrade-agentic-workflows.md` runs
+weekly (and on `workflow_dispatch`) and does the following:
+
+1. Reads the currently pinned `gh-aw` version from
+`.github/workflows/copilot-setup-steps.yml`, queries `github/gh-aw` for
+the latest release, and exits early if we are already current.
+2. Runs `gh aw upgrade` from the repo root, applies the reported
+codemods, and makes surgical edits to individual workflow `.md` files
+for any deprecations / breaking changes it cannot auto-fix.
+3. Runs `gh aw compile` to regenerate every `.lock.yml`, fixing source
+files and re-compiling until the command exits cleanly.
+4. Bumps the pinned version everywhere it is referenced:
+- `uses: github/gh-aw-actions/setup-cli@<sha> # v<version>` and
+`with.version` in `copilot-setup-steps.yml` (both the SHA and tag).
+- Every `https://github.com/github/gh-aw/blob/v<old>/...` URL in
+`.github/agents/agentic-workflows.agent.md`.
+5. Sanity-checks the diff is scoped to the expected files, then opens a
+single PR via `safe-outputs.create-pull-request` (draft if any upgrade
+or compile issue could not be resolved automatically, otherwise a
+regular PR).
+
+## Notes
+
+- The workflow uses `safe-outputs.create-pull-request` exclusively; it
+does not push commits or open PRs through the `gh` CLI directly.
+- Schedule uses the fuzzy `weekly on monday` cron form to distribute
+load.
+- Compiled locally with `gh aw compile`: 0 errors, 0 warnings. Both the
+source `.md` and generated `.lock.yml` are included.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jeremymeng,User,2026-06-09T16:48:01Z,2026-06-09T16:48:01Z,1,2,1595,0,"["".github/workflows/upgrade-agentic-workflows.lock.yml"", "".github/workflows/upgrade-agentic-workflows.md""]",38829,Add scheduled workflow to upgrade gh-aw agentic workflows,"Keeping `gh-aw` and the compiled `.lock.yml` files current is currently a manual chore that has to be remembered and repeated whenever upstream cuts a release. This adds a scheduled agentic workflow that does the upgrade end-to-end and proposes the result as a single PR for review.
+
+## Approach
+
+A new workflow at `.github/workflows/upgrade-agentic-workflows.md` runs weekly (and on `workflow_dispatch`) and does the following:
+
+1. Reads the currently pinned `gh-aw` version from `.github/workflows/copilot-setup-steps.yml`, queries `github/gh-aw` for the latest release, and exits early if we are already current.
+2. Runs `gh aw upgrade` from the repo root, applies the reported codemods, and makes surgical edits to individual workflow `.md` files for any deprecations / breaking changes it cannot auto-fix.
+3. Runs `gh aw compile` to regenerate every `.lock.yml`, fixing source files and re-compiling until the command exits cleanly.
+4. Bumps the pinned version everywhere it is referenced:
+   - `uses: github/gh-aw-actions/setup-cli@<sha> # v<version>` and `with.version` in `copilot-setup-steps.yml` (both the SHA and tag).
+   - Every `https://github.com/github/gh-aw/blob/v<old>/...` URL in `.github/agents/agentic-workflows.agent.md`.
+5. Sanity-checks the diff is scoped to the expected files, then opens a single PR via `safe-outputs.create-pull-request` (draft if any upgrade or compile issue could not be resolved automatically, otherwise a regular PR).
+
+## Notes
+
+- The workflow uses `safe-outputs.create-pull-request` exclusively; it does not push commits or open PRs through the `gh` CLI directly.
+- Schedule uses the fuzzy `weekly on monday` cron form to distribute load.
+- Compiled locally with `gh aw compile`: 0 errors, 0 warnings. Both the source `.md` and generated `.lock.yml` are included.",closed,jeremymeng,User,"[""peer-review-needed""]",jeremymeng/upgrade-aw-workflow,main,2026-06-04T22:07:09Z,2026-06-09T16:48:02Z,https://github.com/Azure/azure-sdk-for-js/pull/38829,2026-11-25T01:10:45Z
+Azure/azure-sdk-for-js,f5861f58b15a1ddf76093ff51a4e08eadc2487e0,ok,"Track CI failures via body island instead of accumulating comments on #37864 (#38831)
+
+Alternative design for #38823. Addresses the concern that appending a
+tracking comment to #37864 on every run causes the comment list — and
+the per-run cost of fetching/parsing it — to grow unbounded.
+
+## Approach
+
+Move the tracking record from comments into a bounded list inside the
+body of #37864, maintained via gh-aw's `update-issue` safe output with
+`operation: replace-island`. The framework owns the island markers
+(`<!-- gh-aw-island-start:fix-test-failures -->` / `<!--
+gh-aw-island-end:fix-test-failures -->`), so any human-authored content
+outside them is preserved.
+
+Each entry is a single line:
+
+```
+- #<issue-number> — `<service or package>` — `<error pattern>` — <YYYY-MM-DD>
+```
+
+## Reconciliation rule
+
+A failure is ""known"" **only** if the linked issue is currently `open`.
+
+- Open → keep the entry; if a current failure matches it, exclude that
+failure from the new issue.
+- Closed → drop the entry from the list. If the same failure recurs in
+this run it's filed as a fresh issue and re-added in Step 6.
+
+No re-open logic — recurring failures get a brand-new issue rather than
+reviving a closed one, which is simpler and arguably clearer (the
+original fix evidently didn't hold).
+
+## Changes
+
+- **safe-outputs**: drop `add-comment`; scope `update-issue` to `target:
+""37864""`, `max: 1`, with body updates enabled.
+- **""Known Pre-existing Failures""**: rewritten to parse the island in
+#37864's body and gate entries on current issue state.
+- **Step 6**: rewritten to emit exactly one `update_issue` call per run
+with `operation: replace-island` and the reconciled list as `body`. The
+agent does NOT write the marker lines — the framework injects them.
+- **Lock file**: regenerated via `gh aw compile fix-test-failures`. This
+incidentally bumps `github/gh-aw-actions/setup` from `v0.72.1` →
+`v0.77.5` in `.github/aw/actions-lock.json` (the version pinned by my
+local `gh aw`). Recompile with v0.72.1 if you'd rather avoid the version
+bump in this PR.
+
+## Why this is better than #38823
+
+- **Bounded body**: #37864 stays small — size is O(currently-open known
+failures), not O(total runs since the workflow was created).
+- **Cheaper per-run cost**: one body fetch and one body write, instead
+of paginated comment fetches plus N `GET issue` state checks for
+historical entries that may never matter again.
+- **Self-cleaning**: closed-and-fixed failures fall off naturally; no
+manual pruning of #37864 needed.
+- **Cleaner human view**: opening #37864 shows the current tracked list,
+not a wall of per-run summary comments.
+
+## Trade-offs vs. #38823
+
+- Lose the per-run timeline that comments give. If desired, that can be
+reintroduced later as a single terse summary comment per run, but I'd
+start without one.
+- No re-open of closed tracked issues. If that behavior is wanted,
+`status:` can be added back to `update-issue` and a small extra rule
+added to step 2.
+
+## Packages impacted by this PR
+
+None (workflow/automation change only).
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jeremymeng,User,2026-06-12T19:49:36Z,2026-06-12T19:49:36Z,1,2,157,28,"["".github/workflows/fix-test-failures.lock.yml"", "".github/workflows/fix-test-failures.md""]",38831,Track CI failures via body island instead of accumulating comments on #37864,"Alternative design for #38823. Addresses the concern that appending a tracking comment to #37864 on every run causes the comment list — and the per-run cost of fetching/parsing it — to grow unbounded.
+
+## Approach
+
+Move the tracking record from comments into a bounded list inside the body of #37864, maintained via gh-aw's `update-issue` safe output with `operation: replace-island`. The framework owns the island markers (`<!-- gh-aw-island-start:fix-test-failures -->` / `<!-- gh-aw-island-end:fix-test-failures -->`), so any human-authored content outside them is preserved.
+
+Each entry is a single line:
+
+```
+- #<issue-number> — `<service or package>` — `<error pattern>` — <YYYY-MM-DD>
+```
+
+## Reconciliation rule
+
+A failure is ""known"" **only** if the linked issue is currently `open`.
+
+- Open → keep the entry; if a current failure matches it, exclude that failure from the new issue.
+- Closed → drop the entry from the list. If the same failure recurs in this run it's filed as a fresh issue and re-added in Step 6.
+
+No re-open logic — recurring failures get a brand-new issue rather than reviving a closed one, which is simpler and arguably clearer (the original fix evidently didn't hold).
+
+## Changes
+
+- **safe-outputs**: drop `add-comment`; scope `update-issue` to `target: ""37864""`, `max: 1`, with body updates enabled.
+- **""Known Pre-existing Failures""**: rewritten to parse the island in #37864's body and gate entries on current issue state.
+- **Step 6**: rewritten to emit exactly one `update_issue` call per run with `operation: replace-island` and the reconciled list as `body`. The agent does NOT write the marker lines — the framework injects them.
+- **Lock file**: regenerated via `gh aw compile fix-test-failures`. This incidentally bumps `github/gh-aw-actions/setup` from `v0.72.1` → `v0.77.5` in `.github/aw/actions-lock.json` (the version pinned by my local `gh aw`). Recompile with v0.72.1 if you'd rather avoid the version bump in this PR.
+
+## Why this is better than #38823
+
+- **Bounded body**: #37864 stays small — size is O(currently-open known failures), not O(total runs since the workflow was created).
+- **Cheaper per-run cost**: one body fetch and one body write, instead of paginated comment fetches plus N `GET issue` state checks for historical entries that may never matter again.
+- **Self-cleaning**: closed-and-fixed failures fall off naturally; no manual pruning of #37864 needed.
+- **Cleaner human view**: opening #37864 shows the current tracked list, not a wall of per-run summary comments.
+
+## Trade-offs vs. #38823
+
+- Lose the per-run timeline that comments give. If desired, that can be reintroduced later as a single terse summary comment per run, but I'd start without one.
+- No re-open of closed tracked issues. If that behavior is wanted, `status:` can be added back to `update-issue` and a small extra rule added to step 2.
+
+## Packages impacted by this PR
+
+None (workflow/automation change only).",closed,jeremymeng,User,"[""peer-review-needed""]",jeremymeng/fix-test-failures-body-list,main,2026-06-04T23:06:42Z,2026-06-12T19:49:37Z,https://github.com/Azure/azure-sdk-for-js/pull/38831,2026-11-25T01:10:47Z
+Azure/azure-sdk-for-js,fb8af51795ccf3610469b4bfd851a4b9526b4a90,ok,"Refine the mgmt agentic workflow to include pipeline failure guidance (#37907)
+
+Refine the mgmt agentic workflow to include pipeline failure guidance",v-jiaodi,User,2026-03-31T09:41:41Z,2026-03-31T09:41:41Z,1,2,299,39,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",37907,Refine the mgmt agentic workflow to include pipeline failure guidance,Refine the mgmt agentic workflow to include pipeline failure guidance,closed,v-jiaodi,User,[],update-mgmt-review,main,2026-03-31T09:04:32Z,2026-03-31T09:41:42Z,https://github.com/Azure/azure-sdk-for-js/pull/37907,2026-11-25T01:10:49Z
+Azure/azure-sdk-for-js,fcb1959f330184d238ef8f049f39449416e9566b,ok,"Fix: Remove auto-fix in mgmt-review workflow to prevent code push failures (#38618)
+
+fixes https://github.com/Azure/azure-sdk-for-js/issues/38617
+
+## Problem
+
+The mgmt-review workflow attempted to auto-fix format issues by running
+`pnpm format` and pushing the result via `push-to-pull-request-branch`.
+This caused the workflow to crash when `pnpm format` modified test files
+(e.g., `test/*.spec.ts`) that were outside the `allowed-files`
+configuration:
+```
+push_to_pull_request_branch: Cannot push to pull request branch: patch modifies 
+files outside the allowed-files list (sdk/hdinsight/arm-hdinsight/test/hdinsights_operations_test.spec.ts).
+```
+
+## Changes
+
+1. Removed the auto-fix step (`pnpm format` + push) from the workflow
+2. Instead, the workflow now includes fix guidance in the PR comment,
+instructing contributors to run `pnpm format` locally and push the
+result
+3. Removed unused `push-to-pull-request-branch` safe-output and `edit`
+tool from the workflow configuration
+
+ ## Result
+
+When a format failure is detected, the PR comment will now show:
+```
+❌ Check-format: code not formatted. Action: Run `cd <package-dir> && pnpm format` 
+locally, then commit and push the result.
+```
+
+---------
+
+Co-authored-by: Kyle Zhang <v-zhanh@microsoft.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",skywing918,User,2026-05-22T17:13:45Z,2026-05-22T17:13:45Z,1,4,34,124,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md"", ""sdk/template/template-dpg/CHANGELOG.md"", ""sdk/template/template-dpg/package.json""]",38618,Fix: Remove auto-fix in mgmt-review workflow to prevent code push failures,"fixes https://github.com/Azure/azure-sdk-for-js/issues/38617
+
+## Problem
+
+The mgmt-review workflow attempted to auto-fix format issues by running `pnpm format` and pushing the result via `push-to-pull-request-branch`. This caused the workflow to crash when `pnpm format` modified test files (e.g., `test/*.spec.ts`) that were outside the `allowed-files` configuration:
+```
+push_to_pull_request_branch: Cannot push to pull request branch: patch modifies 
+files outside the allowed-files list (sdk/hdinsight/arm-hdinsight/test/hdinsights_operations_test.spec.ts).
+```
+
+## Changes
+
+1. Removed the auto-fix step (`pnpm format` + push) from the workflow
+2. Instead, the workflow now includes fix guidance in the PR comment, instructing contributors to run `pnpm format` locally and push the result
+3. Removed unused `push-to-pull-request-branch` safe-output and `edit` tool from the workflow configuration
+
+ ## Result
+
+When a format failure is detected, the PR comment will now show:
+```
+❌ Check-format: code not formatted. Action: Run `cd <package-dir> && pnpm format` 
+locally, then commit and push the result.
+```",closed,skywing918,User,[],mgmtReviewNoNeedPush,main,2026-05-21T02:31:41Z,2026-05-22T17:13:46Z,https://github.com/Azure/azure-sdk-for-js/pull/38618,2026-11-25T01:10:50Z
+Azure/azure-sdk-for-js,fce04c3fb3e4622bdbfef4362c621e8e250f4249,ok,"fix: add label safe-outputs to mgmt-review workflow (#38526)
+
+## Problem
+
+The mgmt-review agentic workflow's Final Step instructs the agent to
+remove `mgmt-review-in-progress` and add `mgmt-review-added` labels.
+However, these label operations were silently blocked by the gh-aw
+security sandbox because add-labels and remove-labels were not declared
+in the safe-outputs section.
+
+See:
+https://github.com/Azure/azure-sdk-for-js/issues/37921#issuecomment-4405462123
+
+## Fix
+
+Add \add-labels\ (max: 1) and \remove-labels\ (max: 1) to the
+\safe-outputs\ frontmatter in \mgmt-review.md\, allowing the agent to
+update PR labels through the gh-aw safe output mechanism.
+
+## Testing
+
+Tested in fork:
+https://github.com/JialinHuang803/azure-sdk-for-js/pull/3 — the workflow
+successfully completed and labels were updated.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",JialinHuang803,User,2026-05-13T17:27:31Z,2026-05-13T17:27:31Z,1,2,64,18,"["".github/workflows/mgmt-review.lock.yml"", "".github/workflows/mgmt-review.md""]",38526,fix: add label safe-outputs to mgmt-review workflow,"## Problem
+
+The mgmt-review agentic workflow's Final Step instructs the agent to remove `mgmt-review-in-progress` and add `mgmt-review-added` labels. However, these label operations were silently blocked by the gh-aw security sandbox because add-labels and remove-labels were not declared in the safe-outputs section.
+
+See: https://github.com/Azure/azure-sdk-for-js/issues/37921#issuecomment-4405462123
+
+## Fix
+
+Add \add-labels\ (max: 1) and \remove-labels\ (max: 1) to the \safe-outputs\ frontmatter in \mgmt-review.md\, allowing the agent to update PR labels through the gh-aw safe output mechanism.
+
+## Testing
+
+Tested in fork: https://github.com/JialinHuang803/azure-sdk-for-js/pull/3 — the workflow successfully completed and labels were updated.
+",closed,JialinHuang803,User,[],fix/mgmt-review-label-permissions,main,2026-05-13T09:10:06Z,2026-05-13T17:27:31Z,https://github.com/Azure/azure-sdk-for-js/pull/38526,2026-11-25T01:10:52Z

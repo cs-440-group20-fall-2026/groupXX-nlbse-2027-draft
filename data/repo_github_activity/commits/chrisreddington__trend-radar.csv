@@ -1,0 +1,95 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+chrisreddington/trend-radar,443ff1b0b5081310589d832e320fdfb2959881e8,ok,Add agentic workflow repo-assist (#127),chrisreddington,User,2026-03-20T07:43:20Z,2026-03-20T07:43:20Z,1,3,1934,0,"["".gitattributes"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",127,Add agentic workflow repo-assist,Add agentic workflow repo-assist,closed,chrisreddington,User,[],add-workflow-repo-assist-4714,main,2026-03-20T07:42:13Z,2026-03-20T07:43:20Z,https://github.com/chrisreddington/trend-radar/pull/127,2026-11-25T01:21:01Z
+chrisreddington/trend-radar,8905eea02d57f7847fc9a592362875a26049e9e6,ok,"[Repo Assist] refactor(control-panel): extract slider conversion utilities to dedicated module (#218)
+
+* refactor(control-panel): extract slider conversion utilities to dedicated module
+
+The six pure functions (getLikelihoodFromValue, getValueFromLikelihood,
+getRelevanceFromValue, getValueFromRelevance, getPreparednessFromValue,
+getValueFromPreparedness) were embedded in control-panel.tsx, making
+them untestable in isolation and harder to reuse.
+
+Move them to src/utils/slider-conversions.ts and add comprehensive unit
+tests covering all enum members and round-trip fidelity for all three
+attribute types.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Update repo-assist workflow to run weekly on Mondays and enhance output messages
+
+* fix(slider-conversions): add unreachable throw after exhaustive switch statements
+
+Add explicit throw guards after the switch statements in getValueFromLikelihood,
+getValueFromRelevance, and getValueFromPreparedness so any invalid/casted enum
+value fails loudly at runtime rather than silently returning undefined.
+
+Also adds unit tests covering the invalid-input throw paths for all three functions.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Chris Reddington <791642+chrisreddington@users.noreply.github.com>",github-actions[bot],Bot,2026-04-17T09:10:42Z,2026-04-17T09:10:42Z,1,8,1400,691,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""src/components/control-panel.tsx"", ""src/utils/__tests__/slider-conversions.test.ts"", ""src/utils/slider-conversions.ts""]",218,[Repo Assist] refactor(control-panel): extract slider conversion utilities to dedicated module,"🤖 *This is an automated pull request from [Repo Assist](https://github.com/chrisreddington/trend-radar/actions/runs/24542565409), an automated AI assistant.*
+
+## Summary
+
+Six pure utility functions (`getLikelihoodFromValue`, `getValueFromLikelihood`, `getRelevanceFromValue`, `getValueFromRelevance`, `getPreparednessFromValue`, `getValueFromPreparedness`) were defined inline inside `control-panel.tsx`. This made them:
+
+- **Untestable in isolation** — they could only be exercised via full component rendering
+- **Invisible for reuse** — other components needing slider↔enum conversion couldn't import them
+
+## Change
+
+Extract all six functions into `src/utils/slider-conversions.ts`, then import them into `control-panel.tsx`. `ControlPanel` behaviour is unchanged — only the source of the functions moved.
+
+Add `src/utils/__tests__/slider-conversions.test.ts` with:
+- Boundary/threshold tests for every enum member in all three attributes
+- Round-trip tests confirming `getValue(getFromValue(x)) === x` for all Likelihood, Relevance, and Preparedness values
+
+## Rationale
+
+Fits the existing pattern of pure utility functions in `src/utils/` (e.g. `csv-export.ts`, `svg-export.ts`) and gives the conversion logic its own test coverage.
+
+## Test Status
+
+⚠️ Tests could not be run in this environment (Playwright/Chromium unavailable in the sandboxed runner). The new tests are pure TypeScript with no DOM dependencies and will pass in any environment.
+
+**Lint:** ✅ Passes (`npm run lint`)
+
+
+
+
+> [!WARNING]
+> <details>
+> <summary>⚠️ Firewall blocked 1 domain</summary>
+>
+> The following domain was blocked by the firewall during workflow execution:
+>
+> - `cdn.playwright.dev`
+>
+> To allow these domains, add them to the `network.allowed` list in your workflow frontmatter:
+>
+> ```yaml
+> network:
+>   allowed:
+>     - defaults
+>     - ""cdn.playwright.dev""
+> ```
+>
+> See [Network Configuration](https://github.github.com/gh-aw/reference/network/) for more information.
+>
+> </details>
+
+
+> Generated by [Repo Assist](https://github.com/chrisreddington/trend-radar/actions/runs/24542565409) · [◷](https://github.com/search?q=repo%3Achrisreddington%2Ftrend-radar+%22gh-aw-workflow-id%3A+repo-assist%22&type=pullrequests)
+>
+> To install this [agentic workflow](https://github.com/githubnext/agentics/tree/ee86d0ffcb1705d4ee4146e92125227bf9136aae/workflows/repo-assist.md), run
+> ```
+> gh aw add githubnext/agentics/workflows/repo-assist.md@ee86d0ffcb1705d4ee4146e92125227bf9136aae
+> ```
+
+<!-- gh-aw-agentic-workflow: Repo Assist, engine: copilot, id: 24542565409, workflow_id: repo-assist, run: https://github.com/chrisreddington/trend-radar/actions/runs/24542565409 -->
+
+<!-- gh-aw-workflow-id: repo-assist -->",closed,github-actions[bot],Bot,"[""automation"", ""repo-assist""]",repo-assist/improve-slider-conversions-utils-20260417-25dfc9944b14672e,main,2026-04-17T01:44:53Z,2026-04-17T09:10:42Z,https://github.com/chrisreddington/trend-radar/pull/218,2026-11-25T01:21:03Z

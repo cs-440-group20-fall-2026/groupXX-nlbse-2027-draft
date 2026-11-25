@@ -1,0 +1,1128 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+RustPython/RustPython,7117,issue_comment,3900480173,coderabbitai[bot],Bot,2026-02-14T02:24:14Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: failure by coderabbit.ai -->
+
+> [!CAUTION]
+> ## Review failed
+> 
+> The pull request is closed.
+
+<!-- end of auto-generated comment: failure by coderabbit.ai -->
+
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Introduces a new automated Python standard library upgrade workflow with multi-job orchestration (activation, agent, conclusion, detection, safe outputs), adds GitHub Actions lock configuration and updates `.gitattributes` for workflow file handling. Includes minor formatting adjustments in the time module.
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Repository Configuration** <br> `.gitattributes`|Added linguist-generated attribute and merge strategy for `.github/workflows/*.lock.yml` files.|
+|**GitHub Actions Infrastructure** <br> `.github/aw/actions-lock.json`|New lock file containing versioned dependencies for `actions/github-script@v8` and `github/gh-aw/actions/setup@v0.43.22` with SHA references.|
+|**Upgrade Workflow Automation** <br> `.github/workflows/upgrade-pylib.lock.yml`, `.github/workflows/upgrade-pylib.md`|New workflow pipeline for automating Python standard library upgrades with multi-stage orchestration (activation, agent execution, threat detection, safe outputs processing) and supporting documentation; includes Claude-based agent workflow, MCP server management, artifact handling, and PR creation with validation schemas.|
+|**Code Formatting** <br> `crates/vm/src/stdlib/time.rs`|Minor formatting adjustment to `tm_from_struct_time` parameter layout and inline refactor of error return statement in `pyobj_to_time_t`; no behavioral changes.|
+
+## Estimated code review effort
+
+🎯 4 (Complex) | ⏱️ ~45 minutes
+
+## Possibly related issues
+
+- **RustPython/RustPython#5974**: Directly implements the automated Python standard-library upgrade workflow with lock files and multi-stage orchestration for RFC-proposed Lib/ updates.
+
+## Possibly related PRs
+
+- **RustPython/RustPython#6827**: Complements this PR by adding the upgrade-pylib command/docs and invocation patterns for the same workflow surface.
+- **RustPython/RustPython#7073**: Introduces substantive changes to the same time module functions (`tm_from_struct_time`, `pyobj_to_time_t`) that receive formatting edits here.
+
+## Suggested labels
+
+`skip:ci`
+
+## Poem
+
+> 🐰 A workflow takes shape, lock files in place,
+> While Python libs upgrade at a steady pace,
+> Claude and Safe Outputs dance through the night,
+> PR creation flows—automation done right! 🚀
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+- [ ] <!-- {""checkboxId"": ""7962f53c-55bc-4827-bfbf-6a18da830691""} --> 📝 Generate docstrings
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=7117)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:15:44Z
+RustPython/RustPython,7117,issue_comment,3900480883,github-actions[bot],Bot,2026-02-14T02:24:43Z,,,"**Code has been automatically formatted**
+
+The code in this PR has been formatted using:
+
+- `cargo fmt --all`
+Please pull the latest changes before pushing again:
+```bash
+git pull origin github-wf
+```
+<!-- Sticky Pull Request Comment -->",2026-11-25T02:15:44Z
+RustPython/RustPython,7121,issue_comment,3900758340,coderabbitai[bot],Bot,2026-02-14T04:05:56Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This pull request migrates the upgrade-pylib workflow from Claude/Anthropic-based tooling to GitHub Copilot. The changes systematically replace Claude engine identifiers, secrets, CLI setup, environment variables, and output parsing with Copilot equivalents. Additionally, cache configuration is introduced to the upgrade workflow to optimize CPython source handling.
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Workflow Engine Migration** <br> `.github/workflows/upgrade-pylib.lock.yml`|Comprehensive rewrite switching from Claude to Copilot tooling: engine/model identifiers updated, concurrency groups renamed, secret handling migrated from `CLAUDE_CODE_OAUTH_TOKEN`/`ANTHROPIC_API_KEY` to `COPILOT_GITHUB_TOKEN`, CLI setup replaced (Claude Code CLI → GitHub Copilot CLI), output parsing adjusted, environment variables reconfigured, MCP gateway and safe-outputs configuration updated, and log/artifact collection modified for Copilot session state.|
+|**Workflow Configuration & Caching** <br> `.github/workflows/upgrade-pylib.md`|Engine field switched from `claude` to `copilot`, new cache configuration block added with key, path, and restore-keys for CPython source, and upgrade step logic modified to conditionally clone CPython only if not cached (check for `cpython/Lib` existence).|
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~25 minutes
+
+## Possibly related PRs
+
+- **RustPython/RustPython#7117**: Introduced the initial Claude-based agentic upgrade workflow; this PR updates that same workflow to use Copilot tooling instead.
+
+## Poem
+
+> 🐰 The agents dance, from Claude to Copilot's call,
+> Secrets swapped and caches stored, workflow's all,
+> Logs now whisper Copilot's tune,
+> Where CPython's cached, upgrade blooms soon! 🚀
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 3 | ❌ 1</summary>
+
+<details open="""">
+<summary>❌ Failed checks (1 inconclusive)</summary>
+
+|  Check name | Status         | Explanation                                                                                                                                | Resolution                                                                                                                                                                                                    |
+| :---------: | :------------- | :----------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Title check | ❓ Inconclusive | The title 'Fix copilot upgrade pylib' is vague and uses generic language that doesn't clearly convey the scope of changes made in this PR. | Consider a more specific title that describes the primary change, such as 'Migrate upgrade-pylib workflow from Claude to GitHub Copilot' or 'Update pylib upgrade workflow to use Copilot instead of Claude'. |
+
+</details>
+<details>
+<summary>✅ Passed checks (3 passed)</summary>
+
+|        Check name        | Status   | Explanation                                                                                                |
+| :----------------------: | :------- | :--------------------------------------------------------------------------------------------------------- |
+|     Description Check    | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                |
+|    Docstring Coverage    | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check. |
+| Merge Conflict Detection | ✅ Passed | ✅ No merge conflicts detected when merging into `main`                                                     |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=7121)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:15:46Z
+RustPython/RustPython,7121,review,3800720755,coderabbitai[bot],Bot,2026-02-14T04:08:47Z,COMMENTED,,"
+
+> [!CAUTION]
+> Some comments are outside the diff and can’t be posted inline due to platform limitations.
+> 
+> 
+> 
+> <details>
+> <summary>⚠️ Outside diff range comments (1)</summary><blockquote>
+> 
+> <details>
+> <summary>.github/workflows/upgrade-pylib.md (1)</summary><blockquote>
+> 
+> `48-72`: _⚠️ Potential issue_ | _🟠 Major_
+> 
+> **Stale cache after `PYTHON_VERSION` bump will silently use the wrong CPython source.**
+> 
+> When `PYTHON_VERSION` is updated (e.g., `v3.14.3` → `v3.14.4`), the exact cache key misses but `restore-keys: cpython-lib-` matches the previous version's cache. The `cpython/Lib` directory will exist from the old version, so the clone is skipped entirely — the agent silently operates on stale CPython sources.
+> 
+> Add a version check so the clone runs when the cached checkout doesn't match the desired tag:
+> 
+> 
+> <details>
+> <summary>🐛 Proposed fix: verify cached version matches</summary>
+> 
+> ```diff
+> -if [ -d ""cpython/Lib"" ]; then
+> -    echo ""CPython cache hit, skipping clone""
+> -else
+> -    git clone --depth 1 --branch ""$PYTHON_VERSION"" https://github.com/python/cpython.git cpython
+> -fi
+> +if [ -d ""cpython/Lib"" ] && git -C cpython describe --tags --exact-match 2>/dev/null | grep -qF ""$PYTHON_VERSION""; then
+> +    echo ""CPython cache hit for $PYTHON_VERSION, skipping clone""
+> +else
+> +    rm -rf cpython
+> +    git clone --depth 1 --branch ""$PYTHON_VERSION"" https://github.com/python/cpython.git cpython
+> +fi
+> ```
+> 
+> </details>
+> 
+> Note: `git describe --tags --exact-match` may not work on a shallow clone without the tag fetched. An alternative is to persist the version in a marker file:
+> 
+> ```bash
+> if [ -d ""cpython/Lib"" ] && [ ""$(cat cpython/.cached_version 2>/dev/null)"" = ""$PYTHON_VERSION"" ]; then
+>     echo ""CPython cache hit for $PYTHON_VERSION, skipping clone""
+> else
+>     rm -rf cpython
+>     git clone --depth 1 --branch ""$PYTHON_VERSION"" https://github.com/python/cpython.git cpython
+>     echo ""$PYTHON_VERSION"" > cpython/.cached_version
+> fi
+> ```
+> 
+> </blockquote></details>
+> 
+> </blockquote></details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:15:46Z
+RustPython/RustPython,7121,review,3800787741,moreal,User,2026-02-14T04:32:29Z,APPROVED,,,2026-11-25T02:15:46Z
+RustPython/RustPython,7123,issue_comment,3901185300,coderabbitai[bot],Bot,2026-02-14T05:57:00Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: failure by coderabbit.ai -->
+
+> [!CAUTION]
+> ## Review failed
+> 
+> The pull request is closed.
+
+<!-- end of auto-generated comment: failure by coderabbit.ai -->
+
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This change updates `.github/workflows/upgrade-pylib.md` wording to state that when a module name is provided the workflow uses it and proceeds to Step 3, and when no module is provided the todo script auto-selects a module instead of instructing to ""find candidates."" (45 words)
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Workflow Documentation** <br> ` .github/workflows/upgrade-pylib.md`|Reworded Step 2: if a module name is supplied, use it and skip selection logic (go to Step 3); if none is supplied, the todo script auto-picks a module rather than directing to ""find candidates.""|
+
+## Estimated code review effort
+
+🎯 1 (Trivial) | ⏱️ ~2 minutes
+
+## Possibly related PRs
+
+- RustPython/RustPython#7121: Edits the same `upgrade-pylib.md` Step 2 wording about module-selection behavior.
+
+## Suggested reviewers
+
+- moreal
+
+## Poem
+
+> 🐰 I hopped through the docs with a nibble and cheer,  
+> If you name a module, I skip straight to Step Three dear.  
+> No more hunting for candidates under the log,  
+> The todo script will pick one — a tidy small jog.  
+> 🥕✨
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=7123)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- DwQgtGAEAqAWCWBnSTIEMB26CuAXA9mAOYCmGJATmriQCaQDG+Ats2bgFyQAOFk+AIwBWJBrngA3EsgEBPRvlqU0AgfFwA6NPEgQAfACgjoCEejqANiS4AxeAA9IzRdiuREJK2Pj4MBgHLYzAKUXADsAIwATADMBgCqAEoAMlywuLjciBwA9DlE6rDYAhpMzDmJ2Ii4AAqyuLC+FVW19Y0YOdyuFjmRsQkeFFyy+NgA1hj4AO6+JAYAyqMUDCSQAlQYDLBcTNzwFvi4YABmDgbQaBSkuGsbW1zM2n7zuNRVXPjcZAaJJBLwJCmlGykAMyRUnhBBgAwhQSNQ6OhOJAogAGKIANjA6LAEQALNBUQBWDhEjEcPF4gBaRn0xnAUDI9HwxxwBGIZGUNHoZTYGGRvH4wlE4ikMnkTCUVFU6i0OjpJigcFQqEwbMIpHIVG5ClY7C4VCm7iCjwo8jkCilKjUmm0ujAhnppgMGgKDWKORmFDGxwOU0QOWw3CIVCUYG4sgs8BKzFoHAMACIkwYAMQpyAAQQAkhytQj6IgTZd5CzGLBMKRELTIL8vUp6C8SNwUU5pIg0AUMEQuFNYGR0E4XG4MGg2ChkLx8P96wAaSBVVYkexoMQWeQNaiD2iuVaYehybhoRDIBqrQsCDwAR2w7HcnhFPiwBwKDDnk5WdHgXcgtHgcNX674JAjbNjEGgGFAtb4BQ9aQKekCTGAI5joeDQ9n2WCTFuO4IaOqyoJO050HO8EELQQGIAwFDwNwNxoHghB7AwYzILMkDan2fAblgRDYPAv7fgQkCADgEpwYDye78QiiAaIAuARGEYaaZhYNDao+J5AfBSgMBYlzUOp/Csku3DQTq0E8MUUYMJA7DqACVYQZA/izEYyRftIZYVnQXAANRRDkYBREYACi1TwI8OqSqscL/ICNnHMcplcMk0yJsmEEOk6jLiYZ6q5lyiK8vq7FoEahasMWawSooygyra8oOkAA -->
+
+<!-- internal state end -->",2026-11-25T02:15:49Z
+RustPython/RustPython,7136,issue_comment,3901722387,coderabbitai[bot],Bot,2026-02-14T11:23:32Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: failure by coderabbit.ai -->
+
+> [!CAUTION]
+> ## Review failed
+> 
+> The pull request is closed.
+
+<!-- end of auto-generated comment: failure by coderabbit.ai -->
+
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+The workflow documentation Step 2 was revised to introduce MODULE_NAME environment variable handling with conditional logic that either derives the module name from the todo script output or uses an explicitly provided name.
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Workflow Documentation Update** <br> `.github/workflows/upgrade-pylib.md`|Step 2 heading changed from ""Pick a module to upgrade"" to ""Determine module name""; script rewritten to conditionally handle MODULE_NAME environment variable—if empty, runs todo script and prints guidance; if provided, echoes the specified module name.|
+
+## Estimated code review effort
+
+🎯 2 (Simple) | ⏱️ ~10 minutes
+
+## Possibly related PRs
+
+- RustPython/RustPython#7117: Directly modifies the same `.github/workflows/upgrade-pylib.md` workflow file and introduces MODULE_NAME logic for module determination.
+- RustPython/RustPython#7123: Also modifies Step 2 of the upgrade workflow documentation and addresses module selection behavior.
+
+## Suggested reviewers
+
+- moreal
+
+## Poem
+
+> 🐰 A workflow step refined with care,
+> MODULE_NAME now conditional and fair,
+> If empty, todo guides the way,
+> If set, we use it straightaway! ✨
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `agent-wf`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=7136)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- DwQgtGAEAqAWCWBnSTIEMB26CuAXA9mAOYCmGJATmriQCaQDG+Ats2bgFyQAOFk+AIwBWJBrngA3EsgEBPRvlqU0AgfFwA6NPEgQAfACgjoCEejqANiS7ZuRKkp6zcsfFgDu+CgGsAZhfx3SF94AA90Im0MAwA5bGYBSi4AdgBGAGYANgMAVQAlABkuWFxcbkQOAHpKonVYbAENJmZKvOxEXAAFZ1cMVvaunrdK7mwLC0q0rNzEJMhZfGxvDEC3EgMAZUWKBhJIASoMBlguNFIMXDB3XwNoNApSXH3D465mKM3canaufG4yAx5EgSeAkdyUCqQAwFFQkCyQxDeeDcDgMeAGADCFBI1Do6E4kAATAAGQmZMCksCpAAs0FSqQ4hPSHFSyQAWkZ9MZwFAyPR8L4cARiGRlDR6M02BcuLx+MJROIpDJ5EwlFRVOotDouSYoHBUKhMELCOcxXjJewuFQgoh4u8KPI5Ao1So1JptLowIZuaYDBpai4GpVPD5/IFEJVbPY0EowNxZBZ4I1mLQOAYAESZgwAYmzkAAggBJEXkKjiyC21j3eQCxiwTCkRCcmCwPYbGjcImQVsx+AYIh1hvSYIUFiQdPtkidwlcTrwBjedCQZiKMZ7AiQKMOEjpyAbicdolcAAiJBoFGYfb2K9oa8gGDQbHTGhbe0QDAoyKeAgCC5QyGxdxP1KMg93wFALlHW9dnQLAyBBUcMClL4LEgCR7ngFQrEgABZAB5Y8cgKABRAB9GJ8xw4jYIlNxaHUeA3DQVCAlqBguHgQV8MIkjyMo6jUBIZhuFwWQABoUCeChsAwZAXHXRRwPfT8RJonhPwuZAiGweBaEwXYAG4UC4giiLIiiqP/dT8BBJRaAk9RIFEVxh3kit/jREI8RvNcXzgPZeEYvhEnrEEvH4QVmPcNBZGQNA8EIbh5yRftIHcVssBWe9Hz2aLkF4GzdLxVBsW4Cw0F2eh3DqJzQjK+dHPrDBaETVKXGoJy6koTdZjk1sesoMBEA8zjQXoB82H4Pg1UkYc0GyybfFHZg936ghaHAxYyjwPz+tmKwxEYrBtN0/S9lQRB4GExMvPoDd2j2Egur4NySFCCqngeig41HWy8QmvZwvm458FmTKcpHMc3PWza8FGTRIEnTt0kgbF3j7OTwOkrA3K3GMSAkgQ8FWgLsUqvsBw6Kd70CJzhPrS6AC9hyUc9LwwCmSeXVdsIBtDMK58gglY+cNCMIxcwLCxz2oI7Ma5pQGHKss5Yi2ruC8ctwtGH95yci4GOkZsJbzHDME46QngAMXgbD8wfCxZGZigjAKK9kGOIdU0gABqVJCUqKliSMYiOiu3FaMcbEQTBJzfF8TWuBwuh4HiDMswMLkDF1fX+UihKSzNWjWEtVG0BtO1q32FVFGUDV3W1L0gA -->
+
+<!-- internal state end -->",2026-11-25T02:15:51Z
+RustPython/RustPython,7136,issue_comment,3901837941,github-actions[bot],Bot,2026-02-14T12:35:58Z,,,"## 📦 Library Dependencies
+
+The following Lib/ modules were modified. Here are their dependencies:
+
+[ ] lib: cpython/Lib/collections
+[x] lib: cpython/Lib/_collections_abc.py
+[x] test: cpython/Lib/test/test_collections.py (TODO: 3)
+[x] test: cpython/Lib/test/test_deque.py (TODO: 3)
+[x] test: cpython/Lib/test/test_defaultdict.py (TODO: 1)
+[ ] test: cpython/Lib/test/test_ordered_dict.py (TODO: 4)
+
+dependencies:
+- [ ] collections (native: _weakref, itertools, sys)
+  - [x] _collections_abc
+  - [x] _collections_abc, abc, keyword, operator, reprlib
+
+dependent tests: (193 tests)
+- [ ] collections: test_annotationlib test_array test_asyncio test_bisect test_builtin test_c_locale_coercion test_call test_collections test_configparser test_contains test_csv test_ctypes test_defaultdict test_deque test_dict test_dictviews test_enum test_exception_group test_file test_fileinput test_fileio test_functools test_genericalias test_hash test_httpservers test_inspect test_io test_ipaddress test_iter test_iterlen test_json test_ordered_dict test_pathlib test_patma test_pickle test_plistlib test_pprint test_pydoc test_random test_set test_shelve test_sqlite3 test_statistics test_string test_struct test_traceback test_types test_typing test_unittest test_urllib test_userdict test_userlist test_userstring test_weakref test_weakset test_with
+    - [ ] asyncio: test_asyncio test_contextlib_async test_logging test_os test_sys_settrace test_unittest
+    - [ ] concurrent.futures._base: test_concurrent_futures
+    - [x] dbm.dumb: test_dbm_dumb
+    - [x] dbm.sqlite3: test_dbm_sqlite3
+    - [x] difflib: test_difflib
+    - [x] dis: test__opcode test_ast test_code test_compile test_compiler_assemble test_dis test_dtrace test_fstring test_opcache test_peepholer test_positional_only_arg
+      - [x] inspect: test_abc test_argparse test_asyncgen test_buffer test_coroutines test_decimal test_generators test_grammar test_ntpath test_operator test_posixpath test_signal test_type_annotations test_yield_from test_zipimport
+      - [ ] trace: test_trace
+    - [ ] http.client: test_docxmlrpc test_hashlib test_ssl test_ucn test_unicodedata test_urllib2 test_wsgiref test_xmlrpc
+      - [x] urllib.request: test_http_cookiejar test_site test_urllib2_localnet test_urllib2net test_urllibnet
+    - [x] importlib.metadata: test_importlib test_zoneinfo
+    - [x] inspect:
+      - [ ] bdb: test_bdb
+      - [x] dataclasses: test__colorize test_regrtest
+      - [x] rlcompleter: test_rlcompleter
+    - [ ] multiprocessing: test_concurrent_futures test_fcntl test_multiprocessing_main_handling
+    - [ ] pkgutil: test_pkgutil
+    - [ ] platform: test__locale test__osx_support test_android test_baseexception test_cmath test_ctypes test_math test_mimetypes test_platform test_posix test_socket test_sysconfig test_time test_winreg
+    - [x] pprint: test_htmlparser test_sys_setprofile
+    - [x] queue: test_concurrent_futures test_dummy_thread test_sched
+    - [x] selectors: test_selectors test_subprocess
+      - [x] socketserver: test_imaplib test_socketserver
+    - [ ] shutil: test_bz2 test_compileall test_ctypes test_filecmp test_glob test_importlib test_largefile test_py_compile test_reprlib test_shutil test_string_literals test_support test_tempfile test_venv
+      - [ ] ctypes.util: test_ctypes
+      - [x] ensurepip: test_ensurepip
+      - [ ] tarfile: test_tarfile
+      - [ ] tempfile: test_bytes test_cmd_line test_contextlib test_doctest test_faulthandler test_importlib test_linecache test_mailbox test_pkg test_runpy test_tabnanny test_termios test_threadedtempfile test_tomllib test_urllib_response test_zipapp test_zipfile test_zipfile64 test_zstd
+      - [ ] webbrowser: test_webbrowser
+      - [ ] zipfile: test_zipfile
+    - [ ] tokenize: test_tokenize test_unparse
+      - [x] traceback: test_code_module test_dictcomps test_importlib test_listcomps test_pyexpat test_setcomps test_threading test_unittest
+    - [x] traceback:
+      - [x] py_compile: test_cmd_line_script test_importlib
+    - [x] urllib.parse: test_sqlite3 test_urlparse
+    - [x] urllib.robotparser: test_robotparser
+    - [x] wave: test_wave
+
+**Legend:**
+- `[+]` path exists in CPython
+- `[x]` up-to-date, `[ ]` outdated
+<!-- Sticky Pull Request Commentlib-deps-check -->",2026-11-25T02:15:51Z
+RustPython/RustPython,7215,issue_comment,3948175570,github-actions[bot],Bot,2026-02-24T00:34:55Z,,,Pull request created: [#7215](https://github.com/RustPython/RustPython/pull/7215),2026-11-25T02:15:53Z
+RustPython/RustPython,7215,issue_comment,3948289378,youknowone,User,2026-02-24T01:08:47Z,,,@copilot Fix the workflow to use python3.14 instead of 3.12,2026-11-25T02:15:53Z
+RustPython/RustPython,7215,issue_comment,3948289806,Copilot,Bot,2026-02-24T01:08:55Z,,,"@youknowone I've opened a new pull request, #7216, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:15:53Z
+RustPython/RustPython,7215,issue_comment,3949741837,github-actions[bot],Bot,2026-02-24T07:22:51Z,,,"## 📦 Library Dependencies
+
+The following Lib/ modules were modified. Here are their dependencies:
+
+[x] lib: cpython/Lib/annotationlib.py
+[x] test: cpython/Lib/test/test_annotationlib.py
+
+dependencies:
+- [x] annotationlib
+
+dependent tests: (42 tests)
+- [x] annotationlib: test_annotationlib test_functools test_inspect test_reprlib test_type_annotations test_type_params test_typing
+    - [x] dataclasses: test__colorize test_ctypes test_genericalias test_patma test_pprint test_regrtest test_zoneinfo
+    - [x] inspect: test_abc test_argparse test_asyncgen test_buffer test_builtin test_code test_collections test_coroutines test_decimal test_enum test_generators test_grammar test_ntpath test_operator test_posixpath test_pydoc test_signal test_traceback test_types test_unittest test_yield_from test_zipimport
+      - [ ] bdb: test_bdb
+      - [x] importlib.metadata: test_importlib
+      - [x] rlcompleter: test_rlcompleter
+      - [ ] trace: test_trace
+      - [x] xmlrpc.server: test_docxmlrpc test_xmlrpc
+
+**Legend:**
+- `[+]` path exists in CPython
+- `[x]` up-to-date, `[ ]` outdated
+<!-- Sticky Pull Request Commentlib-deps-check -->",2026-11-25T02:15:53Z
+RustPython/RustPython,7571,issue_comment,4213259068,coderabbitai[bot],Bot,2026-04-09T09:57:53Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+Workflows removed hardcoded `PYTHON_VERSION` values and either stop passing `python-version` to `actions/setup-python` or read the version from a new `.python-version` file; `.python-version` was added to the repo and removed from `.gitignore`.
+
+## Changes
+
+|Cohort / File(s)|Summary|
+|---|---|
+|**Core CI workflows** <br> `​.github/workflows/ci.yaml`, `​.github/workflows/cron-ci.yaml`|Removed workflow-level `PYTHON_VERSION` env and removed `python-version` inputs from `actions/setup-python` steps; `cron-ci.yaml` also pins `actions/setup-python` to a commit SHA instead of using the env var.|
+|**Dynamic CPython selection** <br> `​.github/workflows/lib-deps-check.yaml`, `​.github/workflows/update-libs-status.yaml`|Removed `PYTHON_VERSION` env; added step to read `.python-version` and export it; replaced previous CPython clone logic with `actions/checkout` of `python/cpython` at `ref: v${{ steps.cpython-version.outputs.version }}` and updated references that used the env var.|
+|**Docs / upgrade note** <br> `​.github/workflows/upgrade-pylib.md`|Bumped documented `PYTHON_VERSION` reference from `v3.14.3` to `v3.14.4`.|
+|**Repository version file** <br> `.python-version`, `.gitignore`|Added `.python-version` containing `3.14.4`; removed `.python-version` entry from `.gitignore` so the file is tracked.|
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~20 minutes
+
+## Poem
+
+> 🐰 I hopped through workflows, sniffed the breeze,  
+> A tiny file for versions put at ease,  
+> No scattered envs, a single cue,  
+> 3.14.4 — a carrot, fresh and new! 🥕
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                                                                          |
+| :------------------------: | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                                                                          |
+|         Title check        | ✅ Passed | The title clearly and concisely summarizes the main objective: unifying Python version across CI and updating to 3.14.4, which directly matches the changeset's modifications to CI workflows and version files.                     |
+|     Linked Issues check    | ✅ Passed | The PR successfully addresses issue `#7570` by updating all CI workflows and tools from CPython 3.14.3 to 3.14.4, introducing a .python-version file for centralized version management, and removing hardcoded environment variables. |
+| Out of Scope Changes check | ✅ Passed | All changes are directly related to the objective of updating CI and tools to target CPython 3.14.4; no unrelated modifications are present in the changeset.                                                                        |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                                                                           |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=7571)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4081370858,github-advanced-security[bot],Bot,2026-04-09T09:58:40Z,COMMENTED,,,2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4081397734,coderabbitai[bot],Bot,2026-04-09T10:03:41Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against the current code and only fix it if needed.
+
+Inline comments:
+In @.github/workflows/update-libs-status.yaml:
+- Around line 33-37: The workflow step ""Get target CPython version"" fails
+because it runs cat .python-version from the repository root while the code is
+checked out under rustpython/, so update the command that sets version=$(cat
+.python-version) to read the correct path (e.g., version=$(cat
+rustpython/.python-version) or use the GitHub workspace variable) in that step
+so the file is found and the CPython version is emitted to GITHUB_OUTPUT; change
+the occurrence of "".python-version"" in that step to ""rustpython/.python-version""
+(or equivalent workspace-aware path).
+```
+
+</details>
+
+<details>
+<summary>🪄 Autofix (Beta)</summary>
+
+Fix all unresolved CodeRabbit comments on this PR:
+
+- [ ] <!-- {""checkboxId"": ""4b0d0e0a-96d7-4f10-b296-3a18ea78f0b9""} --> Push a commit to this branch (recommended)
+- [ ] <!-- {""checkboxId"": ""ff5b1114-7d8c-49e6-8ac1-43f82af23a33""} --> Create a new PR with the fixes
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Path: .coderabbit.yml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `c5f5c75a-6f14-46cd-a80e-6f989adb2d5e`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between d5a90e5c1f5d96d55fc197fc953f8a1285f6dde4 and a96644a3021d3b4c53955ad36ea6f839d66818dd.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (7)</summary>
+
+* `.github/workflows/ci.yaml`
+* `.github/workflows/cron-ci.yaml`
+* `.github/workflows/lib-deps-check.yaml`
+* `.github/workflows/update-libs-status.yaml`
+* `.github/workflows/upgrade-pylib.md`
+* `.gitignore`
+* `.python-version`
+
+</details>
+
+<details>
+<summary>💤 Files with no reviewable changes (2)</summary>
+
+* .gitignore
+* .github/workflows/ci.yaml
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4081720329,ShaharNaveh,User,2026-04-09T11:01:42Z,COMMENTED,,,2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4081722000,coderabbitai[bot],Bot,2026-04-09T11:02:02Z,COMMENTED,,,2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4081738606,coderabbitai[bot],Bot,2026-04-09T11:05:14Z,COMMENTED,,"
+
+<details>
+<summary>♻️ Duplicate comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/update-libs-status.yaml (1)</summary><blockquote>
+
+`33-37`: _⚠️ Potential issue_ | _🟠 Major_
+
+**Template expansion in heredoc is still shell-injection prone.**
+
+Line 65 and Line 72 insert `${{ steps.cpython-version.outputs.version }}` into an unquoted heredoc (`<<EOF`). If `.python-version` ever contains shell substitution text, bash will evaluate it while rendering the heredoc body. Please validate the version format at source (Line 33-37) before exporting it.
+
+  
+
+<details>
+<summary>🔧 Minimal hardening patch</summary>
+
+```diff
+       - name: Get target CPython version
+         id: cpython-version
+         run: |
+-          version=$(cat rustpython/.python-version)
++          version=""$(tr -d '\r\n' < rustpython/.python-version)""
++          if [[ ! ""$version"" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
++            echo ""Invalid .python-version: $version"" >&2
++            exit 1
++          fi
+           echo ""version=${version}"" >> ""$GITHUB_OUTPUT""
+```
+</details>
+
+```web
+In bash, does a here-document with an unquoted delimiter (<<EOF) perform command substitution on content like $(...)?
+```
+
+
+Also applies to: 65-72
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against the current code and only fix it if needed.
+
+In @.github/workflows/update-libs-status.yaml around lines 33 - 37, The step
+with id ""cpython-version"" currently reads rustpython/.python-version into the
+variable ""version"" and writes it to GITHUB_OUTPUT without validation;
+validate/sanitize ""version"" before exporting (e.g., allow only a strict pattern
+such as digits and dots or semver characters), reject or normalize any input
+containing shell metacharacters like $, `, ;, |, or backslashes, and only echo
+the validated value to ""$GITHUB_OUTPUT""; keep the step id ""cpython-version"" and
+the ""version"" variable but add a regex check and fail or sanitize on mismatch so
+downstream uses (including unquoted heredocs) cannot trigger shell substitution.
+```
+
+</details>
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>🤖 Prompt for all review comments with AI agents</summary>
+
+```
+Verify each finding against the current code and only fix it if needed.
+
+Duplicate comments:
+In @.github/workflows/update-libs-status.yaml:
+- Around line 33-37: The step with id ""cpython-version"" currently reads
+rustpython/.python-version into the variable ""version"" and writes it to
+GITHUB_OUTPUT without validation; validate/sanitize ""version"" before exporting
+(e.g., allow only a strict pattern such as digits and dots or semver
+characters), reject or normalize any input containing shell metacharacters like
+$, `, ;, |, or backslashes, and only echo the validated value to
+""$GITHUB_OUTPUT""; keep the step id ""cpython-version"" and the ""version"" variable
+but add a regex check and fail or sanitize on mismatch so downstream uses
+(including unquoted heredocs) cannot trigger shell substitution.
+```
+
+</details>
+
+---
+
+<details>
+<summary>ℹ️ Review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Path: .coderabbit.yml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `8295493e-fa96-47c0-8098-abc00c54e769`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between a96644a3021d3b4c53955ad36ea6f839d66818dd and b6b006ee18db81782f33a3b61b48b2f9940d2c0b.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (1)</summary>
+
+* `.github/workflows/update-libs-status.yaml`
+
+</details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review,4084282228,youknowone,User,2026-04-09T17:38:04Z,APPROVED,,,2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review_comment,3056968291,github-advanced-security[bot],Bot,2026-04-09T09:58:40Z,,.github/workflows/update-libs-status.yaml,"## zizmor / 
+
+code injection via template expansion
+
+[Show more details](https://github.com/RustPython/RustPython/security/code-scanning/176)",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review_comment,3056968318,github-advanced-security[bot],Bot,2026-04-09T09:58:40Z,,.github/workflows/update-libs-status.yaml,"## zizmor / 
+
+code injection via template expansion
+
+[Show more details](https://github.com/RustPython/RustPython/security/code-scanning/177)",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review_comment,3056994402,coderabbitai[bot],Bot,2026-04-09T10:03:40Z,,.github/workflows/update-libs-status.yaml,"_⚠️ Potential issue_ | _🔴 Critical_
+
+**Fix file path when reading `.python-version` (workflow currently fails).**
+
+Line 36 reads from the workspace root, but the repo is checked out at `rustpython/`. This causes `cat .python-version` to fail and stops the job before CPython checkout.
+
+
+
+<details>
+<summary>💡 Minimal fix</summary>
+
+```diff
+       - name: Get target CPython version
+         id: cpython-version
+         run: |
+-          version=$(cat .python-version)
++          version=$(cat rustpython/.python-version)
+           echo ""version=${version}"" >> ""$GITHUB_OUTPUT""
+```
+</details>
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+      - name: Get target CPython version
+        id: cpython-version
+        run: |
+          version=$(cat rustpython/.python-version)
+          echo ""version=${version}"" >> ""$GITHUB_OUTPUT""
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+Verify each finding against the current code and only fix it if needed.
+
+In @.github/workflows/update-libs-status.yaml around lines 33 - 37, The workflow
+step ""Get target CPython version"" fails because it runs cat .python-version from
+the repository root while the code is checked out under rustpython/, so update
+the command that sets version=$(cat .python-version) to read the correct path
+(e.g., version=$(cat rustpython/.python-version) or use the GitHub workspace
+variable) in that step so the file is found and the CPython version is emitted
+to GITHUB_OUTPUT; change the occurrence of "".python-version"" in that step to
+""rustpython/.python-version"" (or equivalent workspace-aware path).
+```
+
+</details>
+
+<!-- fingerprinting:phantom:poseidon:hawk -->
+
+<!-- This is an auto-generated reply by CodeRabbit -->
+
+✅ Addressed in commit b6b006e",2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review_comment,3057300682,ShaharNaveh,User,2026-04-09T11:01:42Z,,.github/workflows/update-libs-status.yaml,nice catch!,2026-11-25T02:15:55Z
+RustPython/RustPython,7571,review_comment,3057302319,coderabbitai[bot],Bot,2026-04-09T11:02:02Z,,.github/workflows/update-libs-status.yaml,"`@ShaharNaveh`, glad it helped! The `rustpython/` checkout path is easy to miss. Thanks for fixing it up so quickly! 🐇✨
+
+<!-- <review_comment_addressed> -->
+
+ʕ •ᴥ•ʔ 🥕
+
+---
+
+<details>
+<summary>🧠 Learnings used</summary>
+
+```
+Learnt from: ShaharNaveh
+Repo: RustPython/RustPython PR: 5932
+File: .github/workflows/comment-commands.yml:18-24
+Timestamp: 2025-07-10T10:08:43.330Z
+Learning: In GitHub Actions workflows for the RustPython project, the maintainer ShaharNaveh prefers to keep workflows simple and doesn't mind if steps fail when the desired state is already achieved (e.g., user already assigned to an issue). Avoid suggesting complex error handling for edge cases they don't consider problematic.
+```
+
+---
+
+```
+Learnt from: reactive-firewall
+Repo: RustPython/RustPython PR: 0
+File: :0-0
+Timestamp: 2026-01-19T20:10:58.864Z
+Learning: In the RustPython project's CI/CD workflows (PR `#6176`), bash scripts are preferred over Python or Rust for test orchestration and result aggregation to maintain hermetic testing—avoiding circular dependencies where Python tools would depend on the RustPython interpreter being tested, and avoiding visibility loss into Rust runtime issues when using Rust tooling.
+```
+
+---
+
+```
+Learnt from: reactive-firewall
+Repo: RustPython/RustPython PR: 6176
+File: .github/workflows/Check_Tests.yml:133-141
+Timestamp: 2025-09-28T22:22:55.921Z
+Learning: In the RustPython project's CI-5974-Test-RustPython-Integration action, the override-rustpython-path input is marked as required but has runtime fallback logic that defaults to RUSTPYTHONPATH environment variable or ""Lib"" if neither is provided, making explicit specification unnecessary in most cases.
+```
+
+</details>
+
+
+
+<!-- This is an auto-generated reply by CodeRabbit -->",2026-11-25T02:15:55Z
+RustPython/RustPython,8074,issue_comment,4678134314,coderabbitai[bot],Bot,2026-06-11T07:19:07Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- review_stack_entry_start -->
+
+[![Review Change Stack](https://storage.googleapis.com/coderabbit_public_assets/review-stack-in-coderabbit-ui.svg)](https://app.coderabbit.ai/change-stack/RustPython/RustPython/pull/8074?utm_source=github_walkthrough&utm_medium=github&utm_campaign=change_stack)
+
+<!-- review_stack_entry_end -->
+No actionable comments were generated in the recent review. 🎉
+
+<details>
+<summary>ℹ️ Recent review info</summary>
+
+<details>
+<summary>⚙️ Run configuration</summary>
+
+**Configuration used**: Path: .coderabbit.yml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+**Run ID**: `f66dcf67-a02b-42d7-a1c3-e2330dcdae69`
+
+</details>
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 9259d22f811b174e732b6b057b19eb5a758f92a3 and dce1b1ecbf7987060db5a1e1793cc71935fe79a1.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/upgrade-pylib.md`
+* `.python-version`
+
+</details>
+
+</details>
+
+---
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This PR updates the Python version across two configuration files: the project's root `.python-version` file is bumped from 3.14.5 to 3.14.6, and the GitHub Actions workflow environment variable `PYTHON_VERSION` is updated from v3.14.4 to v3.14.6, ensuring consistent CPython versions for library syncing and project builds.
+
+## Changes
+
+**Python Version Update**
+
+| Layer / File(s) | Summary |
+|---|---|
+| **Python version bump to 3.14.6** <br> `.python-version`, `.github/workflows/upgrade-pylib.md` | Project root and workflow environment variable both updated to target CPython 3.14.6 for library syncing and project builds. |
+
+## Estimated code review effort
+
+🎯 1 (Trivial) | ⏱️ ~3 minutes
+
+## Possibly related PRs
+
+- [RustPython/RustPython#7826](https://github.com/RustPython/RustPython/pull/7826): Both PRs update the pinned CPython version in the root `.python-version` file (main: 3.14.5 → 3.14.6; retrieved: 3.14.4 → 3.14.5).
+- [RustPython/RustPython#7571](https://github.com/RustPython/RustPython/pull/7571): Both PRs directly update the CPython version pin used by the `.github/workflows/upgrade-pylib.md` workflow (changing `env.PYTHON_VERSION` between specific v3.14.x tags).
+
+## Suggested reviewers
+
+- youknowone
+
+## Poem
+
+> 🐰 Bump the Python up, up we go,
+> From three-fourteen to oh-point-six-oh!
+> Config files dance, in perfect sync,
+> Version updates smooth as a wink. ✨
+
+</details>
+
+<!-- walkthrough_end -->
+<!-- pre_merge_checks_walkthrough_start -->
+
+<details>
+<summary>🚥 Pre-merge checks | ✅ 5</summary>
+
+<details>
+<summary>✅ Passed checks (5 passed)</summary>
+
+|         Check name         | Status   | Explanation                                                                                                                                                                                                                  |
+| :------------------------: | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|      Description Check     | ✅ Passed | Check skipped - CodeRabbit’s high-level summary is enabled.                                                                                                                                                                  |
+|         Title check        | ✅ Passed | The title 'Bump targeted CPython version to 3.14.6' is clear, specific, and directly summarizes the main change in the changeset - updating CPython from an older version to 3.14.6 across workflow and configuration files. |
+|     Docstring Coverage     | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                                                                                   |
+|     Linked Issues check    | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                                                                                                     |
+| Out of Scope Changes check | ✅ Passed | Check skipped because no linked issues were found for this pull request.                                                                                                                                                     |
+
+</details>
+
+<sub>✏️ Tip: You can configure your own custom pre-merge checks in the settings.</sub>
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing Touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=RustPython/RustPython&utm_content=8074)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:15:58Z
+RustPython/RustPython,8074,issue_comment,4679869041,ShaharNaveh,User,2026-06-11T11:04:46Z,,,blocked by: https://github.com/actions/setup-python/issues/1320,2026-11-25T02:15:58Z
+RustPython/RustPython,8074,issue_comment,4684748585,fanninpm,User,2026-06-11T20:28:31Z,,,"> blocked by: [actions/setup-python#1320](https://github.com/actions/setup-python/issues/1320)
+
+This no longer appears to be the case. 🎉 ",2026-11-25T02:15:58Z

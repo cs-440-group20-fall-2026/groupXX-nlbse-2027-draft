@@ -1,0 +1,208 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+advanced-security/advanced-security-material,1da30c7a10f9a5a5ed51d2109a077f2763320285,no_pr,updates gh,felickz,User,2026-06-23T16:41:59Z,2026-06-23T16:41:59Z,1,3,620,5,"["".github/workflows/agentics-maintenance.yml"", "".github/workflows/codeql-version-tracker.lock.yml"", "".github/workflows/codeql-version-tracker.md""]",,,,,,,,,,,,,2026-11-25T01:18:13Z
+advanced-security/advanced-security-material,23bc2dd0a16f868b1de19bacbca60e45dc6b8484,ok,"fix: validate cache against actual output file to prevent stale cache no-ops
+
+The first run saved 74 releases as 'processed' in cache-memory but
+exhausted tokens before creating the output file or PR. Run 2 loaded
+that stale cache, found no new releases, and incorrectly called noop
+despite the tracking file never being created.
+
+Add a cache validation step: after loading cache state, verify that
+codeql/codeql-version-tracker.md actually exists. If the cache claims
+releases are processed but the output file is missing, reset to
+first-run mode and reprocess.
+
+Fixes #80
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-22T17:39:48Z,2026-04-22T17:39:48Z,1,1,6,0,"["".github/workflows/codeql-version-tracker.md""]",81,fix: validate cache against output file to prevent stale cache no-ops,"## Problem
+
+[Run #24792832302](https://github.com/advanced-security/advanced-security-material/actions/runs/24792832302) reported a no-op: *""All 74 releases from 2.13.4 to 2.25.2 are already processed.""*
+
+But `codeql/codeql-version-tracker.md` **does not exist** in the repo, and no PR was ever created. The tracker file was never generated.
+
+## Root Cause: Poisoned Cache
+
+| Run | What happened |
+|-----|-------------|
+| Run 1 (#24745165758) | Agent spent 39 min processing releases, saved 74 releases to cache-memory as ""processed"", but exhausted tokens before creating the output file or PR (Steps 4-6 never ran) |
+| Run 2 (#24792832302) | Loaded stale cache → saw all 74 releases as ""processed"" → no new releases found → called `noop` ❌ |
+
+The cache-memory persists across runs. Run 1 saved partial progress (release list) but never produced the deliverable. Run 2 trusted the cache blindly.
+
+## Fix
+
+Added a **cache validation step** to Step 1: after loading cache state, the agent verifies that `codeql/codeql-version-tracker.md` actually exists in the repository. If the cache says releases are processed but the output file is missing, the cache is reset and the agent starts fresh (first-run behavior).
+
+This prevents stale cache from a failed/partial run from causing future runs to incorrectly no-op.
+
+Fixes #80",closed,felickz,User,[],fix/codeql-version-tracker-cache-validation,main,2026-04-22T17:40:06Z,2026-04-22T17:40:20Z,https://github.com/advanced-security/advanced-security-material/pull/81,2026-11-25T01:18:14Z
+advanced-security/advanced-security-material,2ab4288942d4d676247e07b5e329ab8c96b86da0,no_pr,"Add EOL version archiving to GHAS matrix update workflow
+
+The update-ghas-matrix agentic workflow only deleted EOL version columns
+from the active matrix without copying them into the dated archive file
+under advanced-security/archive/. Add an explicit archive step to the
+workflow prompt and strengthen the End-of-Life rule in the instructions
+file so EOL versions are archived before removal.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-06-23T15:37:45Z,2026-06-23T15:37:45Z,1,2,37,6,"["".github/instructions/GHASonGHESMatrix.instructions.md"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:16Z
+advanced-security/advanced-security-material,2dafbb239b7b74c9bc1a134f06444c0d1aa4edad,no_pr,Add release notes link,felickz,User,2026-03-30T18:21:22Z,2026-03-30T18:21:22Z,1,1,1,0,"["".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:17Z
+advanced-security/advanced-security-material,32079b7aa141b513bd1f898b026cfe2ac1e7326f,no_pr,"Preserve branch name for predictable rendered links in PRs
+
+Add preserve-branch-name: true to create-pull-request safe output
+so the branch name matches what the agent specifies, enabling the
+rendered markdown link in the PR body to work correctly.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-03-20T22:37:52Z,2026-03-20T22:37:52Z,1,2,4,3,"["".github/workflows/update-ghas-matrix.lock.yml"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:19Z
+advanced-security/advanced-security-material,3942ba3276f72c75006deeebf48a46608f4276bc,no_pr,Add copilot-requests permission to workflow,felickz,User,2026-06-23T15:48:51Z,2026-06-23T15:48:51Z,1,1,1,0,"["".github/workflows/codeql-version-tracker.md""]",,,,,,,,,,,,,2026-11-25T01:18:20Z
+advanced-security/advanced-security-material,679852e60c678ee4975a7e4f26f4b77219956a71,no_pr,"Add cache-memory to track checked versions between runs
+
+The workflow now persists state (last checked patch versions,
+omitted features) across runs via cache-memory, avoiding redundant
+re-evaluation of previously reviewed release notes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-03-20T21:03:24Z,2026-03-20T21:03:24Z,1,2,88,8,"["".github/workflows/update-ghas-matrix.lock.yml"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:22Z
+advanced-security/advanced-security-material,7567178c6e878906e087256b93c2036c2156f91c,no_pr,"refactor: reorganize version tracker into compiled and scripting language tables
+
+- Renamed 'Core Languages' to 'Compiled Languages', added rust and swift
+- Moved actions into 'Scripting Languages' table
+- Consolidated from 3 tables to 2 tables
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-22T17:54:42Z,2026-04-22T17:54:42Z,1,2,5,6,"["".github/workflows/codeql-version-tracker.lock.yml"", "".github/workflows/codeql-version-tracker.md""]",,,,,,,,,,,,,2026-11-25T01:18:23Z
+advanced-security/advanced-security-material,8f77b85e53e37b3de26430364a30b8ccc6551423,no_pr,"Add weekly agentic workflow to update GHAS-on-GHES feature matrix
+
+Create a GitHub Agentic Workflow that runs weekly to detect new GHES
+versions and Advanced Security feature changes, then opens PRs to
+update GHAS-on-GHES-feature-matrix.md.
+
+- Add .github/workflows/update-ghas-matrix.md agentic workflow
+- Compile to .github/workflows/update-ghas-matrix.lock.yml
+- Create .gitattributes for lock file handling
+- Update copilot instructions with automated workflow guidance,
+  minor version checking, and end-of-life handling
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-03-20T20:59:58Z,2026-03-20T20:59:58Z,1,5,1213,2,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/instructions/GHASonGHESMatrix.instructions.md"", "".github/workflows/update-ghas-matrix.lock.yml"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:25Z
+advanced-security/advanced-security-material,9d356b559659ff9277d41a1852c9599bfea758c6,no_pr,"chore: add AW: prefix to agentic workflow names
+
+Rename both agentic workflows to include 'AW:' prefix for
+easy identification in the Actions UI.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-22T18:06:51Z,2026-04-22T18:06:51Z,1,4,641,446,"["".github/workflows/codeql-version-tracker.lock.yml"", "".github/workflows/codeql-version-tracker.md"", "".github/workflows/update-ghas-matrix.lock.yml"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:26Z
+advanced-security/advanced-security-material,a380fc71cec1fbda79d5b98020d784c32d6a84aa,no_pr,Add copilot-requests permission to workflow,felickz,User,2026-06-23T15:48:35Z,2026-06-23T15:48:35Z,1,1,1,0,"["".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:28Z
+advanced-security/advanced-security-material,bc2223faec50e8961454a4666c50db906070cb8c,no_pr,"fix: make branch name explicit in codeql-version-tracker prompt
+
+Strengthen the instruction for the agent to specify the exact
+branch name 'update-codeql-version-tracker' in the safe output,
+so the rendered preview link in the PR body works correctly.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-22T18:37:49Z,2026-04-22T18:38:05Z,1,1,1,1,"["".github/workflows/codeql-version-tracker.md""]",,,,,,,,,,,,,2026-11-25T01:18:29Z
+advanced-security/advanced-security-material,c6de615e9756f725deccc8a4ea6b408caf226d08,no_pr,"Update guidelines for GHAS matrix updates
+
+Clarify guidelines for significant updates in the GHAS matrix.",felickz,User,2026-03-30T17:50:27Z,2026-03-30T17:50:27Z,1,1,5,0,"["".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:31Z
+advanced-security/advanced-security-material,cddbd6fac62b0eec48acffb53bb2ff06ccd5e987,no_pr,More particular on updates,felickz,User,2026-03-30T18:18:54Z,2026-03-30T18:18:54Z,1,1,7,5,"["".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:32Z
+advanced-security/advanced-security-material,d166a5a4414e1b650b8c528edc06cadc9d2dd7e3,ok,"Add CodeQL version tracker agentic workflow
+
+Creates a weekly scheduled workflow that tracks the mapping between
+CodeQL bundle versions and language-specific query/library pack versions
+for all supported languages (actions, cpp, csharp, go, java, javascript,
+python, ruby, rust, swift).
+
+The workflow:
+- Checks github/codeql-action releases for new codeql-bundle tags
+- Reads qlpack.yml files from github/codeql at corresponding tags
+- Updates codeql/codeql-version-tracker.md with version mappings
+- Uses cache-memory to track processed releases
+- Creates a PR when new releases are found
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-21T19:12:16Z,2026-04-21T19:12:16Z,1,3,1467,3,"["".github/aw/actions-lock.json"", "".github/workflows/codeql-version-tracker.lock.yml"", "".github/workflows/codeql-version-tracker.md""]",76,Add CodeQL version tracker agentic workflow,"## Summary
+
+Adds a new GitHub Agentic Workflow (`codeql-version-tracker`) that automatically tracks the mapping between CodeQL bundle versions and language-specific query/library pack versions.
+
+### What it does
+
+- **Runs weekly** (fuzzy schedule) + manual `workflow_dispatch`
+- **Discovers** all `codeql-bundle-v*` releases from `github/codeql-action`
+- **Extracts** pack versions by reading `qlpack.yml` files from `github/codeql` at the corresponding `codeql-cli/v<VERSION>` tag
+- **Tracks 10 languages**: actions, cpp, csharp, go, java, javascript, python, ruby, rust, swift
+- **Updates** `codeql/codeql-version-tracker.md` with version mapping tables (split into Core, Scripting, and Additional languages for readability)
+- **Uses cache-memory** to remember which releases have already been processed (avoids reprocessing on each run)
+- **Creates a PR** when new releases are found
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/codeql-version-tracker.md` | Agentic workflow definition |
+| `.github/workflows/codeql-version-tracker.lock.yml` | Compiled GitHub Actions workflow |
+| `.github/aw/actions-lock.json` | Updated action pins (gh-aw v0.68.3 upgrade) |
+
+### How it works
+
+1. Loads cached state (`processed_releases` list) from previous runs
+2. Lists all releases from `github/codeql-action`, filtering for `codeql-bundle-*` tags
+3. For each unprocessed release, reads `<lang>/ql/src/qlpack.yml` and `<lang>/ql/lib/qlpack.yml` from `github/codeql` at the matching tag
+4. Merges new version data into the tracking markdown file
+5. Saves updated state to cache-memory
+6. Opens a PR if changes were made",closed,felickz,User,[],add-codeql-version-tracker,main,2026-04-21T19:12:38Z,2026-04-21T20:32:06Z,https://github.com/advanced-security/advanced-security-material/pull/76,2026-11-25T01:18:34Z
+advanced-security/advanced-security-material,dfdc2116fcb5a08fbfe821d7cdca283473f56bc3,ok,"fix: add batch processing to prevent token exhaustion in codeql-version-tracker
+
+The first run of this agentic workflow exhausted 12.3M effective tokens
+over 39 minutes trying to paginate ALL codeql-action releases and fetch
+qlpack.yml files for every historical bundle. The agent never reached
+the PR creation step, resulting in issue #77.
+
+Changes:
+- Limit first run to 10 most recent bundle releases
+- Cap subsequent runs to 5 new + 5 backfill releases (max 10/run)
+- Add explicit backfill strategy to progressively fill older versions
+- Add release body pre-check optimization to skip unsupported languages
+- Increase timeout from 45 to 60 minutes
+- Add backfill tracking fields to cache state schema
+
+Fixes #77
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-04-22T17:28:46Z,2026-04-22T17:28:46Z,1,2,36,27,"["".github/workflows/codeql-version-tracker.lock.yml"", "".github/workflows/codeql-version-tracker.md""]",79,fix: add batch processing to prevent token exhaustion in codeql-version-tracker,"## Problem
+
+The first run of the CodeQL Version Tracker agentic workflow ([run #24745165758](https://github.com/advanced-security/advanced-security-material/actions/runs/24745165758)) exhausted **12.3M effective tokens** over 39 minutes trying to paginate through ALL `github/codeql-action` releases and fetch `qlpack.yml` files for every historical bundle version (10 languages × 2 packs × hundreds of releases = thousands of API calls).
+
+The agent never reached the PR creation step, resulting in [issue #77](https://github.com/advanced-security/advanced-security-material/issues/77): *""Agent succeeded but produced no safe outputs.""*
+
+## Root Cause
+
+The workflow prompt instructed the agent to *""Paginate through ALL releases""* on every run, including the first run with no cache state. This is an unbounded task that exceeds the agent's token/context budget.
+
+## Changes
+
+### 1. First-run scope limit
+- First run now processes only the **10 most recent** CodeQL bundle releases instead of the entire history.
+
+### 2. Batch processing with explicit backfill
+- Subsequent runs process up to **5 new + 5 backfill releases** (max 10/run).
+- **Backfill strategy**: After processing new releases, the agent paginates backwards from the oldest processed release to progressively fill in older versions. This means the full history is built up over multiple weekly runs automatically.
+- Added `oldest_processed` and `backfill_complete` fields to the cache state schema so the agent knows where to resume backfill and when it's done.
+
+### 3. Release body pre-check optimization
+- The agent now checks the bundle release body first to identify which languages are included, reducing unnecessary 404 requests for unsupported languages in older versions.
+
+### 4. Timeout increase
+- Increased from 45 to 60 minutes to give the agent more headroom.
+
+## Backfill Behavior
+
+| Run | What gets processed |
+|-----|-------------------|
+| 1st (no cache) | 10 most recent bundle releases |
+| 2nd | Up to 5 new + 5 older (backfill) |
+| 3rd+ | Same pattern, progressively filling history |
+| Eventually | `backfill_complete: true` — only new releases processed |
+
+Fixes #77",closed,felickz,User,[],fix/codeql-version-tracker-batch-processing,main,2026-04-22T17:29:29Z,2026-04-22T17:29:45Z,https://github.com/advanced-security/advanced-security-material/pull/79,2026-11-25T01:18:35Z
+advanced-security/advanced-security-material,e1f1bf7d44fc6a1c12f95e663649a57b523f9e3f,no_pr,"Revise no significant changes handling in GHAS matrix
+
+Updated instructions for handling no significant changes in the GHAS matrix update process.",felickz,User,2026-04-22T18:32:57Z,2026-04-22T18:32:57Z,1,1,1,1,"["".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:37Z
+advanced-security/advanced-security-material,ece7e13bb90757c3a232aab28e1d1a1a496c1e4c,no_pr,"Increase agent timeout to 45 minutes
+
+The agent timed out at the default 20 minutes while fetching release
+notes, editing the matrix, running table validation, and iterating
+on fixes. 45 minutes gives adequate headroom for this multi-step task.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",felickz,User,2026-03-21T02:34:06Z,2026-03-21T02:34:06Z,1,2,4,3,"["".github/workflows/update-ghas-matrix.lock.yml"", "".github/workflows/update-ghas-matrix.md""]",,,,,,,,,,,,,2026-11-25T01:18:38Z

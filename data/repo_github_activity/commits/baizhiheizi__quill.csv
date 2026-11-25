@@ -1,0 +1,72 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+baizhiheizi/quill,0155a9677f6fd1e4dd20e90cf91581dc7483b408,no_pr,aw: add pr-fix,an-lee,User,2026-06-09T22:14:23Z,2026-06-09T22:14:23Z,1,3,1851,2,"["".github/workflows/agentic_commands.yml"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md""]",,,,,,,,,,,,,2026-11-25T01:19:30Z
+baizhiheizi/quill,117f129c07c020e6eff1d81ec721933f7d4a142e,no_pr,aw: add discussion task miner,an-lee,User,2026-06-14T14:09:42Z,2026-06-14T14:09:42Z,1,18,4631,1054,"["".github/workflows/accessibility-review.lock.yml"", "".github/workflows/agentic-wiki-writer.lock.yml"", "".github/workflows/agentic_commands.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/discussion-task-miner.lock.yml"", "".github/workflows/discussion-task-miner.md"", "".github/workflows/efficiency-improver.lock.yml"", "".github/workflows/large-file-simplifier.lock.yml"", "".github/workflows/malicious-code-scan.lock.yml"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repository-quality-improver.lock.yml"", "".github/workflows/sub-issue-closer.lock.yml"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/unbloat-docs.lock.yml"", "".github/workflows/weekly-research.lock.yml""]",,,,,,,,,,,,,2026-11-25T01:19:32Z
+baizhiheizi/quill,275394d4ee432f166ea7255402e62f9138cd7488,no_pr,add agentic workflows,an-lee,User,2026-05-30T13:46:11Z,2026-05-30T13:46:11Z,1,10,2636,2,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/mcp.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md"", "".github/workflows/shared/engine-minimax.md"", "".github/workflows/shared/runtime.md"", ""config/database.yml""]",,,,,,,,,,,,,2026-11-25T01:19:33Z
+baizhiheizi/quill,41e5598ccc4dbbc4861783312f220e13830261b2,ok,"fix(accessibility-review): replace placeholder Build step with real Rails server boot (#1663)
+
+The 'Build and run app in background' step in .github/workflows/accessibility-review.md
+only echoed a message, so the workflow could never reach the Playwright browsing
+phase. The accessibility-review agent has been filing the same 'manual update
+required' discussion three runs in a row (#1652, #1630, #1599) before reaching
+the actual review work.
+
+Replace the placeholder with concrete commands derived from the proposal in
+discussion #1652 (broadly agreed across the three runs):
+
+- Switch from test env (set by shared/runtime.md) to RAILS_ENV=development
+- Run db:prepare + db:seed against the existing PostgreSQL service
+- Precompile assets so the Playwright snapshot reflects production-style markup
+- Daemonize Puma on 0.0.0.0:3000
+- Poll http://localhost:3000 (up to 60s) and surface log/development.log on
+  failure
+
+Drop the meta 'Step 0' from the body (it was the agent's instruction to detect
+this placeholder and file the same discussion again). Steps 1-3 (the actual
+accessibility review) are kept.
+
+Recompile via 'gh aw compile' to regenerate the lock file. Test status:
+'gh aw compile accessibility-review' → 0 errors, 0 warnings; lock file diff
+shows the placeholder run: block replaced with the new commands.
+
+Refs discussion #1652, #1630, #1599; closes #1659.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-authored-by: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Claude Opus 4.8 <noreply@anthropic.com>",an-lee,User,2026-06-15T04:49:19Z,2026-06-15T04:49:19Z,1,2,48,18,"["".github/workflows/accessibility-review.lock.yml"", "".github/workflows/accessibility-review.md""]",1663,[repo-assist] fix: replace accessibility-review placeholder build step with real Rails server boot,"The 'Build and run app in background' step in .github/workflows/accessibility-review.md
+only echoed a message, so the workflow could never reach the Playwright browsing
+phase. The accessibility-review agent has been filing the same 'manual update
+required' discussion three runs in a row (#1652, #1630, #1599) before reaching
+the actual review work.
+
+Replace the placeholder with concrete commands derived from the proposal in
+discussion #1652 (broadly agreed across the three runs):
+
+- Switch from test env (set by shared/runtime.md) to RAILS_ENV=development
+- Run db:prepare + db:seed against the existing PostgreSQL service
+- Precompile assets so the Playwright snapshot reflects production-style markup
+- Daemonize Puma on 0.0.0.0:3000
+- Poll http://localhost:3000 (up to 60s) and surface log/development.log on
+  failure
+
+Drop the meta 'Step 0' from the body (it was the agent's instruction to detect
+this placeholder and file the same discussion again). Steps 1-3 (the actual
+accessibility review) are kept.
+
+Recompile via 'gh aw compile' to regenerate the lock file. Test status:
+'gh aw compile accessibility-review' → 0 errors, 0 warnings; lock file diff
+shows the placeholder run: block replaced with the new commands.
+
+Refs discussion #1652, #1630, #1599; closes #1659.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+",closed,an-lee,User,[],repo-assist/fix-accessibility-review-build-step-2026-06-15-228f2f8446ae2af5,main,2026-06-15T04:46:50Z,2026-06-15T04:49:19Z,https://github.com/baizhiheizi/quill/pull/1663,2026-11-25T01:19:35Z
+baizhiheizi/quill,664b212561b18fce250d16bb8718e393669e1240,no_pr,aw: add test-improver,an-lee,User,2026-06-01T07:14:08Z,2026-06-01T07:14:08Z,1,3,2354,0,"["".github/workflows/shared/engine-glm.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md""]",,,,,,,,,,,,,2026-11-25T01:19:37Z
+baizhiheizi/quill,845337336cb788473b1f2af40a7f6ebc9eb811d5,no_pr,aw: run on self-hosted runner,an-lee,User,2026-05-30T13:50:07Z,2026-05-30T13:50:07Z,1,2,32,21,"["".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md""]",,,,,,,,,,,,,2026-11-25T01:19:38Z
+baizhiheizi/quill,8707f8d4205cec17b0a04ae39c5b28172033814c,no_pr,aw: add more agentic workflows,an-lee,User,2026-06-09T21:44:54Z,2026-06-09T21:44:54Z,1,33,22478,391,"["".github/aw/actions-lock.json"", "".github/workflows/accessibility-review.lock.yml"", "".github/workflows/accessibility-review.md"", "".github/workflows/agentic-wiki-writer.lock.yml"", "".github/workflows/agentic-wiki-writer.md"", "".github/workflows/agentic_commands.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md"", "".github/workflows/efficiency-improver.lock.yml"", "".github/workflows/efficiency-improver.md"", "".github/workflows/large-file-simplifier.lock.yml"", "".github/workflows/large-file-simplifier.md"", "".github/workflows/malicious-code-scan.lock.yml"", "".github/workflows/malicious-code-scan.md"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", "".github/workflows/repository-quality-improver.lock.yml"", "".github/workflows/repository-quality-improver.md"", "".github/workflows/shared/formatting.md"", "".github/workflows/shared/reporting.md"", "".github/workflows/sub-issue-closer.lock.yml"", "".github/workflows/sub-issue-closer.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md"", "".github/workflows/unbloat-docs.lock.yml"", "".github/workflows/unbloat-docs.md"", "".github/workflows/update-docs.lock.yml"", "".github/workflows/update-docs.md"", "".github/workflows/weekly-research.lock.yml"", "".github/workflows/weekly-research.md""]",,,,,,,,,,,,,2026-11-25T01:19:39Z
+baizhiheizi/quill,91c82866c3c301084cef5e313963b56fb4c87854,no_pr,aw: disable failure report,an-lee,User,2026-06-15T01:28:32Z,2026-06-15T01:28:32Z,1,31,85,30,"["".github/aw/actions-lock.json"", "".github/workflows/accessibility-review.lock.yml"", "".github/workflows/accessibility-review.md"", "".github/workflows/agentic-wiki-writer.lock.yml"", "".github/workflows/agentic-wiki-writer.md"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md"", "".github/workflows/discussion-task-miner.lock.yml"", "".github/workflows/discussion-task-miner.md"", "".github/workflows/efficiency-improver.lock.yml"", "".github/workflows/efficiency-improver.md"", "".github/workflows/large-file-simplifier.lock.yml"", "".github/workflows/large-file-simplifier.md"", "".github/workflows/malicious-code-scan.lock.yml"", "".github/workflows/malicious-code-scan.md"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", "".github/workflows/repository-quality-improver.lock.yml"", "".github/workflows/repository-quality-improver.md"", "".github/workflows/sub-issue-closer.lock.yml"", "".github/workflows/sub-issue-closer.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md"", "".github/workflows/unbloat-docs.lock.yml"", "".github/workflows/unbloat-docs.md"", "".github/workflows/weekly-research.lock.yml"", "".github/workflows/weekly-research.md""]",,,,,,,,,,,,,2026-11-25T01:19:41Z
+baizhiheizi/quill,a2f4d68495999fd0b2a3d176715bab3cb10e3b1a,no_pr,update aw,an-lee,User,2026-06-01T10:17:21Z,2026-06-01T10:17:21Z,1,3,209,149,"["".github/workflows/shared/engine-glm.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md""]",,,,,,,,,,,,,2026-11-25T01:19:42Z
+baizhiheizi/quill,bd069b9b148d35a870e75ba708aa9cf3e6c5512d,no_pr,aw: add repo-assist,an-lee,User,2026-06-08T01:51:27Z,2026-06-08T01:51:27Z,1,7,2768,86,"["".github/workflows/agentic_commands.yml"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md""]",,,,,,,,,,,,,2026-11-25T01:19:44Z
+baizhiheizi/quill,e3f58f29fd85eff35c0f1cd071ae6f6d14a00cd2,no_pr,aw: upgrade,an-lee,User,2026-06-06T01:07:06Z,2026-06-06T01:07:06Z,1,5,69,32,"["".github/aw/actions-lock.json"", "".github/workflows/perf-improver.lock.yml"", "".github/workflows/perf-improver.md"", "".github/workflows/test-improver.lock.yml"", "".github/workflows/test-improver.md""]",,,,,,,,,,,,,2026-11-25T01:19:45Z

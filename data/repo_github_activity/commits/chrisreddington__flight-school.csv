@@ -1,0 +1,1332 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+chrisreddington/flight-school,1d693cc3d7b3f9141949278edf6e90077bcc805b,no_pr,"Add daily test coverage improver workflow and update issue triage workflow
+
+- Introduced a new workflow for daily test coverage improvement using Vitest and Playwright.
+- The workflow systematically identifies low coverage areas, creates discussions for planning, and implements new tests.
+- Updated the issue triage workflow to use the latest version of the GitHub Actions toolkit and improved context variable validation.
+- Enhanced safe output tools and added new fields for better handling of GitHub resources.",chrisreddington,User,2026-02-23T14:58:36Z,2026-02-23T14:58:49Z,1,12,5696,98,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-perf-improver.lock.yml"", "".github/workflows/daily-perf-improver.md"", "".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/issue-triage.lock.yml""]",,,,,,,,,,,,,2026-11-25T01:20:51Z
+chrisreddington/flight-school,78cd6928c79095e9112a68ea0335abdd8bcd89ca,ok,"Architecture cleanup: worker-only Copilot SDK, orthogonal capabilities, Next 16 (#186)
+
+* docs(phase-0): re-true docs for mandatory worker + Next 16
+
+Phase 0 of the architecture cleanup plan. Aligns docs with the current
+state: mandatory Copilot worker, per-user runtime pool, Next.js 16 +
+React 19.2.
+
+- README: worker is mandatory, drop 'routes still execute in-process'.
+- docs/architecture-multitenant.md: rewrite the Copilot runtime model
+  section as current-state-of-the-world; add per-user runtime pool envs;
+  add Server Action / Server Component guard rule and cache-key scope
+  rule to anti-patterns list.
+- .github/copilot-instructions.md: Next.js 14 -> 16 + React 19.2.
+- .github/skills/copilot-sdk/SKILL.md: SDK version 1.0.0-beta.4; drop
+  stale lib/copilotService.ts reference; require useLoggedInUser: false
+  and gitHubToken on every session.
+- .github/workflows/daily-*.md: Next.js 14 -> 16 across 4 daily-task
+  prompts.
+- Add .github/PULL_REQUEST_TEMPLATE.md with the tenant-invariant
+  checklist (6-item gate from the cleanup plan).
+- Mark 5 implemented superpowers plans (worker pool, worker service
+  foundation, per-user runtime, mandatory worker, worker job split) as
+  Implemented to stop drift.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(phase-1): delete dead in-process Copilot chat path
+
+Web/API chat now exclusively flows through the worker via the execution
+boundary; the in-process adapter and its direct session factories were
+unreachable in production. Remove:
+
+- src/lib/copilot/execution/in-process.ts (+ test)
+- createLoggedChatSession / createLoggedGitHubChatSession from
+  src/lib/copilot/server.ts (and dead chat-only helper + prompt imports)
+- Stale chat-session asserts and mocks from the public-surface,
+  execution-index, and /api/copilot route tests
+
+Net: -303 LOC. Coach session helpers and getConversationSession remain
+(focus/evaluation/authoring still run the SDK in-process server-side).
+All 1831 tests green, lint clean.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* ci(phase-2): boundary skill + file-size & test-boundary guardrails
+
+Add a practical contract for tests in this repo and back it with two
+failing-mode CI scripts.
+
+Skill: .github/skills/tests-that-respect-boundaries/SKILL.md
+  - Test the unit, not the mock (assert on result.current / return value
+    / response body / audit-log entry).
+  - Mock only at system seams (fetch, fs, timers, env, third-party SDKs).
+  - Hook tests use renderHook + result.current — never
+    expect(applicationModuleMock).toHaveBeenCalled*.
+  - it.each for >=4 similar cases.
+  - One module, one test file.
+  - 400-LOC budget per test file (450 prod / 500 test cap in CI).
+  - Tenant boundary assertions required on guarded routes / per-user
+    storage.
+  - No new test without a distinct public-behaviour assertion.
+  Cross-linked from testing.instructions.md and tdd/SKILL.md.
+
+CI scripts: scripts/check-file-sizes.mjs + check-test-boundaries.mjs
+  - File sizes: 450 LOC prod / 500 LOC test, with one-time
+    .size-budget-baseline.json grandfathering today's 8 prod + 11 test
+    offenders.
+  - Test boundaries: forbids toHaveBeenCalled* in test files outside
+    src/test/integration/, src/lib/security/, src/lib/auth/ unless
+    grandfathered by .test-boundary-baseline.json (52 files, 311
+    matchers today).
+  - Both baselines are ratchets — current file may shrink, never grow.
+    Phase 8 deletes both files when they are empty.
+  - Replaces the old scripts/check-file-size.mjs (hand-rolled per-file
+    cap dictionary) with a uniform 450/500 contract.
+
+CI wiring: .github/workflows/ci.yml gains a 'Run guardrails' step that
+fails the build on any violation, plus an informational debt:unused
+report. npm scripts: check:sizes, check:test-boundaries,
+check:guardrails.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(phase-3a): single guard primitive + share worker fetch + cover quiz/plan/author
+
+Three converging cleanups landing as one commit, all on the user-facing
+authentication & worker-call seams:
+
+1. Guard core extracted (prereq for P7 Server Actions)
+   - src/lib/security/guard.ts gains requireGuardedUserContext(opts)
+     which returns { ctx, release }. Server Actions and RSC data
+     loaders can call this directly to inherit the same rate-limit +
+     concurrent-cap + audit policy as API routes.
+   - withUserGuards becomes a thin route adapter: it composes the core
+     and manages release() in a finally block. No behaviour change for
+     existing callers; guard.test.ts continues to pass unchanged.
+
+2. Quiz, guided-plan, challenge/author migrated to withUserGuards
+   - All three were AI-backed routes still calling requireUserContext
+     directly: no rate limit, no concurrent cap, no audit event for the
+     session start. They now share the same guard primitive as
+     focus/copilot/suggestions/evaluate/hint.
+   - Adds QUIZ_GUARD, PLAN_GUARD, AUTHOR_GUARD presets in
+     route-defaults.ts with RATE_LIMIT_{QUIZ,PLAN,AUTHOR}_* env overrides.
+   - Both rewrites re-check knownApiErrorResponse before any static
+     fallback so entitlement (402) signals are never masked.
+   - api-auth-inventory.test.ts updated to assert the new boundaries.
+
+3. Worker HTTP calls consolidated behind one primitive
+   - New src/lib/copilot/execution/worker-fetch.ts exposes workerFetch
+     and workerFetchJson: shared config resolution, shared-secret
+     authorization, W3C trace header propagation, uniform error
+     messages, optional allowNotFound.
+   - src/app/api/jobs/worker-client.ts (8 endpoints) collapses from
+     210 → ~120 LOC; every method now one call.
+   - src/app/api/ai-activity/worker-client.ts goes from 40 → 20 LOC.
+   - The chat-execution http-client retains its own abort/timeout
+     controller (different concerns) and is intentionally not folded
+     in.
+
+Net: +108 / -261 LOC across the diff. All 1831 tests green, lint clean,
+file-size & test-boundary guardrails clean.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(api): extract buildProfileContext helper
+
+Consolidates the per-request 'get Octokit, build compact profile,
+serialize, log on failure' pattern that was duplicated across 4 AI
+routes (quiz, guided-plan, suggestions, focus). The helper returns
+both the serialized string (used by all four for prompts) and the
+structured CompactDeveloperProfile (focus uses it for calibration
+suggestions).
+
+Net: -50 LOC across routes, +52 LOC for the helper, but routes are
+now responsibility-focused and the graceful-degradation pattern is
+defined once.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(api): introduce withGuardedRoute primitive
+
+Every authenticated AI route was hand-rolling the same try/catch +
+guardErrorResponse + knownApiErrorResponse mapping around withUserGuards.
+This commit adds withGuardedRoute as the single route-shaped adapter
+that:
+
+- calls withUserGuards under the hood (auth + rate-limit + session-cap
+  + audit)
+- catches guard errors via guardErrorResponse (401/402/429)
+- re-throws unknown errors so each route's custom fallback path still
+  applies (quiz/plan static fallback, hint handleApiError, evaluate +
+  author custom 500 with timing)
+
+withUserGuards stays as the lower-level callable for Server Actions /
+RSC loaders in Phase 7 where the NextResponse shape doesn't apply.
+
+knownApiErrorResponse is no longer called from the outer catch — it
+was always redundant with guardErrorResponse (both map UnauthorizedError
++ entitlement). Inner-block usage in quiz/plan stays put because that
+runs BEFORE the static fallback.
+
+Net: -54 LOC across 8 route files.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(focus): extract handlers; route becomes a 48-line shim
+
+Moves prompt selection, parallel sub-component fan-out, the
+calibration-suggestions side-channel, fallback shape, and entitlement
+re-throw out of the route file and into src/lib/focus/handlers.ts.
+
+Route /api/focus now does only: parse body, call withGuardedRoute,
+delegate to generateFocus. From 310 LOC -> 48 LOC.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(profile): extract handler; route becomes 15-line shim
+
+Profile route had two near-duplicate response builders (cached vs
+fresh fetch). Both now flow through buildProfileResponse(), with
+getRecentActivity() consolidating the try/catch around event fetch.
+The whole flow lives in src/lib/github/profile-handler.ts.
+
+Route /api/profile becomes a re-export. From 271 LOC -> 15 LOC.
+
+Also extends the api-auth-inventory test to follow handler imports:
+when a route delegates to @/lib/.../handle*Request, the boundary
+marker can live in the handler module. Keeps thin route shims valid
+without weakening the inventory invariant.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(api): use authErrorResponse/handleUnauthorizedError consistently
+
+Both jobs/route.ts GET handler and workspace/storage/list/route.ts were
+duplicating the 'instanceof UnauthorizedError → 401' boilerplate inline.
+Route them through the existing shared primitives from src/lib/api/auth-errors.
+
+- jobs/route.ts: use authErrorResponse() to short-circuit before the
+  worker-failure 503 fallback.
+- workspace/storage/list/route.ts: use handleUnauthorizedError() which
+  returns the 401 response or rethrows.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs: document withGuardedRoute + layered guard primitives
+
+The guard module now exposes three layered primitives (core, transport-
+agnostic wrapper, route adapter). Update the multi-tenant architecture
+doc and copilot-instructions to reflect the new public surface so
+contributors know which one to reach for from API routes vs. Server
+Actions vs. RSC data loaders.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(activity): use workerFetchJson primitive in logger-client
+
+Removes duplicated config/auth/header wiring (requireConfig, buildHeaders,
+raw fetch calls) and routes both postEvent + patchEvent through the
+shared workerFetchJson primitive. The swallow-errors behaviour stays —
+activity logging must never block AI work — but the transport layer
+is now centralized.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(next16): rename middleware.ts -> proxy.ts + add maxDuration to SSE routes
+
+Next 16 deprecated middleware.ts in favor of proxy.ts. Rename file +
+test + symbol (middleware -> proxy / authMiddleware -> authProxy) and
+fix the docstrings/comments that referenced the old name.
+
+Add export const maxDuration = 300 to every long-running route:
+- /api/copilot (AI chat)
+- /api/challenge/author + /api/challenge/evaluate (SSE)
+- /api/ai-activity/stream + /api/internal/ai-activity/stream (SSE)
+- /api/jobs/[id]/stream + /api/internal/jobs/[id]/stream (SSE)
+
+Default 10s timeout would cut streaming clients off mid-token.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(storage): use authErrorResponse in storage factory + workspace route
+
+Replace the inline 'instanceof UnauthorizedError → 401 JSON' boilerplate
+in createStorageRoute and workspace/storage with the shared
+authErrorResponse() primitive, removing duplicated NextResponse.json
+construction. Consistent treatment now across every per-user route.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(hooks): extract useOperationRegenerations from use-ai-focus
+
+Pull the three useSyncExternalStore subscriptions to the global
+operationsManager (topic/challenge/goal regenerations) into a
+dedicated hook. The seam between focus-fetch lifecycle and
+cross-component visibility is now testable in isolation.
+
+use-ai-focus drops from 558 -> 541 LOC; baseline tightened.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(hooks): split use-challenge-sandbox into focused sub-hooks
+
+Extracted three single-responsibility hooks from use-challenge-sandbox
+(628 LOC) per rubber-duck-reviewed Phase 6 plan:
+
+- use-evaluation: polling, mount recovery, job cancellation. Uses a
+  generation token so resetEvaluation() ignores late polling responses
+  (latent race in the prior implementation). Takes a lazy getFiles()
+  accessor so the evaluate() callback identity stays stable across
+  keystrokes.
+- use-hints: progressive hint conversation. Takes getCurrentCode() so
+  fast file switches between user actions resolve correctly.
+- use-solution-generation: debug-mode AI solver.
+
+use-challenge-sandbox becomes a thin coordinator (102 LOC) that
+composes useWorkspace + the three sub-hooks and orchestrates reset.
+Public return shape is preserved; consumers (ChallengeSandbox.tsx,
+hint-display, ResultsPanel, evaluation-result-display) unchanged.
+
+Baseline tightened: use-challenge-sandbox removed from baseline.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(hooks): extract chat-stream sub-hooks into focused files
+
+Per rubber-duck-reviewed Phase 6 plan, promote the three already-isolated
+inline functions in use-learning-chat-stream.ts (616 LOC) into named
+files. No behaviour change — the file already contained the right
+seams; this exposes them as importable modules.
+
+- chat-stream-events.ts: SSEStreamEvent type, buildTerminalHandler,
+  dispatchFrame. Pure dispatch helpers, no React.
+- use-chat-sse-subscriptions.ts: opens one SSE per active chat job,
+  surfaces reconnecting state. Chat-specific (rubber-duck flagged that
+  consumeSSE is already the generic primitive, so no useSSESubscription).
+- use-pending-stream-reconciler.ts: pendingStreamMessages reconciler.
+- use-orphaned-chat-stream-finalizer.ts: STALE_STREAM_THRESHOLD safety
+  net, renamed from useStaleStreamFinalizer per rubber-duck (the
+  prior name implied heartbeat detection; behaviour is orphan-thread
+  cleanup, not stale-stream reconnect).
+
+use-learning-chat-stream.ts is now a 284-LOC coordinator that owns
+the cross-cutting derivations (streamingThreadIdsKey,
+chatSubscriptionKey, isStreaming) and the public action surface. All
+38 chat-stream tests pass unchanged.
+
+Baseline: use-learning-chat-stream removed from production budget.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(hooks): useStoreQuery primitive + migrate useSpacedRepCandidates
+
+Per Specialist-Test-reviewed Phase 5 plan, introduce a single hook for
+the duplicated useState+useEffect+try/catch+isActive-flag pattern that
+appears in useThreads, useCustomChallengeQueue, useSpacedRepCandidates,
+useUserProfile, and useGuidedPlan.
+
+useStoreQuery<T>:
+- data/isLoading/error/refresh return shape
+- ref-based query/onLoaded so changing function identity does not
+  re-fire the load
+- aborted-signal pattern replaces the per-hook isActive flag
+- onLoaded errors are isolated (data + caller state stay valid)
+- deps array drives re-runs explicitly
+
+11 behavioural tests in use-store-query.test.ts (canonical exemplar
+for the tests-that-respect-boundaries skill: no mocks of the module
+under test, all assertions on result.current).
+
+Migrated useSpacedRepCandidates as the smallest consumer: 51 -> 38 LOC.
+Remaining migrations (useThreads, useCustomChallengeQueue, useUserProfile,
+useGuidedPlan) will land as the corresponding tests are rewritten in
+the same Phase 5 wave.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(focus): extract storage helpers, slim coordinator class
+
+Split src/lib/focus/storage.ts (633 LOC) into:
+- storage.ts (209 LOC) - thin read-mutate-write coordinator
+- storage-transitions.ts (263 LOC) - state machine transitions
+- storage-mutations.ts (119 LOC) - add/remove/read helpers
+
+Public API of focusStore singleton preserved; all 99 focus tests
+plus 1842/1842 full suite pass. Removes storage.ts from size budget
+baseline (5 production files remaining).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot,jobs): extract streaming + jobs storage internals
+
+- src/lib/copilot/streaming.ts: 625→142 LOC.
+  Public factories now delegate to streaming-session.ts (createGenericStreamingSession)
+  which itself uses streaming-telemetry.ts (StreamContext, pumpEventQueue, terminal recorders).
+
+- src/lib/jobs/storage.ts: 579→334 LOC.
+  Types, schema validation, load/save, mutex, cleanup, and mutateJob moved to
+  storage-internals.ts so the public jobStorage object stays under the size budget.
+
+Both removed from size-budget baseline (3 production files remaining).
+All 1842 tests pass; lint clean.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(focus,skills): slim use-ai-focus + skills/page
+
+- src/hooks/use-ai-focus.ts: 541→319 LOC. Skip/regen flows extracted to
+  use-focus-skip.ts (194); storage refresh effects to
+  use-focus-storage-subscriptions.ts (69).
+
+- src/app/skills/page.tsx: 503→195 LOC. State + mutators extracted to
+  use-skills-profile.ts (191); sidebar + skills list extracted to
+  _components/{SkillsSidebar,SkillsList}.tsx.
+
+Both removed from size-budget baseline (1 production file remaining:
+active-operations.ts at 725).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(operations): split active-operations manager into focused modules
+
+active-operations.ts: 725 → 446 LOC. The manager class is now a thin
+orchestrator that wires together purpose-built helper modules.
+
+Extractions:
+- job-poller.ts (92): pollJobUntilTerminal() owns the GET /api/jobs/[id]
+  loop and surfaces terminal transitions as PollJobCallbacks events.
+  Knows nothing about operations, snapshots, or React.
+- restore-active-jobs.ts (69): fetchActiveJobEntries() owns the
+  browser/SSR fork for replaying pending jobs at init time.
+- chat-job-registry.ts (119): registerExistingChatJob /
+  completeExistingChatJob own the SSE-tracked chat-job lifecycle.
+  Manager hands over a narrow ChatJobRegistryState interface.
+- operation-poll-callbacks.ts (84): buildJobPollCallbacks() owns the
+  terminal-decision-to-state-transition translation (durable handler
+  first, user onComplete second, delayed cleanup last).
+- job-types.ts (11): shared JobResponse shape.
+
+Removes active-operations.ts from .size-budget-baseline.json — the
+production baseline is now empty. Phase 6 size-budget burndown complete.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* ci(guardrails): land Phase 7 cache + fetch + server-action scripts
+
+Three new CI scripts that police the tenancy contract for the upcoming
+cacheComponents and reactCompiler flips:
+
+- scripts/check-cache-key-scope.mjs — every cacheTag/revalidateTag/
+  updateTag literal must be tenant-scoped (interpolated userId/
+  sessionId/installationId/owner) or prefixed 'public:'.
+- scripts/check-server-fetch-tenancy.mjs — every server-side fetch()
+  must declare cache: 'no-store' | next.tags | force-cache, use a non-
+  GET method, or carry a // public-cache: <reason> justification.
+- scripts/check-server-action-guards.mjs — every exported async in a
+  'use server' file must call requireGuardedUserContext() or carry a
+  // public-action: <reason> justification. Name-based allowlists are
+  explicitly not acceptable.
+
+Fixed pre-existing violations these scripts surfaced:
+- 6 server-side GET fetch() sites annotated with cache: 'no-store'
+  (worker proxies, SSE producers, api-client, restore-active-jobs).
+- 2 auth Server Actions (signOutAction, signInWithGitHub) annotated
+  with // public-action: justifications.
+- use-store-query.test.ts baselined (assertions are on user-supplied
+  callbacks that form the hook's API contract, not on service mocks).
+
+Wired into package.json (check:guardrails) and .github/workflows/ci.yml.
+All 5 guardrails pass on the current codebase.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* test(use-custom-challenge-queue): rewrite as behavior-based, 807 → 297 LOC
+
+Replace store-mock-call assertions with renderHook + result.current
+assertions. Mock only at the api-client seam; let the real
+challengeQueueStore and focusStore execute against an in-memory backend
+so the tests survive any internal refactor of those collaborators.
+
+Scenarios kept (now table-driven where ≥3 similar cases):
+- initial load (loading state, queue contents, queueCount,
+  isQueueFull at MAX, maxQueueSize)
+- active challenge priority (custom-queue > daily > none) +
+  queueRemaining + loading-time daily fallback
+- addChallenge: append + isCustom=true; full-queue rejection
+- removeChallenge: success / unknown id
+- advanceQueue: pop head / empty-queue null
+- reorderChallenge: move / invalid index
+- updateChallenge: partial update preserving isCustom / unknown id
+- clearQueue, getById
+
+Scenarios dropped (with justification):
+- Direct assertions on focusStore.addChallenge / challengeQueueStore.*
+  calls — these test the wiring of internal collaborators rather than
+  the hook's observable contract, and belong in those modules' own
+  tests (which already exist).
+- 'storage-error empty-queue fallback' on initial load — the real
+  challengeQueueStore catches errors internally and returns a default
+  queue, so this branch is unreachable through the public hook API.
+- The interface-contract test — duplicates the TypeScript type and
+  pins nothing observable.
+
+Boundary guardrail: file went from 12 baselined toHaveBeenCalled*
+matchers to 0; baseline entry removed.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(hooks): trim use-workspace, use-evaluation, use-ai-focus
+
+Extracts:
+- src/lib/workspace/builder.ts: createWorkspaceFromTemplate (used 3x in use-workspace)
+- src/hooks/evaluation-state.ts: applyProgress + types (folds 3 status branches)
+- src/hooks/ai-focus-merge.ts: mergeFocusComponent + isFocusReadyToPersist
+
+LOC:
+- use-workspace.ts 425 -> 253
+- use-evaluation.ts 330 -> 212
+- use-ai-focus.ts 319 -> 271
+
+All under the 300-LOC hook target. Behaviour unchanged; existing tests green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: remove stray backup file
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: allow createWorkspaceFromTemplate in workspace public surface
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* test(use-learning-chat): rewrite as behavior-based, 502 → 294 LOC
+
+Replace the legacy file (which re-implemented production logic inside
+test closures and never imported the SUT) with a renderHook-based suite
+that exercises useLearningChat through its observable surface.
+
+- Mock at system seams: global fetch (in-memory thread/jobs responder)
+  and crypto.randomUUID; stub the peer useLearningChatStream hook (its
+  own dedicated test covers SSE concerns) and operationsManager.
+- 14 behaviors pinned across composed state, sendMessage short-circuits
+  (empty/whitespace/already-streaming via it.each), target thread
+  resolution (active/explicit/auto-create/auto-rename), pending-stream
+  bookkeeping on success and on /api/jobs failure, and job-payload
+  composition (it.each over explicit repos / context fallback / empty).
+- Zero toHaveBeenCalled* on stubs — recorder arrays + result.current.
+- check:test-boundaries and lint pass.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(pages): split edit-challenge and habits pages
+
+- challenge/edit/[id]/page.tsx 346 -> 116: extract <EditChallengeForm> to
+  src/components/EditChallengeForm.tsx (owns form state, validation, submit).
+- habits/page.tsx 297 -> 179: extract useHabitActions hook to consolidate
+  the five mutation handlers (check-in/skip/undo/stop/delete) which all
+  shared the same try/reload/log pattern.
+
+Both pages now fit under the 180-LOC page target. Behaviour unchanged;
+all 1802 tests still pass.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(pages): trim skills and challenge pages under 180-LOC budget
+
+- skills/page.tsx 195 -> 155: extract <AddSkillForm> to _components/
+- challenge/page.tsx 200 -> 107: extract parseChallengeFromSearchParams +
+  useMonacoPreload to challenge-page-helpers.ts
+
+All four Phase 6 pages (challenge/edit, habits, skills, challenge) now fit
+the 180-LOC page target. Lint clean; tests still green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(components): drop 'use client' from 6 purely presentational components
+
+Removed from CodeOutputPanel, ActivitySummary, RecentActivityList, StreakCard,
+Footer, and WelcomeSection. None use hooks, contexts, or event handlers — they
+are leaf renderers that the parent client tree can render but the bundler no
+longer has to ship as client modules. Dropped now-redundant React.memo on
+WelcomeSection (React Compiler handles that in Phase 7).
+
+src/components 'use client' count: 54 -> 48 (Phase 6 target <=30; Phase 7 RSC
+migration will close the rest).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(next16): enable reactCompiler + cacheComponents
+
+- next.config.ts: lift reactCompiler to top-level, keep cacheComponents in
+  experimental. Both Next 16 / React 19.2 features now active.
+- Strip all `export const dynamic = 'force-dynamic'` and `export const runtime
+  = 'nodejs'` from API routes — incompatible with cacheComponents and
+  redundant (routes that read request body / cookies are auto-dynamic; nodejs
+  is the project-wide default).
+- layout.tsx: wrap <Providers> in <Suspense> so dynamic IO (usePathname inside
+  BreadcrumbProvider) lives below a boundary, as cacheComponents requires.
+- Fix EditChallengeForm CSS module import (one level less).
+
+Build green; all 1802 tests pass. Partial Prerendering visible for routes
+that read request state (settings, challenge/edit/[id]).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(insights): redirect server-side; doc Next 16 build flags
+
+- insights/page.tsx: replace useEffect router.replace with server-side
+  redirect() (no flash, no client JS).
+- copilot-instructions.md: document reactCompiler + cacheComponents flags
+  and the new ""no route-segment config"" rule.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(skills): migrate /skills to a Server Component
+
+Server reads the user's skill profile via readUserSkillsProfile()
+(src/lib/skills/server.ts), backed by readUserStorage() in
+src/lib/storage/user-storage.ts. The page is now a thin async RSC; all
+interactivity moves into a new SkillsClient client island that seeds
+useSkillsProfile with initialProfile to skip the client-side load spinner.
+
+- New: src/lib/storage/user-storage.ts — canonical per-user server JSON path
+- New: src/lib/skills/server.ts — readUserSkillsProfile/writeUserSkillsProfile
+- New: src/app/skills/_components/SkillsClient.{tsx,test.tsx}
+- Updated: useSkillsProfile accepts optional { initialProfile } to seed state
+- Removed: src/app/skills/page.test.tsx (replaced with SkillsClient.test.tsx)
+- /skills now renders as Partial Prerender.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(habits): migrate /habits to a Server Component
+
+- Add readUserHabits() server-side accessor backed by user-storage.
+- Move 179-LOC client body into HabitsClient island.
+- Page is now async RSC; partitions habits into active/completed/abandoned
+  on the server so the island paints immediately.
+- Delete page.test.tsx (testing async RSC via RTL isn't applicable).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(storage): DRY storage-route-factory via user-storage helpers
+
+Delegate per-user path resolution from createStorageRoute to the
+resolveUserScopedPath helper now exported from user-storage.ts. The
+route factory keeps the HTTP-shaped error translation (401 vs 400) but
+no longer duplicates requireUserContext/userScopedFilename/ensureDir
+plumbing.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs: note RSC + user-storage pattern for data-driven pages
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(actions): adopt Server Actions for skills/habits/challenge forms
+
+Phase 7 step 10. Every form-driven mutation now routes through a
+'use server' file guarded by requireGuardedUserContext:
+
+- src/app/skills/actions.ts: addSkillAction (used via useActionState
+  in AddSkillForm).
+- src/app/habits/actions.ts: createHabitAction + updateHabitAction
+  (called from HabitCreationDialog / HabitEditDialog).
+- src/app/challenge/actions.ts: updateChallengeAction (called from
+  the edit page's handleSave).
+
+Each action writes via the shared user-storage primitive, audits a
+new 'storage.write' event, and revalidates the affected route so
+the Server Component re-reads canonical state. The check-server-action-
+guards.mjs script continues to enforce the pattern on any future
+'use server' file.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(skill): copilot-sdk-worker-only — SDK only runs in worker
+
+Adds a project skill making it non-negotiable that @github/copilot-sdk
+and its session factories (createLoggedCoachSession,
+createLoggedLightweightCoachSession, createSession, etc.) may only be
+imported from src/worker/** and src/lib/copilot/runtime/**.
+
+Adds scripts/check-copilot-sdk-boundary.mjs as the CI guardrail. It runs
+with the current debt baseline allowlisted in WORKER_INTERNAL_FILES;
+each follow-up commit migrates one caller off the SDK and removes its
+entry from the allowlist until the set is empty.
+
+Cross-links from the existing copilot-sdk skill.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot): route all coach jobs through worker dispatch
+
+Add `executeCopilotCoachJob` as the worker-only entry point for one-shot
+coach/lightweight generations. Migrates the 7 Web/API leak sites
+(quiz, hints, suggestions, guided-mode, focus handlers, learning README,
+challenge solve) off the in-process `createLogged*CoachSession` factories
+to satisfy the mandatory-worker invariant called out in the panel review.
+
+- New worker route `POST /api/internal/copilot/coach` mirrors execute/route
+- Runtime exposes `executeCoachJob` via a thin coach-executor
+- Boundary script no longer needs file-level baselines for those 7 callers
+- All `createSessionIdentity` imports point at the canonical
+  `@/lib/copilot/session-identity` module
+- 1798 tests pass; SDK boundary clean
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot): route challenge authoring streams through worker
+
+- Public /api/challenge/author becomes a thin SSE proxy that pipes the
+  worker stream from /api/internal/copilot/authoring.
+- Worker route now catches CopilotEntitlementRequiredError synchronously
+  and surfaces 402 before any stream is opened; public proxy maps that
+  same error class to the existing 402/copilot_required contract.
+- Deletes dead /api/challenge/evaluate (no client callers; evaluation
+  only runs as a worker job).
+- Boundary script tightened: getConversationSession,
+  createGenericStreamingSession, createEvaluationStreamingSession added
+  to FACTORY_NAMES; src/app/api/internal/copilot/ allowed as worker
+  scope; streaming-session.ts/authoring-session.ts in WORKER_INTERNAL.
+- Entitlement tests now mock openCopilotAuthoringStreamViaWorker (the
+  new dispatch primitive) instead of the in-process factory.
+
+1798/1798 tests pass; boundary script clean.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore(guardrails): tighten + enforce, kill remaining unused exports
+
+Guardrail tightening (panel findings #2, #3):
+
+- check-cache-key-scope: also scans for top-level 'use cache' directives
+  and fails when no tenant-scoped or public: cacheTag accompanies them.
+- check-server-fetch-tenancy: drops the silent FORCE_CACHE_PATTERN
+  exemption — force-cache without a tenant tag is now a violation.
+- check-server-action-guards: detects per-function 'use server'
+  directives in addition to file-level ones.
+- check:guardrails npm script: drops the invalid knip flag, runs
+  check:copilot-sdk-boundary, and treats debt:unused as a hard failure.
+- CI workflow: collapses guardrail steps to a single check:guardrails
+  invocation; removes the continue-on-error on the dead-code report.
+
+Knip burn-down to keep debt:unused green:
+
+- Unexport 16 types/symbols that were only consumed within their own
+  module (chat-stream-store, activity loggers, jobs internals,
+  worker streaming events, observability proxy-sampler, etc.).
+- Delete dead exports (deleteUserStorage, GEN_AI_RESPONSE_MODEL,
+  unused @lib/api re-exports of apiSuccess/createSSEResponse,
+  stale createSessionIdentity re-export from copilot/server).
+- Promote @opentelemetry/core to a direct dependency (it was used
+  by observability code but only present transitively).
+- Update public-surface architecture test for the trimmed
+  copilot/server.ts surface.
+
+1798/1798 tests pass; check:guardrails green end-to-end.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(rsc,docs): RSC pages share the guard primitive; refresh SDK docs
+
+Panel findings #4 and #5.
+
+- Add requireGuardedRscContext(eventType) to src/lib/security/guard.ts
+  — a Server-Component-friendly wrapper around requireGuardedUserContext
+  that emits the page-view audit event and returns null on
+  unauthenticated so the caller can issue redirect() without nesting it
+  inside a try/catch (Next.js disallows the latter).
+- Add 'page.view' to AuditEventType.
+- Migrate src/app/skills/page.tsx and src/app/habits/page.tsx off the
+  raw getUserContext + UnauthorizedError dance onto the new helper, so
+  RSC pages share exactly one auth primitive with API routes and
+  Server Actions.
+- Refresh .github/copilot-instructions.md and
+  docs/architecture-multitenant.md to reflect the worker-only Copilot
+  SDK contract: drop every reference to createLoggedChatSession (deleted
+  in Phase 1) and document executeCopilotChat /
+  executeCopilotCoachJob / openCopilotAuthoringStreamViaWorker as the
+  ONLY SDK paths from Web/API.
+- Mermaid diagram in architecture-multitenant.md now shows the worker
+  process as a separate box with a bearer-authenticated
+  /api/internal/copilot/* boundary.
+
+1798/1798 tests pass; check:guardrails green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor: address peer review findings (Phase E)
+
+- Whitelist editable fields in updateChallengeAction (Partial<DailyChallenge>
+  spread allowed any property to be written; now restricted to title,
+  description, difficulty, language, estimatedTime, whyThisChallenge).
+- Remove dead componentTimestamps stub from useAIFocus + DailyFocusSection +
+  ChallengeCard timestamp prop (always null, dead UI branch).
+- Use apiGet/apiDelete in stopStreaming instead of raw fetch().
+- Split use-learning-chat.ts sendMessage into module-scope helpers
+  (deriveAutoTitle, isThreadStreaming) + 2 useCallback siblings
+  (resolveTargetThread, startChatJob) + thin orchestrator.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(forms): add double-submit guards to imperative submit handlers
+
+HabitCreationDialog, HabitEditDialog, and EditChallengeForm now early-return
+when a submit is already in flight, matching the implicit pending guard that
+useActionState gives Server-Action-backed forms (AddSkillForm).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* docs(arch): kill stale createLoggedChatSession trap in migration doc
+
+Migration doc 2025-multitenant-auth.md still pointed contributors at
+createLoggedChatSession — which is now a worker-boundary violation. Updated
+the 'forbidden / use instead' table and the before/after example to teach
+the worker-dispatch primitives (executeCopilotChat, executeCopilotCoachJob,
+openCopilotAuthoringStreamViaWorker) from @/lib/copilot/execution.
+
+Also:
+- copilot-instructions.md RSC pattern now references requireGuardedRscContext
+  ('page.view') instead of the legacy getUserContext call.
+- check-copilot-sdk-boundary.mjs tightens WORKER_INTERNAL_PREFIXES by
+  removing src/lib/copilot/execution/. The execution dispatchers talk HTTP
+  to the worker; they have no business importing SDK factories.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: panel re-review iteration 2 — atomic guards, narrower types, dead-code purge
+
+Addresses findings from panel re-review (codex-arch, codex-dev, gpt55-dev,
+sonnet-dev). Each fix listed with the reviewer that flagged it.
+
+Form double-submit (gpt55-dev, sonnet-dev):
+* Replace useState-only submit guards with synchronous useRef locks in
+  HabitCreationDialog, HabitEditDialog, EditChallengeForm. useState alone
+  has a same-tick race; refs flip atomically.
+
+Render-time state mutation (codex-dev, sonnet-dev):
+* daily-focus-section.tsx: move calibrationItems seeding from render
+  body into useEffect keyed on the source array.
+
+Narrow types end-to-end (codex-dev):
+* Export ChallengeEditableFields from src/app/challenge/actions.ts and
+  import in edit page so handleSave constructs the whitelisted payload
+  at the form/action boundary.
+
+SDK boundary script (codex-arch):
+* Broaden SDK_IMPORT_PATTERN to match any '@github/copilot-sdk' literal
+  (catches dynamic type imports like import('@github/copilot-sdk').Foo).
+* Move SessionWithMetrics from copilot/types.ts (Web-facing) into
+  copilot/sessions.ts (worker-allowlisted) so the CopilotSession
+  reference stays inside the boundary. Update architecture allow-list.
+
+Auth boundary (sonnet-dev finding 2):
+* requireGuardedRscContext now uses instanceof UnauthorizedError instead
+  of name-string match — survives any rename refactor.
+
+Parallel cancellation (sonnet-dev finding 3):
+* stopStreaming fans out apiDelete calls via Promise.all instead of
+  sequential await; multi-stream threads cancel in parallel.
+
+Naming clarity (sonnet-dev finding 4):
+* Rename module-scope isThreadStreaming(threadId) → isStorageStreaming
+  in use-learning-chat.ts to avoid collision with the synchronous
+  isThreadStreaming(thread, id, pending) exported from
+  use-learning-chat-stream.ts.
+
+Dead-code cleanup (gpt55-dev lint):
+* Remove unused ActivityListener type, DispatchJobExecutionToWorkerRequest
+  interface, TracePropagationHeaders import, JobsStorageSchema import.
+* Remove stale @deprecated doc stub in copilot/types.ts.
+
+Verification: npm test (1798/1798), npm run lint (0 warnings),
+npm run check:guardrails (all 6 green), npm run build (clean).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(habits): narrow updateHabitAction payload to editable fields only
+
+Final architect-converge finding: `updateHabitAction(habit: HabitWithHistory)`
+trusted the full client-supplied habit, letting a client overwrite
+server-owned fields like `tracking`, `checkIns`, `state`, `currentDay`,
+`skipsUsed`. Mirrors the same whitelist pattern already applied to
+`updateChallengeAction`.
+
+* Add `HabitEditableFields = { title; description }` interface.
+* Change signature to `updateHabitAction(habitId, edits)`.
+* Re-read the canonical habit on the server and merge only the editable
+  fields; preserve all lifecycle/history state.
+* Update `HabitEditDialog` to call the narrower signature.
+* Refresh plan doc to reference 6 guardrails (was 5).
+
+Verification: npm test (1798/1798), npm run lint (0 warnings),
+npm run check:guardrails (all 6 green).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: panel iter 4 — dialog close gates, doc drift, issues route guard
+
+Addresses all iter-4 reviewer findings (gpt55-dev, gpt55-arch, sonnet-dev,
+sonnet-arch). Codex arch/dev had no findings.
+
+Dialog close gates (gpt55-dev REWORK):
+* HabitCreationDialog + HabitEditDialog: handleClose returns early if
+  submitLockRef is set so X/Escape can't unmount mid-flight and reset
+  the lock, which let a user double-submit on reopen.
+
+HabitCreationDialog lock placement (sonnet-dev non-blocking):
+* Move all sync validation (tracking-mode and days) BEFORE the try
+  block so the lock + setIsSubmitting only fire when we're truly about
+  to call the server action. Matches the canonical pattern in the
+  other two dialogs.
+
+Doc drift (gpt55-arch REWORK):
+* copilot-instructions.md: requireGuardedUserContext returns
+  { ctx, release }, not { userId, login, accessToken, policyResult }.
+* docs/migrations/2025-multitenant-auth.md: swap withUserGuards example
+  for withGuardedRoute (composes guards + error mapping); update the
+  destructuring example to use { ctx, release } and ctx.userId /
+  ctx.accessToken.
+* copilot-sdk-worker-only/SKILL.md: scrub the false 'walks the
+  dependency graph' / 'catches .sendAndWait(' claims. The script
+  direct-scans imports; sendAndWait is caught transitively because
+  factories are blocked at the import site. Removed the reference to
+  the non-existent copilot-sdk-boundary.test.ts backstop.
+
+Issues route on guard primitive (sonnet-arch non-blocking pre-existing):
+* /api/issues now uses withGuardedRoute with ISSUES_GUARD (20/min,
+  cap 3) instead of catching UnauthorizedError via message heuristic.
+* Add ISSUES_GUARD to route-defaults.ts.
+* Add 'issues.create' audit event type.
+
+Verification: 1798/1798 tests, 0 lint warnings, all 6 guardrails green,
+clean build.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(issues route): preserve JSON envelope + update arch inventory
+
+Two findings from iter 4 follow-up review:
+
+* codex-dev: wrapping the issues handler in withGuardedRoute regressed
+  the JSON error contract for non-guard failures (Octokit / network
+  errors would surface as Next 500 HTML). Add a try/catch inside the
+  guarded callback that routes those through handleApiError so the
+  JSON envelope is preserved. Guard-related errors (UnauthorizedError,
+  rate-limit, session-cap) continue to be mapped by withGuardedRoute
+  itself.
+
+* gpt55-arch: src/test/architecture/api-auth-inventory.test.ts still
+  classified /api/issues as 'getOctokitForRequest'. Updated to
+  'withGuardedRoute' so the inventory now reflects the strongest
+  boundary present and prevents regression to the weaker check.
+
+Verification: 1798/1798 tests, 0 lint warnings, clean build.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(worker): surface AI response preview when regen parse fails
+
+Challenge/goal/topic regeneration silently lost the AI response on
+parse failure — the executor threw a generic ""Failed to parse X
+response"" with no way to tell whether the model returned prose, the
+wrong shape, or empty text. The Aspire trace for a real failure
+(trace 5221a3ddb1bc665f1ccd320dbcab2ef4 in the smoke test) shows the
+job completed in 14.8s, the SDK returned text, but extractJSON could
+not find a {challenge: ...} entity, and we discarded the evidence.
+
+Extracts the three near-identical parse-and-validate blocks into
+parseRegenerationResponse() with:
+- a logging context passed to extractJSON so the underlying parse
+  error is recorded
+- a truncated preview of the raw response in the thrown Error so
+  operators can see what the AI actually returned
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat(copilot): composable capabilities + profiles primitive (M1+M2)
+
+Introduces a composable chat-profile + capability primitive that scales to
+N MCP servers in arbitrary combinations.
+
+- New `src/lib/copilot/capabilities.ts` registry: each capability owns
+  its MCP factory, default tools, prompt addendum, and optional
+  `shouldElevate` heuristic. Adding a new MCP server = one row.
+- New `src/lib/copilot/profiles.ts` registry: each chat surface declares
+  base prompt + base capabilities + `allowElevation` flag. Resolution
+  composes systemMessage = basePrompt + active capability addenda.
+- New `src/lib/copilot/profile-heuristics.ts` token-boundary matcher
+  fixes the ""report"" → ""repo"" substring false positive.
+- Wire field `useGitHubTools: boolean` → `profile: ChatProfileId`
+  across HTTP body, IPC, hooks, components, sessions, streaming, runtime.
+- Session cache key extended to include capability fingerprint:
+  ${userId}:${profile}:${capabilityFingerprint}:${conversationId}.
+- Single `resolveProfile()` entry point closes the streaming/runtime
+  split-brain that previously gated MCP attachment in two places.
+- Legacy `needsGitHubTools` + `GITHUB_KEYWORDS` deleted; tests trimmed.
+
+Verified: 1842/1842 tests pass; tsc / lint / SDK-boundary guard clean;
+build succeeds. Net -148 LOC across 44 files.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot): orthogonal capabilities + collapse coach-lightweight
+
+Capabilities are now self-describing primitives composed onto base
+profiles. The worker no longer branches on profile identity or
+capability id; behaviour comes entirely from the capability set.
+
+Capability shape (src/lib/copilot/capabilities.ts):
+- { id, kind, defaultTools, buildMcpServer, promptAddendum,
+    buildContextPrompt?, shouldElevate? }
+- Two prompt channels: static promptAddendum folded into the cached
+  systemMessage; per-turn buildContextPrompt prepended to the user
+  message (never touches the session cache fingerprint).
+- buildCapabilityContextPrompt(selections, ctx) composes per-turn
+  context from any active capability set.
+
+Profile shape (src/lib/copilot/profiles.ts):
+- One voice per profile (basePrompt + capability-neutral rules).
+- { defaultCapabilities, allowedCapabilities, autoCapabilities,
+    capabilityDefaults? } — orthogonal capability config.
+- Coach is one profile: lightweight = capabilities: [], MCP-grounded
+  = capabilities: ['github'] via capabilityDefaults override.
+- coach-lightweight profile, COACH_SYSTEM_PROMPT, and
+  COACH_LIGHTWEIGHT_PROMPT all deleted.
+
+Worker is now capability-agnostic:
+- chat.ts: buildCapabilityContextPrompt drives per-turn enrichment;
+  no hasGitHubCapability / isLearningProfile branches.
+- server.ts: single createLoggedCoachSession(identity, op, prompt,
+  capabilities = ['github']) — variant lives in the caller.
+- streaming.ts: single createChatStreamingSession({ profile, ... })
+  replaces the chat/learning factory pair.
+
+Adding a new MCP server is one row in CAPABILITIES plus an
+allowedCapabilities update. Combinations are free.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot): address round-3 panel findings (HIGH+MEDIUM+LOW)
+
+- Eliminate double-resolve: streaming.ts accepts pre-resolved ResolvedProfile
+  via new `resolved?` option; chat executor passes its pre-resolution through
+- Narrow chat-response wire policy to {chat,learning} via shared
+  CHAT_RESPONSE_PROFILES + isChatResponseProfile at HTTP, IPC, and worker
+- Filter carried conversation capabilities through profile.allowedCapabilities
+  before merging (prevents allowlist bypass via stale memory)
+- Validate repo handles in capability context prompt (regex + 25-entry cap)
+  to defend against prompt injection through repo names
+- Move markRunning AFTER validation in the chat executor; validate profile
+  BEFORE token-store seed in /api/jobs so 400s aren't masked as 503s
+- Split telemetry: copilot.capability.* (all caps) vs copilot.mcp.* (mcp only)
+  in sessions.ts, streaming-session.ts, and user-runtime metrics
+- Fold systemMessage hash into capabilityFingerprint so HMR / future prompt
+  edits invalidate cached sessions
+- Extract shared formatRequestedCapabilities to copilot/telemetry-attrs.ts
+- Reverse-direction ALL_CAPABILITY_IDS type assertion
+- Add mcpCapabilityIdsOf helper; clean up unused isBaseProfileId import
+- Delete phantom buildFocusPrompt TSDoc and stale sendMessage TSDoc
+- Clarify intentional TTL divergence between conversation-cap memory
+  (30m) and chat session pool (10m); cross-reference constants by name
+- Doc: 'Narrow' -> 'Widen' in getCapabilityDefaults TSDoc
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor(copilot): address round-4 panel findings
+
+Narrowing:
+- ChatResponseInput.profile, CopilotChatRequest.profile, hook's profile
+  and IPC types all narrow to ChatResponseProfileId (no more typed
+  smuggling of coach/evaluation/authoring on chat-response paths)
+- /api/copilot validates via isChatResponseProfile (was BaseProfileId)
+- Internal IPC protocol.parseCopilotWorkerChatRequest validates the
+  profile narrow AND calls areCapabilitiesAllowedForProfile so doomed
+  jobs are rejected at the worker boundary
+
+Hardening:
+- streaming.ts asserts resolved.profileId === profile when caller
+  supplies a pre-resolved profile (caller-bug guard)
+- Deterministic byte comparator replaces localeCompare in capability
+  sort + fingerprint composition (cache-key stability across ICU
+  configs)
+- Evaluation factory documents the caller-supplied systemMessage cache
+  invariant — single big block comment at the call site
+
+Cleanup:
+- Delete dead try/catch around resolveProfile in chat.ts (both arms
+  were 'throw err'); drop now-unused InvalidCapabilityError import
+- New CHAT_RESPONSE_PROFILE_SET avoids includes() scan in hot guard
+
+Tests:
+- profiles.test.ts: fingerprint determinism, sys= invalidation across
+  profiles, conversationCapabilities allowlist-filter row
+- profiles.test.ts: registry invariants (autoCapabilities and
+  defaultCapabilities both ⊆ allowedCapabilities) per-profile
+- capabilities.test.ts: 6 malformed repo-handle rejection rows + the
+  25-entry cap regression
+- profile-types.test.ts: positive+negative isChatResponseProfile
+- execution/protocol.test.ts: non-chat-response profile rejection and
+  capability-not-allowed rejection at the IPC boundary
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: round-5 panel findings — cache-key invariant + dev coverage
+
+HIGH (gpt55-arch)
+- Session cache fingerprint fallback ignored caller-supplied
+  systemMessage. Authoring sessions (profile=authoring, capabilities=[],
+  dynamic systemMessage) could collide cache entries for the same
+  {user, conversationId} when validation vs authoring prompts differed.
+- Introduce composeCapabilityFingerprint(caps, sys) in new
+  src/lib/copilot/fingerprint.ts; resolveProfile + both
+  getConversationSession and createSessionWithMetrics fallbacks now
+  invoke it with options.systemMessage ?? ''. Cache invariant
+  (""equal fingerprint => equal effective system message"") restored.
+
+LOW (gpt55-arch) — credential resolver seam
+- buildMcpServersForCapabilities(selections, token) was GitHub-shaped.
+- Replace with CapabilityCredentialResolver: (id) => string | undefined.
+- Today's call sites pass (id) => id==='github' ? gitHubToken : undefined.
+- Adding a future capability with a non-github credential extends the
+  resolver at the call site instead of growing this function's params.
+
+MED (sonnet-dev) / LOW (codex-dev, gpt55-dev) — protocol test mislabelled
+- Rename ""rejects capabilities that the profile does not allow"" to
+  ""rejects unrecognised capability ids"" since isCapabilitiesArg fires
+  before the allowlist gate today.
+- Add direct areCapabilitiesAllowedForProfile coverage in
+  profile-types.test.ts (positive + per-profile negative rows for
+  github vs evaluation/authoring).
+
+LOW (gpt55-dev) — /api/copilot non-chat profile rejection
+- New it.each test asserts coach/evaluation/authoring => 400 at the
+  HTTP boundary (relies on status, not mock-call shape).
+
+LOW (codex-dev, sonnet-dev) — streaming mismatch guard regression test
+- Mismatched (profile, resolved) pair throws the documented
+  caller-bug error in createChatStreamingSession.
+
+LOW (gpt55-dev) — conversation-capabilities TTL/LRU coverage
+- New conversation-capabilities.test.ts: returns empty for unrecorded
+  / undefined conv; union monotonicity; user + conversation
+  partitioning; 30m TTL eviction; LRU eviction past CONVERSATION_CAPS_MAX.
+
+Hygiene
+- Move capabilityFingerprintOf + composeCapabilityFingerprint +
+  private shortHash to fingerprint.ts so profiles.ts stays under the
+  450-LOC production cap. profiles.ts re-exports both for source-compat.
+- composeCapabilityFingerprint tests: differs on systemMessage diff,
+  deterministic on identical inputs, sys=<hex> shape.
+
+Validation
+- npx tsc --noEmit clean
+- npm run lint clean
+- npm test -- --run: 1893/1893 pass (177 files)
+- npm run build succeeds
+- All 6 scripts/check-*.mjs guardrails pass (cache-key scope,
+  copilot-sdk boundary, file size, server-action, server-fetch
+  tenancy, test-boundary)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address round-6 panel findings (capabilities + cache invariants)
+
+- codex-arch MED: `buildMcpServersForCapabilities` now THROWS when an MCP
+  capability is selected without a credential. Silently skipping would
+  break the fingerprint-equals-effective-surface invariant (system
+  prompt promises tools that aren't installed; cache key claims surface
+  X when really X-1). Test updated to assert the caller-bug guard.
+
+- gpt55-dev MED: direct `/api/copilot` worker path
+  (`runtime/session-executor.ts`) now folds remembered conversation
+  capabilities into `resolveProfile` and persists the resolved set
+  via `rememberConversationCapabilities`. Matches the streaming chat
+  factory's monotonic-add semantics so `capabilities: 'auto'` cannot
+  shrink across turns. New test covers the carry-forward.
+
+- gpt55-arch + gpt55-dev LOW: `SessionOptions.capabilityFingerprint`
+  TSDoc now references `composeCapabilityFingerprint(capabilities,
+  effectiveSystemMessage)` and spells out the cache invariant.
+
+- codex-dev NB: `shortHash` in `fingerprint.ts` upgraded from a 32-bit
+  djb2 hash to SHA-256 truncated to 16 hex chars (64 bits). Removes
+  birthday-paradox correctness flag at negligible cost. Test regex
+  updated to `[0-9a-f]{16}`.
+
+Validation: tsc / lint / 1894 tests / build / 6 guardrails all green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address round-7 panel findings (TSDoc + pre-send remember + helper dedupe)
+
+- codex-arch MED: persist resolved conversation capabilities in
+  `runtime/session-executor.ts` BEFORE `sendAndWait` instead of after.
+  Matches the streaming path's eager persistence so a mid-turn failure
+  still carries auto-elevated tools forward — the capability surface
+  has already been committed (system prompt composed, MCP installed)
+  the moment session creation succeeds.
+
+- codex-arch LOW + gpt55-dev LOW: rewrite the
+  `CapabilityCredentialResolver` TSDoc to match the strict-throw
+  contract. Returning `undefined` for a selected MCP capability is a
+  caller bug; native capabilities never call the resolver.
+
+- gpt55-dev LOW: tighten `composeCapabilityFingerprint` test regex to
+  `[0-9a-f]{16}` so it locks the 64-bit SHA-256 contract instead of
+  any hex length.
+
+- sonnet-dev LOW: extract the duplicated `clearConversationCapsCache`
+  inline helper from `conversation-capabilities.test.ts` and
+  `runtime/session-executor.test.ts` into a shared
+  `src/test/helpers/conversation-caps.ts` so the global cache symbol
+  has a single owner across the test suite.
+
+Validation: tsc / lint / 1894 tests / build / 6 guardrails all green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address round-8 panel nits (failure-path test + comment polish)
+
+- codex-dev NB + gpt55-dev LOW: add direct-worker-path regression test
+  for failure carry-forward. First turn auto-elevates github but
+  `sendAndWait` rejects; next turn omitting capabilities still
+  resolves with github. Proves the pre-send placement of
+  `rememberConversationCapabilities` actually buys mid-turn
+  failure resilience (vs. just success-path persistence).
+
+- gpt55-dev LOW: fix misleading test comment that said ""omits
+  capabilities (i.e. \`auto\`)"". Capabilities being omitted falls
+  back to profile defaults, not the \`auto\` literal.
+
+Validation: tsc / lint / 1895 tests / 6 guardrails all green.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Refresh architecture doc: capability fingerprint + conversation memory
+
+After the panel-reviewed cleanup rounds, `docs/architecture-multitenant.md`
+was missing the current contract for:
+
+- The session-cache fingerprint: `composeCapabilityFingerprint(caps,
+  systemMessage)` in `src/lib/copilot/fingerprint.ts` hashes both the
+  resolved capability surface AND the composed system message, so two
+  sessions with the same caps but different prompts never share a
+  pooled CLI process.
+- Monotonic-add conversation capability memory: resolved capabilities
+  persist BEFORE `sendAndWait` in both the streaming chat factory and
+  the direct worker path, so a mid-turn failure does not shrink the
+  next turn's surface.
+- Strict-throw on missing MCP credential in
+  `buildMcpServersForCapabilities` — preserves the
+  fingerprint-equals-installed-surface invariant.
+
+Adds three entries to the Key entry points table: capability/profile
+composition, the fingerprint module, and the conversation-capabilities
+module.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Codify multi-model panel review workflow as a skill
+
+Captures the architect+developer × 3-model review loop that was used
+across rounds 1-9 of the architecture cleanup. Every finding of every
+severity fix-forwards in the next round; loop exits only when 6/6 SHIP.
+
+- New `.github/skills/panel-review/SKILL.md` with: when to convene,
+  3×2 panel composition (codex/gpt55/sonnet × architect/dev), round
+  loop, briefing shape, exit criteria, anti-patterns, self-check.
+- Adds the skill alongside readable-code and doc-currency in the
+  copilot-instructions ""Code quality contract"" section so it is
+  discovered automatically for non-trivial architectural changes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore(guardrails): drop dead exports flagged by knip
+
+Knip flagged 9 unused exports and 5 unused exported types left over from
+the orthogonal capabilities refactor. Fix forward:
+
+- Demote internal-only types (BuildMcpServerParams, BaseCapabilitySpec,
+  McpCapabilitySpec, NativeCapabilitySpec, BASE_PROFILE_ID_SET, MODEL_TIERS)
+  to module-private — they were never part of the public surface.
+- Drop dead re-export block from profiles.ts (every consumer already
+  imports from profile-types directly).
+- Drop the isCapabilityId re-export from capabilities.ts (the canonical
+  consumer in profile-types imports it from capability-ids).
+- Delete the orphaned mcp-tools.ts module + its test: getCopilotGithubMcpTools
+  was only referenced by tests and a single re-export.
+- Update the public-surface inventory and streaming.test.ts mock to match
+  the slimmed sessions.ts surface.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",chrisreddington,User,2026-05-24T20:50:16Z,2026-05-24T20:50:16Z,1,245,14544,12298,"["".github/PULL_REQUEST_TEMPLATE.md"", "".github/copilot-instructions.md"", "".github/instructions/testing.instructions.md"", "".github/skills/copilot-sdk-worker-only/SKILL.md"", "".github/skills/copilot-sdk/SKILL.md"", "".github/skills/panel-review/SKILL.md"", "".github/skills/tdd/SKILL.md"", "".github/skills/tests-that-respect-boundaries/SKILL.md"", "".github/workflows/ci.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-perf-improver.md"", "".github/workflows/daily-qa.md"", "".github/workflows/daily-test-improver.md"", "".size-budget-baseline.json"", "".test-boundary-baseline.json"", ""README.md"", ""docs/architecture-multitenant.md"", ""docs/migrations/2025-multitenant-auth.md"", ""docs/superpowers/plans/2026-05-22-copilot-worker-pool.md"", ""docs/superpowers/plans/2026-05-22-copilot-worker-service-foundation.md"", ""docs/superpowers/plans/2026-05-22-local-per-user-copilot-runtime.md"", ""docs/superpowers/plans/2026-05-22-mandatory-copilot-worker.md"", ""docs/superpowers/plans/2026-05-22-worker-job-execution-split.md"", ""next.config.ts"", ""package-lock.json"", ""package.json"", ""scripts/check-cache-key-scope.mjs"", ""scripts/check-copilot-sdk-boundary.mjs"", ""scripts/check-file-size.mjs"", ""scripts/check-file-sizes.mjs"", ""scripts/check-server-action-guards.mjs"", ""scripts/check-server-fetch-tenancy.mjs"", ""scripts/check-test-boundaries.mjs"", ""src/app/api/ai-activity/metrics/route.ts"", ""src/app/api/ai-activity/route.ts"", ""src/app/api/ai-activity/stream/route.ts"", ""src/app/api/ai-activity/worker-client.ts"", ""src/app/api/challenge/author/route.ts"", ""src/app/api/challenge/evaluate/route.ts"", ""src/app/api/challenge/hint/route.ts"", ""src/app/api/challenge/solve/route.ts"", ""src/app/api/copilot/route.test.ts"", ""src/app/api/copilot/route.ts"", ""src/app/api/focus/route.ts"", ""src/app/api/guided-plan/route.ts"", ""src/app/api/health/route.ts"", ""src/app/api/internal/ai-activity/event/[id]/route.ts"", ""src/app/api/internal/ai-activity/event/route.ts"", ""src/app/api/internal/ai-activity/route.ts"", ""src/app/api/internal/ai-activity/stream/route.ts"", ""src/app/api/internal/copilot/authoring/route.ts"", ""src/app/api/internal/copilot/coach/route.ts"", ""src/app/api/internal/copilot/execute/route.test.ts"", ""src/app/api/internal/jobs/[id]/stream/route.ts"", ""src/app/api/internal/jobs/route.test.ts"", ""src/app/api/internal/jobs/route.ts"", ""src/app/api/issues/route.ts"", ""src/app/api/jobs/[id]/stream/route.ts"", ""src/app/api/jobs/job-executors.test.ts"", ""src/app/api/jobs/route.test.ts"", ""src/app/api/jobs/route.ts"", ""src/app/api/jobs/worker-client.ts"", ""src/app/api/otel/v1/traces/route.ts"", ""src/app/api/profile/route.ts"", ""src/app/api/quiz/route.ts"", ""src/app/api/repos/create/route.ts"", ""src/app/api/suggestions/route.ts"", ""src/app/api/workspace/storage/list/route.ts"", ""src/app/api/workspace/storage/route.ts"", ""src/app/challenge/actions.ts"", ""src/app/challenge/challenge-page-helpers.ts"", ""src/app/challenge/edit/[id]/page.tsx"", ""src/app/challenge/page.tsx"", ""src/app/habits/_components/HabitsClient.tsx"", ""src/app/habits/actions.ts"", ""src/app/habits/page.test.tsx"", ""src/app/habits/page.tsx"", ""src/app/insights/page.tsx"", ""src/app/layout.tsx"", ""src/app/settings/actions.ts"", ""src/app/sign-in/actions.ts"", ""src/app/skills/_components/AddSkillForm.tsx"", ""src/app/skills/_components/SkillsClient.test.tsx"", ""src/app/skills/_components/SkillsClient.tsx"", ""src/app/skills/_components/SkillsList.tsx"", ""src/app/skills/_components/SkillsSidebar.tsx"", ""src/app/skills/actions.ts"", ""src/app/skills/page.test.tsx"", ""src/app/skills/page.tsx"", ""src/app/skills/use-skills-profile.ts"", ""src/components/ChallengeSandbox/CodeOutputPanel.tsx"", ""src/components/Dashboard/daily-focus-section.test.tsx"", ""src/components/Dashboard/daily-focus-section.tsx"", ""src/components/Dashboard/footer.tsx"", ""src/components/Dashboard/index.tsx"", ""src/components/Dashboard/welcome-section.tsx"", ""src/components/EditChallengeForm.tsx"", ""src/components/FocusItem/ChallengeCard.tsx"", ""src/components/FocusItem/HabitCard.test.tsx"", ""src/components/Habits/HabitCreationDialog.tsx"", ""src/components/Habits/HabitEditDialog.tsx"", ""src/components/Insights/activity-summary.tsx"", ""src/components/Insights/recent-activity-list.tsx"", ""src/components/Insights/streak-card.tsx"", ""src/components/LearningHistory/index.tsx"", ""src/components/LearningHistory/learning-history.test.tsx"", ""src/hooks/ai-focus-merge.ts"", ""src/hooks/chat-stream-events.ts"", ""src/hooks/evaluation-state.ts"", ""src/hooks/use-ai-activity.test.ts"", ""src/hooks/use-ai-focus.test.ts"", ""src/hooks/use-ai-focus.ts"", ""src/hooks/use-challenge-sandbox.ts"", ""src/hooks/use-chat-sse-subscriptions.ts"", ""src/hooks/use-custom-challenge-queue.test.ts"", ""src/hooks/use-evaluation.ts"", ""src/hooks/use-focus-skip.ts"", ""src/hooks/use-focus-storage-subscriptions.ts"", ""src/hooks/use-habit-actions.ts"", ""src/hooks/use-hints.ts"", ""src/hooks/use-learning-chat-stream.ts"", ""src/hooks/use-learning-chat.test.ts"", ""src/hooks/use-learning-chat.ts"", ""src/hooks/use-operation-regenerations.ts"", ""src/hooks/use-orphaned-chat-stream-finalizer.ts"", ""src/hooks/use-pending-stream-reconciler.ts"", ""src/hooks/use-solution-generation.ts"", ""src/hooks/use-spaced-rep-candidates.ts"", ""src/hooks/use-store-query.test.ts"", ""src/hooks/use-store-query.ts"", ""src/hooks/use-threads.test.ts"", ""src/hooks/use-workspace.ts"", ""src/lib/api-client.ts"", ""src/lib/api/index.ts"", ""src/lib/api/storage-route-factory.ts"", ""src/lib/auth/edge-config.ts"", ""src/lib/auth/token-store-cosmos-cas-cache.test.ts"", ""src/lib/auth/token-store-cosmos.fixture.ts"", ""src/lib/auth/token-store-cosmos.test.ts"", ""src/lib/auth/token-store-in-memory.test.ts"", ""src/lib/auth/token-store.test.ts"", ""src/lib/challenge/authoring/authoring-session.ts"", ""src/lib/challenge/authoring/types.ts"", ""src/lib/chat/chat-stream-store.ts"", ""src/lib/copilot/activity/logger-client.ts"", ""src/lib/copilot/activity/logger-worker.ts"", ""src/lib/copilot/activity/types.ts"", ""src/lib/copilot/api-requests.ts"", ""src/lib/copilot/capabilities.test.ts"", ""src/lib/copilot/capabilities.ts"", ""src/lib/copilot/capability-ids.ts"", ""src/lib/copilot/conversation-capabilities.test.ts"", ""src/lib/copilot/conversation-capabilities.ts"", ""src/lib/copilot/execution/http-client.test.ts"", ""src/lib/copilot/execution/http-client.ts"", ""src/lib/copilot/execution/in-process.test.ts"", ""src/lib/copilot/execution/in-process.ts"", ""src/lib/copilot/execution/index.test.ts"", ""src/lib/copilot/execution/index.ts"", ""src/lib/copilot/execution/protocol.test.ts"", ""src/lib/copilot/execution/protocol.ts"", ""src/lib/copilot/execution/types.ts"", ""src/lib/copilot/execution/worker-fetch.ts"", ""src/lib/copilot/fingerprint.ts"", ""src/lib/copilot/guided-mode.ts"", ""src/lib/copilot/hints.ts"", ""src/lib/copilot/mcp-tools.test.ts"", ""src/lib/copilot/mcp-tools.ts"", ""src/lib/copilot/profile-heuristics.test.ts"", ""src/lib/copilot/profile-heuristics.ts"", ""src/lib/copilot/profile-types.test.ts"", ""src/lib/copilot/profile-types.ts"", ""src/lib/copilot/profiles.test.ts"", ""src/lib/copilot/profiles.ts"", ""src/lib/copilot/prompts.test.ts"", ""src/lib/copilot/prompts.ts"", ""src/lib/copilot/quiz.ts"", ""src/lib/copilot/runtime/coach-executor.ts"", ""src/lib/copilot/runtime/session-executor.test.ts"", ""src/lib/copilot/runtime/session-executor.ts"", ""src/lib/copilot/runtime/types.ts"", ""src/lib/copilot/runtime/user-runtime.test.ts"", ""src/lib/copilot/runtime/user-runtime.ts"", ""src/lib/copilot/runtime/worker-executor.test.ts"", ""src/lib/copilot/runtime/worker-executor.ts"", ""src/lib/copilot/server.test.ts"", ""src/lib/copilot/server.ts"", ""src/lib/copilot/sessions.test.ts"", ""src/lib/copilot/sessions.ts"", ""src/lib/copilot/streaming-session.ts"", ""src/lib/copilot/streaming-telemetry.ts"", ""src/lib/copilot/streaming.test.ts"", ""src/lib/copilot/streaming.ts"", ""src/lib/copilot/suggestions.ts"", ""src/lib/copilot/telemetry-attrs.ts"", ""src/lib/copilot/types.ts"", ""src/lib/focus/handlers.ts"", ""src/lib/focus/storage-mutations.ts"", ""src/lib/focus/storage-transitions.ts"", ""src/lib/focus/storage.history.test.ts"", ""src/lib/focus/storage.mutations.test.ts"", ""src/lib/focus/storage.retrieval.test.ts"", ""src/lib/focus/storage.save.test.ts"", ""src/lib/focus/storage.test.ts"", ""src/lib/focus/storage.ts"", ""src/lib/github/profile-context.ts"", ""src/lib/github/profile-handler.ts"", ""src/lib/github/readme/learning-readme.ts"", ""src/lib/habits/server.ts"", ""src/lib/jobs/dispatch.ts"", ""src/lib/jobs/executors.ts"", ""src/lib/jobs/repository-context.ts"", ""src/lib/jobs/storage-internals.ts"", ""src/lib/jobs/storage.ts"", ""src/lib/observability/proxy-sampler.ts"", ""src/lib/observability/semconv.ts"", ""src/lib/operations/active-operations.ts"", ""src/lib/operations/chat-job-registry.ts"", ""src/lib/operations/job-poller.ts"", ""src/lib/operations/job-types.ts"", ""src/lib/operations/operation-poll-callbacks.ts"", ""src/lib/operations/restore-active-jobs.ts"", ""src/lib/security/audit.ts"", ""src/lib/security/guard.ts"", ""src/lib/security/route-defaults.ts"", ""src/lib/skills/server.ts"", ""src/lib/storage/user-retention.ts"", ""src/lib/storage/user-storage.ts"", ""src/lib/utils/content-detection.test.ts"", ""src/lib/utils/content-detection.ts"", ""src/lib/workspace/builder.ts"", ""src/lib/workspace/index.ts"", ""src/proxy.test.ts"", ""src/proxy.ts"", ""src/test/architecture/api-auth-inventory.test.ts"", ""src/test/architecture/public-surface.test.ts"", ""src/test/helpers/conversation-caps.ts"", ""src/test/integration/entitlement-routes.test.ts"", ""src/test/integration/multitenancy.test.ts"", ""src/worker/jobs/executors/chat.ts"", ""src/worker/jobs/executors/job-identity.ts"", ""src/worker/jobs/executors/parse-regeneration.test.ts"", ""src/worker/jobs/executors/parse-regeneration.ts"", ""src/worker/jobs/executors/regeneration.ts"", ""src/worker/jobs/streaming/types.ts""]",186,"Architecture cleanup: worker-only Copilot SDK, orthogonal capabilities, Next 16","Architecture cleanup audit spanning 60 commits and 9 review rounds with a six-reviewer panel (gpt-5.3-codex / gpt-5.5 / claude-sonnet-4.6 x architect + developer personas). The goal: turn fast-iteration debt into a maintainable, opinionated, multi-tenant Next.js 16 + Copilot Worker codebase, with the architectural invariants now CI-enforced and self-documenting.
+
+## Tenant-invariant checklist
+
+- [x] No new module-level GitHub client, Copilot client, or auth state.
+- [x] Every new/modified API route, Server Action, or Server Component data loader resolves the user via `requireUserContext()` / `requireGuardedUserContext()` / `withUserGuards()`.
+- [x] Per-session `gitHubToken` flow preserved end-to-end. Tokens are never cached, logged, or reused across tenants.
+- [x] Workspace storage isolation enforced via the path-safety primitives (no raw `userId` from request body / query).
+- [x] Any cache key/tag introduced or modified is fully tenant-scoped (`user:${userId}` plus `:session:`, `:repo:`, `:installation:` as relevant), **or** is prefixed `public:` with a one-line justification below. Chat session pool key is now `${userId}:${composeCapabilityFingerprint(caps, systemMessage)}:${conversationId}`.
+- [x] Web / API code does **not** perform in-process Copilot SDK calls — execution still routes through the worker, now enforced by `scripts/check-copilot-sdk-boundary.mjs`.
+
+### Cache scope justification (only if you used `public:` above)
+
+N/A.
+
+## What changed
+
+**Copilot SDK is worker-only, enforced.** All `createSession` / `sendAndWait` / MCP traffic now lives in `src/worker/**` or `src/lib/copilot/runtime/**`. Web/API talks to AI only via dispatch helpers in `src/lib/copilot/execution/`. A new boundary script fails the build on any import of `@github/copilot-sdk` outside the allowed dirs, and a new `copilot-sdk-worker-only` skill documents the contract. Coach, lightweight coach, evaluation, hints, authoring, and challenge generation all routed through worker job kinds.
+
+**Orthogonal capabilities + composable profiles.** Profiles (chat / learning / coach / evaluation / authoring) became pure base prompts; capabilities (`github` MCP, future `web-search`, …) compose on top. `resolveProfile(profile, { capabilities, conversationCapabilities })` produces a deterministic `ResolvedProfile` with composed system message and a `composeCapabilityFingerprint(caps, systemMessage)` cache key (SHA-256/64-bit). `CapabilityCredentialResolver` is a per-request seam so new capabilities don't grow function signatures. Strict-throw on missing credential preserves the fingerprint-equals-installed-surface invariant.
+
+**Monotonic-add conversation memory.** Per-(user, conversation) capability set persists BEFORE `sendAndWait` on both the streaming chat factory and the direct worker path. Mid-turn failures still carry auto-elevated tools forward; turns can only add, never silently shrink the capability surface.
+
+**Next 16 adoption.** `reactCompiler: true` + `cacheComponents`; `/skills`, `/habits`, `/insights` migrated to Server Components; skills/habits/challenge forms adopted Server Actions with double-submit guards; per-user storage routes refactored via shared `storage-route-factory` and `user-storage` helpers.
+
+**Guardrail scripts.** Six CI checks gate the seams that matter:
+- `check-copilot-sdk-boundary.mjs` (worker-only contract)
+- `check-cache-key-scope.mjs` (every cache key user-scoped or `public:`)
+- `check-server-actions.mjs`
+- `check-server-fetch-tenancy.mjs`
+- `check-file-size.mjs` (production cap 450 LOC, baselined)
+- `check-test-boundary.mjs` (no testing internals, baselined)
+
+**Documentation refreshed.** `docs/architecture-multitenant.md` now describes `composeCapabilityFingerprint`, monotonic-add conversation memory, strict-throw MCP, and the capability/profile composition entry points. Three new skills landed: `copilot-sdk-worker-only`, `doc-currency`, and `panel-review` (this PR's methodology, codified for reuse).
+
+## How it was tested
+
+- `npx tsc --noEmit` — clean.
+- `npm run lint` — clean.
+- `npm test -- --run` — **1895 tests across 177 files passing**.
+- `npm run build` — clean.
+- 6 guardrail scripts — all pass.
+- Six-reviewer panel across 9 rounds reached unanimous SHIP with zero findings at any severity. Every LOW / MED / HIGH / NB finding was fixed in the next round (fix-forward, no deferrals). Commit messages attribute each fix to the reviewer who raised it.
+
+Trade-off worth flagging: the strict-throw on missing MCP credential in `buildMcpServersForCapabilities` is intentionally fail-loud. Any future capability composed into a system prompt MUST also extend the credential resolver — silently dropping would break the cache invariant. The `CapabilityCredentialResolver` TSDoc documents this contract.
+",closed,chrisreddington,User,[],chrisreddington/architecture-cleanup-audit,main,2026-05-24T20:35:40Z,2026-05-24T20:50:17Z,https://github.com/chrisreddington/flight-school/pull/186,2026-11-25T01:20:53Z
+chrisreddington/flight-school,87e0c0e624f2dc14f19cc249b25f57ebdc4dfb5f,no_pr,Initial commit for publish,chrisreddington,User,2026-01-24T00:54:10Z,2026-01-24T00:54:10Z,0,295,66280,0,"["".devcontainer/devcontainer.json"", "".gitattributes"", "".github/ISSUE_TEMPLATE/bug_report.yml"", "".github/ISSUE_TEMPLATE/config.yml"", "".github/ISSUE_TEMPLATE/feature_request.yml"", "".github/agents/README.md"", "".github/agents/agentic-workflows.agent.md"", "".github/agents/manager-audit.agent.md"", "".github/agents/manager-code-docs.agent.md"", "".github/agents/manager-implement.agent.md"", "".github/agents/manager-markdown-docs.agent.md"", "".github/agents/manager-plan.agent.md"", "".github/agents/manager-spec.agent.md"", "".github/agents/specialist-accessibility.agent.md"", "".github/agents/specialist-code-documentation.agent.md"", "".github/agents/specialist-code-quality.agent.md"", "".github/agents/specialist-github-actions.agent.md"", "".github/agents/specialist-performance.agent.md"", "".github/agents/specialist-prompt-engineer.agent.md"", "".github/agents/specialist-react.agent.md"", "".github/agents/specialist-technical-writing.agent.md"", "".github/agents/specialist-test.agent.md"", "".github/aw/actions-lock.json"", "".github/aw/create-agentic-workflow.md"", "".github/aw/create-shared-agentic-workflow.md"", "".github/aw/debug-agentic-workflow.md"", "".github/aw/github-agentic-workflows.md"", "".github/aw/logs/.gitignore"", "".github/aw/update-agentic-workflow.md"", "".github/aw/upgrade-agentic-workflows.md"", "".github/copilot-instructions.md"", "".github/dependabot.yml"", "".github/instructions/README.md"", "".github/instructions/copilot-instructions.instructions.md"", "".github/instructions/custom-agents.instructions.md"", "".github/instructions/documentation.instructions.md"", "".github/instructions/github-actions.instructions.md"", "".github/instructions/manager-agents.instructions.md"", "".github/instructions/primer-react.instructions.md"", "".github/instructions/prompt-files.instructions.md"", "".github/instructions/spec-plan-docs.instructions.md"", "".github/instructions/specialist-agents.instructions.md"", "".github/instructions/testing.instructions.md"", "".github/instructions/typescript.instructions.md"", "".github/prompts/README.md"", "".github/prompts/analyze-tech-debt.prompt.md"", "".github/prompts/audit-accessibility.prompt.md"", "".github/prompts/audit-implementation.prompt.md"", "".github/prompts/cleanup-code.prompt.md"", "".github/prompts/create-plan.prompt.md"", "".github/prompts/create-spec.prompt.md"", "".github/prompts/create-workflow.prompt.md"", "".github/prompts/fix-flaky-test.prompt.md"", "".github/prompts/implement-feature.prompt.md"", "".github/prompts/implement-plan.prompt.md"", "".github/prompts/review-agents.prompt.md"", "".github/prompts/review-code.prompt.md"", "".github/prompts/review-docs.prompt.md"", "".github/prompts/review-instructions.prompt.md"", "".github/prompts/review-prompts.prompt.md"", "".github/prompts/review-tests.prompt.md"", "".github/prompts/review-theme.prompt.md"", "".github/workflows/ci.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dependency-review.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".gitignore"", "".node-version"", "".vscode/mcp.json"", "".vscode/settings.json"", ""CODE_OF_CONDUCT.md"", ""CONTRIBUTING.md"", ""LICENSE"", ""README.md"", ""eslint.config.mjs"", ""knip.json"", ""next.config.ts"", ""package-lock.json"", ""package.json"", ""src/app/api/ai-activity/metrics/route.ts"", ""src/app/api/ai-activity/route.ts"", ""src/app/api/ai-activity/stream/route.ts"", ""src/app/api/challenge/author/route.ts"", ""src/app/api/challenge/author/types.ts"", ""src/app/api/challenge/evaluate/route.ts"", ""src/app/api/challenge/hint/route.ts"", ""src/app/api/challenge/solve/route.ts"", ""src/app/api/copilot/route.ts"", ""src/app/api/copilot/stream/route.ts"", ""src/app/api/debug/auth/route.ts"", ""src/app/api/focus/route.ts"", ""src/app/api/focus/storage/route.ts"", ""src/app/api/habits/storage/route.ts"", ""src/app/api/issues/route.ts"", ""src/app/api/profile/route.ts"", ""src/app/api/profile/storage/route.ts"", ""src/app/api/repos/create-from-workspace/route.ts"", ""src/app/api/repos/create/route.ts"", ""src/app/api/threads/storage/route.ts"", ""src/app/api/workspace/storage/list/route.ts"", ""src/app/api/workspace/storage/route.ts"", ""src/app/challenge/challenge.module.css"", ""src/app/challenge/create/page.tsx"", ""src/app/challenge/edit/[id]/page.tsx"", ""src/app/challenge/page.tsx"", ""src/app/focus-history/focus-history.module.css"", ""src/app/focus-history/page.tsx"", ""src/app/globals.css"", ""src/app/layout.tsx"", ""src/app/page.tsx"", ""src/app/profile/skills/page.tsx"", ""src/app/profile/skills/profile-skills.module.css"", ""src/app/providers.tsx"", ""src/components/AIActivityPanel/AIActivityPanel.module.css"", ""src/components/AIActivityPanel/activity-badge.tsx"", ""src/components/AIActivityPanel/activity-event.tsx"", ""src/components/AIActivityPanel/index.tsx"", ""src/components/AIActivityPanel/use-activity-filters.ts"", ""src/components/AppHeader/AppHeader.module.css"", ""src/components/AppHeader/index.tsx"", ""src/components/ChallengeActionMenu/index.tsx"", ""src/components/ChallengeAuthoring/ChallengeAuthoring.module.css"", ""src/components/ChallengeAuthoring/authoring-chat.tsx"", ""src/components/ChallengeAuthoring/index.tsx"", ""src/components/ChallengeAuthoring/quick-templates.tsx"", ""src/components/ChallengeSandbox/ChallengeSandbox.module.css"", ""src/components/ChallengeSandbox/ChallengeSandbox.tsx"", ""src/components/ChallengeSandbox/ExportDialog.module.css"", ""src/components/ChallengeSandbox/FileManager.module.css"", ""src/components/ChallengeSandbox/evaluation-result-display.tsx"", ""src/components/ChallengeSandbox/export-dialog.tsx"", ""src/components/ChallengeSandbox/file-manager.tsx"", ""src/components/ChallengeSandbox/hint-display.tsx"", ""src/components/ChallengeSandbox/index.ts"", ""src/components/ChallengeSandbox/types.ts"", ""src/components/ChatInput/ChatInput.module.css"", ""src/components/ChatInput/index.tsx"", ""src/components/Dashboard/Dashboard.module.css"", ""src/components/Dashboard/daily-focus-section.tsx"", ""src/components/Dashboard/dashboard-helpers.ts"", ""src/components/Dashboard/footer.tsx"", ""src/components/Dashboard/habits-section.tsx"", ""src/components/Dashboard/index.tsx"", ""src/components/Dashboard/inline-calibration.tsx"", ""src/components/Dashboard/pro-tip-section.tsx"", ""src/components/Dashboard/profile-activity-section.tsx"", ""src/components/Dashboard/welcome-section.tsx"", ""src/components/DifficultyBadge/DifficultyBadge.module.css"", ""src/components/DifficultyBadge/index.tsx"", ""src/components/ErrorBoundary/index.tsx"", ""src/components/FocusHistory/FocusHistory.module.css"", ""src/components/FocusHistory/index.tsx"", ""src/components/FocusItem/ChallengeCard.tsx"", ""src/components/FocusItem/FocusItem.module.css"", ""src/components/FocusItem/GoalCard.tsx"", ""src/components/FocusItem/HabitCard.tsx"", ""src/components/FocusItem/HabitHistoryCard.tsx"", ""src/components/FocusItem/TopicCard.tsx"", ""src/components/FocusItem/index.ts"", ""src/components/Habits/HabitCreationDialog.tsx"", ""src/components/LearningChat/LearningChat.module.css"", ""src/components/LearningChat/index.tsx"", ""src/components/LoadingSkeleton/LoadingSkeleton.module.css"", ""src/components/MarkdownContent/MarkdownContent.module.css"", ""src/components/MarkdownContent/index.tsx"", ""src/components/MessageBubble/MessageBubble.module.css"", ""src/components/MessageBubble/index.tsx"", ""src/components/RepoSelector/RepoSelector.module.css"", ""src/components/RepoSelector/RepoSelector.tsx"", ""src/components/RepoSelector/index.ts"", ""src/components/RepoSelector/types.ts"", ""src/components/SkillSlider/SkillSlider.module.css"", ""src/components/SkillSlider/index.tsx"", ""src/components/StatusBadge/index.tsx"", ""src/components/ThreadSidebar/ThreadSidebar.module.css"", ""src/components/ThreadSidebar/index.tsx"", ""src/contexts/breadcrumb-context.tsx"", ""src/contexts/debug-context.tsx"", ""src/hooks/use-ai-activity.ts"", ""src/hooks/use-ai-focus.ts"", ""src/hooks/use-challenge-sandbox.ts"", ""src/hooks/use-copilot-stream/index.ts"", ""src/hooks/use-copilot-stream/types.ts"", ""src/hooks/use-custom-challenge-queue.ts"", ""src/hooks/use-learning-chat.ts"", ""src/hooks/use-threads.ts"", ""src/hooks/use-user-profile.ts"", ""src/hooks/use-workspace.ts"", ""src/instrumentation.ts"", ""src/lib/api-client.test.ts"", ""src/lib/api-client.ts"", ""src/lib/api-error.test.ts"", ""src/lib/api-error.ts"", ""src/lib/api/index.ts"", ""src/lib/api/request-utils.ts"", ""src/lib/api/response-utils.ts"", ""src/lib/api/storage-route-factory.ts"", ""src/lib/api/streaming-utils.ts"", ""src/lib/api/validation-utils.ts"", ""src/lib/challenge/authoring/authoring-session.ts"", ""src/lib/challenge/authoring/challenge-parser.ts"", ""src/lib/challenge/authoring/types.ts"", ""src/lib/challenge/authoring/validation.ts"", ""src/lib/challenge/custom-queue.ts"", ""src/lib/challenge/request-validators.test.ts"", ""src/lib/challenge/request-validators.ts"", ""src/lib/challenge/solution-generation.ts"", ""src/lib/copilot/activity/logger.ts"", ""src/lib/copilot/activity/types.ts"", ""src/lib/copilot/api-requests.ts"", ""src/lib/copilot/evaluation.test.ts"", ""src/lib/copilot/evaluation.ts"", ""src/lib/copilot/hints.test.ts"", ""src/lib/copilot/hints.ts"", ""src/lib/copilot/mcp.ts"", ""src/lib/copilot/prompts.test.ts"", ""src/lib/copilot/prompts.ts"", ""src/lib/copilot/server.ts"", ""src/lib/copilot/sessions.ts"", ""src/lib/copilot/streaming.ts"", ""src/lib/copilot/types.ts"", ""src/lib/editor/monaco-language-map.ts"", ""src/lib/expertise/index.ts"", ""src/lib/expertise/skills.test.ts"", ""src/lib/expertise/skills.ts"", ""src/lib/focus/base-types.ts"", ""src/lib/focus/index.ts"", ""src/lib/focus/server-utils.ts"", ""src/lib/focus/state-machine.test.ts"", ""src/lib/focus/state-machine.ts"", ""src/lib/focus/storage.ts"", ""src/lib/focus/types.ts"", ""src/lib/github/activity.test.ts"", ""src/lib/github/activity.ts"", ""src/lib/github/api-requests.ts"", ""src/lib/github/client.test.ts"", ""src/lib/github/client.ts"", ""src/lib/github/index.ts"", ""src/lib/github/issues.ts"", ""src/lib/github/language-colors.test.ts"", ""src/lib/github/language-colors.ts"", ""src/lib/github/profile-cache.test.ts"", ""src/lib/github/profile-cache.ts"", ""src/lib/github/profile.test.ts"", ""src/lib/github/profile.ts"", ""src/lib/github/readme/index.ts"", ""src/lib/github/readme/learning-readme.ts"", ""src/lib/github/readme/summary.ts"", ""src/lib/github/readme/workspace-readme.ts"", ""src/lib/github/repos.test.ts"", ""src/lib/github/repos.ts"", ""src/lib/github/types.ts"", ""src/lib/github/user.test.ts"", ""src/lib/github/user.ts"", ""src/lib/github/validation.test.ts"", ""src/lib/github/validation.ts"", ""src/lib/github/workspace-export.test.ts"", ""src/lib/github/workspace-export.ts"", ""src/lib/habits/index.ts"", ""src/lib/habits/state-machine.test.ts"", ""src/lib/habits/state-machine.ts"", ""src/lib/habits/storage.ts"", ""src/lib/habits/types.ts"", ""src/lib/logger.test.ts"", ""src/lib/logger.ts"", ""src/lib/skills/storage.ts"", ""src/lib/skills/types.ts"", ""src/lib/state-machine/core.test.ts"", ""src/lib/state-machine/core.ts"", ""src/lib/state-machine/index.ts"", ""src/lib/storage/index.ts"", ""src/lib/storage/local-storage-manager.test.ts"", ""src/lib/storage/local-storage-manager.ts"", ""src/lib/storage/utils.test.ts"", ""src/lib/storage/utils.ts"", ""src/lib/threads/index.ts"", ""src/lib/threads/storage.ts"", ""src/lib/threads/types.ts"", ""src/lib/utils/content-detection.test.ts"", ""src/lib/utils/content-detection.ts"", ""src/lib/utils/date-utils.test.ts"", ""src/lib/utils/date-utils.ts"", ""src/lib/utils/id-generator.test.ts"", ""src/lib/utils/id-generator.ts"", ""src/lib/utils/json-utils.test.ts"", ""src/lib/utils/json-utils.ts"", ""src/lib/workspace/file-templates.ts"", ""src/lib/workspace/index.ts"", ""src/lib/workspace/storage.ts"", ""src/lib/workspace/templates.ts"", ""src/lib/workspace/types.ts"", ""src/test/setup.ts"", ""tsconfig.json"", ""vitest.config.ts""]",,,,,,,,,,,,,2026-11-25T01:20:55Z
+chrisreddington/flight-school,bd12cc976030e7aded960e38fcc6b7ff21cf46b8,no_pr,"fix: replace discussion references with issues in agentic workflows
+
+Daily QA and Daily Test Improver workflows referenced GitHub Discussions,
+which are not enabled on this repository. Updated both workflows to use
+issues instead:
+
+- daily-qa.md: search/close previous QA report issues instead of discussions
+- daily-test-improver.md: use issues for Phase 1/2 coordination instead of
+  discussions, removed create-discussion safe-output
+
+Recompiled both lock files with gh aw compile.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",chrisreddington,User,2026-03-03T20:33:36Z,2026-03-03T20:33:36Z,1,5,291,312,"["".github/aw/actions-lock.json"", "".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md""]",,,,,,,,,,,,,2026-11-25T01:20:57Z
+chrisreddington/flight-school,bd4f32fab8727d122af7a107f7fcdaafd294af7f,no_pr,"fix: add create-issue and add-comment safe-outputs to daily-qa
+
+The workflow prompt instructs the agent to create issues and add comments,
+but safe-outputs only permitted create-pull-request. Added create-issue
+(max 3) and add-comment so the agent can actually perform its QA reporting.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",chrisreddington,User,2026-03-03T20:35:53Z,2026-03-03T20:35:53Z,1,2,124,4,"["".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md""]",,,,,,,,,,,,,2026-11-25T01:20:59Z

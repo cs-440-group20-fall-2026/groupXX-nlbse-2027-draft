@@ -1,0 +1,132 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+chrisreddington/trend-radar,127,review,3979999129,copilot-pull-request-reviewer[bot],Bot,2026-03-20T07:45:40Z,COMMENTED,,"## Pull request overview
+
+Adds a “Repo Assist” agentic automation workflow (gh-aw/Copilot engine) intended to run twice daily and on `/repo-assist …` slash-command triggers to triage issues/PRs and create draft PRs, with repo-memory support.
+
+**Changes:**
+- Introduces the gh-aw source workflow definition (`repo-assist.md`) describing tasks, memory, and operating guidelines.
+- Adds the compiled GitHub Actions workflow (`repo-assist.lock.yml`) that runs the agent and handles safe-outputs + repo-memory persistence.
+- Marks `*.lock.yml` workflows as generated and merge-resolved via `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/repo-assist.md | Defines the Repo Assist agent behavior, tasks, and task-selection pre-step logic. |
+| .github/workflows/repo-assist.lock.yml | Compiled workflow that executes the agent, safe outputs, repo-memory, and threat detection. |
+| .gitattributes | Treats workflow lock files as generated and resolves merges with `ours`. |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (3)</summary>
+
+**.github/workflows/repo-assist.lock.yml:1341**
+* `runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (repo workflows use `ubuntu-latest`). Unless the repo has a self-hosted runner labeled `ubuntu-slim`, this job will never start. Use a supported runner label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or document/provision the required self-hosted runner label.
+```
+      github.event_name == 'discussion_comment'))
+    runs-on: ubuntu-slim
+    outputs:
+      activated: ${{ (steps.check_membership.outputs.is_team_member == 'true') && (steps.check_command_position.outputs.command_position_ok == 'true') }}
+      matched_command: ${{ steps.check_command_position.outputs.matched_command }}
+    steps:
+      - name: Setup Scripts
+```
+**.github/workflows/repo-assist.lock.yml:1444**
+* `runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (repo workflows use `ubuntu-latest`). Unless the repo has a self-hosted runner labeled `ubuntu-slim`, this job will never start. Use a supported runner label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or document/provision the required self-hosted runner label.
+```
+    if: ((!cancelled()) && (needs.agent.result != 'skipped')) && (needs.agent.outputs.detection_success == 'true')
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+      discussions: write
+      issues: write
+      pull-requests: write
+    timeout-minutes: 15
+```
+**.github/workflows/repo-assist.lock.yml:103**
+* `runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (repo workflows use `ubuntu-latest`). Unless the repo has a self-hosted runner labeled `ubuntu-slim`, this job will never start. Use a supported runner label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or document/provision the required self-hosted runner label.
+```
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      discussions: write
+      issues: write
+      pull-requests: write
+    outputs:
+```
+</details>
+
+",2026-11-25T02:19:17Z
+chrisreddington/trend-radar,127,review_comment,2964406033,Copilot,Bot,2026-03-20T07:45:40Z,,.github/workflows/repo-assist.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (repo workflows use `ubuntu-latest`). Unless the repo has a self-hosted runner labeled `ubuntu-slim`, this job will never start. Use a supported runner label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or document/provision the required self-hosted runner label.
+
+This issue also appears in the following locations of the same file:
+- line 1335
+- line 1437
+- line 97",2026-11-25T02:19:17Z
+chrisreddington/trend-radar,127,review_comment,2964406048,Copilot,Bot,2026-03-20T07:45:40Z,,.github/workflows/repo-assist.lock.yml,"The workflow sets default `permissions: {}` (none), but `pre_activation` does not declare job permissions and still calls GitHub APIs via `actions/github-script` (e.g., membership/command checks). With no job permissions this can fail with 403s and prevent activation. Add explicit `permissions:` for `pre_activation` (minimum `contents: read`, and any additional scopes required by the gh-aw scripts).",2026-11-25T02:19:17Z
+chrisreddington/trend-radar,127,review_comment,2964406066,Copilot,Bot,2026-03-20T07:45:40Z,,.github/workflows/repo-assist.md,"This assumes `chosen` always has 2 items, but the loop above can (rarely) fail to select 2 distinct tasks within the fixed number of draws, causing an `IndexError` on `chosen[1]`. Add a guaranteed fallback to fill missing tasks (or loop until `len(chosen)==2` with a deterministic escape hatch).",2026-11-25T02:19:17Z
+chrisreddington/trend-radar,218,review,4127340632,copilot-pull-request-reviewer[bot],Bot,2026-04-17T08:48:45Z,COMMENTED,,"## Pull request overview
+
+Refactors the control panel slider↔enum conversion logic into a reusable utility module under `src/utils/`, enabling isolated unit testing and reuse across components.
+
+**Changes:**
+- Extracted Likelihood/Relevance/Preparedness slider conversion helpers into `src/utils/slider-conversions.ts`.
+- Updated `ControlPanel` to import and use the extracted conversion helpers.
+- Added dedicated unit tests for conversion boundaries and enum round-trips.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| src/utils/slider-conversions.ts | New shared conversion utilities for mapping slider values to/from Likelihood/Relevance/Preparedness enums. |
+| src/utils/__tests__/slider-conversions.test.ts | Adds unit tests for conversion boundaries and round-trip behavior. |
+| src/components/control-panel.tsx | Replaces inline conversion helpers with imports from the new utility module. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**src/utils/slider-conversions.ts:131**
+* This `switch` has no `default` (or final `throw`), so `getValueFromPreparedness` can return `undefined` at runtime if called with an unexpected value. Add an explicit unreachable guard so the function always returns a number and surfaces invalid input deterministically.
+```
+    case Preparedness.InadequatelyPrepared: {
+      return PREPAREDNESS_VALUE_INADEQUATELY_PREPARED;
+    }
+  }
+}
+```
+**src/utils/slider-conversions.ts:100**
+* This `switch` has no `default` (or final `throw`), so `getValueFromRelevance` can return `undefined` at runtime if called with an unexpected value. Add an explicit unreachable guard so the function always returns a number and surfaces invalid input deterministically.
+```
+    case Relevance.Low: {
+      return RELEVANCE_VALUE_LOW;
+    }
+  }
+}
+```
+</details>
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:19:19Z
+chrisreddington/trend-radar,218,review,4127464898,chrisreddington,User,2026-04-17T09:09:30Z,COMMENTED,,,2026-11-25T02:19:19Z
+chrisreddington/trend-radar,218,review_comment,3098967322,Copilot,Bot,2026-04-17T08:48:44Z,,src/utils/slider-conversions.ts,"These `switch` cases don't have a `default` (or a final `throw` after the switch). With `strict` enabled but `noImplicitReturns` not set, this function can still return `undefined` at runtime if it ever receives an unexpected value (e.g., casted/invalid persisted data). Add an explicit unreachable guard (e.g., `throw new Error(...)` after the switch) so the function always returns a number and fails loudly on invalid input.
+
+This issue also appears in the following locations of the same file:
+- line 96
+- line 127
+```suggestion
+  }
+
+  throw new Error(`Invalid Likelihood value: ${String(likelihood)}`);
+```",2026-11-25T02:19:19Z
+chrisreddington/trend-radar,218,review_comment,3099079934,chrisreddington,User,2026-04-17T09:09:30Z,,src/utils/slider-conversions.ts,"Fixed in df9d632. Added `throw new Error(...)` guards after the switch statements in all three `getValueFrom*` functions (`getValueFromLikelihood`, `getValueFromRelevance`, `getValueFromPreparedness`). Also added unit tests covering the invalid-input throw paths.",2026-11-25T02:19:19Z

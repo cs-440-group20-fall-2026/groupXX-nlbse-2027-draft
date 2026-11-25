@@ -1,0 +1,690 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Kong/kongctl,0083b7cf7aab91f4de4ef1b8caff1f6df9bab177,ok,"Fix: release notes simplification and other workflow updates (#476)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-25T16:05:53Z,2026-02-25T16:05:53Z,1,8,868,679,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",476,Fix: release notes simplification and other workflow updates,,closed,rspurgeon,User,[],fix/release-notes,main,2026-02-25T15:27:41Z,2026-02-25T16:05:54Z,https://github.com/Kong/kongctl/pull/476,2026-11-25T01:13:49Z
+Kong/kongctl,09622c46b3d6c09dec6c7afa6520209431e715c5,ok,"Task: add benchmark regression analyzer and improve reporting (#968)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-03T15:49:39Z,2026-05-03T15:49:39Z,1,8,2164,46,"["".github/workflows/benchmark-regression-analysis.lock.yml"", "".github/workflows/benchmark-regression-analysis.md"", "".github/workflows/declarative-benchmark.yaml"", ""Makefile"", ""docs/declarative-benchmarks.md"", ""scripts/patch-gh-aw-maintenance.sh"", ""test/benchmarks/declarative/main_test.go"", ""test/benchmarks/declarative/report.go""]",968,Task: add benchmark regression analyzer and improve reporting,"## Summary
+
+- add a generated `analysis-context.json` file for declarative benchmark regressions
+- add a gh-aw benchmark regression analyzer workflow and generated lockfile
+- wire the declarative benchmark workflow to call the analyzer after a regression issue is opened or updated
+- document the analyzer behavior and add coverage for regression artifact paths
+
+## Why
+
+Regression issues currently show that something crossed a threshold, but they do not explain what changed in developer-friendly language or where to inspect the supporting timing data. The analyzer keeps the deterministic benchmark workflow responsible for detection, then uses a constrained agentic workflow to add a human-readable interpretation and action items to the rolling regression issue.
+
+## Validation
+
+- `gh aw compile benchmark-regression-analysis --approve --validate`
+- `make format`
+- `go test -tags=e2e ./test/benchmarks/declarative`
+- `make build`
+- `make lint`
+- `make test`
+- `git diff --check`
+- YAML parse checks with `yq`",closed,rspurgeon,User,[],simplify-benchmark-reporting,main,2026-05-03T13:49:22Z,2026-05-03T15:49:40Z,https://github.com/Kong/kongctl/pull/968,2026-11-25T01:13:51Z
+Kong/kongctl,0c7c32a5de9e625afc07262ad9faae9b4d74196d,ok,"Test: Added an agentic workflow to incrementally improve e2e test scenario coverage (#583)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-03-15T17:28:12Z,2026-03-15T17:28:12Z,1,10,2154,374,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/e2e-coverage-scanner.lock.yml"", "".github/workflows/e2e-coverage-scanner.md"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",583,Test: Added an agentic workflow to incrementally improve e2e test scenario coverage,"
+
+Additionally upgraded all existing agentic workflows via gh aw upgrade
+
+Resolved #581 ",closed,rspurgeon,User,[],gh-581-e2e-agent,main,2026-03-15T17:08:20Z,2026-03-15T17:28:12Z,https://github.com/Kong/kongctl/pull/583,2026-11-25T01:13:53Z
+Kong/kongctl,0cfe3c186394fce75ff5a657e1b0728aa3d32118,ok,"task(ci): run user agent eval twice daily (#1290)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-10T03:42:40Z,2026-06-10T03:42:40Z,1,2,6,3,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1290,task(ci): run user agent eval twice daily,"## Summary
+
+- Add a second weekday schedule for the User Agent Eval workflow.
+- Keep the existing evening run and add a weekday morning run on the same US/Central business days.
+- Mirror the schedule update into the generated `.lock.yml` workflow.
+
+## Validation
+
+- `gh aw compile kongctl-feature-user-agent --no-emit --no-check-update`
+- `git diff --cached --check`",closed,rspurgeon,User,[],codex-user-agent-eval-twice-daily,main,2026-06-10T03:30:02Z,2026-06-10T03:42:40Z,https://github.com/Kong/kongctl/pull/1290,2026-11-25T01:13:54Z
+Kong/kongctl,0dc5cc6cc194c2f49b3d597fb64561db12f84421,no_pr,Fix: Minor tweaks to release workflow,rspurgeon,User,2026-02-24T21:30:42Z,2026-02-24T21:30:42Z,1,1,2,1,"["".github/workflows/release.md""]",,,,,,,,,,,,,2026-11-25T01:13:56Z
+Kong/kongctl,0e1dde5affffc247f37ec975d3374be7de96d451,no_pr,Code Simplifier - engine claude,rspurgeon,User,2026-02-16T01:14:21Z,2026-02-16T01:14:21Z,1,2,154,89,"["".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md""]",,,,,,,,,,,,,2026-11-25T01:13:57Z
+Kong/kongctl,12c1fd0676d7a9d28109e75a4640079794a3b834,no_pr,Code Simplifier - remove copilot assignment,rspurgeon,User,2026-02-16T03:37:39Z,2026-02-16T03:37:39Z,1,1,0,1,"["".github/workflows/code-simplifier.md""]",,,,,,,,,,,,,2026-11-25T01:13:59Z
+Kong/kongctl,14a33e4f5d316c0880873839a2c25b32e70761d8,ok,"Task: add feature user agent eval workflow (#1084)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-16T15:25:04Z,2026-05-16T15:25:04Z,1,2,1584,0,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1084,Task: add feature user agent eval workflow,"## Summary
+- Add a manual gh-aw workflow that runs a feature-user evaluation against a disposable Konnect org.
+- Build local kongctl, reset the dedicated org, and guide the agent to exercise one advertised workflow.
+- Emit exactly one safe output via issue or noop, with strict redaction guidance and sanitized artifact upload.
+
+## Verification
+- go run github.com/github/gh-aw/cmd/gh-aw@v0.71.5 compile --strict --no-emit kongctl-feature-user-agent
+
+## Tracking
+Related to #1068.
+
+This PR intentionally does not close #1068. Keep the issue open so the branch and workflow can be refined after initial review or live evaluation.",closed,rspurgeon,User,[],gh-1068-agent-improver,main,2026-05-16T15:12:16Z,2026-05-16T15:25:04Z,https://github.com/Kong/kongctl/pull/1084,2026-11-25T01:14:00Z
+Kong/kongctl,189b235778d4bf2508e1d5bbde3edf561fc191a8,no_pr,Code Simplifier - route to issue instead of pr,rspurgeon,User,2026-02-16T02:38:39Z,2026-02-16T02:38:39Z,1,2,79,164,"["".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md""]",,,,,,,,,,,,,2026-11-25T01:14:02Z
+Kong/kongctl,18e0cff4629fd53d37e12b9e293d3b925d9aed68,no_pr,Code Simplifier - copilot model,rspurgeon,User,2026-02-16T02:56:53Z,2026-02-16T02:56:53Z,1,1,1,1,"["".github/workflows/code-simplifier.md""]",,,,,,,,,,,,,2026-11-25T01:14:03Z
+Kong/kongctl,1d2f5776231cfc92d9884473b190d52fec0d5340,ok,"fix(ci): emit user eval safe output before token rail (#1377)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-24T22:07:17Z,2026-06-24T22:07:17Z,1,2,64,10,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1377,fix(ci): emit user eval safe output before token rail,"## Summary
+
+- Require the user-agent eval to submit its final safe output directly via `safeoutputs` instead of staging a payload for a later model turn.
+- Defer cache-memory state updates until after the safe-output command succeeds, so failed submissions do not mark workflows as reported.
+- Keep final issue/discussion bodies compact and rely on sanitized artifacts for full evidence.
+- Recompile the generated workflow lock with the pinned `gh-aw v0.77.5` compiler.
+
+Closes #1373
+
+## Validation
+
+- `gh aw compile .github/workflows/kongctl-feature-user-agent.md`
+- `git diff --check`",closed,rspurgeon,User,[],gh-1373-user-agent-spend,main,2026-06-24T20:56:21Z,2026-06-24T22:07:18Z,https://github.com/Kong/kongctl/pull/1377,2026-11-25T01:14:05Z
+Kong/kongctl,2000276dcd551b212f34384d4fed5302918f8c2b,ok,"Task: GA repository preparation (#1112)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-20T14:36:58Z,2026-05-20T14:36:58Z,1,130,468,41101,"["".github/workflows/e2e-coverage-scanner.md"", ""AGENTS.md"", ""README.md"", ""docs/contributor/declarative-resource-implementation-guide.md"", ""docs/declarative-resource-reference.md"", ""docs/declarative.md"", ""docs/examples/declarative/plan-artifacts/README.md"", ""docs/reports/milestones/README.md"", ""docs/reports/milestones/data/2026-05-05.json"", ""docs/reports/milestones/data/history.json"", ""docs/reports/milestones/data/latest.json"", ""docs/reports/milestones/data/snapshots.json"", ""docs/reports/milestones/index.html"", ""docs/reports/milestones/kongctl-ga-release-1-0-0/index.html"", ""docs/reports/milestones/kongctl-ga-release-1-0-0/latest.md"", ""docs/reports/milestones/latest.md"", ""docs/troubleshooting.md"", ""planning/001-dec-cfg-cfg-format-basic-cli/description.md"", ""planning/001-dec-cfg-cfg-format-basic-cli/execution-plan-adrs.md"", ""planning/001-dec-cfg-cfg-format-basic-cli/execution-plan-overview.md"", ""planning/001-dec-cfg-cfg-format-basic-cli/execution-plan-steps.md"", ""planning/002-dec-cfg-plan-labels/description.md"", ""planning/002-dec-cfg-plan-labels/execution-plan-adrs.md"", ""planning/002-dec-cfg-plan-labels/execution-plan-overview.md"", ""planning/002-dec-cfg-plan-labels/execution-plan-steps.md"", ""planning/003-dec-cfg-plan-exec/description.md"", ""planning/003-dec-cfg-plan-exec/execution-plan-adrs.md"", ""planning/003-dec-cfg-plan-exec/execution-plan-overview.md"", ""planning/003-dec-cfg-plan-exec/execution-plan-steps.md"", ""planning/004-dec-cfg-multi-resource/description.md"", ""planning/004-dec-cfg-multi-resource/execution-plan-adrs.md"", ""planning/004-dec-cfg-multi-resource/execution-plan-overview.md"", ""planning/004-dec-cfg-multi-resource/execution-plan-steps.md"", ""planning/004-dec-cfg-multi-resource/step-8-api-child-resources-plan.md"", ""planning/004-dec-cfg-multi-resource/test-refactoring-todo.md"", ""planning/005-dec-cfg-sync/description.md"", ""planning/005-dec-cfg-sync/execution-plan-adrs.md"", ""planning/005-dec-cfg-sync/execution-plan-overview.md"", ""planning/005-dec-cfg-sync/execution-plan-steps.md"", ""planning/006-namespace-resource-management/description.md"", ""planning/006-namespace-resource-management/execution-plan-adrs.md"", ""planning/006-namespace-resource-management/execution-plan-overview.md"", ""planning/006-namespace-resource-management/execution-plan-steps.md"", ""planning/007-dec-cfg-various/description.md"", ""planning/007-dec-cfg-various/execution-plan-adrs.md"", ""planning/007-dec-cfg-various/execution-plan-overview.md"", ""planning/007-dec-cfg-various/execution-plan-steps.md"", ""planning/008-external-resources/description.md"", ""planning/008-external-resources/execution-plan-adrs.md"", ""planning/008-external-resources/execution-plan-overview.md"", ""planning/008-external-resources/execution-plan-steps.md"", ""planning/008-external-resources/overview.md"", ""planning/ISSUE_322_NOISY_PLANNER_PORTAL_ASSETS.md"", ""planning/add-name-flag-escape-hatch.md"", ""planning/cli-extension-design.md"", ""planning/cp-declarative-plan.md"", ""planning/deck-and-kongctl-declarative-together.md"", ""planning/declarative-parallel-execution-design.md"", ""planning/future/README.md"", ""planning/future/configuration-discovery.md"", ""planning/gh-225-external-namespaces/PLAN.md"", ""planning/gh-239-pagination-improvements.md"", ""planning/gh-32-dcr-provider-declarative-plan.md"", ""planning/gh-327-deck-external-plan.md"", ""planning/gh-462-optimize.md"", ""planning/gh-730-benchmarking.md"", ""planning/implementation-guide.md"", ""planning/index.md"", ""planning/initial-beta-winter-25-planning.md"", ""planning/kongctl-resource-support-2025-11-06.md"", ""planning/konnect-api-detail-listing-2025-11-07.md"", ""planning/konnect-api-listing-2025-11-07.md"", ""planning/pagination_fix_plan.md"", ""planning/refactoring/executor-context-refactoring.md"", ""planning/refactoring/external-resources-ref-tag-implementation.md"", ""planning/refactoring/interface-to-any-modernization.md"", ""planning/refactoring/planner-context-refactoring.md"", ""planning/refactoring/remove-redundant-applydefaults.md"", ""planning/refactoring/uuid-validation-consolidation.md"", ""planning/refactoring/yaml-unmarshaling-optimization-abandoned.md"", ""planning/tasks/task-1/FLOW_REPORT.md"", ""planning/tasks/task-1/INVESTIGATION_REPORT.md"", ""planning/tasks/task-1/PLAN.md"", ""planning/tasks/task-10/FLOW_REPORT.md"", ""planning/tasks/task-10/INVESTIGATION_REPORT.md"", ""planning/tasks/task-10/PLAN.md"", ""planning/tasks/task-11/FLOW_REPORT.md"", ""planning/tasks/task-11/INVESTIGATION_REPORT.md"", ""planning/tasks/task-11/PLAN.md"", ""planning/tasks/task-12/FLOW_REPORT.md"", ""planning/tasks/task-12/INVESTIGATION_REPORT.md"", ""planning/tasks/task-12/PLAN.md"", ""planning/tasks/task-13/FLOW_REPORT.md"", ""planning/tasks/task-13/INVESTIGATION_REPORT.md"", ""planning/tasks/task-13/PLAN.md"", ""planning/tasks/task-2/FLOW_REPORT.md"", ""planning/tasks/task-2/INVESTIGATION_REPORT.md"", ""planning/tasks/task-2/PLAN.md"", ""planning/tasks/task-3/FLOW_REPORT.md"", ""planning/tasks/task-3/INVESTIGATION_REPORT.md"", ""planning/tasks/task-3/PLAN.md"", ""planning/tasks/task-4/FLOW_REPORT.md"", ""planning/tasks/task-4/INVESTIGATION_REPORT.md"", ""planning/tasks/task-4/PLAN.md"", ""planning/tasks/task-5/FLOW_REPORT.md"", ""planning/tasks/task-5/INVESTIGATION_REPORT.md"", ""planning/tasks/task-5/PLAN.md"", ""planning/tasks/task-6/FLOW_REPORT.md"", ""planning/tasks/task-6/INVESTIGATION_REPORT.md"", ""planning/tasks/task-6/PLAN.md"", ""planning/tasks/task-6/README.md"", ""planning/tasks/task-6/RESOLUTION_REPORT.md"", ""planning/tasks/task-7/FLOW_REPORT.md"", ""planning/tasks/task-7/INVESTIGATION_REPORT.md"", ""planning/tasks/task-7/INVESTIGATION_REPORT_OLD.md"", ""planning/tasks/task-7/PLAN.md"", ""planning/tasks/task-7/investigation/INVESTIGATION_REPORT.md"", ""planning/tasks/task-8/FLOW_REPORT.md"", ""planning/tasks/task-8/INVESTIGATION_REPORT.md"", ""planning/tasks/task-8/PLAN.md"", ""planning/tasks/task-9/FLOW_REPORT.md"", ""planning/tasks/task-9/INVESTIGATION_REPORT.md"", ""planning/tasks/task-9/PLAN.md"", ""planning/user-guide.md"", ""skills/README.md"", ""test/benchmarks/declarative/README.md"", ""test/e2e/README.md"", ""test/e2e/scenarios/GETTING_STARTED.md"", ""test/e2e/scenarios/README.md"", ""test/integration/declarative/plan_generation_test.go""]",1112,Task: GA repository preparation,"## Summary
+
+- Remove beta/tech preview language from the repository README and agent guidance.
+- Move the declarative resource implementation guide from `planning/` into `docs/` and update the agent guidance link.
+- Remove the internal `planning/` tree from the repository.
+- Clean up integration test comments that referenced deleted planning documentation.
+
+Closes #823
+
+## Validation
+
+- Not run. Changes are documentation cleanup plus comment-only test updates.",closed,rspurgeon,User,[],ga,main,2026-05-19T16:12:04Z,2026-05-20T14:36:58Z,https://github.com/Kong/kongctl/pull/1112,2026-11-25T01:14:06Z
+Kong/kongctl,248ada0dc7cb65818ac8bea69610a2cd10252abd,ok,"Task: tighten E2E Coverage Scanner prompt stop conditions (#720)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",rspurgeon,User,2026-04-02T01:46:03Z,2026-04-02T01:46:03Z,1,10,2350,2402,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/e2e-coverage-scanner.lock.yml"", "".github/workflows/e2e-coverage-scanner.md"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".gitignore""]",720,Task: tighten E2E Coverage Scanner prompt stop conditions,"## Summary
+- tighten the `E2E Coverage Scanner` prompt so the agent commits to one slice per run
+- add explicit stop conditions once 1-2 high-confidence findings are validated
+- require finalization time for cache-memory updates and safe outputs instead of continued exploration
+
+## Root Cause
+Workflow run `23838599002` on April 1, 2026 timed out after the agent kept revalidating adjacent gaps instead of emitting outputs. The failure mode was prompt drift, not a missing tool or firewall problem.
+
+## Notes
+- `gh aw compile` completed successfully after the prompt update
+- the `.lock.yml` file did not change because this workflow already consumes the prompt through a runtime import
+
+## Validation
+- `gh aw compile --no-check-update e2e-coverage-scanner`
+- `gh aw compile --no-check-update --no-emit e2e-coverage-scanner`
+- `git diff --check -- .github/workflows/e2e-coverage-scanner.md`
+
+Closes #719
+",closed,rspurgeon,User,[],gh-719-e2e-coverage-scanner-prompt,main,2026-04-01T15:49:48Z,2026-04-02T01:46:03Z,https://github.com/Kong/kongctl/pull/720,2026-11-25T01:14:08Z
+Kong/kongctl,2569280e4acead5fa368fb58ff95fa1246f6a2dc,ok,"Fix: Fix workflows using improper key for reading secrets (#511)
+
+* Fix: Fix workflows using improper key for reading secrets
+
+* Fix: Fix workflows using improper key for reading secrets
+
+---------
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-27T21:27:52Z,2026-02-27T21:27:52Z,1,8,108,77,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",511,Fix: Fix workflows using improper key for reading secrets,,closed,rspurgeon,User,[],workflows/fix-invalid-env-usage,main,2026-02-27T18:05:22Z,2026-02-27T21:27:52Z,https://github.com/Kong/kongctl/pull/511,2026-11-25T01:14:10Z
+Kong/kongctl,27960cae8bdd0e41e7ca9c95db0973ff0f19bed3,no_pr,Fix: Repaired broken goreleaser action ver,rspurgeon,User,2026-03-04T02:44:00Z,2026-03-04T02:44:00Z,1,2,4,4,"["".github/workflows/release.lock.yml"", "".github/workflows/release.md""]",,,,,,,,,,,,,2026-11-25T01:14:12Z
+Kong/kongctl,27ce9f3a977eb99f68ccb74d6ff1c977151c092f,no_pr,Workflows: Improves triage workflows,rspurgeon,User,2026-02-15T03:30:16Z,2026-02-15T03:30:16Z,1,4,24,44,"["".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/opened-issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:14:13Z
+Kong/kongctl,3498e90b2094da26ac9a65a2539e2961d66b629d,ok,"Fix: allow approved external issue triage (#978)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-05T15:19:41Z,2026-05-05T15:19:41Z,1,2,28,28,"["".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md""]",978,Fix: allow approved external issue triage,"## Summary
+
+- Configure requested issue triage to keep `min-integrity: approved` while allowing maintainers to promote specific external issues with the `triage-approved` label.
+- Recompile `slash-cmd-issue-triage.lock.yml` so the generated MCP guard policy includes the approval label.
+
+## Rationale
+
+The Requested Issue Triage workflow currently auto-applies approved-only integrity filtering for the public repo. A maintainer-triggered `/triage` comment can activate the workflow, but the target issue content remains filtered when the issue author has `author_association: NONE`. This change gives maintainers an explicit, auditable approval path without lowering the integrity threshold for all external issue content.
+
+## Validation
+
+- `gh aw compile slash-cmd-issue-triage --no-check-update`
+- `gh aw compile slash-cmd-issue-triage --no-check-update --no-emit`
+
+Both completed with 0 errors and 0 warnings.",closed,rspurgeon,User,[],gh-aw-debug-traige,main,2026-05-05T15:08:25Z,2026-05-05T15:19:41Z,https://github.com/Kong/kongctl/pull/978,2026-11-25T01:14:15Z
+Kong/kongctl,3788c848270351fb656ca8060c84438d5f4b0c0d,ok,"Fix: release Docker username env (#1131)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-20T16:13:01Z,2026-05-20T16:13:01Z,1,2,16,32,"["".github/workflows/release.lock.yml"", "".github/workflows/release.md""]",1131,Fix: release Docker username env,"## Summary
+
+Fix the generated release workflow so `DOCKER_USERNAME` is available at the `release` job level instead of being read from an unmerged step env.
+
+## Root cause
+
+After the `gh aw` upgrade in #1126, the compiled `release.lock.yml` rewrote the `Export release variables` step env to include generated `GH_AW_NEEDS_CONFIG_OUTPUTS_*` values but dropped `DOCKER_USERNAME`. The step still referenced `${DOCKER_USERNAME}` under `set -u`, so workflow dispatch run 32 failed before any release work started.
+
+## Changes
+
+- Move `DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}` to the `release` job env in `release.md`.
+- Stop echoing `DOCKER_USERNAME` through `$GITHUB_ENV` in the shell step.
+- Recompile `release.lock.yml` with `gh aw compile release`.
+
+## Validation
+
+- `gh aw compile release` completed with 0 errors and 0 warnings.
+- `git diff --check -- .github/workflows/release.md .github/workflows/release.lock.yml` passed.",closed,rspurgeon,User,[],fix/release-docker-username-env,main,2026-05-20T15:58:17Z,2026-05-20T16:13:01Z,https://github.com/Kong/kongctl/pull/1131,2026-11-25T01:14:16Z
+Kong/kongctl,3a858007205ffc8b0c84228ebeda6d0cf915363c,ok,"Task: Trigger issue triage from approval label (#984)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-05T21:53:31Z,2026-05-05T21:53:31Z,1,2,31,13,"["".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md""]",984,Task: Trigger issue triage from approval label,"## Summary
+
+- Add `triage-approved` as a label command trigger for the requested issue triage workflow.
+- Keep the label on the issue after activation so it continues to act as the MCP approval signal.
+- Recompile the generated lock workflow so `issues.labeled` activates triage when the applied label is `triage-approved`.
+
+## Rationale
+
+PR 978 made `triage-approved` authorize reading otherwise filtered external issue content, but maintainers still had to add the label and then invoke `/triage`. This makes the label application itself the requested triage trigger while preserving the existing `/triage` path.
+
+## Validation
+
+- `gh aw compile slash-cmd-issue-triage --no-check-update`
+- `gh aw compile slash-cmd-issue-triage --no-check-update --no-emit --validate`
+- `git diff --check`
+",closed,rspurgeon,User,[],triage-from-label,main,2026-05-05T21:48:10Z,2026-05-05T21:53:31Z,https://github.com/Kong/kongctl/pull/984,2026-11-25T01:14:18Z
+Kong/kongctl,3fe2bfc06de13860ee4814ff2f49279f5047c5ca,ok,"Configure weekly repo status to categorize discussions as Announcements (#426)
+
+* Initial plan
+
+* Configure weekly repo status to categorize discussions as Announcements
+
+Co-authored-by: rspurgeon <10521262+rspurgeon@users.noreply.github.com>
+
+* Update weekly repo status config per feedback: keep [repo-status] prefix, extend to 30 days, max 15
+
+Co-authored-by: rspurgeon <10521262+rspurgeon@users.noreply.github.com>
+
+* Compiles weekly repo status aw and updates others
+
+* Upgrades gh aw extension
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: rspurgeon <10521262+rspurgeon@users.noreply.github.com>",Copilot,Bot,2026-02-17T16:10:42Z,2026-02-17T16:10:42Z,1,9,966,776,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",426,Configure weekly repo status to categorize discussions as Announcements,"The weekly repo status automation was creating general discussions instead of announcements. This updates the `gh aw` workflow configuration to use the announcements category with appropriate retention and volume settings.
+
+## Changes
+
+Updated `.github/workflows/weekly-repo-status.md`:
+- Set `category: ""announcements""` for discussion creation
+- Kept title prefix as `[repo-status]` for consistency
+- Extended auto-close from 7 to 30 days (1 month)
+- Set `max: 15` to allow multiple discussions over weeks
+- Added `fallback-to-issue: true` for error handling
+- Removed `labels` field (replaced by category-based approach)
+
+```yaml
+safe-outputs:
+  create-discussion:
+    title-prefix: ""[repo-status] ""
+    category: ""announcements""
+    expires: 30
+    max: 15
+    fallback-to-issue: true
+```
+
+The `.lock.yml` file will be regenerated via `gh aw compile` when the workflow is next deployed.
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>Task: Make weekly repo status agentics automation categorize discussion as Announcement</issue_title>
+> <issue_description>Workflow is generated from this markdown file via the `gh` CLI extension the `gh aw` extension. 
+> 
+> `workflows/weekly-repo-status.md`
+> 
+> https://github.github.com/gh-aw/reference/safe-outputs/#discussion-creation-create-discussion
+> 
+> ```
+> safe-outputs:
+>   create-discussion:
+>     title-prefix: ""[ai] ""        # prefix for titles
+>     category: ""announcements""    # category slug, name, or ID (use lowercase, prefer announcement-capable)
+>     expires: 3                   # auto-close after 3 days (or false to disable)
+>     max: 3                       # max discussions (default: 1)
+>     target-repo: ""owner/repo""    # cross-repository
+>     fallback-to-issue: true      # fallback to issue creation on permission errors (default: true)
+> ```</issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes Kong/kongctl#425
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💡 You can make Copilot smarter by setting up custom instructions, customizing its development environment and configuring Model Context Protocol (MCP) servers. Learn more [Copilot coding agent tips](https://gh.io/copilot-coding-agent-tips) in the docs.",closed,Copilot,Bot,[],copilot/categorize-announcement-discussion,main,2026-02-17T15:52:27Z,2026-02-17T16:10:42Z,https://github.com/Kong/kongctl/pull/426,2026-11-25T01:14:19Z
+Kong/kongctl,421b28685593f0ef64c0b2da5c3cee78794a6638,no_pr,Workflows: Improves triage workflows,rspurgeon,User,2026-02-15T04:14:24Z,2026-02-15T04:14:24Z,1,2,8,2,"["".github/workflows/opened-issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:14:21Z
+Kong/kongctl,47924f7c3b33294f4b1a034b5474676e731c6d16,ok,"Fix: output fix for weekly repo status (#793)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-04-10T17:29:12Z,2026-04-10T17:29:12Z,1,2,28,17,"["".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",793,Fix: output fix for weekly repo status,,closed,rspurgeon,User,[],gh-783,main,2026-04-10T16:53:39Z,2026-04-10T17:29:12Z,https://github.com/Kong/kongctl/pull/793,2026-11-25T01:14:22Z
+Kong/kongctl,48b5de70667ef402ad01b0f339e02a1384f698c4,ok,"task(ci)i: publish successful feature-user evals as discussions (#1276)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-09T15:33:03Z,2026-06-09T15:33:03Z,1,2,168,58,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1276,task(ci)i: publish successful feature-user evals as discussions,"## Summary
+
+- add `create_discussion` as the successful-result safe output for the feature-user eval workflow
+- update the agent prompt so successful meaningful evals publish expiring discussions, actionable friction still creates issues, and `noop` is reserved for incomplete or intentionally silent runs
+- require success reports to include runtime, selected use case, replay prompt excerpt, command table, adaptation/recovery, depth probe, observed result, cleanup, artifacts, and safe-output rationale
+- regenerate the gh-aw lockfile with `discussions: write` and `fallback_to_issue: false`
+
+Closes #1268.
+
+## Validation
+
+- `gh aw compile kongctl-feature-user-agent --strict`
+- `git diff --check`",closed,rspurgeon,User,[],gh-1268-user-agent-discuss,main,2026-06-09T13:28:55Z,2026-06-09T15:33:04Z,https://github.com/Kong/kongctl/pull/1276,2026-11-25T01:14:24Z
+Kong/kongctl,4a616ec4ff5d3b37df52c89e86149aec7f51b776,no_pr,Fix: release notes simplification,rspurgeon,User,2026-02-25T16:06:53Z,2026-02-25T16:06:53Z,1,1,2,2,"["".github/workflows/release.md""]",,,,,,,,,,,,,2026-11-25T01:14:25Z
+Kong/kongctl,54912bee1647f13be237fce18b378a4173087422,ok,"Task: refines behavior of the user agent workflow (#1085)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-19T14:58:12Z,2026-05-19T14:58:12Z,1,2,128,87,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1085,Task: refines behavior of the user agent workflow,"## Summary
+
+- Pins the kongctl feature user agent workflow to Claude Opus 4.6 through `engine.model`.
+- Recompiles the gh-aw lockfile so the generated Copilot model env uses `claude-opus-4.6`.
+
+Related to #1068.
+
+This PR intentionally does not close #1068; the workflow can be manually dispatched from this branch and refined before the issue is marked complete.
+
+## Verification
+
+- `go run github.com/github/gh-aw/cmd/gh-aw@v0.71.5 compile --strict --approve kongctl-feature-user-agent`",closed,rspurgeon,User,[],gh-1068-agent-improver,main,2026-05-16T15:43:07Z,2026-05-19T14:58:13Z,https://github.com/Kong/kongctl/pull/1085,2026-11-25T01:14:27Z
+Kong/kongctl,5b1714eb3c1653a3f51f62dafd82c1563f166fb5,ok,"Fix: release logo image fix (#850)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",rspurgeon,User,2026-04-21T15:53:25Z,2026-04-21T15:53:25Z,1,1,4,7,"["".github/workflows/release.md""]",850,Fix: release logo image fix,,closed,rspurgeon,User,[],release-logo,main,2026-04-21T15:44:28Z,2026-04-21T15:53:26Z,https://github.com/Kong/kongctl/pull/850,2026-11-25T01:14:29Z
+Kong/kongctl,654acb46fadb0cb021485302559ee9766f4e9fd1,ok,"Feat: Improving kongctl release workflow (#472)
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+* Feat: Improving kongctl release workflow
+
+---------
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-24T20:57:39Z,2026-02-24T20:57:39Z,1,12,2109,468,"["".github/aw/actions-lock.json"", "".github/workflows/bump-version.yml"", "".github/workflows/e2e.yaml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".github/workflows/release.yml"", ""Makefile"", ""VERSION"", ""brand/logo/dark/Kong-Logomark.svg"", ""brand/logo/dark/Kong-Logotype.svg"", ""brand/logo/light/Kong-Logomark.svg"", ""brand/logo/light/Kong-Logotype.svg""]",472,Feat: Improving kongctl release workflow,,closed,rspurgeon,User,[],gh-470-release,main,2026-02-24T18:25:12Z,2026-02-24T20:57:40Z,https://github.com/Kong/kongctl/pull/472,2026-11-25T01:14:30Z
+Kong/kongctl,6f600f8f323bed130b6c2ee25454831b3372212e,ok,"Task: schedule weekday user agent eval workflow (#1110)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-19T15:32:22Z,2026-05-19T15:32:22Z,1,2,14,6,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1110,Task: schedule weekday user agent eval workflow,"## Summary
+
+- Adds a weekday evening schedule to the User Agent Eval agentic workflow.
+- Keeps manual dispatch enabled.
+- Updates the generated lock workflow trigger and frontmatter hash to match the source workflow.
+
+## Validation
+
+- `git diff --check`
+- Parsed `.github/workflows/kongctl-feature-user-agent.md` frontmatter as YAML
+- Parsed `.github/workflows/kongctl-feature-user-agent.lock.yml` as YAML
+
+Note: `gh aw compile` was unavailable locally, so the lock file hash was updated using the documented gh-aw frontmatter hash behavior.",closed,rspurgeon,User,[],user-agent-daily,main,2026-05-19T15:10:32Z,2026-05-19T15:32:23Z,https://github.com/Kong/kongctl/pull/1110,2026-11-25T01:14:32Z
+Kong/kongctl,7aca01e6f085c23f4ac960499ae5c21c9deef341,ok,"Task: hydrate agent eval replay prompts to feedback issue (#1116)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-19T21:29:11Z,2026-05-19T21:29:11Z,1,2,183,14,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1116,Task: hydrate agent eval replay prompts to feedback issue,"## Summary
+
+- Hydrate the sanitized selected-use-case replay prompt directly into `create_issue` safe-output bodies before issue creation.
+- Keep the replay prompt artifact path, but replace bare artifact-only replay sections with an inline fenced prompt excerpt.
+- Tighten the workflow instructions so filed issues contain enough replay context without requiring artifact download.
+
+## Rationale
+
+Issue #1115 showed the workflow filing only `See artifact: /tmp/gh-aw/.../selected-use-case-prompt.md`, which makes the replay prompt unclear in the issue itself. This keeps the artifact as source evidence while ensuring maintainers can read and rerun the selected use case from the filed issue.
+
+## Validation
+
+- `gh aw compile kongctl-feature-user-agent --no-check-update`
+- `gh aw compile kongctl-feature-user-agent --no-emit --validate --no-check-update`
+- Local hydration sample against the observed safe-output shape from run `26112275756` (`{ type: ""create_issue"", body: ... }`)",closed,rspurgeon,User,[],agent-eval-replay-prompt,main,2026-05-19T17:22:46Z,2026-05-19T21:29:12Z,https://github.com/Kong/kongctl/pull/1116,2026-11-25T01:14:33Z
+Kong/kongctl,7e96c3097583958968fcede249b175bef8bb88dc,ok,"ci: schedule benchmark regression analysis (#1168)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-26T17:12:18Z,2026-05-26T17:12:18Z,1,2,176,35,"["".github/workflows/benchmark-regression-analysis.lock.yml"", "".github/workflows/benchmark-regression-analysis.md""]",1168,ci: schedule benchmark regression analysis,"## Summary
+
+- Schedule the benchmark regression analysis workflow Sunday through Thursday.
+- Make scheduled runs self-contained by defaulting to the latest benchmark-results files and discovering the open rolling benchmark-regression issue.
+- Regenerate the compiled agentic workflow lock file.
+
+## Validation
+
+- `gh aw compile benchmark-regression-analysis --no-check-update --actionlint`
+- `gh aw validate benchmark-regression-analysis --no-check-update`
+
+## Notes
+
+GitHub Actions schedules are UTC-only. The configured `0 6 * * 0-4` cron maps to midnight US/Central during standard time and 1 AM US/Central during daylight time.",closed,rspurgeon,User,[],benchmark-nightly,main,2026-05-26T15:56:07Z,2026-05-26T17:12:19Z,https://github.com/Kong/kongctl/pull/1168,2026-11-25T01:14:35Z
+Kong/kongctl,8bce547f8f6a0e653283eb33f7fe17d1f441265a,ok,"Task: improve user agent eval workflow (#1235)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-05T20:28:33Z,2026-06-05T20:28:33Z,1,2,309,48,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1235,Task: improve user agent eval workflow,"## Summary
+
+- Add cache-backed feature-selection memory to the kongctl feature-user agentic workflow.
+- Bias feature selection toward recent default-branch code changes before falling back to deterministic seeded selection.
+- Add a stable feature matrix, bounded depth probe, command budget, command ledger, and optional sanitized observation artifact.
+- Regenerate the gh-aw lockfile.
+
+## Rationale
+
+The feature-user workflow often completed without producing evaluable output. This change gives the agent a stronger target-selection signal and asks it to go one level deeper when a basic path succeeds, while keeping token burn bounded and preserving the read-only agent job constraint.
+
+Observations remain artifact-only for now because gh-aw strict mode rejects write permissions on the agent job, so Discussion publishing would need a separate safe-output sink or non-agent publishing pattern.
+
+## Validation
+
+- `git diff --check`
+- `gh aw compile kongctl-feature-user-agent --no-check-update --no-emit --validate`",closed,rspurgeon,User,[],user-agent-expansion,main,2026-06-05T19:59:58Z,2026-06-05T20:28:33Z,https://github.com/Kong/kongctl/pull/1235,2026-11-25T01:14:36Z
+Kong/kongctl,9312008d8808395c58f95c7bf29c116da4f49321,no_pr,Code Simplifier - auth fix,rspurgeon,User,2026-02-16T01:43:38Z,2026-02-16T01:43:38Z,1,2,10,8,"["".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md""]",,,,,,,,,,,,,2026-11-25T01:14:38Z
+Kong/kongctl,9805c3ed2b16dd50c7aeec5cf3516727350ee722,ok,"Task: add theme-aware logo to release highlights heading (#1205)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",rspurgeon,User,2026-06-02T20:14:00Z,2026-06-02T20:14:00Z,1,1,4,4,"["".github/workflows/release.md""]",1205,Task: add theme-aware logo to release highlights heading,"## Summary
+- Update the release workflow prompt so generated release notes begin with theme-aware Kong logo images in the `kongctl Release Highlights` heading.
+- Use two plain `<img>` tags with `#gh-light-mode-only` and `#gh-dark-mode-only` fragments for light/dark GitHub themes.
+- Replace the old raw-HTML warning with explicit guidance to preserve the heading image tags.
+
+## Validation
+- `make test`
+- `git diff --check`
+
+Note: `.github/workflows/release.lock.yml` runtime-imports `.github/workflows/release.md`, so this prompt-body change does not require recompiling the lock file.",closed,rspurgeon,User,[],release-summary,main,2026-06-02T13:58:59Z,2026-06-02T20:14:01Z,https://github.com/Kong/kongctl/pull/1205,2026-11-25T01:14:39Z
+Kong/kongctl,9ab80ee8ae66717046ac7d3c0dc37bbea0d64aad,ok,"Task: allow maintainer-triggered triage of public issues (#987)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-05T23:31:41Z,2026-05-05T23:31:41Z,1,2,20,18,"["".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md""]",987,Task: allow maintainer-triggered triage of public issues,"## Summary
+
+- Make the issue triage workflow role gate explicit with `roles: [admin, maintainer, write]`
+- Lower the GitHub MCP integrity threshold for this workflow to `min-integrity: none`
+- Remove the workflow-specific `triage-approved` approval-label promotion path and recompile the lock file
+
+## Rationale
+
+The previous approach kept `min-integrity: approved` and tried to promote externally-authored issues through the `triage-approved` label. The rerun still failed because the GitHub MCP integrity guard labeled issue #983 as below `approved` even though the raw issue payload contained `triage-approved`.
+
+This workflow is manually triggered by `/triage` or the `triage-approved` label, and the compiled pre-activation gate requires the triggering actor to have `admin`, `maintainer`, or `write` repository permission before the agent job can run. Lowering `min-integrity` lets the maintainer-triggered agent read public issue content from non-members while keeping arbitrary users from initiating the agent workflow.
+
+The workflow remains constrained by safe outputs: it can add up to five existing labels and one comment.
+
+## Validation
+
+- `gh aw compile slash-cmd-issue-triage --strict`
+- `git diff --check`",closed,rspurgeon,User,[],triage-from-non-member,main,2026-05-05T22:53:44Z,2026-05-05T23:31:41Z,https://github.com/Kong/kongctl/pull/987,2026-11-25T01:14:41Z
+Kong/kongctl,9ebee2ebb6cd059e28cb7557ef0734788daa34df,ok,ci: restrict overly broad workflow permissions (#909),Prashansa-K,User,2026-04-28T05:39:59Z,2026-04-28T05:39:59Z,1,7,41,26,"["".github/workflows/checks.yaml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/opened-issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md"", "".github/workflows/test.yaml""]",909,ci: restrict overly broad workflow permissions,"- checks.yaml, test.yaml: add permissions: contents: read at workflow level (previously inherited broad defaults)
+- copilot-setup-steps.yml: add permissions: {} deny-all baseline (job-level contents: read already present)
+- opened-issue-triage.md, slash-cmd-issue-triage.md: replace permissions: read-all on the agent job with contents: read + issues: read (workflows only read issues and write via safe-outputs)
+- recompile lock files with gh-aw v0.68.1
+
+For https://konghq.atlassian.net/browse/APIOP-21
+This was also raised by Aikido Scans.",closed,Prashansa-K,User,[],fix/gh-workflow-permissions,main,2026-04-27T07:05:09Z,2026-04-28T05:40:48Z,https://github.com/Kong/kongctl/pull/909,2026-11-25T01:14:42Z
+Kong/kongctl,a2d3c0002712c3d0c03093e185ca9bce4f7dbfc3,ok,"Add agentic workflow code-simplifier (#404)
+
+* Add agentic workflow code-simplifier
+
+* Adds shared reporting instructions for aw
+
+* gh aw recompile
+
+* Update .github/workflows/code-simplifier.md
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update .github/workflows/code-simplifier.md
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Iterates on the code simplification prompt
+
+---------
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",rspurgeon,User,2026-02-16T00:57:34Z,2026-02-16T00:57:34Z,1,6,1526,1,"["".github/aw/actions-lock.json"", "".github/aw/imports/.gitattributes"", "".github/aw/imports/githubnext/agentics/eb7950f37d350af6fa09d19827c4883e72947221/workflows_shared_reporting.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md""]",404,Add agentic workflow code-simplifier,Add agentic workflow code-simplifier,closed,rspurgeon,User,[],add-workflow-workflows-code-simplifier.md-5598,main,2026-02-15T23:33:06Z,2026-02-16T00:57:35Z,https://github.com/Kong/kongctl/pull/404,2026-11-25T01:14:44Z
+Kong/kongctl,a6f6cab72bad92959e7fdc75b736ec106c4f6e65,no_pr,Workflows: Improves triage workflows including slash command,rspurgeon,User,2026-02-15T03:05:53Z,2026-02-15T03:05:53Z,1,9,231,144,"["".github/workflows/agentics-maintenance.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/opened-issue-triage.md"", "".github/workflows/shared/.gitkeep"", "".github/workflows/shared/issue-triage-fm.md"", "".github/workflows/shared/issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md"", "".github/workflows/weekly-repo-status.lock.yml""]",,,,,,,,,,,,,2026-11-25T01:14:45Z
+Kong/kongctl,aa5069f6bf3e199cb540023c057fb6fb9e39b26c,ok,"Task: allow repo metadata in issue triage workflow (#985)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-05T22:30:56Z,2026-05-05T22:30:56Z,1,2,15,13,"["".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md""]",985,Task: allow repo metadata in issue triage workflow,"## Summary
+
+- Expand the issue triage workflow GitHub MCP toolsets from `issues` to `default`
+- Add the `pull-requests: read` permission required by the `default` toolset expansion
+- Recompile the generated lock file so the agent job starts GitHub MCP with the default toolsets
+
+## Rationale
+
+The failed agentic workflow run for issue #983 activated correctly after the `triage-approved` label was applied, but the agent could not read the issue. The MCP gateway integrity guard filtered the issue as below `approved` integrity even though the raw issue payload contained `labels:[""triage-approved""]`.
+
+The run logs showed the guard repeatedly attempting to call `search_repositories` for repository metadata, while the workflow had configured only the `issues` toolset. That made the metadata lookup fail with `unknown tool ""search_repositories""`. Using the documented `default` toolset gives the guard the repository metadata path it was missing.
+
+## Validation
+
+- `gh aw compile slash-cmd-issue-triage --strict`
+- `git diff --check`
+
+Note: `gh aw mcp inspect slash-cmd-issue-triage --server github --verbose` could not complete locally because no GitHub token is available in the command environment for that inspector.",closed,rspurgeon,User,[],triage-from-non-member,main,2026-05-05T22:24:17Z,2026-05-05T22:30:57Z,https://github.com/Kong/kongctl/pull/985,2026-11-25T01:14:46Z
+Kong/kongctl,adfd6a64c61bb7ba8624042225641f5eb86cc667,ok,"Task: upgrade gh-aw and workflows (#1126)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-20T14:35:41Z,2026-05-20T14:35:41Z,1,12,1129,708,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/benchmark-regression-analysis.lock.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/e2e-coverage-scanner.lock.yml"", "".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",1126,Task: upgrade gh-aw and workflows,,closed,rspurgeon,User,[],gh-aw-upgrade,main,2026-05-20T13:56:53Z,2026-05-20T14:35:42Z,https://github.com/Kong/kongctl/pull/1126,2026-11-25T01:14:48Z
+Kong/kongctl,b1d909e776d05aa99c29d5a53629bc53a37e9a0a,ok,"Task: Changes the AW for repo status to weekly (#376)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-13T22:15:45Z,2026-02-13T22:15:45Z,1,4,139,64,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",376,Task: Changes the AW for repo status to weekly,,closed,rspurgeon,User,[],weekly-aw-change,main,2026-02-13T22:15:21Z,2026-02-13T22:15:45Z,https://github.com/Kong/kongctl/pull/376,2026-11-25T01:14:50Z
+Kong/kongctl,b43ccba31548d8778bffbca802a248032b097742,ok,"Task: guide e2e scanner toward scenario expansion (#1233)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-05T15:41:02Z,2026-06-05T15:41:02Z,1,1,51,4,"["".github/workflows/e2e-coverage-scanner.md""]",1233,Task: guide e2e scanner toward scenario expansion,"## Summary
+
+- Add explicit guidance for the E2E coverage scanner to prefer expanding existing scenarios before creating new ones.
+- Update issue-title and issue-body instructions so suggested coverage work defaults to improving coverage density in an existing scenario when possible.
+
+## Rationale
+
+The scanner previously allowed issue recommendations to choose between new scenarios and existing-scenario expansion, but did not strongly bias discovery and drafting toward scenario expansion. This change makes the decision order explicit: add assertions to an existing step, add a focused step to an existing scenario, and create a new scenario only when existing scenarios do not fit.
+
+## Validation
+
+- `git diff --check -- .github/workflows/e2e-coverage-scanner.md`
+
+No Go tests were run because this is a markdown-only agentic workflow prompt change.",closed,rspurgeon,User,[],e2e-scanner,main,2026-06-05T14:39:53Z,2026-06-05T15:41:03Z,https://github.com/Kong/kongctl/pull/1233,2026-11-25T01:14:51Z
+Kong/kongctl,b9b878d84325fbdf90b081326c980dddd669b377,ok,"Fix: The release process to use go 1.26 (#498)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-26T17:44:46Z,2026-02-26T17:44:46Z,1,2,17,18,"["".github/workflows/release.md"", "".go-version""]",498,Fix: The release process to use go 1.26,,closed,rspurgeon,User,[],fix/go.1.26,main,2026-02-26T17:41:25Z,2026-02-26T17:44:47Z,https://github.com/Kong/kongctl/pull/498,2026-11-25T01:14:53Z
+Kong/kongctl,bedd4b4c39d3483d8aab29cfad4e8833a59ac429,ok,"Upgrades: gh aw upgrades (#543)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-03-03T18:17:37Z,2026-03-03T18:17:37Z,1,9,202,187,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",543,Upgrades: gh aw upgrades,,closed,rspurgeon,User,[],upgrade/copilot-agent-setup,main,2026-03-03T18:03:49Z,2026-03-03T18:17:37Z,https://github.com/Kong/kongctl/pull/543,2026-11-25T01:14:54Z
+Kong/kongctl,bfa9c194ee9d5f4bd21eb376dd6dee06ae161a40,ok,Security: enhancements in ci workflows (#916),Prashansa-K,User,2026-04-28T14:35:41Z,2026-04-28T14:35:41Z,1,10,113,18,"["".github/workflows/checks.yaml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/declarative-benchmark.yaml"", "".github/workflows/docker-publish.yml"", "".github/workflows/e2e.yaml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".github/workflows/sdk-prerelease-preview.yml"", "".github/workflows/security.yaml"", "".github/workflows/test.yaml""]",916,Security: enhancements in ci workflows,"- added ensure-pinned action
+- added egress auditing for code related workflows and releases.
+- ran `gh aw compile` locally and committed the results to account for release workflow.
+- excluded agentic workflows that deal with issue triaging, e2e coverage, etc. from egress auditing.
+
+`egress-policy: audit` gives us info about what network calls are being made and by which process.
+An example from deck: https://github.com/Kong/deck/actions/runs/25032749507
+",closed,Prashansa-K,User,[],ci/security,main,2026-04-28T07:06:14Z,2026-04-28T14:45:29Z,https://github.com/Kong/kongctl/pull/916,2026-11-25T01:14:56Z
+Kong/kongctl,c5b441097744e9f5165f8295a778cd56cf0a4e9c,ok,Workflows: Improves triage workflows including slash command (#384),rspurgeon,User,2026-02-14T18:08:56Z,2026-02-14T18:08:56Z,1,9,1265,96,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/opened-issue-triage.md"", "".github/workflows/shared/issue-triage-fm.md"", "".github/workflows/shared/issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md"", "".github/workflows/weekly-repo-status.lock.yml""]",384,Workflows: Improves triage workflows including slash command,,closed,rspurgeon,User,[],aw-updates,main,2026-02-14T18:05:59Z,2026-02-14T18:08:56Z,https://github.com/Kong/kongctl/pull/384,2026-11-25T01:14:57Z
+Kong/kongctl,c62dff749cfd44695d552fcb7a4b575e8ce85592,ok,"[codex] harden agentic workflow prompt guidance (#813)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-04-15T14:21:05Z,2026-04-15T14:21:05Z,1,4,39,4,"["".github/workflows/code-simplifier.md"", "".github/workflows/e2e-coverage-scanner.md"", "".github/workflows/release.md"", "".github/workflows/weekly-repo-status.md""]",813,[codex] harden agentic workflow prompt guidance,"## Summary
+
+Harden the agentic workflow prompts so they consistently steer agents toward MCP/safe-output usage instead of unauthenticated `gh` CLI fallbacks.
+
+## What changed
+
+- added explicit tool-usage guidance to the scanner, simplifier, weekly repo status, and release workflow prompts
+- clarified that GitHub reads should use MCP tools or pre-fetched local data
+- clarified that GitHub writes should use safe-output tools
+- fixed prompt wording to use `create_issue` / `create_discussion` where applicable
+- added scanner-specific guidance to use MCP issue search/list for deduplication instead of shell `gh`
+
+## Why
+
+Historical failing runs in this repo showed workflows succeeding overall while producing no safe outputs, with agent logs indicating blocked MCP usage and fallback attempts through `gh`. The prompt changes make the intended tool path explicit across the remaining agentic workflows.
+
+## Impact
+
+These are prompt-only workflow markdown changes. No compiled lockfiles changed.
+
+## Validation
+
+- `gh aw compile e2e-coverage-scanner --strict`
+- `gh aw compile code-simplifier --strict`
+- `gh aw compile weekly-repo-status --strict`
+- `gh aw compile release`
+",closed,rspurgeon,User,[],e2e-scanner-outputs-issue,main,2026-04-15T14:11:12Z,2026-04-15T14:21:05Z,https://github.com/Kong/kongctl/pull/813,2026-11-25T01:14:59Z
+Kong/kongctl,cb99e507ed17f17c5d4c4ce78f429286999e39a9,ok,"task(ci): redact UUIDs in feature-user artifacts (#1275)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-06-09T13:26:22Z,2026-06-09T13:26:22Z,1,2,43,13,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1275,task(ci): redact UUIDs in feature-user artifacts,"## Summary
+
+- Add a defensive post-step that redacts UUID-shaped values from sanitized feature-user artifacts before validation scans run.
+- Tighten the feature-user prompt so evidence writers replace real and synthetic UUIDs with `[REDACTED_ID]`, including `command-ledger.json` command shapes.
+- Regenerate the compiled `kongctl-feature-user-agent.lock.yml` workflow.
+
+Fixes #1267.
+
+## Validation
+
+- `gh aw compile kongctl-feature-user-agent --strict`
+- `git diff --check`",closed,rspurgeon,User,[],gh-1267-user-agent-redact,main,2026-06-09T13:09:24Z,2026-06-09T13:26:22Z,https://github.com/Kong/kongctl/pull/1275,2026-11-25T01:15:00Z
+Kong/kongctl,d6478b67ce992f63dccb6275d150510feaa17917,ok,"Fix: release workflow shas (#473)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-24T22:00:15Z,2026-02-24T22:00:15Z,1,1,2,2,"["".github/workflows/release.md""]",473,Fix: release workflow shas," 1. Docker image digest pinning (line 271) — the primary flagged concern:
+  # Before (mutable tag — vulnerable to tag overwrite):
+  goreleaser/goreleaser-cross:v1.25.3
+
+  # After (immutable digest — content-addressed):
+  goreleaser/goreleaser-cross:v1.25.3@sha256:f37a98cb1f3543c595e6d70808044f0f221ae5522911357d40cbde81d05e3786
+  The tag is kept for readability, but Docker will use the digest to pull. Even if the tag is later overwritten upstream, the workflow will continue to pull the exact same image bytes.
+
+  2. Homebrew action SHA pinning (line 276) — same supply-chain risk pattern:
+  # Before (mutable branch ref):
+  uses: Homebrew/actions/setup-homebrew@master
+
+  # After (immutable commit SHA):
+  uses: Homebrew/actions/setup-homebrew@cced187498280712e078aaba62dc13a3e9cd80bf
+
+  Maintenance note: When you intentionally upgrade either dependency, update both the human-readable tag/ref and the digest/SHA together. For the Docker image, run docker manifest inspect
+  goreleaser/goreleaser-cross:<new-tag> --verbose to get the new digest. For the GitHub Action, use gh api repos/Homebrew/actions/commits/master --jq '.sha'.
+",closed,rspurgeon,User,[],fix/release-image-sha,main,2026-02-24T21:57:17Z,2026-02-24T22:00:16Z,https://github.com/Kong/kongctl/pull/473,2026-11-25T01:15:02Z
+Kong/kongctl,d7feee774e0e44b14f962db00a37427c57c03d94,ok,"Fix: Upgrade gh-aw to v0.68.1 and fix triage workflows (#802)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-04-14T14:57:37Z,2026-04-14T14:57:37Z,1,12,1658,1243,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/e2e-coverage-scanner.lock.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/opened-issue-triage.md"", "".github/workflows/release.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/slash-cmd-issue-triage.md"", "".github/workflows/weekly-repo-status.lock.yml""]",802,Fix: Upgrade gh-aw to v0.68.1 and fix triage workflows,"## Summary
+
+Upgrade the repository's gh-aw managed workflow assets to `v0.68.1` and fold in the triage workflow safe-output fixes from #798 so this ships as a single PR.
+
+## What changed
+
+- upgraded gh-aw-managed workflow assets and dispatcher references to `v0.68.1`
+- updated pinned action entries in `.github/aw/actions-lock.json`
+- regenerated affected workflow lockfiles with the upgraded compiler/runtime
+- fixed `opened-issue-triage` and `slash-cmd-issue-triage` prompts to use:
+  - GitHub MCP tools for reads
+  - safe-output tools for writes
+  - `list_labels` instead of `gh label list`
+  - `add_labels` / `add_comment` instead of `update_issue`
+- supersedes #798 by carrying the source-level triage fixes forward on top of the upgrade branch
+
+## Why
+
+`gh aw upgrade` introduced the expected runtime/action updates for `v0.68.1`, but the issue-triage workflows still contained instructions that did not match the actual safe-output model. In practice, runs could complete agent execution without producing valid safe outputs, which prevented labels/comments from being applied.
+
+This PR keeps the upgrade work together with the workflow prompt fix so the branch lands in a usable state.
+
+## Validation
+
+- ran `gh aw upgrade`
+- ran `gh aw compile`
+- recompiled the triage workflows after porting the #798 prompt changes with:
+  - `gh aw compile opened-issue-triage slash-cmd-issue-triage`
+
+## Security review
+
+Reviewed new action introduced by the upgraded compiled manifests:
+
+- `github/gh-aw-actions/setup@2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc` (`v0.68.1`)
+
+Why this is safe:
+
+- it is the standard gh-aw setup action used by the `v0.68.1` compiler/runtime
+- it prepares the gh-aw runtime assets used by generated workflows
+- the compile warnings identified a new action addition to review, not new secrets
+- no additional unreviewed custom action repos were introduced beyond the gh-aw-managed upgrade set
+
+## Notes
+
+- compile still emits the expected safe-update warning until this reviewed action addition is accepted through normal PR review/merge
+- this PR supersedes #798 rather than cherry-picking its generated artifacts, so the lockfiles stay consistent with the `v0.68.1` upgrade state
+",closed,rspurgeon,User,[],gh-aw-upgrade,main,2026-04-13T21:52:26Z,2026-04-14T14:57:38Z,https://github.com/Kong/kongctl/pull/802,2026-11-25T01:15:03Z
+Kong/kongctl,dc58b91944a6a7832f9cdf4f8474ea86a6b878b8,ok,"Task: user agent eval improvement. Record replay prompts in improvement issue (#1114)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-05-19T16:38:15Z,2026-05-19T16:38:15Z,1,2,82,26,"["".github/workflows/kongctl-feature-user-agent.lock.yml"", "".github/workflows/kongctl-feature-user-agent.md""]",1114,Task: user agent eval improvement. Record replay prompts in improvement issue,"## Summary
+
+- Record agent runtime details in the user-agent eval workflow prompt.
+- Require the eval agent to write a sanitized selected-use-case replay prompt before executing the chosen workflow.
+- Require created issues to include the replay prompt or a compact excerpt so maintainers can rerun the same user intent after fixes.
+- Regenerate the corresponding gh-aw lock file.
+
+## Validation
+
+- `gh aw compile kongctl-feature-user-agent`
+- `gh aw validate kongctl-feature-user-agent`
+- `git diff --check`",closed,rspurgeon,User,[],user-agent-record-prompts,main,2026-05-19T16:23:40Z,2026-05-19T16:38:16Z,https://github.com/Kong/kongctl/pull/1114,2026-11-25T01:15:05Z
+Kong/kongctl,e315bea867f39e52bfb98c53d46c1bfcc28d51f9,ok,"Fix: Transitioned to goreleaser for docker builds and publication (#504)
+
+* Fix: Uses released binaries for docker image building
+
+* Fix: Transition to goreleaser for standard docker build and publish
+
+* Fix: Transition to goreleaser for standard docker build and publish
+
+* Fix: Tidy up the local build-docker target
+
+* Tidy: PR Review feedback
+
+---------
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>",rspurgeon,User,2026-02-26T22:40:10Z,2026-02-26T22:40:10Z,1,7,160,59,"["".github/workflows/docker-publish.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/release.md"", "".goreleaser.yml"", "".tool-versions"", ""Dockerfile"", ""Makefile""]",504,Fix: Transitioned to goreleaser for docker builds and publication,,closed,rspurgeon,User,[],fix/docker-build-from-release,main,2026-02-26T18:59:14Z,2026-02-26T22:40:10Z,https://github.com/Kong/kongctl/pull/504,2026-11-25T01:15:07Z
+Kong/kongctl,ef69ff199f0cc746a2cd7c8959415de02a977b3b,ok,"gh-aw: Updates agentic workflows and extends expiration for simplifier (#756)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",rspurgeon,User,2026-04-06T19:43:39Z,2026-04-06T19:43:39Z,1,11,643,391,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/e2e-coverage-scanner.lock.yml"", "".github/workflows/opened-issue-triage.lock.yml"", "".github/workflows/release.lock.yml"", "".github/workflows/slash-cmd-issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",756,gh-aw: Updates agentic workflows and extends expiration for simplifier,- [x] Revert direct edit to `.github/aw/actions-lock.json` — it is a compiled/generated file and must not be edited directly,closed,rspurgeon,User,[],simplifier/expiration,main,2026-04-05T15:53:43Z,2026-04-06T19:43:40Z,https://github.com/Kong/kongctl/pull/756,2026-11-25T01:15:08Z
+Kong/kongctl,f3d3258f302596e969e1fc9dfcceae8b3d87c9ec,ok,"agentic-workflows(code-simplifier): emit explicit noop on no-change path (#784)
+
+Co-authored-by: Rick Spurgeon <10521262+rspurgeon@users.noreply.github.com>
+Co-authored-by: Codex <codex@openai.com>",rspurgeon,User,2026-04-10T13:55:31Z,2026-04-10T13:55:31Z,1,2,42,28,"["".github/workflows/code-simplifier.lock.yml"", "".github/workflows/code-simplifier.md""]",784,agentic-workflows(code-simplifier): emit explicit noop on no-change path,"## Summary
+Fixes issue #782 where Code Simplifier runs with no code changes were producing no safe outputs due to agent output text not being emitted via safe-output tooling.
+
+## What changed
+- Updated `.github/workflows/code-simplifier.md` to make no-change handling deterministic:
+  - Replace plain-text final message with an explicit `noop` safe-output requirement.
+  - Clarify in-phase instruction that the workflow should call `noop` with a short completion message and stop.
+- Updated the issue-generation section wording to call `create-issue` as a safe-output action, keeping output handling consistent with tool contract expectations.
+
+## Why this fixes the failure
+In prior runs, the agent reached the ""no code changes"" path but only output prose, causing safe-output processing to record zero safe-output items (`No Safe Outputs Generated`). By requiring a structured `noop` action, the run now always produces an explicit safe-output item when no simplifications are needed.
+
+## Notes
+- This is a workflow prompt-only fix (no runtime Go changes).
+- `gh aw compile code-simplifier` may show a warning-only message about fuzzy schedule scattering without repository context in local compile environments.
+",closed,rspurgeon,User,[],gh-782,main,2026-04-09T22:24:12Z,2026-04-10T13:55:31Z,https://github.com/Kong/kongctl/pull/784,2026-11-25T01:15:10Z
+Kong/kongctl,f456f546152ce5f0aa2538f8bf1387cadf08a784,no_pr,Workflows: Improves triage workflow names,rspurgeon,User,2026-02-15T03:29:19Z,2026-02-15T03:29:19Z,1,2,2,2,"["".github/workflows/opened-issue-triage.md"", "".github/workflows/slash-cmd-issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:15:11Z

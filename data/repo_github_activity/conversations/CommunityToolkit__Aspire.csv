@@ -1,0 +1,242 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+CommunityToolkit/Aspire,1156,issue_comment,4051126090,github-actions[bot],Bot,2026-03-12T23:46:19Z,,,"<!-- dogfood-pr -->
+🚀 **Dogfood this PR with:**
+
+> **⚠️ WARNING: Do not do this without first carefully reviewing the code of this PR to satisfy yourself it is safe.**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.sh | bash -s -- 1156
+```
+Or
+- Run remotely in PowerShell:
+```powershell
+iex ""& { $(irm https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.ps1) } 1156""
+```",2026-11-25T02:10:43Z
+CommunityToolkit/Aspire,1156,review,3940586511,copilot-pull-request-reviewer[bot],Bot,2026-03-12T23:49:59Z,COMMENTED,,"## Pull request overview
+
+Improves the repo’s `aspire-upgrade` GitHub Agentic Workflow (gh-aw) setup by tightening configuration (permissions/toolsets/network), improving prompt clarity for version upgrades, and adding supporting agent/workflow metadata files.
+
+**Changes:**
+- Add gh-aw/Copilot support scaffolding (MCP config, Copilot setup workflow, actions lockfile, dispatcher agent definition).
+- Update `aspire-upgrade` agentic workflow prompt/metadata (description, concurrency, narrowed toolsets/network) and regenerate the compiled `.lock.yml`.
+- Mark generated gh-aw lock workflows as linguist-generated (and configure merge behavior).
+
+### Reviewed changes
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.vscode/mcp.json` | Adds local MCP server configuration for `gh aw mcp-server`. |
+| `.github/workflows/copilot-setup-steps.yml` | Adds a setup workflow to install the gh-aw CLI extension for Copilot Agent runs. |
+| `.github/workflows/aspire-upgrade.md` | Refactors and clarifies the agentic prompt (explicit steps + restore validation). |
+| `.github/workflows/aspire-upgrade.lock.yml` | Regenerated compiled workflow output from the `.md` source. |
+| `.github/aw/actions-lock.json` | Adds action SHA lock entries for gh-aw related actions. |
+| `.github/agents/agentic-workflows.agent.md` | Adds a dispatcher agent doc for working with gh-aw workflows and prompts. |
+| `.gitattributes` | Marks `.lock.yml` workflows as generated and configures merge behavior. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:10:43Z
+CommunityToolkit/Aspire,1156,review_comment,2928094738,Copilot,Bot,2026-03-12T23:49:59Z,,.gitattributes,"The `merge=ours` attribute for `.github/workflows/*.lock.yml` can silently discard lock-file updates during merges, which risks leaving a `.lock.yml` out of sync with its corresponding `.md` after a merge. Consider removing `merge=ours` (keep `linguist-generated=true`), or add an enforced CI step that regenerates/validates lock files from the `.md` sources on every PR/merge so mismatches can’t land.
+",2026-11-25T02:10:43Z
+CommunityToolkit/Aspire,1156,review_comment,2928094752,Copilot,Bot,2026-03-12T23:49:59Z,,.vscode/mcp.json,"The MCP server name here (`github-agentic-workflows`) doesn’t match the tool name referenced elsewhere (e.g., the agent docs mention using the MCP tool `agentic-workflows`). This mismatch can make it unclear which tool name to invoke. Consider renaming the server key to `agentic-workflows` (or updating the docs to match the chosen name).
+",2026-11-25T02:10:43Z
+CommunityToolkit/Aspire,1174,issue_comment,4079938418,github-actions[bot],Bot,2026-03-18T05:54:00Z,,,"<!-- dogfood-pr -->
+🚀 **Dogfood this PR with:**
+
+> **⚠️ WARNING: Do not do this without first carefully reviewing the code of this PR to satisfy yourself it is safe.**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.sh | bash -s -- 1174
+```
+Or
+- Run remotely in PowerShell:
+```powershell
+iex ""& { $(irm https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.ps1) } 1174""
+```",2026-11-25T02:10:45Z
+CommunityToolkit/Aspire,1174,review,3965286646,copilot-pull-request-reviewer[bot],Bot,2026-03-18T05:56:23Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s GitHub Agentic Workflow configuration for the `aspire-upgrade` workflow, primarily reflecting a `gh-aw` upgrade and related workflow/prompt adjustments.
+
+**Changes:**
+- Upgrades generated agentic workflow artifacts to `gh-aw` v0.61.0 (and related AWF/tooling updates) and refreshes the compiled `.lock.yml`.
+- Updates the `aspire-upgrade` workflow source (`.md`) with expanded instructions and revised frontmatter (permissions/network/toolsets).
+- Updates internal agent documentation and action pinning metadata to reference the new `gh-aw` version.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/aspire-upgrade.md` | Updates agentic workflow frontmatter (permissions/network/toolsets) and adds more explicit upgrade instructions. |
+| `.github/workflows/aspire-upgrade.lock.yml` | Regenerated compiled workflow output from `gh aw compile` for the upgraded `gh-aw` version. |
+| `.github/aw/actions-lock.json` | Updates pinned `gh-aw` setup action entry to v0.61.0. |
+| `.github/agents/agentic-workflows.agent.md` | Updates linked `gh-aw` documentation/prompt URLs to v0.61.0. |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/aspire-upgrade.md:27**
+* There are two consecutive top-level headings `# aspire-upgrade` (lines 22 and 26). This renders duplicate titles in the generated prompt and makes the workflow instructions harder to read. Remove one of the duplicate headings (keep a single `# aspire-upgrade` at the top).
+```
+# aspire-upgrade
+
+The target version prefix is **13.2**.
+
+# aspire-upgrade
+
+```
+</details>
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:10:45Z
+CommunityToolkit/Aspire,1174,review_comment,2951116966,Copilot,Bot,2026-03-18T05:56:22Z,,.github/workflows/aspire-upgrade.md,"The workflow frontmatter no longer includes a `description`. In the compiled `.lock.yml`, this results in `WORKFLOW_DESCRIPTION` becoming ""No description provided"", which makes run summaries less informative. Consider restoring a short, accurate `description:` line in the frontmatter so generated metadata stays meaningful.",2026-11-25T02:10:45Z
+CommunityToolkit/Aspire,1174,review_comment,2951116983,Copilot,Bot,2026-03-18T05:56:22Z,,.github/workflows/aspire-upgrade.md,"The large HTML-commented ""TODO: Customize this workflow"" block looks like a template artifact. Even though it won't affect compilation, keeping it in-repo adds noise and includes potentially inaccurate summary items (e.g., ""Network Access: ecosystem""). Consider removing this block (or replacing it with repo-specific notes you actually want to preserve).
+",2026-11-25T02:10:45Z
+CommunityToolkit/Aspire,1174,review_comment,2951116996,Copilot,Bot,2026-03-18T05:56:23Z,,.github/workflows/aspire-upgrade.md,"PR description still contains placeholders (e.g., `Closes #<ISSUE_NUMBER>`) and unchecked template sections. The repo’s PR template indicates PRs should link a real issue; please update the PR body to reference the actual issue number (and fill any required checklist items) before merge.",2026-11-25T02:10:45Z
+CommunityToolkit/Aspire,1261,issue_comment,4175036840,github-actions[bot],Bot,2026-04-02T06:40:01Z,,,"<!-- dogfood-pr -->
+🚀 **Dogfood this PR with:**
+
+> **⚠️ WARNING: Do not do this without first carefully reviewing the code of this PR to satisfy yourself it is safe.**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.sh | bash -s -- 1261
+```
+Or
+- Run remotely in PowerShell:
+```powershell
+iex ""& { $(irm https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.ps1) } 1261""
+```",2026-11-25T02:10:47Z
+CommunityToolkit/Aspire,1261,issue_comment,4447732706,aaronpowell,User,2026-05-14T05:07:39Z,,,@copilot resolve the merge conflicts in this pull request - the `playground` folder has been removed and shouldn't be in this PR,2026-11-25T02:10:47Z
+CommunityToolkit/Aspire,1261,issue_comment,4447756121,Copilot,Bot,2026-05-14T05:12:47Z,,,"
+> @copilot resolve the merge conflicts in this pull request - the `playground` folder has been removed and shouldn't be in this PR
+
+Resolved in 635bbea3. I restored the `playground` files from `main` so this PR no longer includes `playground` folder changes, which also clears the merge-conflict state.",2026-11-25T02:10:47Z
+CommunityToolkit/Aspire,1261,review,4048684421,copilot-pull-request-reviewer[bot],Bot,2026-04-02T06:43:14Z,COMMENTED,,"## Pull request overview
+
+Updates TypeScript AppHost `aspire.config.json` files in `examples/` to use local `.csproj` project references for CommunityToolkit packages, enabling Aspire CLI local builds instead of NuGet/package-version resolution.
+
+**Changes:**
+- Replaced CommunityToolkit package entries that were `""""` (or a version string) with relative paths to the corresponding `src/**/**.csproj`.
+- Kept non-CommunityToolkit Aspire package entries (e.g., `Aspire.Hosting.*`) as empty placeholders where present.
+
+### Reviewed changes
+
+Copilot reviewed 39 out of 39 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| examples/activemq/CommunityToolkit.Aspire.Hosting.ActiveMQ.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for ActiveMQ hosting package. |
+| examples/adminer/CommunityToolkit.Aspire.Hosting.Adminer.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Adminer hosting package. |
+| examples/bun/CommunityToolkit.Aspire.Hosting.Bun.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Bun hosting package. |
+| examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Azure Data API Builder hosting package. |
+| examples/dbgate/CommunityToolkit.Aspire.Hosting.DbGate.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for DbGate hosting package. |
+| examples/deno/CommunityToolkit.Aspire.Hosting.Deno.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Deno hosting package. |
+| examples/elasticsearch-ext/CommunityToolkit.Aspire.Hosting.Elasticsearch.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Elasticsearch Extensions hosting package. |
+| examples/flagd/CommunityToolkit.Aspire.Hosting.Flagd.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Flagd hosting package. |
+| examples/flyway/CommunityToolkit.Aspire.Hosting.Flyway.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Flyway hosting package. |
+| examples/goff/CommunityToolkit.Aspire.Hosting.GoFeatureFlag.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for GoFeatureFlag hosting package. |
+| examples/golang/CommunityToolkit.Aspire.Hosting.Golang.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Golang hosting package. |
+| examples/java/CommunityToolkit.Aspire.Hosting.Java.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Java hosting package. |
+| examples/javascript-ext/CommunityToolkit.Aspire.Hosting.JavaScript.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for JavaScript Extensions hosting package. |
+| examples/k6/CommunityToolkit.Aspire.Hosting.k6.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for k6 hosting package. |
+| examples/keycloak-postgres/CommunityToolkit.Aspire.Hosting.Keycloak.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Keycloak Extensions hosting package. |
+| examples/kurrentdb/CommunityToolkit.Aspire.Hosting.KurrentDB.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for KurrentDB hosting package. |
+| examples/lavinmq/CommunityToolkit.Aspire.Hosting.LavinMQ.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for LavinMQ hosting package. |
+| examples/mailpit/CommunityToolkit.Aspire.Hosting.MailPit.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for MailPit hosting package. |
+| examples/mcp-inspector/CommunityToolkit.Aspire.Hosting.McpInspector.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for McpInspector hosting package. |
+| examples/meilisearch/CommunityToolkit.Aspire.Hosting.Meilisearch.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Meilisearch hosting package. |
+| examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Minio hosting package. |
+| examples/mongodb-ext/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for MongoDB Extensions hosting package. |
+| examples/mysql-ext/CommunityToolkit.Aspire.Hosting.MySql.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for MySql Extensions hosting package. |
+| examples/ngrok/CommunityToolkit.Aspire.Hosting.Ngrok.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Ngrok hosting package. |
+| examples/opentelemetry-collector/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for OpenTelemetryCollector hosting package. |
+| examples/papercut/CommunityToolkit.Aspire.Hosting.PapercutSmtp.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for PapercutSmtp hosting package. |
+| examples/postgres-ext/CommunityToolkit.Aspire.Hosting.PostgreSQL.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for PostgreSQL Extensions hosting package. |
+| examples/python/CommunityToolkit.Aspire.Hosting.Python.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Python Extensions hosting package. |
+| examples/redis-ext/CommunityToolkit.Aspire.Hosting.Redis.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Redis Extensions hosting package. |
+| examples/rust/CommunityToolkit.Aspire.Hosting.Rust.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Rust hosting package. |
+| examples/sftp/CommunityToolkit.Aspire.Hosting.Sftp.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Sftp hosting package. |
+| examples/solr/CommunityToolkit.Aspire.Hosting.Solr.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Solr hosting package. |
+| examples/sql-database-projects/CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for SqlDatabaseProjects hosting package. |
+| examples/sqlite/CommunityToolkit.Aspire.Hosting.Sqlite.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Sqlite hosting package. |
+| examples/sqlserver-ext/CommunityToolkit.Aspire.Hosting.SqlServer.Extensions.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for SqlServer Extensions hosting package. |
+| examples/stripe/CommunityToolkit.Aspire.Hosting.Stripe.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Stripe hosting package. |
+| examples/surrealdb/CommunityToolkit.Aspire.Hosting.SurrealDb.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for SurrealDb hosting package. |
+| examples/umami/CommunityToolkit.Aspire.Hosting.Umami.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Umami hosting package. |
+| examples/zitadel/CommunityToolkit.Aspire.Hosting.Zitadel.AppHost.TypeScript/aspire.config.json | Use local `.csproj` reference for Zitadel hosting package. |
+</details>
+
+
+
+
+",2026-11-25T02:10:47Z
+CommunityToolkit/Aspire,1261,review,4048885383,tommasodotNET,User,2026-04-02T07:32:29Z,APPROVED,,,2026-11-25T02:10:47Z
+CommunityToolkit/Aspire,1358,issue_comment,4538185784,github-actions[bot],Bot,2026-05-25T23:54:09Z,,,"<!-- dogfood-pr -->
+🚀 **Dogfood this PR with:**
+
+> **⚠️ WARNING: Do not do this without first carefully reviewing the code of this PR to satisfy yourself it is safe.**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.sh | bash -s -- 1358
+```
+Or
+- Run remotely in PowerShell:
+```powershell
+iex ""& { $(irm https://raw.githubusercontent.com/CommunityToolkit/Aspire/main/eng/scripts/dogfood-pr.ps1) } 1358""
+```",2026-11-25T02:10:50Z
+CommunityToolkit/Aspire,1358,review,4359335557,copilot-pull-request-reviewer[bot],Bot,2026-05-25T23:57:15Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic workflow infrastructure to a newer `gh-aw` version and adds guidance/automation for upgrading the Aspire nightly version, including TypeScript AppHost `aspire.config.json` updates.
+
+**Changes:**
+- Bump `gh-aw` tooling references (setup action/CLI) to `v0.74.8` and refresh the compiled workflow lockfile + action/container locks.
+- Update the Aspire upgrade workflow documentation to target `13.4` and add an explicit step to update TypeScript AppHost `aspire.config.json` SDK versions.
+- Add a new `aspire-upgrade` skill that mirrors the workflow guidance for agent use.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/copilot-setup-steps.yml | Updates the `gh-aw` CLI setup action/version used for Copilot setup. |
+| .github/workflows/aspire-upgrade.md | Updates target Aspire version prefix and adds TypeScript AppHost `aspire.config.json` update step. |
+| .github/workflows/aspire-upgrade.lock.yml | Regenerates the compiled workflow lockfile for the newer `gh-aw` toolchain and pinned images. |
+| .github/aw/actions-lock.json | Adds new pinned container digests/images and updates locks for newer workflow runtime components. |
+| .github/agents/agentic-workflows.agent.md | Updates dispatcher agent references to `gh-aw v0.74.8` and adds routing entries for new guides. |
+| .agents/skills/aspire-upgrade/SKILL.md | Introduces a skill definition for performing the Aspire nightly upgrade workflow. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 6/6 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:10:50Z
+CommunityToolkit/Aspire,1358,review_comment,3300378322,Copilot,Bot,2026-05-25T23:57:15Z,,.github/workflows/aspire-upgrade.lock.yml,"The generated AWF config JSON sets `container.imageTag` to `0.25.49,squid=sha256:...,agent=sha256:...,api-proxy=sha256:...`. That value is not a valid Docker tag (commas/equals aren’t allowed), so if `awf` treats `imageTag` as a tag suffix this will produce invalid image references and can break the workflow run. Consider keeping `imageTag` as just `0.25.49` and relying on the pre-downloaded `name:tag@digest` references for pinning.
+",2026-11-25T02:10:50Z
+CommunityToolkit/Aspire,1358,review_comment,3300378346,Copilot,Bot,2026-05-25T23:57:15Z,,.agents/skills/aspire-upgrade/SKILL.md,"The skill markdown repeats the `# aspire-upgrade` H1 twice in a row, which makes the document harder to scan and creates duplicate anchors in GitHub rendering. Drop one of the duplicate headings so there’s a single top-level title for the skill.
+",2026-11-25T02:10:50Z

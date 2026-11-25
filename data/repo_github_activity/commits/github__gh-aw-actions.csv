@@ -1,0 +1,106 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+github/gh-aw-actions,908c12f51d39d74f1456eef286f1ac52d985ed25,ok,"Add daily Copilot runtime threat scan workflow (#98)
+
+* feat: add daily runtime threat scan workflow source
+
+* feat: compile runtime threat scan workflow
+
+* docs: clarify runtime threat scan prompt
+
+* docs: clarify runtime threat scan audit trail
+
+* docs: annotate threat detection setting
+
+* docs: expand threat detection note
+
+* [WIP] Add daily Copilot runtime threat scan workflow (#99)
+
+* Initial plan
+
+* Update threat scan triggers and draft sync PR behavior
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",Copilot,Bot,2026-05-13T01:23:54Z,2026-05-13T01:23:54Z,1,4,1286,0,"["".gitattributes"", "".github/workflows/daily-runtime-threat-scan.lock.yml"", "".github/workflows/daily-runtime-threat-scan.md"", "".github/workflows/sync-actions.yml""]",98,Add daily Copilot runtime threat scan workflow,"## New Feature
+
+This adds a daily agentic workflow that uses Copilot to scan the gh-aw action runtime surface for suspicious code that does not belong in the repository. The workflow persists scan state in cache-memory for round-robin coverage and opens an issue when it finds a credible threat.
+
+### What does this feature do?
+
+- **Daily runtime threat scan**
+  - adds `.github/workflows/daily-runtime-threat-scan.md`
+  - schedules a daily + manual workflow
+  - scopes analysis to the top-level action runtime directories: `setup/` and `setup-cli/`
+
+- **Round-robin scan state**
+  - uses `cache-memory` to persist `focus_index` and run notes across executions
+  - rotates focus between runtime areas instead of rescanning the same surface every run
+  - requires filesystem-safe timestamped audit entries under cache-memory
+
+- **Issue-based threat reporting**
+  - configures `create-issue` safe output for credible findings
+  - instructs the agent to dedupe against existing open issues before reporting
+  - falls back to `noop` when the selected focus area is clean
+
+- **Workflow security and generation**
+  - enables Copilot request support via `features.copilot-requests: true`
+  - disables `threat-detection` per requirement while constraining outputs to `create-issue` / `noop`
+  - adds `.gitattributes` so compiled `.lock.yml` workflow artifacts are treated as generated with `merge=ours`
+
+### Why is this feature needed?
+
+The repository did not have an automated daily scan focused on malicious or out-of-context runtime code. This closes that gap with persistent scan state, narrower runtime-aware inspection, and lightweight issue escalation for credible threats.
+
+### Implementation details
+
+```yaml
+features:
+  copilot-requests: true
+tools:
+  cache-memory:
+    allowed-extensions: ["".json"", "".txt"", "".md""]
+safe-outputs:
+  create-issue:
+    title-prefix: ""[runtime-threat-scan] ""
+    labels: [security, automated-analysis]
+    max: 1
+  threat-detection: false
+```
+
+```text
+Round-robin focus areas:
+1. setup/
+2. setup-cli/
+```",closed,Copilot,Bot,[],copilot/add-daily-scan-agentic-workflow,main,2026-05-12T20:25:27Z,2026-05-13T01:23:55Z,https://github.com/github/gh-aw-actions/pull/98,2026-11-25T01:42:23Z
+github/gh-aw-actions,a22c32462be0cfa6944eff020a20e8809eab2793,ok,"Migrate runtime threat scan to CopilotRequestWrite (#153)
+
+* chore: migrate copilot request permission
+
+* chore: recompile daily runtime threat scan
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",Copilot,Bot,2026-06-12T22:18:56Z,2026-06-12T22:18:56Z,1,3,908,105,"["".github/workflows/agentics-maintenance.yml"", "".github/workflows/daily-runtime-threat-scan.lock.yml"", "".github/workflows/daily-runtime-threat-scan.md""]",153,Migrate runtime threat scan to CopilotRequestWrite,"This updates the remaining agentic workflow to the current Copilot auth model and refreshes its generated lock file with the latest `gh-aw` release output. The workflow now requests Copilot access via workflow permissions instead of the deprecated feature flag / secret path.
+
+- **Workflow source**
+  - Replaced `features.copilot-requests: true` with `permissions.copilot-requests: write` in `daily-runtime-threat-scan.md`.
+  - Kept the existing read scopes intact.
+
+- **Generated workflow**
+  - Recompiled `daily-runtime-threat-scan.lock.yml` with `gh-aw v0.79.6`.
+  - Picked up the current compiler metadata, action/runtime pins, and concurrency shape from the latest release.
+
+- **Copilot auth path**
+  - Removed the generated `COPILOT_GITHUB_TOKEN` secret verification and secret redaction entries tied to the old flow.
+  - Switched the generated agent job to use the workflow token-backed Copilot request permission.
+
+```yaml
+permissions:
+  contents: read
+  copilot-requests: write
+  issues: read
+```",closed,Copilot,Bot,[],copilot/upgrade-agentic-workflows,main,2026-06-12T00:08:57Z,2026-06-12T22:18:56Z,https://github.com/github/gh-aw-actions/pull/153,2026-11-25T01:42:25Z

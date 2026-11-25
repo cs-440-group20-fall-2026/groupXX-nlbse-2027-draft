@@ -1,0 +1,63 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/skills,2b8c2909ea30f7cb877661ca741f394975dcc4a5,ok,fix: change llms.txt workflow from weekly to daily at 7 PM PST,thegovind,User,2026-01-27T02:50:25Z,2026-01-27T02:50:25Z,1,2,2,3,"["".github/workflows/update-llms-txt.lock.yml"", "".github/workflows/update-llms-txt.md""]",16,fix: change llms.txt workflow from weekly to daily at 7 PM PST,"## Summary
+- Changes the llms.txt documentation update workflow from weekly to daily
+- Scheduled at 7 PM PST (3 AM UTC) for easier testing and more frequent updates
+
+## Changes
+- `schedule: weekly` → `schedule: ""0 3 * * *""` in source `.md` file
+- Recompiled `.lock.yml` with `gh aw compile`",closed,thegovind,User,[],fix/daily-llms-txt-workflow,main,2026-01-27T02:50:37Z,2026-01-27T02:56:06Z,https://github.com/microsoft/skills/pull/16,2026-11-25T01:52:26Z
+microsoft/skills,5984c85b3e4d9153776b91ac8b6004903bcabb44,ok,fix: add pypi.org and files.pythonhosted.org to allowed domains,thegovind,User,2026-01-27T02:55:04Z,2026-01-27T02:55:04Z,1,2,5,3,"["".github/workflows/update-llms-txt.lock.yml"", "".github/workflows/update-llms-txt.md""]",16,fix: change llms.txt workflow from weekly to daily at 7 PM PST,"## Summary
+- Changes the llms.txt documentation update workflow from weekly to daily
+- Scheduled at 7 PM PST (3 AM UTC) for easier testing and more frequent updates
+
+## Changes
+- `schedule: weekly` → `schedule: ""0 3 * * *""` in source `.md` file
+- Recompiled `.lock.yml` with `gh aw compile`",closed,thegovind,User,[],fix/daily-llms-txt-workflow,main,2026-01-27T02:50:37Z,2026-01-27T02:56:06Z,https://github.com/microsoft/skills/pull/16,2026-11-25T01:52:28Z
+microsoft/skills,5d0053512f616b9be054c90716fc9a12f2fd2afd,ok,"Add Foundry docs llms.txt with Context7 config and weekly update workflow
+
+- Add scraper to generate llms.txt from Microsoft Learn TOC API (261 pages)
+- Add context7.json for Context7 library submission
+- Add gh-aw workflow for weekly automated updates via PR
+- Include llms-full.txt with expanded content",thegovind,User,2026-01-19T18:07:27Z,2026-01-19T18:07:27Z,1,10,3891,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/update-llms-txt.lock.yml"", "".github/workflows/update-llms-txt.md"", ""context7.json"", ""output/foundry-docs-manifest.json"", ""output/llms-full.txt"", ""output/llms.txt"", ""scripts/generate_llms_full.py"", ""scripts/scrape_foundry_docs.py""]",8,Add Foundry docs llms.txt with Context7 config and weekly update workflow,"## Summary
+
+Adds automated Foundry documentation indexing for LLM consumption via llms.txt specification.
+
+### What's included
+
+- **`output/llms.txt`** - Curated index of 261 Microsoft Foundry doc pages with links to rendered Microsoft Learn content
+- **`output/llms-full.txt`** - Extended version with additional content
+- **`context7.json`** - Configuration for Context7 library submission
+- **`scripts/scrape_foundry_docs.py`** - Scraper that fetches TOC from Microsoft Learn JSON API
+- **`.github/workflows/update-llms-txt.md`** - gh-aw workflow for weekly automated updates
+
+### How it works
+
+1. Scraper fetches the fully-expanded TOC from `https://learn.microsoft.com/en-us/azure/ai-foundry/toc.json?view=foundry`
+2. Extracts all 261 Foundry-specific doc pages (filters out external links and ai-services cross-refs)
+3. Generates llms.txt following the [llms.txt specification](https://llmstxt.org/)
+4. Weekly workflow runs every Wednesday, creates PR if docs changed
+
+### Coverage
+
+| Section | Pages |
+|---------|-------|
+| Agent Development | 50+ |
+| Foundry Models | 20+ |
+| Azure OpenAI | 80+ |
+| Observability & Evaluation | 15+ |
+| How-To Guides | 30+ |
+| + more sections | ... |
+
+### Why this approach
+
+- Uses Microsoft Learn JSON API which provides **fully-expanded nested TOCs** (no need to parse GitHub YAML toc-files)
+- Links to **rendered web pages** (not raw GitHub markdown which has unresolved includes/references)
+- All URLs include `?view=foundry` parameter for new Foundry docs view",closed,thegovind,User,[],users/gok/agent-skills,main,2026-01-19T18:07:49Z,2026-01-19T18:09:15Z,https://github.com/microsoft/skills/pull/8,2026-11-25T01:52:29Z
+microsoft/skills,92a6c7d9c9dbd77c691207e92b5367f8979e967b,ok,fix: add learn.microsoft.com to allowed network domains,thegovind,User,2026-01-27T02:53:46Z,2026-01-27T02:53:46Z,1,2,7,4,"["".github/workflows/update-llms-txt.lock.yml"", "".github/workflows/update-llms-txt.md""]",16,fix: change llms.txt workflow from weekly to daily at 7 PM PST,"## Summary
+- Changes the llms.txt documentation update workflow from weekly to daily
+- Scheduled at 7 PM PST (3 AM UTC) for easier testing and more frequent updates
+
+## Changes
+- `schedule: weekly` → `schedule: ""0 3 * * *""` in source `.md` file
+- Recompiled `.lock.yml` with `gh aw compile`",closed,thegovind,User,[],fix/daily-llms-txt-workflow,main,2026-01-27T02:50:37Z,2026-01-27T02:56:06Z,https://github.com/microsoft/skills/pull/16,2026-11-25T01:52:31Z
+microsoft/skills,dde39f0229574e01b8d6e48153f77329727daa24,no_pr,fix: update script paths in workflow source file,thegovind,User,2026-01-29T05:06:40Z,2026-01-29T05:06:40Z,1,1,2,2,"["".github/workflows/update-llms-txt.md""]",,,,,,,,,,,,,2026-11-25T01:52:32Z

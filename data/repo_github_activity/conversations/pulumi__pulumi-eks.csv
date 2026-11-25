@@ -1,0 +1,87 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+pulumi/pulumi-eks,2239,issue_comment,4438052072,github-actions[bot],Bot,2026-05-13T06:34:46Z,,,"### Does the PR have any schema changes?
+
+Found 57 breaking changes:
+
+#### Resources
+- ""eks:index:Cluster"":
+    - inputs:
+        - `🟡` ""clusterSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""instanceRole"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+        - `🟡` ""instanceRoles"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+        - `🟡` ""serviceRole"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+        - `🟡` ""upgradePolicy"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FClusterUpgradePolicy:ClusterUpgradePolicy"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FClusterUpgradePolicy:ClusterUpgradePolicy""
+    - properties:
+        - `🟡` ""awsProvider"" type changed from ""/aws/v7.14.0/schema.json#/provider"" to ""/aws/v7.25.0/schema.json#/provider""
+        - `🟡` ""clusterSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""eksCluster"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:eks%2Fcluster:Cluster"" to ""/aws/v7.25.0/schema.json#/resources/aws:eks%2Fcluster:Cluster""
+        - `🟡` ""eksClusterIngressRule"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule""
+        - `🟡` ""instanceRoles"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+        - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+- `🟡` ""eks:index:ClusterCreationRoleProvider"": properties: ""role"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+- ""eks:index:ManagedNodeGroup"":
+    - inputs:
+        - `🟡` ""launchTemplate"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FNodeGroupLaunchTemplate:NodeGroupLaunchTemplate"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FNodeGroupLaunchTemplate:NodeGroupLaunchTemplate""
+        - `🟡` ""nodeRole"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+        - `🟡` ""remoteAccess"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FNodeGroupRemoteAccess:NodeGroupRemoteAccess"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FNodeGroupRemoteAccess:NodeGroupRemoteAccess""
+        - `🟡` ""scalingConfig"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FNodeGroupScalingConfig:NodeGroupScalingConfig"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FNodeGroupScalingConfig:NodeGroupScalingConfig""
+        - `🟡` ""taints"": items type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FNodeGroupTaint:NodeGroupTaint"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FNodeGroupTaint:NodeGroupTaint""
+    - `🟡` properties: ""nodeGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:eks%2FnodeGroup:NodeGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:eks%2FnodeGroup:NodeGroup""
+- ""eks:index:NodeGroup"":
+    - inputs:
+        - `🟡` ""clusterIngressRule"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule""
+        - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""instanceProfile"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile""
+        - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+    - properties:
+        - `🟡` ""cfnStack"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:cloudformation%2Fstack:Stack"" to ""/aws/v7.25.0/schema.json#/resources/aws:cloudformation%2Fstack:Stack""
+        - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+- ""eks:index:NodeGroupSecurityGroup"":
+    - inputs:
+        - `🟡` ""clusterSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""eksCluster"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:eks%2Fcluster:Cluster"" to ""/aws/v7.25.0/schema.json#/resources/aws:eks%2Fcluster:Cluster""
+    - properties:
+        - `🟡` ""securityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""securityGroupRule"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule""
+- ""eks:index:NodeGroupV2"":
+    - inputs:
+        - `🟡` ""clusterIngressRule"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule""
+        - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""instanceProfile"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile""
+        - `🟡` ""launchTemplateTagSpecifications"": items type changed from ""/aws/v7.14.0/schema.json#/types/aws:ec2%2FLaunchTemplateTagSpecification:LaunchTemplateTagSpecification"" to ""/aws/v7.25.0/schema.json#/types/aws:ec2%2FLaunchTemplateTagSpecification:LaunchTemplateTagSpecification""
+        - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+    - properties:
+        - `🟡` ""autoScalingGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:autoscaling%2Fgroup:Group"" to ""/aws/v7.25.0/schema.json#/resources/aws:autoscaling%2Fgroup:Group""
+        - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+        - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+#### Types
+- `🟡` ""eks:index:AccessPolicyAssociation"": properties: ""accessScope"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FAccessPolicyAssociationAccessScope:AccessPolicyAssociationAccessScope"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FAccessPolicyAssociationAccessScope:AccessPolicyAssociationAccessScope""
+- ""eks:index:ClusterNodeGroupOptions"": properties:
+    - `🟡` ""clusterIngressRule"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroupRule:SecurityGroupRule""
+    - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+    - `🟡` ""instanceProfile"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2FinstanceProfile:InstanceProfile""
+    - `🟡` ""launchTemplateTagSpecifications"": items type changed from ""/aws/v7.14.0/schema.json#/types/aws:ec2%2FLaunchTemplateTagSpecification:LaunchTemplateTagSpecification"" to ""/aws/v7.25.0/schema.json#/types/aws:ec2%2FLaunchTemplateTagSpecification:LaunchTemplateTagSpecification""
+    - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+- ""eks:index:CoreData"": properties:
+    - `🟡` ""awsProvider"" type changed from ""/aws/v7.14.0/schema.json#/provider"" to ""/aws/v7.25.0/schema.json#/provider""
+    - `🟡` ""cluster"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:eks%2Fcluster:Cluster"" to ""/aws/v7.25.0/schema.json#/resources/aws:eks%2Fcluster:Cluster""
+    - `🟡` ""clusterIamRole"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+    - `🟡` ""clusterSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+    - `🟡` ""encryptionConfig"" type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FClusterEncryptionConfig:ClusterEncryptionConfig"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FClusterEncryptionConfig:ClusterEncryptionConfig""
+    - `🟡` ""fargateProfile"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:eks%2FfargateProfile:FargateProfile"" to ""/aws/v7.25.0/schema.json#/resources/aws:eks%2FfargateProfile:FargateProfile""
+    - `🟡` ""instanceRoles"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+    - `🟡` ""oidcProvider"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2FopenIdConnectProvider:OpenIdConnectProvider"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2FopenIdConnectProvider:OpenIdConnectProvider""
+- ""eks:index:CreationRoleProvider"": properties:
+    - `🟡` ""provider"" type changed from ""/aws/v7.14.0/schema.json#/provider"" to ""/aws/v7.25.0/schema.json#/provider""
+    - `🟡` ""role"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:iam%2Frole:Role"" to ""/aws/v7.25.0/schema.json#/resources/aws:iam%2Frole:Role""
+- `🟡` ""eks:index:FargateProfile"": properties: ""selectors"": items type changed from ""/aws/v7.14.0/schema.json#/types/aws:eks%2FFargateProfileSelector:FargateProfileSelector"" to ""/aws/v7.25.0/schema.json#/types/aws:eks%2FFargateProfileSelector:FargateProfileSelector""
+- ""eks:index:NodeGroupData"": properties:
+    - `🟡` ""autoScalingGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:autoscaling%2Fgroup:Group"" to ""/aws/v7.25.0/schema.json#/resources/aws:autoscaling%2Fgroup:Group""
+    - `🟡` ""extraNodeSecurityGroups"": items type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+    - `🟡` ""nodeSecurityGroup"" type changed from ""/aws/v7.14.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup"" to ""/aws/v7.25.0/schema.json#/resources/aws:ec2%2FsecurityGroup:SecurityGroup""
+No new resources/functions.
+
+Maintainer note: consult the [runbook](https://github.com/pulumi/platform-providers-team/blob/main/playbooks/tf-provider-updating.md) for dealing with any breaking changes.
+<!-- thollander/actions-comment-pull-request ""schemaCheck"" -->",2026-11-25T02:53:48Z
+pulumi/pulumi-eks,2239,issue_comment,5108903628,pulumi-bot,User,2026-07-28T19:44:47Z,,,This PR has been shipped in [release v4.3.0](https://github.com/pulumi/pulumi-eks/releases/tag/v4.3.0).,2026-11-25T02:53:48Z

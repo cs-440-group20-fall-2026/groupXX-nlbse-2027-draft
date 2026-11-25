@@ -1,0 +1,462 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/GitHub-Copilot-for-Azure,0cdfc111ddc4aa44699160c2d517ce11ca76f917,ok,"chore: disable automatic analyze-test-run (#2620)
+
+* chore: disable automatic analyze-test-run
+
+* Comment on why disable automated analyze-test-run workflow",JasonYeMSFT,User,2026-06-12T17:06:24Z,2026-06-12T17:06:24Z,1,2,23,75,"["".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md""]",2620,chore: disable automatic analyze-test-run,"## Description
+
+This workflow had gotten a lot of 429 errors in the past few days. There is no point keep running them when most of them get rate limited. 
+
+For copilot reviewr: yml file is compiled artifact from the modified markdown. Don't ask me to modify anything in it.
+
+## Checklist
+
+- [ ] Tests pass locally (`cd tests && npm test`)
+- [x] Title has one of the prefixes: `fix:`, `feat:`, `feature:`, `chore:`, `misc:`, `test:`, `eval:`
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (In `tests/`, `npm run test:integration -- <skill>` or `npm run test:vally -- --skill <skill>`)
+
+## Related Issues
+
+<!-- Link to related issues, e.g. Fixes #1234 -->
+",closed,JasonYeMSFT,User,[],chuye/disable-auto-analyze-test-run,main,2026-06-10T18:37:16Z,2026-06-12T17:06:25Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/2620,2026-11-25T01:48:28Z
+microsoft/GitHub-Copilot-for-Azure,3dcee8285262e27796856ee93f7e338d54af8615,ok,chore: move scheduled weekly repo status job from Friday to Thursday (#2653),JasonYeMSFT,User,2026-06-15T22:11:49Z,2026-06-15T22:11:49Z,1,3,28,28,"["".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",2653,chore: move weekly repo status schedule from Friday to Thursday,"## Description
+
+Move the scheduled weekly repo status workflow from Friday (`cron: ""0 18 * * 5""`) to Thursday (`cron: ""0 18 * * 4""`). The `.lock.yml` files for both `weekly-repo-status` and `analyze-test-run` are regenerated accordingly.
+
+## Checklist
+
+- [x] Tests pass locally (`cd tests && npm test`)
+- [x] Title has one of the prefixes: `fix:`, `feat:`, `feature:`, `chore:`, `misc:`, `test:`, `eval:`
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (In `tests/`, `npm run test:integration -- <skill>` or `npm run test:vally -- --skill <skill>`)
+
+## Related Issues
+
+<!-- Link to related issues, e.g. Fixes #1234 -->",closed,JasonYeMSFT,User,[],chuye/adjust-weekly-repo-status-schedule,main,2026-06-15T22:08:51Z,2026-06-15T22:11:49Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/2653,2026-11-25T01:48:30Z
+microsoft/GitHub-Copilot-for-Azure,4267e32a3840fc229614d3cd9397ec49fd84a8c9,ok,Pin copilot to 1.0.20 (#1833),JasonYeMSFT,User,2026-04-13T20:18:44Z,2026-04-13T20:18:44Z,1,7,79,70,"["".github/aw/actions-lock.json"", "".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",1833,Pin copilot to 1.0.20,"## Description
+
+This is the suggested workaround for the following agent workflow failures:
+- https://github.com/microsoft/GitHub-Copilot-for-Azure/issues/1822
+- https://github.com/microsoft/GitHub-Copilot-for-Azure/issues/1825
+
+Suggested in:
+https://github.com/github/gh-aw/issues/25550#issuecomment-4218551795
+
+This PR also updated gh-aw to the latest version and recompiled the workflows.
+
+## Checklist
+
+- [ ] Tests pass locally (`cd tests && npm test`)
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (`npm run test:skills:integration -- <skill>`)
+- [ ] **If modifying skill `USE FOR` / `DO NOT USE FOR` / `PREFER OVER` clauses:** confirmed no routing regressions for competing skills
+- [ ] Version bumped in skill frontmatter (if skill files changed)",closed,JasonYeMSFT,User,[],chuye/pin-copilot-version,main,2026-04-13T17:00:45Z,2026-04-13T20:18:44Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1833,2026-11-25T01:48:32Z
+microsoft/GitHub-Copilot-for-Azure,4ea08632548c4e41c7125df752c5edd2f6fac620,ok,"Update weekly repo status to include closed issues, skill breakdown, PR stats, and extension category (#986)
+
+* Initial plan
+
+* Update weekly repo status to include closed issues, skill breakdown, and PR stats
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* Add extension category for non-skill issues in weekly repo status
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>",Copilot,Bot,2026-02-20T21:04:32Z,2026-02-20T21:04:32Z,1,1,19,2,"["".github/workflows/weekly-repo-status.md""]",986,"Update weekly repo status to include closed issues, skill breakdown, PR stats, and extension category","The generated weekly report (e.g. #984) was missing closed issues, per-skill issue breakdowns, and precise PR counts. This updates the agentic workflow prompt to require those fields.
+
+### Changes to `weekly-repo-status.md`
+
+- **New `Required Stats` section** with explicit instructions for:
+  - Weekly issues opened — total + breakdown by skill label, with non-skill issues grouped under **extension**
+  - Weekly issues closed — total with linked issue references, deduplicated; non-skill issues grouped under **extension**
+  - PRs created and still open (in progress)
+  - PRs merged or closed this week
+  - PRs discarded (closed without merge)
+- **Deduplication rule** — each issue/PR must appear at most once across the report
+- **Updated `Process` steps** — explicitly enumerate grouping issues by skill (and extension) and tallying PR states before generating the issue
+
+The `.lock.yml` imports the `.md` at runtime, so no changes to the generated file are needed.
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>Update weekly repo status</issue_title>
+> <issue_description>The weekly repo status does not contain closed issues this week - https://github.com/microsoft/GitHub-Copilot-for-Azure/issues/984. Can you update to reflect this? Take into account duplicate issues (multiple issue links are not required)
+> 
+> Include stats for
+> Weekly issues opened - break down for skill
+> Weekly issued closed 
+> 
+> number of PRs created and in progress
+> number of PRs merged and closed
+> number of PRs discarded
+> </issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes microsoft/GitHub-Copilot-for-Azure#985
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/update-weekly-repo-status,main,2026-02-20T19:49:22Z,2026-02-20T21:04:33Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/986,2026-11-25T01:48:33Z
+microsoft/GitHub-Copilot-for-Azure,65a2cf8ad2fbd0325a00b79ad6c5fdcfa07ad5c6,ok,"Add analyze-test-run agentic workflow (#1151)
+
+* Initial plan
+
+* Add analyze-test-run agentic workflow
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* Create analyze-test-run skill and update workflow to import it
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* Remove SKILL.md from PR (already in main)
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>",Copilot,Bot,2026-03-06T00:27:21Z,2026-03-06T00:27:21Z,1,2,1146,0,"["".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md""]",1151,Add analyze-test-run agentic workflow,"- [x] Delete `.github/skills/analyze-test-run/SKILL.md` from the PR branch
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/microsoft/GitHub-Copilot-for-Azure/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/create-github-agentic-workflow,main,2026-03-05T23:27:57Z,2026-03-06T00:27:21Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1151,2026-11-25T01:48:35Z
+microsoft/GitHub-Copilot-for-Azure,6a0302ab98781a5e5b51819e9f77fca0c58612eb,ok,"Copilot/triage issues workflow (#992)
+
+* Initial plan
+
+* feat: add issue-triage agentic workflow
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* feat: add acknowledgement comment task to issue-triage workflow
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* feat: update issue-triage trigger to also fire on reopened issues
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* Update .github/workflows/issue-triage.md
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update .github/workflows/issue-triage.md
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",kvenkatrajan,User,2026-02-20T23:28:32Z,2026-02-20T23:28:32Z,1,2,1238,0,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",992,Copilot/triage issues workflow,This adds a workflow for triaging issues and providing a hint on ones that can be assigned to coding agent for resolution,closed,kvenkatrajan,User,[],copilot/triage-issues-workflow,main,2026-02-20T22:59:07Z,2026-02-20T23:28:33Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/992,2026-11-25T01:48:36Z
+microsoft/GitHub-Copilot-for-Azure,818cc1fc6055ef55f8aeca784ac735a47dc3e1ad,ok,Allow some domains in test analyze workflow (#1527),JasonYeMSFT,User,2026-03-26T18:01:46Z,2026-03-26T18:01:46Z,1,5,776,428,"["".github/aw/actions-lock.json"", "".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",1527,Allow some domains in test analyze workflow,"Would like to try this and see if the test analyze workflow can access the test run artifacts and produce more useful information.
+
+Documentation on how to configure gh aw network permissios (firewall)
+https://github.github.com/gh-aw/reference/network/",closed,JasonYeMSFT,User,[],chuye/allow-access-storage,main,2026-03-26T17:43:20Z,2026-03-26T18:01:47Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1527,2026-11-25T01:48:37Z
+microsoft/GitHub-Copilot-for-Azure,942f5d98707f90e462e4fd98a28378be3c1eb18d,ok,"Update repo status workflow from daily to weekly (Fridays 18:00 UTC) (#983)
+
+* Initial plan
+
+* Update daily repo status workflow to run weekly on Fridays at 18:00 UTC
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+* Rename daily-repo-status files to weekly-repo-status
+
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kvenkatrajan <102772054+kvenkatrajan@users.noreply.github.com>",Copilot,Bot,2026-02-20T19:20:59Z,2026-02-20T19:20:59Z,1,2,26,25,"["".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",983,Update repo status workflow from daily to weekly (Fridays 18:00 UTC),"The repo status GitHub Actions workflow was running daily; the requirement is weekly on Fridays at 18:00 UTC (10:00 AM PT).
+
+### Changes
+
+- **Schedule**: `cron: ""26 0 * * *""` → `cron: ""0 18 * * 5""` (Fridays at 18:00 UTC)
+- **Workflow name/run-name**: `Daily Repo Status` → `Weekly Repo Status`
+- **Labels**: `daily-status` → `weekly-status`
+- **Descriptions**: all user-visible ""daily"" references updated to ""weekly""
+- **File renames**: `daily-repo-status.md` → `weekly-repo-status.md` and `daily-repo-status.lock.yml` → `weekly-repo-status.lock.yml`
+
+All internal self-references within the lock file are updated to match the new file names (`GH_AW_WORKFLOW_FILE`, `GH_AW_WORKFLOW_ID`, `GH_AW_WORKFLOW_ID_SANITIZED`, and the `runtime-import` path). The upstream template source URLs (`githubnext/agentics/workflows/daily-repo-status.md@...`) are intentionally unchanged as they reference the external template the workflow was compiled from.
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>Update the daily repo status to weekly repo status</issue_title>
+> <issue_description>Update the daily repo status github workflow to run weekly. Schedule this to run on Friday at 6:00 PM UTC (10 AM PT) and reflect this in the reporting template for the job as well </issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes microsoft/GitHub-Copilot-for-Azure#982
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/update-daily-repo-status,main,2026-02-20T18:57:01Z,2026-02-20T19:20:59Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/983,2026-11-25T01:48:39Z
+microsoft/GitHub-Copilot-for-Azure,9ca011477d80066f4968a2da5dfd8e20f5c28da4,ok,"chore: run weekly repo status 1h earlier (#2669)
+
+* chore: run weekly repo status 1h earlier
+
+* remove workflow we don't need",JasonYeMSFT,User,2026-06-18T18:57:04Z,2026-06-18T18:57:04Z,1,6,606,292,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",2669,chore: run weekly repo status 1h earlier,"## Description
+
+Run the weekly repo status workflow 1 hour earlier. Also adds agentics-maintenance workflow, updates action lock files, and refreshes dependabot configuration.
+
+This PR also updates the gh aw actions to 0.79.8.
+
+## Checklist
+
+- [x] Tests pass locally (`cd tests && npm test`)
+- [x] Title has one of the prefixes: `fix:`, `feat:`, `feature:`, `chore:`, `misc:`, `test:`, `eval:`
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (In `tests/`, `npm run test:integration -- <skill>` or `npm run test:vally -- --skill <skill>`)
+
+## Related Issues
+
+https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/2646",closed,JasonYeMSFT,User,[],chuye/earlier-weekly-status-report,main,2026-06-18T18:52:39Z,2026-06-18T18:57:05Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/2669,2026-11-25T01:48:41Z
+microsoft/GitHub-Copilot-for-Azure,a0572f9e461a2af5673ea10387dc9d6cacc86144,ok,"Add unified azure-cost skills that combines azure-cost-query, azure-cost-forecast and azure cost-optimization skills (#1221)
+
+* initial implementation
+
+* update the guardrails for query and forecast
+
+* reduce token limit of reference files
+
+* update unit tests
+
+* fix breaking PR checks
+
+* fix pr check errors and code review comments
+
+* refactor to azure-cost (#1)
+
+* update tests and references to combined azure cost skill
+
+* Remove unused test fixture files
+
+Delete cost-query-sample.json and cost-forecast-sample.json from
+tests/azure-cost/fixtures/ as they are not referenced by any test
+files. No other skills in the repo use fixture files either, so
+these add maintenance overhead without value.
+
+Addresses PR review comment #14 and #15 (fixtures removed entirely
+rather than fixing hard-coded dates, since they were unused).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* updates tests
+
+* Consolidate azure-cost tests to standard 3-file layout, fix CI gates
+
+- Consolidate 12 test files into standard 3-file structure (unit/triggers/integration)
+- Rewrite integration tests using canonical withTestResult pattern
+- Move all positive trigger prompts into triggers.test.ts
+- Move all sub-area unit assertions into unit.test.ts
+- Delete 9 redundant sub-area test files
+- Regenerate snapshot with Jest 30 header format
+- Bump sensei version 1.0.1 -> 1.0.2
+- Bump azure-prepare version 1.0.10 -> 1.0.11
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix PR review comments: canonical azqr tool name, table formatting
+
+- Change azure__extension_azqr to mcp_azure_mcp_extension_azqr in SKILL.md
+- Fix missing space in 429 table row in cost-forecast/error-handling.md
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address PR review comments: MCP tools table, code block languages, remove phantom skill
+
+- Add azure__extension_azqr and azure__aks to MCP Tools table for consistency
+- Add yaml language to azqr code block in SKILL.md
+- Add text language to portal link code block in report-template.md
+- Remove non-existent azure-create-app row from tests/README.md coverage grid
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor: extract azure-cost workflows into separate reference files
+
+Move each workflow (query, optimization, forecast) into dedicated
+reference files under references/ for progressive disclosure. This
+reduces SKILL.md from 575 lines (23KB) to 139 lines (7KB), so the
+agent only loads the workflow it needs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor: move workflow files into their respective folders
+
+Move cost-query-workflow.md, cost-optimization-workflow.md, and
+cost-forecast-workflow.md from references/ into cost-query/,
+cost-optimization/, and cost-forecast/ as workflow.md. Update all
+links in SKILL.md and cross-references. Bump version to 1.0.2.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fixes skill quality issues
+
+* fix: update azure-cost tests for refactored skill structure
+
+- Update snapshot to match new description with DO NOT USE FOR clause
+- Update unit tests to load workflow files directly (content moved from
+  SKILL.md to cost-query/, cost-forecast/, cost-optimization/ folders)
+- Fix heading level assertions (## not ### in standalone workflow files)
+- Remove 3 shouldNotTrigger prompts that contain cost keywords and
+  correctly trigger the keyword-based matcher
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: reset azure-cost version to 1.0.0 and fix YAML comment syntax
+
+- Reset version to 1.0.0 for new skill directory (was incorrectly 1.0.3)
+- Change // optional to # optional in YAML code block
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Sai Koumudi Kaluvakolanu <saikoumudi@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",taylorak,User,2026-04-01T21:25:14Z,2026-04-01T21:25:14Z,1,41,2691,1284,"["".github/skills/sensei/SKILL.md"", "".github/skills/sensei/references/EXAMPLES.md"", "".github/skills/sensei/references/SCORING.md"", "".github/workflows/issue-triage.md"", ""plugin/skills/azure-cost-optimization/SKILL.md"", ""plugin/skills/azure-cost-optimization/templates/redis-detailed-cache-analysis.md"", ""plugin/skills/azure-cost-optimization/templates/redis-subscription-level-report.md"", ""plugin/skills/azure-cost/SKILL.md"", ""plugin/skills/azure-cost/cost-forecast/error-handling.md"", ""plugin/skills/azure-cost/cost-forecast/examples.md"", ""plugin/skills/azure-cost/cost-forecast/guardrails.md"", ""plugin/skills/azure-cost/cost-forecast/request-body-schema.md"", ""plugin/skills/azure-cost/cost-forecast/workflow.md"", ""plugin/skills/azure-cost/cost-optimization/auth-best-practices.md"", ""plugin/skills/azure-cost/cost-optimization/azure-aks-anomalies.md"", ""plugin/skills/azure-cost/cost-optimization/azure-aks-cost-addon.md"", ""plugin/skills/azure-cost/cost-optimization/azure-quick-review.md"", ""plugin/skills/azure-cost/cost-optimization/azure-resource-graph.md"", ""plugin/skills/azure-cost/cost-optimization/report-template.md"", ""plugin/skills/azure-cost/cost-optimization/sdk/azure-resource-manager-redis-dotnet.md"", ""plugin/skills/azure-cost/cost-optimization/services/redis/azure-cache-for-redis.md"", ""plugin/skills/azure-cost/cost-optimization/workflow.md"", ""plugin/skills/azure-cost/cost-query/dimensions-by-scope.md"", ""plugin/skills/azure-cost/cost-query/error-handling.md"", ""plugin/skills/azure-cost/cost-query/examples.md"", ""plugin/skills/azure-cost/cost-query/guardrails.md"", ""plugin/skills/azure-cost/cost-query/request-body-schema.md"", ""plugin/skills/azure-cost/cost-query/workflow.md"", ""plugin/skills/azure-prepare/references/research.md"", ""plugin/skills/azure-resource-lookup/SKILL.md"", ""tests/README.md"", ""tests/azure-cost-optimization/__snapshots__/triggers.test.ts.snap"", ""tests/azure-cost-optimization/integration.test.ts"", ""tests/azure-cost-optimization/unit.test.ts"", ""tests/azure-cost/__snapshots__/triggers.test.ts.snap"", ""tests/azure-cost/integration.test.ts"", ""tests/azure-cost/triggers.test.ts"", ""tests/azure-cost/unit.test.ts"", ""tests/azure-resource-lookup/__snapshots__/triggers.test.ts.snap"", ""tests/azure-resource-lookup/triggers.test.ts"", ""tests/skills.json""]",1221,"Add unified azure-cost skills that combines azure-cost-query, azure-cost-forecast and azure cost-optimization skills","
+ Combines cost optimization with query and forecast skills into azure cost skill for Azure Cost Management:
+
+  ### azure-cost-query
+
+  Guides the agent through querying historical Azure cost data via the Cost Management Query API. Supports breakdowns by service, resource, location, tag, and other
+  dimensions across subscriptions, resource groups, and billing accounts.
+
+  ### azure-cost-forecast
+
+  Guides the agent through constructing and executing Azure Cost Management Forecast API requests to project future spending, with built-in time-period guardrails and
+  training-data validation.
+
+ ###  What's included
+
+   - SKILL.md for each skill with frontmatter, MCP tool usage, workflow steps, and error handling
+   - Reference docs under references/ — request body schemas, guardrails, error handling, and examples
+   - Unit tests — validate metadata, content structure, required sections, and frontmatter formatting
+   - Trigger tests — verify keyword matching on relevant prompts with cross-skill shouldNotTrigger checks (cost-query ↔ cost-forecast ↔ cost-optimization) to prevent…
+  false positives
+   - Integration tests — end-to-end validation against live Azure resources
+   - Fixtures — sample API response JSON for each skill
+
+ ###  Cross-skill design
+
+  Both descriptions include WHEN: and DO NOT USE FOR: clauses to help the agent route between the three cost skills (query, forecast, optimization). Trigger tests
+  include negative prompts from sibling skills to validate correct routing.",closed,taylorak,User,[],feature/add-cost-management-skills,main,2026-03-11T12:09:00Z,2026-04-01T21:25:14Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1221,2026-11-25T01:48:42Z
+microsoft/GitHub-Copilot-for-Azure,a4e5e374dc14506aba93470cf20e2d7cbe42ed5f,ok,Unpin copilot cli version in gh aw (#1962),JasonYeMSFT,User,2026-04-20T20:51:29Z,2026-04-20T20:51:29Z,1,7,346,252,"["".github/aw/actions-lock.json"", "".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/weekly-repo-status.lock.yml"", "".github/workflows/weekly-repo-status.md""]",1962,Unpin copilot cli version in gh aw,"## Description
+
+This PR unpins the copilot cli version in aw templates and recompiles them with latest gh aw.
+
+gh aw decided to adopt a temporary workaround for which they pin the Copilot CLI version to the latest working version on their end (1.0.21). We don't need to pin the Copilot CLI version manually ourselves. Unpining the Copilot CLI version on our end also means when the problem was truly solved, we will be upgraded to a new Copilot CLI version.
+
+## Checklist
+
+- [ ] Tests pass locally (`cd tests && npm test`)
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (`npm run test:skills:integration -- <skill>`)
+- [ ] **If modifying skill `USE FOR` / `DO NOT USE FOR` / `PREFER OVER` clauses:** confirmed no routing regressions for competing skills
+- [ ] Version bumped in skill frontmatter (if skill files changed)
+
+## Related Issues
+
+resolves: #1841
+",closed,JasonYeMSFT,User,[],chuye/unpin-aw-copilot-cli-version,main,2026-04-20T16:48:39Z,2026-04-20T20:51:29Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1962,2026-11-25T01:48:44Z
+microsoft/GitHub-Copilot-for-Azure,dd995e361f1c6fc97b241e8a86d39923075bc4ba,ok,Increase analyze-test-run engine timeout (#1774),JasonYeMSFT,User,2026-04-08T20:31:52Z,2026-04-08T20:31:52Z,1,4,339,95,"["".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/weekly-repo-status.lock.yml""]",1774,Increase analyze-test-run engine timeout,"## Description
+
+Two recent runs timed out during the agent > Execute GitHub Copilot CLI step.
+
+https://github.com/microsoft/GitHub-Copilot-for-Azure/actions/runs/24142023136/job/70445914921
+https://github.com/microsoft/GitHub-Copilot-for-Azure/actions/runs/24136720537/job/70426867201
+
+This PR increases the timeout to try to allow future runs to finish.  It also upgraded to the latest gh aw extension and recompiled all the agentic workflows.
+
+## Checklist
+
+- [ ] Tests pass locally (`cd tests && npm test`)
+- [ ] **If modifying skill descriptions:** verified routing correctness with integration tests (`npm run test:skills:integration -- <skill>`)
+- [ ] **If modifying skill `USE FOR` / `DO NOT USE FOR` / `PREFER OVER` clauses:** confirmed no routing regressions for competing skills
+- [ ] Version bumped in skill frontmatter (if skill files changed)
+
+## Related Issues
+
+<!-- Link to related issues, e.g. Fixes #1234 -->
+",closed,JasonYeMSFT,User,[],chuye/increase-analyze-test-run-engine-timeout,main,2026-04-08T18:39:36Z,2026-04-08T20:31:52Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1774,2026-11-25T01:48:45Z
+microsoft/GitHub-Copilot-for-Azure,f8fccbc27ce509e2caafb0158e881f52d5610c72,ok,"Update analyze-test-run (#1212)
+
+* Update analyze-test-run
+
+Update the analyze-test-run agentic workflow:
+1. Update the workflow to run automatically when scheduled runs of ""Integration Tests - all"" complete. Manual runs are still supported.
+2. Update the analyze-test-run SKILL.md to try and avoid creating duplicate issues when the same failure is seen multiple times.
+
+Note that actions-lock.json and analyze-test-run.lock.yml are produced by compiling analyze-test-run.md with `gh aw compile analyze-test-run.md`; these are not meant to be manually edited.
+
+Documentation on Agentic Workflows can be found at https://github.github.com/gh-aw.
+
+* Fix label consistency between agentic workflow and skill
+
+Update analyze-test-run.md workflow safe-outputs labels from
+[bug, test-failure] to [bug, integration-test] to match the
+analyze-test-run skill and issue template.
+
+Bump analyze-test-run SKILL.md version from 1.0.0 to 1.0.1.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",tmeschter,User,2026-03-12T17:55:06Z,2026-03-12T17:55:06Z,1,4,127,36,"["".github/aw/actions-lock.json"", "".github/skills/analyze-test-run/SKILL.md"", "".github/workflows/analyze-test-run.lock.yml"", "".github/workflows/analyze-test-run.md""]",1212,Update analyze-test-run,"Update the analyze-test-run agentic workflow:
+1. Update the workflow to run automatically when scheduled runs of ""Integration Tests - all"" complete. Manual runs are still supported.
+2. Update the analyze-test-run SKILL.md to try and avoid creating duplicate issues when the same failure is seen multiple times.
+
+Note that actions-lock.json and analyze-test-run.lock.yml are produced by compiling analyze-test-run.md with `gh aw compile analyze-test-run.md`; these are not meant to be manually edited.
+
+Documentation on Agentic Workflows can be found at https://github.github.com/gh-aw.",closed,tmeschter,User,[],dev/tomescht/260310-AgenticWorkflowUpdate,main,2026-03-10T18:26:08Z,2026-03-12T17:55:06Z,https://github.com/microsoft/GitHub-Copilot-for-Azure/pull/1212,2026-11-25T01:48:47Z

@@ -1,0 +1,48 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+navikt/copilot,3317c747be2d339f7005fa85552e8fc1bc22de01,no_pr,chore: update news excerpt sources and criteria for AI coding news,Starefossen,User,2026-04-06T16:07:17Z,2026-04-06T16:07:17Z,1,2,90,36,"["".github/workflows/news-excerpts.lock.yml"", "".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:55:59Z
+navikt/copilot,7e860a07f9606102fee4d3eb3d6c198e660738f8,no_pr,feat: update news excerpts workflow to include monthly draft summary guidelines,Starefossen,User,2026-03-09T08:08:06Z,2026-03-09T08:08:06Z,1,1,60,1,"["".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:56:00Z
+navikt/copilot,8a3d5ec7869b3a7c6949fe91d66b011c3d54f096,no_pr,"fix(news-excerpts): assign PRs to navikt/copilot team
+
+Add reviewers field to safe-outputs create-pull-request config
+and recompile the workflow lock file.",Starefossen,User,2026-04-13T19:51:54Z,2026-04-13T19:52:16Z,1,2,17,16,"["".github/workflows/news-excerpts.lock.yml"", "".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:56:01Z
+navikt/copilot,9954ffed0c5c648c046f54bda4a2a5ad8162a40e,ok,"fix(news-excerpts): call noop when scan finds no new articles (#147)
+
+* Initial plan
+
+* fix: instruct agent to call noop when no new news articles are found
+
+Agent-Logs-Url: https://github.com/navikt/copilot/sessions/d7dd9a98-8be1-4dad-b31e-0527b5fc948b
+
+Co-authored-by: Starefossen <968267+Starefossen@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Starefossen <968267+Starefossen@users.noreply.github.com>",Copilot,Bot,2026-04-10T14:49:08Z,2026-04-10T14:49:08Z,1,1,1,1,"["".github/workflows/news-excerpts.md""]",147,fix(news-excerpts): call noop when scan finds no new articles,"The `AI Coding News Excerpts` workflow was silently completing without producing any safe output when no new articles were found — triggering the ""No Safe Outputs Generated"" failure path and creating a noise issue each run.
+
+The prompt told the agent to not create files when nothing was new, but never instructed it to call `noop` to signal successful completion with no action taken.
+
+## Change
+
+- **`news-excerpts.md`**: Updated the ""No changes if nothing new"" rule to explicitly require a `noop` call with an explanatory message when the scan completes but finds nothing past the cutoff date
+
+```diff
+- **No changes if nothing new**: If there are no newsworthy announcements after the cutoff, do not create any files.
++ **No changes if nothing new**: If there are no newsworthy announcements after the cutoff, do not create any files. Call `noop` with a message like ""No new newsworthy announcements found since [cutoff date]. Scanned all sources."" to confirm the scan completed successfully.
+```
+
+The lock file uses `{{#runtime-import .github/workflows/news-excerpts.md}}` at runtime, so no recompilation needed.",closed,Copilot,Bot,[],copilot/aw-fix-ai-coding-news-excerpts,main,2026-04-10T14:15:45Z,2026-04-10T14:49:08Z,https://github.com/navikt/copilot/pull/147,2026-11-25T01:56:03Z
+navikt/copilot,aff21812ef1658db54e456238ce1cab606b96ceb,no_pr,"fix(news-excerpts): recompile with gh-aw v0.71.5
+
+Dependabot bumped gh-aw-actions/setup from v0.68.1 to v0.71.3,
+but the lock file was still compiled with v0.68.1. The newer setup
+action expects copilot_driver.cjs which the old compiler didn't
+generate, causing 'Cannot find module' failures since May 6.
+
+Also replaced 'github.blog' domain with 'github' ecosystem
+identifier to fix strict mode warning.
+
+Closes #157",Starefossen,User,2026-05-08T20:38:25Z,2026-05-08T20:58:34Z,1,3,272,107,"["".github/aw/actions-lock.json"", "".github/workflows/news-excerpts.lock.yml"", "".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:56:05Z
+navikt/copilot,e972e4628d6d586a0763e79ba56fa9cf630a8404,no_pr,feat: update news excerpts workflow schedule to run on specific weekdays,Starefossen,User,2026-03-09T09:22:49Z,2026-03-09T09:23:45Z,1,1,1,1,"["".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:56:06Z
+navikt/copilot,ea7f1b25aee7d3ff3ede70fe23311173eef54fc1,no_pr,feat: enhance news excerpts workflow with cutoff date and ignore list,Starefossen,User,2026-03-09T07:55:23Z,2026-03-09T07:55:23Z,1,2,8,3,"["".github/workflows/news-excerpts.md"", ""docs/news/articles/.newsignore""]",,,,,,,,,,,,,2026-11-25T01:56:07Z
+navikt/copilot,eb85e513c61ae7e32153f050e6bd4e638b3a051a,no_pr,Add news excerpts agentic workflow,Starefossen,User,2026-03-09T07:45:02Z,2026-03-09T07:45:02Z,1,2,1238,0,"["".github/workflows/news-excerpts.lock.yml"", "".github/workflows/news-excerpts.md""]",,,,,,,,,,,,,2026-11-25T01:56:09Z

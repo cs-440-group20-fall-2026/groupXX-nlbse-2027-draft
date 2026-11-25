@@ -1,0 +1,497 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+duckduckgo/Android,3de10b5b8549a66f66d7244c03dc94a143e8ebd8,ok,"Agentic: Maintenance Worker (#8152)
+
+Task/Issue URL:
+https://app.asana.com/1/137249556945/project/1174433894299346/task/1213875083806874?focus=true
+
+### Description
+Set up the Android Maintenance Worker workflow
+(`.github/workflows/android-maintenance-worker.md`) — a Claude-powered
+agent that picks maintenance tasks from the Asana backlog, implements
+them, and opens draft PRs.
+
+Changes:
+- **safe-outputs**: Replaced `create-issue` (leftover from repo-status
+template) with `create-pull-request` targeting `develop` as draft, with
+`[Android Maintenance]` title prefix and dedicated GitHub token
+- **Asana integration**: Added concrete project and section GIDs so the
+worker can reliably fetch from ""Ready"" and move tasks through ""In
+Progress"" → ""In Review"" (or back to ""Ready"" if stuck)
+- **Schedule**: Changed from daily to workflow_dispatch only (manual
+trigger)
+
+### Steps to test this PR
+
+_Workflow configuration_
+- [x] Verify `.github/workflows/android-maintenance-worker.md`
+frontmatter has `create-pull-request` in `safe-outputs`
+- [x] Verify Step 2 references the correct project GID
+(`1213746476312668`) and section GIDs
+- [x] Verify Step 6 and Step 7 reference the correct section GIDs for
+""In Review"" and ""Ready""
+- [ ] Trigger a manual workflow_dispatch run and confirm it picks a task
+from the correct backlog
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Changes GitHub Actions workflows to run a Claude-powered agent that
+can create draft PRs using repo tokens, and upgrades the existing
+agentic workflow runtime/config; misconfiguration could impact
+automation, permissions, or secret usage.
+> 
+> **Overview**
+> Adds a new agentic GitHub Actions workflow,
+`android-maintenance-worker`, that is manually triggered and is
+configured to select Android maintenance tasks from Asana and open a
+**draft PR to `develop`** via `create_pull_request` safe-outputs with an
+`[Android Maintenance]` title prefix.
+> 
+> Upgrades the existing `daily-repo-status.lock.yml` to the newer
+`gh-aw` toolchain (`v0.64.4`) and workflow structure (temp-based setup
+paths, updated container/image versions, separate
+threat-detection/conclusion steps, and updated schedule/dispatch
+inputs), and introduces `.github/aw/actions-lock.json` to pin action
+SHAs.
+> 
+> <sup>Written by [Cursor
+Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit
+6276e2b2db7bdcb8134e530ff91bd9d731749f80. This will update automatically
+on new commits. Configure
+[here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->
+
+---------
+
+Co-authored-by: Claude Sonnet 4.6 <noreply@anthropic.com>",malmstein,User,2026-03-31T20:48:50Z,2026-03-31T20:48:50Z,1,4,1757,369,"["".github/aw/actions-lock.json"", "".github/workflows/android-maintenance-worker.lock.yml"", "".github/workflows/android-maintenance-worker.md"", "".github/workflows/daily-repo-status.lock.yml""]",8152,Agentic: Maintenance Worker,"Task/Issue URL: https://app.asana.com/1/137249556945/project/1174433894299346/task/1213875083806874?focus=true
+
+### Description
+Set up the Android Maintenance Worker workflow (`.github/workflows/android-maintenance-worker.md`) — a Claude-powered agent that picks maintenance tasks from the Asana backlog, implements them, and opens draft PRs.
+
+Changes:
+- **safe-outputs**: Replaced `create-issue` (leftover from repo-status template) with `create-pull-request` targeting `develop` as draft, with `[Android Maintenance]` title prefix and dedicated GitHub token
+- **Asana integration**: Added concrete project and section GIDs so the worker can reliably fetch from ""Ready"" and move tasks through ""In Progress"" → ""In Review"" (or back to ""Ready"" if stuck)
+- **Schedule**: Changed from daily to workflow_dispatch only (manual trigger)
+
+### Steps to test this PR
+
+_Workflow configuration_
+- [x] Verify `.github/workflows/android-maintenance-worker.md` frontmatter has `create-pull-request` in `safe-outputs`
+- [x] Verify Step 2 references the correct project GID (`1213746476312668`) and section GIDs
+- [x] Verify Step 6 and Step 7 reference the correct section GIDs for ""In Review"" and ""Ready""
+- [ ] Trigger a manual workflow_dispatch run and confirm it picks a task from the correct backlog
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Changes GitHub Actions workflows to run a Claude-powered agent that can create draft PRs using repo tokens, and upgrades the existing agentic workflow runtime/config; misconfiguration could impact automation, permissions, or secret usage.
+> 
+> **Overview**
+> Adds a new agentic GitHub Actions workflow, `android-maintenance-worker`, that is manually triggered and is configured to select Android maintenance tasks from Asana and open a **draft PR to `develop`** via `create_pull_request` safe-outputs with an `[Android Maintenance]` title prefix.
+> 
+> Upgrades the existing `daily-repo-status.lock.yml` to the newer `gh-aw` toolchain (`v0.64.4`) and workflow structure (temp-based setup paths, updated container/image versions, separate threat-detection/conclusion steps, and updated schedule/dispatch inputs), and introduces `.github/aw/actions-lock.json` to pin action SHAs.
+> 
+> <sup>Written by [Cursor Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit 6276e2b2db7bdcb8134e530ff91bd9d731749f80. This will update automatically on new commits. Configure [here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",closed,malmstein,User,[],feature/david/03-30-agentic_maintenance_worker,develop,2026-03-30T14:47:40Z,2026-03-31T20:48:52Z,https://github.com/duckduckgo/Android/pull/8152,2026-11-25T01:29:03Z
+duckduckgo/Android,70f501851434bf13c6462af73aad0bb275f1db66,ok,"Add agentic workflow daily-repo-status (#7857)
+
+Task/Issue URL:
+https://app.asana.com/1/137249556945/project/1157893581871903/task/1213529675774955?focus=true
+
+### Description
+Add agentic workflow daily-repo-status
+
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Adds a new scheduled GitHub Actions workflow that runs an agent with
+repository read access and writes issues, so misconfiguration could
+create unwanted issues or consume secrets/runner time. Most changes are
+isolated to CI/config, with limited impact on application code.
+> 
+> **Overview**
+> Introduces a new **agentic GitHub Actions workflow** (source
+`daily-repo-status.md` + generated `daily-repo-status.lock.yml`) that
+runs on a daily schedule or manual dispatch, gathers recent repo
+activity via GitHub APIs, and publishes a `[repo-status]` issue with
+safe-output constraints.
+> 
+> Adds `.gitattributes` to treat `*.lock.yml` workflow outputs as
+generated and always keep the repository version on merge, updates
+workflow linting to `reviewdog/action-actionlint@v1.71.0`, and expands
+`.gitignore` to ignore local Claude settings/worktrees.
+> 
+> <sup>Written by [Cursor
+Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit
+971cff74d9ff6bea44209ec8de3660ae3b6bb11e. This will update automatically
+on new commits. Configure
+[here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",malmstein,User,2026-03-04T08:35:31Z,2026-03-04T08:35:31Z,1,5,1179,2,"["".gitattributes"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/validate_workflows.yml"", "".gitignore""]",7857,Add agentic workflow daily-repo-status,"Task/Issue URL: https://app.asana.com/1/137249556945/project/1157893581871903/task/1213529675774955?focus=true
+
+### Description
+Add agentic workflow daily-repo-status
+
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Adds a new scheduled GitHub Actions workflow that runs an agent with repository read access and writes issues, so misconfiguration could create unwanted issues or consume secrets/runner time. Most changes are isolated to CI/config, with limited impact on application code.
+> 
+> **Overview**
+> Introduces a new **agentic GitHub Actions workflow** (source `daily-repo-status.md` + generated `daily-repo-status.lock.yml`) that runs on a daily schedule or manual dispatch, gathers recent repo activity via GitHub APIs, and publishes a `[repo-status]` issue with safe-output constraints.
+> 
+> Adds `.gitattributes` to treat `*.lock.yml` workflow outputs as generated and always keep the repository version on merge, updates workflow linting to `reviewdog/action-actionlint@v1.71.0`, and expands `.gitignore` to ignore local Claude settings/worktrees.
+> 
+> <sup>Written by [Cursor Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit 971cff74d9ff6bea44209ec8de3660ae3b6bb11e. This will update automatically on new commits. Configure [here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",closed,malmstein,User,[],add-workflow-daily-repo-status-8547,develop,2026-03-04T08:01:03Z,2026-03-04T08:35:31Z,https://github.com/duckduckgo/Android/pull/7857,2026-11-25T01:29:05Z
+duckduckgo/Android,77070f614b2d3700f208cfde211641290fa42453,ok,"Enable daily Agentic maintenance worker (#8356)
+
+Task/Issue URL:
+https://app.asana.com/1/137249556945/project/1174433894299346/task/1214290314562786?focus=true
+
+### Description
+
+Schedules the Android Maintenance Worker to run daily and tightens the
+agent's instructions:
+
+- Adds a daily `schedule` trigger at 05:00 UTC alongside the existing
+`workflow_dispatch`.
+- Adds a `concurrency` guard (`group: android-maintenance-worker`,
+`cancel-in-progress: false`) so an overlapping manual run queues instead
+of killing an in-flight run mid-commit.
+- Adds `./gradlew lint_check` to the Step 5 baseline verification
+commands and to the PR template's Lint / formatting checklist, so lint
+always runs even if a task author forgets to include it in the
+Validation section.
+- Removes the Memory section and the references to memory in Steps 1, 2,
+6, and 7. State is now derived purely from live data — the Asana ""In
+Progress"" section and open `[Android Maintenance]` PRs are the source of
+truth, which is what Step 1 already does. This removes a footgun (memory
+diverging from live state) for no real benefit.
+
+### Steps to test this PR
+
+_Lint / formatting_
+- [ ] ./gradlew spotlessCheck
+
+_Workflow_
+- [ ] Trigger the workflow manually via Actions → Android Maintenance
+Worker → Run workflow, and confirm it runs end-to-end.
+- [ ] After merge, confirm the workflow appears in the scheduled runs
+list and fires at the next 05:00 UTC.
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Low Risk**
+> Workflow-only changes that affect scheduling and execution
+concurrency; main risk is unintended run frequency/queuing behavior, not
+product code.
+> 
+> **Overview**
+> Enables **daily scheduled runs** for the Android Maintenance Worker
+workflow (05:00 UTC) in addition to manual `workflow_dispatch`.
+> 
+> Adds/adjusts **concurrency controls** (`group:
+android-maintenance-worker`, `cancel-in-progress: false`, plus an
+`agent` job concurrency group) to prevent overlapping executions from
+canceling in-flight runs.
+> 
+> Tightens the agent prompt in `android-maintenance-worker.md` by
+removing the memory-based state tracking in favor of live Asana/PR
+state, and by making `./gradlew lint_check` part of the always-run
+verification and PR checklist.
+> 
+> <sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit
+c7181ac0616a2b458c941952ffec17aaa81b7dd6. Bugbot is set up for automated
+code reviews on this repo. Configure
+[here](https://www.cursor.com/dashboard/bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->
+
+---------
+
+Co-authored-by: Claude Sonnet 4.6 <noreply@anthropic.com>",malmstein,User,2026-04-29T14:12:46Z,2026-04-29T14:12:46Z,1,2,44,51,"["".github/workflows/android-maintenance-worker.lock.yml"", "".github/workflows/android-maintenance-worker.md""]",8356,Enable daily Agentic maintenance worker,"Task/Issue URL: https://app.asana.com/1/137249556945/project/1174433894299346/task/1214290314562786?focus=true
+
+### Description
+
+Schedules the Android Maintenance Worker to run daily and tightens the agent's instructions:
+
+- Adds a daily `schedule` trigger at 05:00 UTC alongside the existing `workflow_dispatch`.
+- Adds a `concurrency` guard (`group: android-maintenance-worker`, `cancel-in-progress: false`) so an overlapping manual run queues instead of killing an in-flight run mid-commit.
+- Adds `./gradlew lint_check` to the Step 5 baseline verification commands and to the PR template's Lint / formatting checklist, so lint always runs even if a task author forgets to include it in the Validation section.
+- Removes the Memory section and the references to memory in Steps 1, 2, 6, and 7. State is now derived purely from live data — the Asana ""In Progress"" section and open `[Android Maintenance]` PRs are the source of truth, which is what Step 1 already does. This removes a footgun (memory diverging from live state) for no real benefit.
+
+### Steps to test this PR
+
+_Lint / formatting_
+- [ ] ./gradlew spotlessCheck
+
+_Workflow_
+- [ ] Trigger the workflow manually via Actions → Android Maintenance Worker → Run workflow, and confirm it runs end-to-end.
+- [ ] After merge, confirm the workflow appears in the scheduled runs list and fires at the next 05:00 UTC.
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Low Risk**
+> Workflow-only changes that affect scheduling and execution concurrency; main risk is unintended run frequency/queuing behavior, not product code.
+> 
+> **Overview**
+> Enables **daily scheduled runs** for the Android Maintenance Worker workflow (05:00 UTC) in addition to manual `workflow_dispatch`.
+> 
+> Adds/adjusts **concurrency controls** (`group: android-maintenance-worker`, `cancel-in-progress: false`, plus an `agent` job concurrency group) to prevent overlapping executions from canceling in-flight runs.
+> 
+> Tightens the agent prompt in `android-maintenance-worker.md` by removing the memory-based state tracking in favor of live Asana/PR state, and by making `./gradlew lint_check` part of the always-run verification and PR checklist.
+> 
+> <sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit c7181ac0616a2b458c941952ffec17aaa81b7dd6. Bugbot is set up for automated code reviews on this repo. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",closed,malmstein,User,[],feature/david/04-27-enable_daily_agentic_maintenance_worker,develop,2026-04-27T16:20:13Z,2026-04-29T14:12:47Z,https://github.com/duckduckgo/Android/pull/8356,2026-11-25T01:29:06Z
+duckduckgo/Android,7aa05e68d2bab381e20d99a7ba1aed3ca4b5c964,ok,"Add allow list to Agentic Workflow (#8170)
+
+Task/Issue URL:
+https://app.asana.com/1/137249556945/project/1174433894299346/task/1213883965463238?focus=true
+
+### Description
+Updated the maintenance worker workflow (android-maintenance-worker.md)
+to unblock Asana access from the GitHub Actions sandbox:
+
+- Allowlisted `app.asana.com` in the network config so the agent can
+reach the Asana API
+- Replaced the Asana MCP server with `mcp-scripts` that expose two
+read-only Asana tools (`asana_get_section_tasks`, `asana_get_task`) —
+lighter weight and no extra dependency
+- Removed the `ddg-ai-config` APM dependency that was no longer needed
+- Added GitHub App auth for `ddg-ai-config` APM package access
+- Auto-labels PRs created by the maintenance worker with
+`agentic-maintenance`
+- Added a new workflow (`action-agentic-maintenance-pr.yaml`) that moves
+the Asana task to ""In Review"" when a PR is opened or labeled with
+`agentic-maintenance` — this overcomes the agent's lack of Asana write
+permissions
+
+### Steps to test this PR
+Worked in https://github.com/duckduckgo/Android/actions/runs/23839305109
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Modifies GitHub Actions agent sandbox/networking and introduces new
+Asana-integrated automation using `ASANA_ACCESS_TOKEN`, which can affect
+CI behavior and external side effects if misconfigured.
+> 
+> **Overview**
+> Unblocks the Android agentic maintenance worker from reading Asana by
+allowlisting `app.asana.com` and wiring in a lightweight `mcp-scripts`
+HTTP server that exposes two read-only Asana tools
+(`asana_get_section_tasks`, `asana_get_task`) through the MCP gateway.
+> 
+> Maintenance PRs created by the worker are now automatically labeled
+`agentic-maintenance`, and a new `action-agentic-maintenance-pr`
+workflow reacts to that label/PR open to move the referenced Asana task
+to *In Review* using `duckduckgo/native-github-asana-sync`.
+> 
+> Updates the compiled `android-maintenance-worker.lock.yml` accordingly
+(MCP scripts startup, env/secret redaction, artifact upload) and adds
+`microsoft/apm-action@v1.4.1` to the actions lockfile.
+> 
+> <sup>Written by [Cursor
+Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit
+cd997914f25ec5b8b69200dc43fcead1cd26ee8c. This will update automatically
+on new commits. Configure
+[here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->
+
+---------
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",malmstein,User,2026-04-21T20:35:13Z,2026-04-21T20:35:13Z,1,4,296,50,"["".github/aw/actions-lock.json"", "".github/workflows/action-agentic-maintenance-pr.yaml"", "".github/workflows/android-maintenance-worker.lock.yml"", "".github/workflows/android-maintenance-worker.md""]",8170,Add allow list to Agentic Workflow,"Task/Issue URL: https://app.asana.com/1/137249556945/project/1174433894299346/task/1213883965463238?focus=true
+
+### Description
+Updated the maintenance worker workflow (android-maintenance-worker.md) to unblock Asana access from the GitHub Actions sandbox:
+
+- Allowlisted `app.asana.com` in the network config so the agent can reach the Asana API
+- Replaced the Asana MCP server with `mcp-scripts` that expose two read-only Asana tools (`asana_get_section_tasks`, `asana_get_task`) — lighter weight and no extra dependency
+- Removed the `ddg-ai-config` APM dependency that was no longer needed
+- Added GitHub App auth for `ddg-ai-config` APM package access
+- Auto-labels PRs created by the maintenance worker with `agentic-maintenance`
+- Added a new workflow (`action-agentic-maintenance-pr.yaml`) that moves the Asana task to ""In Review"" when a PR is opened or labeled with `agentic-maintenance` — this overcomes the agent's lack of Asana write permissions
+
+### Steps to test this PR
+Worked in https://github.com/duckduckgo/Android/actions/runs/23839305109
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> Modifies GitHub Actions agent sandbox/networking and introduces new Asana-integrated automation using `ASANA_ACCESS_TOKEN`, which can affect CI behavior and external side effects if misconfigured.
+> 
+> **Overview**
+> Unblocks the Android agentic maintenance worker from reading Asana by allowlisting `app.asana.com` and wiring in a lightweight `mcp-scripts` HTTP server that exposes two read-only Asana tools (`asana_get_section_tasks`, `asana_get_task`) through the MCP gateway.
+> 
+> Maintenance PRs created by the worker are now automatically labeled `agentic-maintenance`, and a new `action-agentic-maintenance-pr` workflow reacts to that label/PR open to move the referenced Asana task to *In Review* using `duckduckgo/native-github-asana-sync`.
+> 
+> Updates the compiled `android-maintenance-worker.lock.yml` accordingly (MCP scripts startup, env/secret redaction, artifact upload) and adds `microsoft/apm-action@v1.4.1` to the actions lockfile.
+> 
+> <sup>Written by [Cursor Bugbot](https://cursor.com/dashboard?tab=bugbot) for commit cd997914f25ec5b8b69200dc43fcead1cd26ee8c. This will update automatically on new commits. Configure [here](https://cursor.com/dashboard?tab=bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",closed,malmstein,User,[],feature/david/03-31-add_allow_list_to_agentic_workflow,develop,2026-03-31T20:59:17Z,2026-04-21T20:35:14Z,https://github.com/duckduckgo/Android/pull/8170,2026-11-25T01:29:08Z
+duckduckgo/Android,dff096753736712c8f1a0aa72c50492e8b58cfcf,ok,"Guard AGENTS.md versions + add semantic drift-audit workflow (#8891)
+
+Task/Issue URL:
+https://app.asana.com/1/137249556945/project/1214901934989258/task/1214933126123976
+
+### Description
+Builds on the merged AI config check (#8762) to cover the half a
+deterministic gate can't: keeping the AI docs honest about facts and
+behaviour.
+
+- **AGENTS.md version guard** — extends `AiConfigChecker` with an
+AGENTS.md-scoped, fence-aware check that flags any tool name followed by
+a semver. AGENTS.md intentionally states no hardcoded versions (they
+live in the build files and are pointed to); this keeps that invariant
+from eroding. Scoped to AGENTS.md only — the rule files legitimately
+carry example versions (e.g. `dependency-updates.mdc`'s library table).
++4 tests.
+- **Semantic drift-audit workflow** — a `gh-aw` workflow
+(`drift-audit.md`) that catches *semantic* drift: when a rule's
+described behaviour no longer matches the code it documents (e.g. a
+refactored Wide Events flow). Area-mapped (rule doc → code paths),
+surveys recent develop activity, opens a draft PR with the fix. Never
+merges.
+
+Division of labour: `aiConfigCheck` (from #8762) is the synchronous
+structural gate; this adds the version guard to it and a periodic agent
+for the semantic drift a gate can't see.
+
+Supersedes #8809 and #8811 (their standalone Python checker is replaced
+by the in-`AiConfigChecker` guard, and `path-exists` is redundant with
+#8762's dangling-reference check).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+### Steps to test this PR
+- [x] `./gradlew :buildSrc:test --tests
+""com.duckduckgo.gradle.AiConfigCheckerTest""` passes
+- [x] `./gradlew aiConfigCheck` → `AI config check passed: 0
+violations.`
+- [x] Add `Kotlin 1.9.24` to AGENTS.md, run `./gradlew aiConfigCheck` →
+fails reporting the restated version
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> New scheduled agent workflow uses secrets (ANTHROPIC_API_KEY,
+GT_DAXMOBILE) and can open draft PRs to develop; AiConfigChecker change
+is narrow and well-tested.
+> 
+> **Overview**
+> Extends **`aiConfigCheck`** with a new **`checkVolatileFacts`** step
+on **`AGENTS.md` only**: fence-aware detection of known tool names
+followed by semver strings, so shared agent docs don’t restate
+Gradle/Kotlin/etc. versions that belong in build files.
+**`.cursor/rules`** example versions stay allowed; four unit tests cover
+pass, fail, rule-file exemption, and fenced blocks.
+> 
+> Adds a **gh-aw “AI-docs Semantic Drift Audit”** workflow
+(`drift-audit.md` plus compiled **`drift-audit.lock.yml`**): runs on a
+**every-three-days** schedule (and manual dispatch), uses Claude with
+read-only GitHub MCP to compare recent **`develop`** merges against rule
+docs via an area map, and may open **at most one draft PR** (docs only,
+**`[Drift Audit]`** label) when described behaviour no longer matches
+code. **`actionlint.yaml`** ignores shellcheck noise on generated
+**`*.lock.yml`** files.
+> 
+> <sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit
+aa29788ba4a66c62667504e4422b017873832b51. Bugbot is set up for automated
+code reviews on this repo. Configure
+[here](https://www.cursor.com/dashboard/bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->
+
+---------
+
+Co-authored-by: Claude Opus 4.8 <noreply@anthropic.com>",malmstein,User,2026-06-16T20:42:59Z,2026-06-16T20:42:59Z,1,5,1404,2,"["".github/actionlint.yaml"", "".github/workflows/drift-audit.lock.yml"", "".github/workflows/drift-audit.md"", ""buildSrc/src/main/java/com/duckduckgo/gradle/AiConfigChecker.kt"", ""buildSrc/src/test/java/com/duckduckgo/gradle/AiConfigCheckerTest.kt""]",8891,Guard AGENTS.md versions + add semantic drift-audit workflow,"Task/Issue URL: https://app.asana.com/1/137249556945/project/1214901934989258/task/1214933126123976
+
+### Description
+Builds on the merged AI config check (#8762) to cover the half a deterministic gate can't: keeping the AI docs honest about facts and behaviour.
+
+- **AGENTS.md version guard** — extends `AiConfigChecker` with an AGENTS.md-scoped, fence-aware check that flags any tool name followed by a semver. AGENTS.md intentionally states no hardcoded versions (they live in the build files and are pointed to); this keeps that invariant from eroding. Scoped to AGENTS.md only — the rule files legitimately carry example versions (e.g. `dependency-updates.mdc`'s library table). +4 tests.
+- **Semantic drift-audit workflow** — a `gh-aw` workflow (`drift-audit.md`) that catches *semantic* drift: when a rule's described behaviour no longer matches the code it documents (e.g. a refactored Wide Events flow). Area-mapped (rule doc → code paths), surveys recent develop activity, opens a draft PR with the fix. Never merges.
+
+Division of labour: `aiConfigCheck` (from #8762) is the synchronous structural gate; this adds the version guard to it and a periodic agent for the semantic drift a gate can't see.
+
+Supersedes #8809 and #8811 (their standalone Python checker is replaced by the in-`AiConfigChecker` guard, and `path-exists` is redundant with #8762's dangling-reference check).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+### Steps to test this PR
+- [x] `./gradlew :buildSrc:test --tests ""com.duckduckgo.gradle.AiConfigCheckerTest""` passes
+- [x] `./gradlew aiConfigCheck` → `AI config check passed: 0 violations.`
+- [x] Add `Kotlin 1.9.24` to AGENTS.md, run `./gradlew aiConfigCheck` → fails reporting the restated version
+
+### UI changes
+| Before  | After |
+| ------ | ----- |
+| No UI changes | No UI changes |
+
+<!-- CURSOR_SUMMARY -->
+---
+
+> [!NOTE]
+> **Medium Risk**
+> New scheduled agent workflow uses secrets (ANTHROPIC_API_KEY, GT_DAXMOBILE) and can open draft PRs to develop; AiConfigChecker change is narrow and well-tested.
+> 
+> **Overview**
+> Extends **`aiConfigCheck`** with a new **`checkVolatileFacts`** step on **`AGENTS.md` only**: fence-aware detection of known tool names followed by semver strings, so shared agent docs don’t restate Gradle/Kotlin/etc. versions that belong in build files. **`.cursor/rules`** example versions stay allowed; four unit tests cover pass, fail, rule-file exemption, and fenced blocks.
+> 
+> Adds a **gh-aw “AI-docs Semantic Drift Audit”** workflow (`drift-audit.md` plus compiled **`drift-audit.lock.yml`**): runs on a **every-three-days** schedule (and manual dispatch), uses Claude with read-only GitHub MCP to compare recent **`develop`** merges against rule docs via an area map, and may open **at most one draft PR** (docs only, **`[Drift Audit]`** label) when described behaviour no longer matches code. **`actionlint.yaml`** ignores shellcheck noise on generated **`*.lock.yml`** files.
+> 
+> <sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit aa29788ba4a66c62667504e4422b017873832b51. Bugbot is set up for automated code reviews on this repo. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>
+<!-- /CURSOR_SUMMARY -->",closed,malmstein,User,[],feature/david/drift_audit_v2,develop,2026-06-16T10:05:03Z,2026-06-16T20:42:59Z,https://github.com/duckduckgo/Android/pull/8891,2026-11-25T01:29:09Z

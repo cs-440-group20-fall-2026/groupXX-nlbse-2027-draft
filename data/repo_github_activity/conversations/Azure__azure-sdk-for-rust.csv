@@ -1,0 +1,543 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Azure/azure-sdk-for-rust,3881,review,3908941389,jsquire,User,2026-03-07T15:33:41Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3912704265,heaths,User,2026-03-09T03:43:03Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3912704795,heaths,User,2026-03-09T03:43:24Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3917183227,RickWinter,User,2026-03-09T17:47:53Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3917817057,heaths,User,2026-03-09T19:47:27Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3917928903,jsquire,User,2026-03-09T20:09:30Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918535628,heaths,User,2026-03-09T22:14:33Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918540093,heaths,User,2026-03-09T22:15:36Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918729999,copilot-pull-request-reviewer[bot],Bot,2026-03-09T23:05:21Z,COMMENTED,,"## Pull request overview
+
+This PR introduces an AI-powered agentic workflow for triaging GitHub issues automatically. It leverages the `gh-aw` (GitHub Agentic Workflows) CLI extension and GitHub Copilot to analyze new/reopened issues, assign labels, detect spam, and post structured analysis comments — replacing the repo's previous automated `InitialIssueTriage` handler.
+
+**Changes:**
+- Adds `.github/workflows/issue-triage.md` (the human-editable workflow source) and its compiled `.github/workflows/issue-triage.lock.yml`, which define the full agentic triage pipeline triggered on `issues: [opened, reopened]`.
+- Disables the legacy `InitialIssueTriage` in `.github/event-processor.config` and adds the `gh-aw` MCP server to `.vscode/mcp.json` and `copilot-setup-steps.yml` for local development support.
+- Updates `.vscode/cspell.json` to ignore all of `.vscode/` (instead of individual files), adds `.github/agents/agentic-workflows.agent.md` as a dispatcher agent, and marks generated lock files in `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 7 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Human-editable workflow source defining the triage agent's instructions |
+| `.github/workflows/issue-triage.lock.yml` | Auto-generated Actions workflow compiled from the `.md` source |
+| `.github/event-processor.config` | Disables the old `InitialIssueTriage` rule to avoid double-triaging |
+| `.vscode/mcp.json` | Adds `github-agentic-workflows` MCP server for local VS Code integration |
+| `.github/agents/agentic-workflows.agent.md` | Dispatcher agent for creating/debugging/upgrading agentic workflows |
+| `.github/aw/actions-lock.json` | Locks the `gh-aw/actions/setup` action to a specific SHA |
+| `.github/workflows/copilot-setup-steps.yml` | Installs `gh-aw` CLI extension in the Copilot coding agent environment |
+| `.vscode/cspell.json` | Simplifies spellcheck ignore pattern to exclude all of `.vscode/` |
+| `.gitattributes` | Marks `*.lock.yml` as generated files with `merge=ours` strategy |
+</details>
+
+
+
+
+",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918850159,heaths,User,2026-03-09T23:30:25Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918851860,heaths,User,2026-03-09T23:30:50Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918857026,heaths,User,2026-03-09T23:31:58Z,COMMENTED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review,3918892619,RickWinter,User,2026-03-09T23:44:26Z,APPROVED,,,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2899889634,jsquire,User,2026-03-07T15:28:09Z,,.github/workflows/issue-triage.md,"```suggestion
+    types: [opened]
+```
+
+I don't know that we'd want to rerun triage on a reopened issue.  Presumably, those would already have been triaged.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2899894713,jsquire,User,2026-03-07T15:32:09Z,,.github/workflows/issue-triage.md,"Given the wonderful two label system that we have, where we need to choose two for the set, you probably need some more detail around `1` here.  
+
+You may be able to steal/tune the one on L42 here:  https://github.com/Azure/azure-sdk-for-net/pull/56846/files#diff-5fa1191982d8d22c43117d511523e30fc03e31dae9d6f67710ef53c65f249c76R42",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2899896716,jsquire,User,2026-03-07T15:33:28Z,,.github/workflows/issue-triage.md,Is this stock text or are y'all using priority lables?,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2903033505,heaths,User,2026-03-09T03:43:02Z,,.github/workflows/issue-triage.md,Might've been reopened with more info it we closed it or added one of labels and someone added it after it was closed.,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2903034085,heaths,User,2026-03-09T03:43:24Z,,.github/workflows/issue-triage.md,Just stock text. Wanted to get something up in draft form before the weekend. Sanity save (push).,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2907007760,RickWinter,User,2026-03-09T17:47:53Z,,.github/workflows/issue-triage.md,"We should do some new labels (man I wish copilot would support the label feature)
+Priority:0
+Priority:1
+Priority:2
+Priority:3
+
+Actually I like having priority on the Project field like we have right now.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2907583946,heaths,User,2026-03-09T19:47:27Z,,.github/workflows/issue-triage.md,"Labels are sync'd across repos, though. Not sure if I want to add some just yet. We can still set priorities on our Azure SDK for Rust project. Unless...@jsquire, you're sort of ""keeper of the labels"". What do you think about the priority labels? The format looks good, though I personally prefer all lowercase (default repo labels are too). But that's merely a nit.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2907681723,jsquire,User,2026-03-09T20:09:30Z,,.github/workflows/issue-triage.md,"Personally, I'm not sure how helpful it would be across the entire set of languages in today's environment.   For those where partner teams own most of the libraries, they'd mostly just add visual noise and confusion.   We'd have customer feedback like ""why is my issue only a pri-3, it's important to me"" and ""If this is a pri-0, why has nobody responded to me in three weeks?""
+
+Without some action plan and/or policies around escalation and SLA, I don't see the value.   That said, @ronniegeraghty is your human for all things repository process + label.  May be worth pulling him in and getting his thoughts.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908213433,heaths,User,2026-03-09T22:14:31Z,,.github/workflows/issue-triage.md,Yep. This was just stock until I could get back to it this week.,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908217141,heaths,User,2026-03-09T22:15:35Z,,.github/workflows/issue-triage.md,"Something we can consider separately, I think. Jesse quantified what was gnawing at me a little. Teams might triage things differently, so keeping priorities in GitHub projects might be more apt than labels.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388435,Copilot,Bot,2026-03-09T23:05:20Z,,.vscode/mcp.json,"The `""github-agentic-workflows""` MCP server entry is missing a `""type""` field. The existing `""azure-sdk-mcp""` server entry has `""type"": ""stdio""` explicitly set. While some MCP clients may default to `stdio` for local command invocations, omitting it is inconsistent with the pattern in the same file and could cause client compatibility issues depending on the MCP host.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388460,Copilot,Bot,2026-03-09T23:05:20Z,,.github/workflows/issue-triage.md,"The workflow prompt instructs the AI agent to use `update_issue` (step 7, line 91) to apply labels, but the MCP server is configured with `GITHUB_READ_ONLY: ""1""`, meaning `update_issue` would fail. The actual label application goes through the `add_labels` safe-output tool, which is correctly wired in the lock file. The prompt should instruct the agent to use `add_labels` instead of `update_issue` so the instruction is consistent with how the workflow actually works.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388472,Copilot,Bot,2026-03-09T23:05:20Z,,.github/workflows/issue-triage.md,"There is a double period at the end of the sentence: ""Do not attempt to run shell commands such as `gh label list`.."" — the trailing `..` should be a single `.`.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388482,Copilot,Bot,2026-03-09T23:05:20Z,,.github/workflows/issue-triage.md,"The sentence ""Some issues are not related to an Azure service relate to engineering systems..."" is grammatically broken — ""relate"" is redundant after ""related to"". It should read ""Some issues are not related to an Azure service but relate to engineering systems..."" or simply ""Some issues are not related to an Azure service and instead concern engineering systems..."".",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388493,Copilot,Bot,2026-03-09T23:05:20Z,,.github/workflows/issue-triage.md,"The workflow frontmatter declares `reaction: eyes` as a trigger (line 12), but the compiled lock file's `""on"":` block only contains `issues: types: [opened, reopened]` — the `reaction: eyes` trigger is absent. If this trigger is intended to allow manually re-running triage by reacting with 👀 on an issue, it needs to be represented in the lock file (or removed from the source `.md` if it is unsupported by the current compiler version). As-is, the compiled workflow will never fire on eye reactions, which diverges from what the source file declares.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388501,Copilot,Bot,2026-03-09T23:05:21Z,,.github/workflows/issue-triage.md,"The workflow steps are ordered in a way that may cause the agent to perform wasted work. Step 1 unconditionally selects labels and reads CODEOWNERS before step 2 checks whether the issue is spam. If the issue is spam, the agent will still have already done the label analysis and potentially CODEOWNERS lookup. The spam check (step 2) should be performed first so the workflow can exit early, and label selection (step 1) should follow. This is especially important given the 10-minute timeout.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908388509,Copilot,Bot,2026-03-09T23:05:21Z,,.github/event-processor.config,"The `InitialIssueTriage` feature is being turned `""Off""` in `event-processor.config`, presumably to avoid double-triage now that the new agentic workflow handles initial triage. However, the existing `event-processor.yml` workflow still triggers on `issues: types: [opened]`. Depending on what `InitialIssueTriage` controls in the event processor, there may still be overlap or interference. It would be worth verifying that disabling this flag fully prevents the old triage logic from running alongside the new agentic workflow for newly opened issues.",2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908489085,heaths,User,2026-03-09T23:30:25Z,,.vscode/mcp.json,This is generated by the `aw` extension. If it causes a problem I'll file a bug with them.,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908490533,heaths,User,2026-03-09T23:30:50Z,,.github/workflows/issue-triage.md,This is generated by the `aw` extension. If it causes a problem I'll file a bug with them.,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3881,review_comment,2908495080,heaths,User,2026-03-09T23:31:58Z,,.github/workflows/issue-triage.md,This is generated by the `aw` extension. If it causes a problem I'll file a bug with them.,2026-11-25T02:09:23Z
+Azure/azure-sdk-for-rust,3938,issue_comment,4042854900,heaths,User,2026-03-11T23:21:34Z,,,"@danieljurek please don't update this PR. I'm working on subsequent changes. And how is this considered ""sorted"" anyway?
+
+<img width=""605"" height=""941"" alt=""image"" src=""https://github.com/user-attachments/assets/8b618038-7b0f-4daa-b9ec-9136172abc83"" />
+
+Comment fields for core are before core (no spaces), while Cosmos and Key Vault comment fields are after the matching line. Nothing about this feels sorted. How is an LLM supposed to be instructed to parse this file?",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933017652,copilot-pull-request-reviewer[bot],Bot,2026-03-11T23:02:52Z,COMMENTED,,"## Pull request overview
+
+Updates the repo’s agentic issue triage workflow to focus on initial triage behavior and aligns CODEOWNERS metadata blocks used for routing/label guidance, along with regenerating the compiled workflow lockfile using a newer gh-aw version.
+
+**Changes:**
+- Limit issue-triage trigger to newly opened issues and revise triage instructions for early-exit and CODEOWNERS-driven routing.
+- Regenerate `.github/workflows/issue-triage.lock.yml` with gh-aw v0.57.2 (schema v2, strict mode) and related runtime/env updates.
+- Reorder/adjust CODEOWNERS comment blocks (ServiceLabel/AzureSDKOwners/PRLabel) and update the gh-aw actions lock.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .vscode/mcp.json | Removes explicit `cwd` for the gh-aw MCP server configuration. |
+| .github/workflows/issue-triage.md | Changes trigger to `opened` only and significantly rewrites triage/routing instructions (including CODEOWNERS parsing guidance). |
+| .github/workflows/issue-triage.lock.yml | Recompiled workflow with gh-aw v0.57.2; updates setup action SHA, container versions, and several env/settings. |
+| .github/aw/actions-lock.json | Adds lock entry for `github/gh-aw/actions/setup@v0.57.2`. |
+| .github/CODEOWNERS | Adjusts metadata comment placement for service blocks (Cosmos/KeyVault/Storage/Event Hubs). |
+</details>
+
+
+
+
+",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933035123,heaths,User,2026-03-11T23:08:42Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933025524,ronniegeraghty,User,2026-03-11T23:11:17Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933057368,heaths,User,2026-03-11T23:17:12Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933081905,heaths,User,2026-03-11T23:24:50Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933083773,danieljurek,User,2026-03-11T23:25:36Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933090191,jsquire,User,2026-03-11T23:31:29Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933117091,jsquire,User,2026-03-11T23:43:28Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933150524,heaths,User,2026-03-11T23:52:50Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933158402,jsquire,User,2026-03-11T23:55:41Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933160895,jsquire,User,2026-03-11T23:56:23Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3933419496,heaths,User,2026-03-12T01:51:44Z,COMMENTED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review,3940539729,jsquire,User,2026-03-12T23:38:32Z,APPROVED,,,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921426290,Copilot,Bot,2026-03-11T23:02:51Z,,.github/workflows/issue-triage.md,"The frontmatter description still says this workflow processes ""new and reopened"" issues, but the trigger was changed to only `types: [opened]`. Please update the description (or re-add `reopened`) so the workflow metadata matches actual behavior.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921426307,Copilot,Bot,2026-03-11T23:02:51Z,,.github/workflows/issue-triage.md,"This instruction set is internally contradictory: it says ""Do not communicate directly with users"" but earlier steps include posting multiple templated comments to the issue author (and step 8 always adds an analysis comment). Please clarify the intended rule (e.g., ""avoid back-and-forth"" vs ""no user-facing comments"") to prevent the agent from taking inconsistent actions.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921426312,Copilot,Bot,2026-03-11T23:02:51Z,,.github/workflows/issue-triage.md,"Step 2 says every issue should have exactly one #ffeb77 ""type"" label (Client/Central-EngSys/Mgmt/Service), but later also says to add `EngSys` for certain automation issues, and also describes ""scripts, workflows, and pipelines"" under `Central-EngSys`. As written, an issue could match both `Central-EngSys` and `EngSys`, violating the ""exactly one"" rule; please clarify whether `EngSys` is mutually exclusive with `Central-EngSys` or an additional tag and update the guidance accordingly.
+```suggestion
+   - All issues should have exactly one #ffeb77 colored **type** label, chosen from:
+     - `Client` - crates not starting with `azure_resourcemanager_`
+     - `Central-EngSys` - files under `/eng/common` or other centralized engineering system infrastructure shared across SDKs
+     - `Mgmt` - crates starting with `azure_resourcemanager_` or mentions of ARM or Resource Manager
+     - `Service` - REST API or service behavior outside client SDK control
+     Other labels (including `EngSys`) may be added in addition to, but not instead of, this single type label.
+   - Tag issues from users without repo write access as `customer-reported` and `needs-team-attention`
+   - Tag questions (not bug reports or feature requests) with `question`
+   - Add `EngSys` (as an additional, non-type label) for issues with scripts, workflows, or pipelines under `/eng` but not `/eng/common`
+```",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921426331,Copilot,Bot,2026-03-11T23:02:52Z,,.github/workflows/issue-triage.lock.yml,The workflow now installs the Copilot CLI using `latest`. This makes runs non-reproducible and can introduce unexpected breakages when a new CLI version is released. Consider pinning to a known-good version (and bumping intentionally) to keep triage behavior stable.,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921434654,ronniegeraghty,User,2026-03-11T23:05:47Z,,.github/workflows/issue-triage.md,"```suggestion
+     -  If only `ServiceOwners` exist, add label `Service Attention`.
+```
+Small formatting fix",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921441110,ronniegeraghty,User,2026-03-11T23:08:07Z,,.github/workflows/issue-triage.md,"If this is for an issue being triaged, what files are they comparing against the path patterns in `CODEOWNERS`. This makes more sense for triaging a PR. ",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921442873,heaths,User,2026-03-11T23:08:42Z,,.github/workflows/issue-triage.lock.yml,This is what `gh aw compile` did after I updated the `aw` extension. Leave it.,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921449355,ronniegeraghty,User,2026-03-11T23:11:01Z,,.github/workflows/issue-triage.md,"Should this section go after the ones on gathering additional context. That way we aren't gathering all the issue label mappings and trying to keep that straight in context for a couple more steps then choose the right label.
+
+If we merge this into step 6 for example, the agent could use the context to find the right label while scanning through available labels, rather than try to remember all the label options. ",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921465998,heaths,User,2026-03-11T23:17:12Z,,.github/workflows/issue-triage.md,"I thought about that before submitting this PR, but these all have to do with parsing the CODEOWNERS file. But let me think on it some. Maybe we can blend the label applicability. cc @jsquire @christothes ",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921488183,heaths,User,2026-03-11T23:24:50Z,,.github/workflows/issue-triage.md,"That's not a separate bullet. CommonMark combines them into one sentence. I did this for readability vs. long lines that, in some editors, require horizontal scrolling like the original template does.
+
+Just basic markdown.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921490150,danieljurek,User,2026-03-11T23:25:36Z,,.github/workflows/issue-triage.md,"```suggestion 
+   - If unable to apply exactly one #ffeb77 and at least one #e99695 label, apply only `needs-triage`
+```
+
+There are cases where a single `ServiceLabel` line can have multiple labels... It's not terribly applicable for issues in this repo today. ",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921498061,jsquire,User,2026-03-11T23:28:49Z,,.github/CODEOWNERS,"```suggestion
+# ServiceOwners: @analogrelay @pilchie
+```
+
+Ashley is a service partner, and should be a `ServiceOwners` entry.   This is important for metrics tracking.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921499152,jsquire,User,2026-03-11T23:29:16Z,,.github/CODEOWNERS,"```suggestion
+
+# PRLabel: %Cosmos
+```
+
+There needs to be a space for the blocks to be correctly identified.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921499839,jsquire,User,2026-03-11T23:29:33Z,,.github/CODEOWNERS,"```suggestion
+
+# PRLabel: %KeyVault
+```",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921502318,jsquire,User,2026-03-11T23:30:28Z,,.github/CODEOWNERS,"This means that any KeyVault issue will be assigned to you during initial triage.   You'll have to manually apply `Service Attention` to route for the ""write keyvault"" team.  Was that your intent?",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921502930,jsquire,User,2026-03-11T23:30:43Z,,.github/CODEOWNERS,"```suggestion
+
+# PRLabel: %Storage
+```",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921504190,jsquire,User,2026-03-11T23:31:17Z,,.github/CODEOWNERS,"```suggestion
+# ServiceOwners: @j7nw4r
+
+```
+
+Jonathan is a service partner.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921522495,jsquire,User,2026-03-11T23:38:39Z,,.github/workflows/issue-triage.md,"I read that as ""the last match in the CODEOWNERS file"" which would be correct, as it's a bottom-up flow.   The trick here is matching the wild card patterns.  
+
+For example:
+
+Issue:  ""Compute, Mgmt""
+
+should match an entry for ""Compute Mgmt"" if available and if not, it shouldhit the ""Mgmt"" wildcard block before ""Compute.""
+
+This probing is why the CODEOWNERS file has data plane libraries first and management after.   We assume data plane if none of the management section matches.   The use of the ""Mgmt"" category would take precedence over the ""Compute"" service and catch the management wildcard.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921525048,jsquire,User,2026-03-11T23:39:35Z,,.github/workflows/issue-triage.md,"There are few `Central-EngSys` and I'd assume that you'll end up with more false positives than actual matches.   I'm going to tell it if that's its prediction, assume no match and treat as `needs-triage`",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921527982,jsquire,User,2026-03-11T23:40:51Z,,.github/workflows/issue-triage.md,This one makes me nervous because the approach is to close out non-client issues.   I'm more comfortable with leaving `needs-triage` so that decision is made by a human.    ,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921557770,heaths,User,2026-03-11T23:52:50Z,,.github/CODEOWNERS,"Okay, can you or @danieljurek explain the ""sorting"" here to me, then? Why are core labels above `/sdk/core` while service labels are below `/sdk/<other service directory>`. It makes absolutely no sense. How am I supposed to instruct the LLM to parse this?",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921564981,jsquire,User,2026-03-11T23:55:41Z,,.github/CODEOWNERS,"This isn't a sorting issue.   The rule is:
+
+- If AzureSdkOwners exists, prefer that and assume it goes to our team first.    
+- If ServiceOwners is the only thing that exists, assume we need to slap ""Service Attention"" on there
+- If neither exists, this requires manual triage, so just assign `needs-triage`",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921566709,jsquire,User,2026-03-11T23:56:22Z,,.github/CODEOWNERS,"Daniel is sorting things for consistency purposes with his tool, but it has no impact on the rules themselves.",2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3938,review_comment,2921823513,heaths,User,2026-03-12T01:51:44Z,,.github/workflows/issue-triage.md,I'm rejiggering this whole thing to accommodate.,2026-11-25T02:09:26Z
+Azure/azure-sdk-for-rust,3968,issue_comment,4071249401,heaths,User,2026-03-16T23:15:28Z,,,/check-enforcer evaluate,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957179146,copilot-pull-request-reviewer[bot],Bot,2026-03-16T22:50:50Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic **issue triage** workflow firewall configuration to stop failures when `web-fetch` follows GitHub release-asset URLs, and recompiles the generated lock workflow to reflect the new network policy and newer gh-aw/AWF versions.
+
+**Changes:**
+- Replaces `network: defaults` with an explicit allow/block list including `release-assets.githubusercontent.com`.
+- Recompiles `issue-triage.lock.yml` with gh-aw v0.59.0 / AWF v0.24.2 and propagates the new allowlist into the compiled workflow.
+- Tightens network access by attempting to block broad domains like `github.com` (prompt-injection surface) and `registry.npmjs.org`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Switches from `network: defaults` to an explicit allowlist/blocklist including `release-assets.githubusercontent.com`. |
+| .github/workflows/issue-triage.lock.yml | Regenerates the compiled workflow with updated gh-aw/AWF versions and updated firewall domain arguments/artifacts handling. |
+
+
+
+",2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957186039,ronniegeraghty,User,2026-03-16T22:52:04Z,APPROVED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957246084,heaths,User,2026-03-16T23:02:20Z,COMMENTED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957262990,copilot-swe-agent[bot],Bot,2026-03-16T23:06:20Z,COMMENTED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957267788,ronniegeraghty,User,2026-03-16T23:07:19Z,APPROVED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957272266,heaths,User,2026-03-16T23:08:14Z,COMMENTED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review,3957291222,danieljurek,User,2026-03-16T23:14:07Z,APPROVED,,,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review_comment,2943413677,Copilot,Bot,2026-03-16T22:50:49Z,,.github/workflows/issue-triage.lock.yml,"`Setup Scripts` now references `uses: github/gh-aw-actions/setup@v0.59.0`, which is both (a) a mutable tag rather than a pinned commit SHA and (b) a different repo name than prior `github/gh-aw/actions/*` references used elsewhere in this repo. For supply-chain safety and to reduce breakage risk, pin this action to a commit SHA (as is done for other actions in this workflow) and confirm the repo path is the intended one for gh-aw v0.59.0.
+",2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review_comment,2943413721,Copilot,Bot,2026-03-16T22:50:50Z,,.github/workflows/issue-triage.lock.yml,"The threat-detection `awf` invocation still allows `github.com` and `registry.npmjs.org` and does not apply the new `--block-domains` override that was added to the main agent execution. This means the workflow is not consistently enforcing the new firewall policy across all `awf` runs (and contradicts the intent to block `github.com`). Consider adding the same `--block-domains` here (and aligning the allowlist with the frontmatter) so all phases share the same restrictions.
+",2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review_comment,2943467934,heaths,User,2026-03-16T23:02:20Z,,.github/workflows/issue-triage.lock.yml,This is generated by an extension. @copilot can you add `.github/workflows/*.lock.yml` to `.gitattributes` as a generated file or whatever would keep Copilot reviews from recommending changes to a generated file?,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review_comment,2943481136,Copilot,Bot,2026-03-16T23:06:20Z,,.github/workflows/issue-triage.lock.yml,"`.github/workflows/*.lock.yml` is already marked as `linguist-generated=true merge=ours` in `.gitattributes` (line 11). That should auto-collapse the file in PR diffs. If Copilot reviews continue to surface generated-file comments despite that, the full exclusion path is the repository-level **Copilot content exclusion** setting (Settings → Copilot → Content exclusion), since `linguist-generated` doesn't prevent the Copilot review bot from analyzing file contents — it only affects GitHub's UI collapsing behavior.",2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3968,review_comment,2943487300,heaths,User,2026-03-16T23:08:13Z,,.github/workflows/issue-triage.lock.yml,This is generated.,2026-11-25T02:09:29Z
+Azure/azure-sdk-for-rust,3997,issue_comment,4094816543,heaths,User,2026-03-20T01:41:46Z,,,/check-enforcer evaluate,2026-11-25T02:09:31Z
+Azure/azure-sdk-for-rust,3997,review,3978743286,heaths,User,2026-03-20T00:30:31Z,APPROVED,,,2026-11-25T02:09:31Z
+Azure/azure-sdk-for-rust,3997,review,3978749798,copilot-pull-request-reviewer[bot],Bot,2026-03-20T00:34:03Z,COMMENTED,,"## Pull request overview
+
+Fixes the Agentic Triage workflow’s firewall configuration so Copilot/gh-aw can reach `api.github.com` without being unintentionally blocked by a `github.com` deny rule (due to Squid subdomain wildcard matching).
+
+**Changes:**
+- Removed `github.com` from the workflow `network.blocked` list in the source workflow file.
+- Updated the compiled lock workflow’s `awf --block-domains` argument to stop blocking `github.com` while preserving the `registry.npmjs.org` block.
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Removes `github.com` from `network.blocked` to prevent unintended blocking of GitHub API traffic. |
+| .github/workflows/issue-triage.lock.yml | Updates the `awf` invocation to match the new blocklist (no `github.com`, still blocks `registry.npmjs.org`). |
+
+
+
+",2026-11-25T02:09:31Z
+Azure/azure-sdk-for-rust,3997,review,3978759100,ronniegeraghty,User,2026-03-20T00:39:11Z,APPROVED,,,2026-11-25T02:09:31Z
+Azure/azure-sdk-for-rust,3997,review_comment,2963427671,Copilot,Bot,2026-03-20T00:34:02Z,,.github/workflows/issue-triage.md,"Consider adding a short inline note next to the `network.blocked` list explaining why `github.com` must not be added back (Squid subdomain wildcard matching can cause a `github.com` block rule to also block `api.github.com`, overriding the intended allowlist and breaking the workflow). This is a subtle constraint that’s easy to regress without documentation.
+```suggestion
+  blocked:
+    # Do NOT add `github.com` here: Squid-style wildcard matching would also block `api.github.com`,
+    # overriding the allowlist above and breaking this workflow.
+```",2026-11-25T02:09:31Z
+Azure/azure-sdk-for-rust,4021,review,4002330502,copilot-pull-request-reviewer[bot],Bot,2026-03-24T21:14:16Z,COMMENTED,,"## Pull request overview
+
+Updates the Agentic Issue Triage workflow configuration so it can triage issues opened by external (non-member) users, and regenerates the compiled/locked workflow artifacts accordingly.
+
+**Changes:**
+- Allows issue triage for all roles and tightens the agent tool surface (disables bash tool, explicit GitHub MCP guard policy).
+- Regenerates `issue-triage.lock.yml` to reflect the updated frontmatter and execution/tooling configuration.
+- Updates the repo’s Actions lock metadata (`.github/aw/actions-lock.json`) to include additional pinned actions.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 3 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Enables triage for all roles and configures GitHub tool guard policy for external issue authors. |
+| .github/workflows/issue-triage.lock.yml | Recompiled workflow with updated agent tool allowlist, MCP guard policy, and revised artifacts/steps. |
+| .github/aw/actions-lock.json | Adds/updates pinned action entries used for workflow dependency locking. |
+
+
+
+",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002372866,jsquire,User,2026-03-24T21:23:28Z,COMMENTED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002408351,heaths,User,2026-03-24T21:27:02Z,COMMENTED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002410694,heaths,User,2026-03-24T21:27:29Z,COMMENTED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002454813,RickWinter,User,2026-03-24T21:36:23Z,APPROVED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002469782,heaths,User,2026-03-24T21:40:15Z,COMMENTED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review,4002503394,jsquire,User,2026-03-24T21:49:12Z,APPROVED,,,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984306564,Copilot,Bot,2026-03-24T21:14:15Z,,.github/workflows/issue-triage.lock.yml,"The comment `# roles: all # Roles processed as role check in pre-activation job` is now misleading because the `pre_activation` job was removed from this workflow. Update the generated workflow (by recompiling with the correct gh-aw template/version) so the annotation matches the actual gating logic (or remove the stale reference).
+```suggestion
+  # roles: all
+```",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984306601,Copilot,Bot,2026-03-24T21:14:16Z,,.github/workflows/issue-triage.lock.yml,"This lockfile changes the pinned tooling versions (gh-aw CLI v0.57.2 + AWF v0.23.0, and later the MCP gateway image/tag also changes). If the PR’s goal is only to adjust triage permissions, consider recompiling with the previously used gh-aw version to avoid an unrelated downgrade that could change runtime behavior or remove security/bug fixes.",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984306616,Copilot,Bot,2026-03-24T21:14:16Z,,.github/workflows/issue-triage.lock.yml,"`registry.npmjs.org` is present in `--allow-domains` while also being listed in `--block-domains`. This is ambiguous and could accidentally permit access (depending on precedence) or make the firewall rules harder to reason about. Remove `registry.npmjs.org` from the allow list so the block is unambiguous (and matches the `network.blocked` intent in issue-triage.md).
+```suggestion
+          sudo -E awf --env-all --container-workdir ""${GITHUB_WORKSPACE}"" --allow-domains ""api.business.githubcopilot.com,api.enterprise.githubcopilot.com,api.github.com,api.githubcopilot.com,api.individual.githubcopilot.com,github.com,host.docker.internal,raw.githubusercontent.com,release-assets.githubusercontent.com,telemetry.enterprise.githubcopilot.com"" --block-domains ""registry.npmjs.org"" --log-level info --proxy-logs-dir /tmp/gh-aw/sandbox/firewall/logs --enable-host-access --image-tag 0.23.0 --skip-pull --enable-api-proxy \
+```",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984306636,Copilot,Bot,2026-03-24T21:14:16Z,,.github/workflows/issue-triage.lock.yml,"The threat-detection AWF invocation still allows `registry.npmjs.org` via `--allow-domains`, even though the workflow frontmatter declares it blocked. Unless there’s a specific need for npm registry access during detection, remove it from the allow list to keep the network policy consistent.
+```suggestion
+          sudo -E awf --env-all --container-workdir ""${GITHUB_WORKSPACE}"" --allow-domains ""api.business.githubcopilot.com,api.enterprise.githubcopilot.com,api.github.com,api.githubcopilot.com,api.individual.githubcopilot.com,github.com,host.docker.internal,raw.githubusercontent.com,telemetry.enterprise.githubcopilot.com"" --log-level info --proxy-logs-dir /tmp/gh-aw/sandbox/firewall/logs --enable-host-access --image-tag 0.23.0 --skip-pull --enable-api-proxy \
+```",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984306656,Copilot,Bot,2026-03-24T21:14:16Z,,.github/aw/actions-lock.json,"`actions/download-artifact@v8` is now pinned to `70fc10c6…` in issue-triage.lock.yml, but this actions lock entry still points to `3e5f45b2…`. Update this entry (or add a separate one) so the repository’s action-lock metadata matches the actual pinned SHA used by workflows.
+```suggestion
+      ""sha"": ""70fc10c6fbe00243c32f826c13b44753244f5090""
+```",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984344380,jsquire,User,2026-03-24T21:21:35Z,,.github/aw/actions-lock.json,nit:  Do you need both `setup` versions?,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984350892,jsquire,User,2026-03-24T21:22:47Z,,.github/workflows/issue-triage.lock.yml,Did you mean to roll back here?,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984374014,heaths,User,2026-03-24T21:27:02Z,,.github/aw/actions-lock.json,I didn't make this file. Honestly not sure where it even came from since I was using Copilot CLI.,2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984376196,heaths,User,2026-03-24T21:27:28Z,,.github/workflows/issue-triage.lock.yml,"Again, I didn't write this file. Copilot CLI presumably ran `gh aw compile`. I'll try it myself, though, and see what happens.",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4021,review_comment,2984433862,heaths,User,2026-03-24T21:40:15Z,,.github/workflows/issue-triage.lock.yml,"Ran `gh aw update && gh aw compile`. Hopefully fixed. There are 2 setup modules, but note they are _actually_ different (even though the fixed-width font lines up perfectly and they have the same version).",2026-11-25T02:09:33Z
+Azure/azure-sdk-for-rust,4033,issue_comment,4130000372,heaths,User,2026-03-25T21:42:59Z,,,/check-enforcer evaluate,2026-11-25T02:09:35Z
+Azure/azure-sdk-for-rust,4033,review,4009777641,heaths,User,2026-03-25T20:46:44Z,APPROVED,,,2026-11-25T02:09:35Z
+Azure/azure-sdk-for-rust,4033,review,4009792988,copilot-pull-request-reviewer[bot],Bot,2026-03-25T20:49:02Z,COMMENTED,,"## Pull request overview
+
+This PR reduces noise from the agentic **issue-triage** workflow by disabling “no-op” runs from being reported as comments to the repository’s no-op tracking issue, aligning the compiled workflow lockfile with the source workflow frontmatter.
+
+**Changes:**
+- Set `safe-outputs.noop.report-as-issue: false` in `.github/workflows/issue-triage.md`.
+- Updated the compiled safe-outputs JSON configs in `.github/workflows/issue-triage.lock.yml` to reflect `report-as-issue=false` for `noop`.
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Disables no-op reporting via workflow frontmatter safe-outputs configuration. |
+| `.github/workflows/issue-triage.lock.yml` | Updates both compiled safe-outputs config occurrences to stop reporting no-op runs as an issue comment. |
+
+
+
+",2026-11-25T02:09:35Z
+Azure/azure-sdk-for-rust,4033,review,4010119862,LarryOsterman,User,2026-03-25T21:51:12Z,APPROVED,,,2026-11-25T02:09:35Z
+Azure/azure-sdk-for-rust,4050,issue_comment,4137897985,heaths,User,2026-03-26T20:08:59Z,,,"@copilot+claude-opus-4.6 you shouldn't be modifying that file directly. Run `gh aw compile` and make sure the environment variable is set correctly. If not, don't change the lock file and just tell me because that's a bug in `gh-aw` that needs to be reported and fixed.",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,issue_comment,4137923295,Copilot,Bot,2026-03-26T20:13:37Z,,,"
+> @copilot+claude-opus-4.6 you shouldn't be modifying that file directly. Run `gh aw compile` and make sure the environment variable is set correctly. If not, don't change the lock file and just tell me...
+
+Reverted the manual edit in 2f4f65a. I attempted to run `gh aw compile` but the installed version (v0.53.6) is too old to recognize `allowed-repos` and fails with a schema error. I couldn't upgrade because `github/gh-aw` is not accessible from this environment.
+
+Looking at the lock file, `gh aw compile` correctly propagates `report-as-issue: false` into the two JSON config blobs (`config.json` at line 356 and `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` at line 1075), but it hardcodes `GH_AW_NOOP_REPORT_AS_ISSUE: ""true""` in the ""Handle No-Op Message"" step env (line 1003) regardless of the frontmatter setting. This looks like a bug in `gh-aw`'s compiler — the env var doesn't reflect the `report-as-issue: false` config from the source `.md`.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/github/gh-aw/releases/latest`
+>   - Triggering command: `/usr/bin/gh gh extension upgrade github/gh-aw` (http block)
+>   - Triggering command: `/usr/bin/gh gh extension install github/gh-aw --force` (http block)
+>   - Triggering command: `/usr/bin/gh gh extension install github/gh-aw --pin v0.63.1 --force` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/Azure/azure-sdk-for-rust/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,issue_comment,4137941497,heaths,User,2026-03-26T20:16:58Z,,,"@jsquire @christothes before I open a bug on `gh-aw`, did you find a way to make this work - to disable the no-op issue from being opened / updated? I did what it told me to do, and `gh aw compile` seems to be ignoring it.",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,issue_comment,4138136118,heaths,User,2026-03-26T20:52:48Z,,,/check-enforcer override,2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review,4017265928,jsquire,User,2026-03-26T20:48:11Z,APPROVED,,,2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review,4017283263,copilot-pull-request-reviewer[bot],Bot,2026-03-26T20:52:08Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic workflow tooling to stop “no-op” runs from being reported as issues/comments, by regenerating the compiled workflow with a newer `gh-aw` version and updating related workflow configuration.
+
+**Changes:**
+- Regenerated `issue-triage.lock.yml` with `gh-aw v0.64.1`, including setting `GH_AW_NOOP_REPORT_AS_ISSUE` to `""false""` and restructuring threat-detection into a dedicated job.
+- Updated `issue-triage.md` frontmatter (network allowlist + safe-outputs limits/tools).
+- Bumped referenced `gh-aw`/actions versions across workflow setup and agent documentation.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 5 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Adjusts workflow frontmatter (network + safe-outputs) used as the source for compilation. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow with updated `gh-aw`/AWF components and corrected no-op reporting env. |
+| .github/workflows/copilot-setup-steps.yml | Updates the action used to install the `gh-aw` extension to v0.64.1. |
+| .github/aw/actions-lock.json | Updates pinned action entries to include `gh-aw-actions/setup@v0.64.1`. |
+| .github/agents/agentic-workflows.agent.md | Updates documentation links to point at `gh-aw` v0.64.1 prompt/config docs. |
+</details>
+
+
+
+
+",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review_comment,2997608452,Copilot,Bot,2026-03-26T20:52:06Z,,.github/workflows/issue-triage.lock.yml,"The PR description says this can’t be fixed in-repo and must be addressed upstream in `gh-aw`, but this change upgrades the compiler to v0.64.1 and the generated lock file now sets `GH_AW_NOOP_REPORT_AS_ISSUE` to ""false"". Please update the PR description to reflect that the upgrade resolves the issue (or, if it doesn’t, explain why this generated output change is still expected).",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review_comment,2997608471,Copilot,Bot,2026-03-26T20:52:07Z,,.github/workflows/issue-triage.lock.yml,"In the new `detection` job, the container image download runs unconditionally, even when `detection_guard` later decides `run_detection=false`. This adds runtime and bandwidth for no-op cases; consider moving the download step after the guard and/or gating it with the same `if:` condition.",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review_comment,2997608490,Copilot,Bot,2026-03-26T20:52:07Z,,.github/workflows/issue-triage.lock.yml,"The detection phase now runs Copilot with `--allow-all-tools`, which is a significant permission expansion compared to the previously restricted allow-list. Please scope the allowed tools to only what threat detection needs (e.g., a minimal shell allow-list) to reduce the blast radius if the model output is compromised.
+```suggestion
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --disable-builtin-mcps --allow-tools bash,sh --add-dir ""${GITHUB_WORKSPACE}"" --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""' 2>&1 | tee -a /tmp/gh-aw/threat-detection/detection.log
+```",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4050,review_comment,2997608515,Copilot,Bot,2026-03-26T20:52:07Z,,.github/workflows/issue-triage.lock.yml,"`COPILOT_MODEL` is now hardcoded for the detection job. Previously this was configurable via repository variables; hardcoding makes it harder to roll models or handle availability differences across environments. Consider wiring this back to a variable (or using the same ""auto""/default selection strategy as the main agent run).
+```suggestion
+          COPILOT_MODEL: ${{ vars.COPILOT_MODEL || 'gpt-5.1-codex-mini' }}
+```",2026-11-25T02:09:37Z
+Azure/azure-sdk-for-rust,4243,review,4150962749,heaths,User,2026-04-21T21:52:32Z,CHANGES_REQUESTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4150972931,copilot-swe-agent[bot],Bot,2026-04-21T21:54:49Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4150973505,copilot-swe-agent[bot],Bot,2026-04-21T21:54:58Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151018195,heaths,User,2026-04-21T22:07:03Z,APPROVED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151032108,copilot-pull-request-reviewer[bot],Bot,2026-04-21T22:11:02Z,COMMENTED,,"## Pull request overview
+
+Updates the Agentic Triage workflow configuration to avoid gh-aw policy blocks caused by `permissions: read-all`, ensuring MCP tools can be surfaced to the agent and the workflow can proceed normally.
+
+**Changes:**
+- Replace `permissions: read-all` with explicit read scopes in `.github/workflows/issue-triage.md`.
+- Regenerate `.github/workflows/issue-triage.lock.yml` to reflect the updated frontmatter/permissions.
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Switches workflow frontmatter permissions to explicit minimal read scopes. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow reflecting the new permissions and updated hashes/IDs. |
+
+
+
+",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151035590,RickWinter,User,2026-04-21T22:12:04Z,APPROVED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151209987,heaths,User,2026-04-21T23:06:49Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151225564,copilot-swe-agent[bot],Bot,2026-04-21T23:09:59Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151267953,heaths,User,2026-04-21T23:20:35Z,APPROVED,,Signing off in case `gh aw compile` isn't necessary after the instructions change.,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151276381,copilot-swe-agent[bot],Bot,2026-04-21T23:22:45Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151276629,copilot-swe-agent[bot],Bot,2026-04-21T23:22:48Z,COMMENTED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review,4151407348,scbedd,User,2026-04-22T00:16:18Z,APPROVED,,,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120493753,heaths,User,2026-04-21T21:51:56Z,,.github/workflows/issue-triage.md,@copilot leave this as false.,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120495567,heaths,User,2026-04-21T21:52:24Z,,.github/workflows/issue-triage.md,@copilot weren't you supposed to change this to true so that you could update labels? That was part of the original plan I thought.,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120504778,Copilot,Bot,2026-04-21T21:54:49Z,,.github/workflows/issue-triage.md,Reverted to `false` in 0f054eb.,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120505370,Copilot,Bot,2026-04-21T21:54:58Z,,.github/workflows/issue-triage.md,"`issues: write` is rejected by `gh aw compile` in strict mode:
+
+```
+error: strict mode: write permission 'issues: write' is not allowed for security reasons.
+Use 'safe-outputs.create-issue', 'safe-outputs.add-comment', or 'safe-outputs.update-issue'
+to perform write operations safely.
+```
+
+The `safe-outputs` block (already present with `add-labels`, `remove-labels`, `add-comment`, `assign-to-user`) is the approved mechanism for all writes — it applies labels/comments through a trusted side-channel without requiring `issues: write` in the workflow token. So `issues: read` is correct here; the key fix is dropping `read-all` so the safeoutputs MCP server is no longer blocked by the gh-aw policy engine.",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120563357,Copilot,Bot,2026-04-21T22:11:02Z,,.github/workflows/issue-triage.md,"The workflow instructions later direct the agent to use `update_issue` to apply labels, but this workflow is configured for a read-only GitHub MCP server (compiled lock sets `GITHUB_READ_ONLY=1`). With `permissions.issues: read` here, `update_issue` will be unavailable/blocked, which can cause the agent to fail or noop when it reaches the labeling step. Update the instructions to use the Safe Outputs tools (e.g., add-labels/remove-labels/assign-to-user/add-comment) for all write actions, and reserve GitHub MCP calls for reads (get/search/list).",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120738366,heaths,User,2026-04-21T23:06:49Z,,.github/workflows/issue-triage.md,@copilot apply changes based on [this feedback](https://github.com/Azure/azure-sdk-for-rust/pull/4243#discussion_r3120563357),2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120750660,Copilot,Bot,2026-04-21T23:09:59Z,,.github/workflows/issue-triage.md,"Done in e457c06. All write-action instructions now use Safe Outputs functions:
+- `add_labels` / `remove_labels` for applying labels (replaces `update_issue`)
+- `assign_to_user` for user assignment
+- `add_comment` for issue comments
+
+GitHub MCP is reserved for reads only (`get_issue`, `search_issues`, etc.), consistent with the read-only mode the lock file compiles.",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120785267,heaths,User,2026-04-21T23:20:19Z,,.github/workflows/issue-triage.md,@copilot do you need to run `gh aw compile` again or no?,2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120792036,Copilot,Bot,2026-04-21T23:22:45Z,,.github/workflows/issue-triage.md,"No recompile needed — the lock file only encodes the frontmatter (permissions, network, safe-outputs, tools). The instruction text changes don't affect the compiled output. Confirmed by running `gh aw compile issue-triage` again: 0 errors, 0 warnings, and the lock file was unchanged.",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4243,review_comment,3120792211,Copilot,Bot,2026-04-21T23:22:47Z,,.github/workflows/issue-triage.md,"No recompile needed — confirmed by running `gh aw compile issue-triage` again after the instruction changes: 0 errors, 0 warnings, and the lock file was unchanged. The lock only encodes frontmatter (permissions, network, safe-outputs, tools), not the freeform instruction prose.",2026-11-25T02:09:40Z
+Azure/azure-sdk-for-rust,4257,review,4158245459,heaths,User,2026-04-22T22:21:35Z,APPROVED,,,2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4257,review,4158256137,copilot-pull-request-reviewer[bot],Bot,2026-04-22T22:24:51Z,COMMENTED,,"## Pull request overview
+
+This PR fixes two failure modes in the agentic issue triage workflow: a startup block caused by enabling the `web-fetch` connector (which violates the workflow network allowlist), and an early-exit condition that prevented labeling for issues opened with an assignee.
+
+**Changes:**
+- Disables the `web-fetch` tool by removing it from the workflow’s `tools:` block to avoid policy initialization failures.
+- Updates triage instructions to continue labeling pre-assigned issues while suppressing certain “triage-needed” style labels when an assignee already exists.
+- Regenerates the compiled lock file to reflect the updated tool allowlist (removes `--allow-tool web_fetch`).
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Removes `web-fetch` and updates instruction logic around assigned issues and label application. |
+| `.github/workflows/issue-triage.lock.yml` | Recompiled workflow output reflecting the updated tool configuration (no `web_fetch`). |
+
+
+
+",2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4257,review,4158259103,heaths,User,2026-04-22T22:25:49Z,COMMENTED,,,2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4257,review,4158385732,jsquire,User,2026-04-22T23:03:54Z,APPROVED,,,2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4257,review_comment,3127223122,Copilot,Bot,2026-04-22T22:24:51Z,,.github/workflows/issue-triage.md,"The new rule to suppress `needs-triage`/`needs-team-triage` for already-assigned issues conflicts with later instructions that explicitly add `needs-triage` for certain cases (e.g., when `Service` is applicable, and the fallback when type/service labels can’t be determined). This contradiction can lead the agent to still add `needs-triage` on assigned issues depending on which bullet it follows first. Consider updating the later `needs-triage`-adding bullets to explicitly exclude already-assigned issues (or reword to make the precedence unambiguous).",2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4257,review_comment,3127226316,heaths,User,2026-04-22T22:25:49Z,,.github/workflows/issue-triage.md,This is what Sonnet suggestion.,2026-11-25T02:09:42Z
+Azure/azure-sdk-for-rust,4274,review,4172886261,copilot-pull-request-reviewer[bot],Bot,2026-04-24T19:19:32Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic issue triage workflow to a more explicit, rule-based decision flow, including customer vs. team classification and CODEOWNERS-based routing, and regenerates the compiled lock workflow and action pin metadata accordingly.
+
+**Changes:**
+- Rewrites `.github/workflows/issue-triage.md` with a step-by-step triage decision flow (spam/labels gating, customer evaluation, label prediction, CODEOWNERS routing, standardized comments) and expanded prompt-injection defenses.
+- Regenerates `.github/workflows/issue-triage.lock.yml` with newer gh-aw tooling and updated pinned action/container versions.
+- Updates `.github/aw/actions-lock.json` to include the newly referenced action versions.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Replaces the previous guidance with a strict triage decision flow (customer evaluation, label prediction, CODEOWNERS routing, comment templates). |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow reflecting new prompt + updated gh-aw runtime/actions/tooling. |
+| .github/aw/actions-lock.json | Adds pins for new/updated GitHub Actions versions used by the regenerated lock workflow. |
+
+
+
+",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4173019753,heaths,User,2026-04-24T20:04:27Z,APPROVED,,"Some suggestions, but I see nothing blocking.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4183639970,RickWinter,User,2026-04-27T19:30:37Z,COMMENTED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4183644260,RickWinter,User,2026-04-27T19:31:19Z,COMMENTED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4183645508,RickWinter,User,2026-04-27T19:31:30Z,COMMENTED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4183730323,heaths,User,2026-04-27T19:46:38Z,COMMENTED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4312677130,heaths,User,2026-05-18T18:23:24Z,APPROVED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4313113724,ronniegeraghty,User,2026-05-18T19:22:03Z,APPROVED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review,4313119797,LarryOsterman,User,2026-05-18T19:22:51Z,APPROVED,,,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139836529,Copilot,Bot,2026-04-24T19:19:31Z,,.github/workflows/issue-triage.md,"Line uses hyphenated safe-output tool names (`add-labels`, `remove-labels`, `add-comment`, `assign-to-user`), but the compiled workflow exposes tools as `add_labels`, `remove_labels`, `add_comment`, and `assign_to_user` (see issue-triage.lock.yml safe-output tools list). This mismatch can cause the agent to call non-existent tools and fall into `missing_tool`.
+
+Update the text to reference the actual tool names (underscore form) consistently.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139836555,Copilot,Bot,2026-04-24T19:19:31Z,,.github/workflows/issue-triage.md,"The decision flow treats engineering-system issues as service `EngSys` (Step 3), but Step 4 owner lookup relies on `# ServiceLabel:` blocks in `.github/CODEOWNERS`. The repo’s CODEOWNERS file has no `# ServiceLabel: %EngSys` entry, so EngSys issues will always hit the “no ServiceLabel entry matches → needs-team-triage” path even when `/eng/` owners exist.
+
+Either add a `ServiceLabel: %EngSys` block to CODEOWNERS (aligned with the `EngSys` label name) or adjust Step 4 to support routing EngSys via the `/eng/` path owners instead of ServiceLabel blocks.
+```suggestion
+  - Engineering-system issues (scripts, workflows, pipelines under `/eng` but NOT under `/eng/common`) → service `EngSys`.
+    - When routing owners for `EngSys`, do **not** rely on a `# ServiceLabel:` CODEOWNERS block. Resolve ownership using the `/eng/` path owners instead.
+```",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139959883,heaths,User,2026-04-24T19:49:00Z,,.github/workflows/issue-triage.md,"Given the problems we've been having, why would we want to turn this off?",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139976110,heaths,User,2026-04-24T19:52:46Z,,.github/workflows/issue-triage.md,"This mostly duplicates the plain English instructions you have above, sans the initial labels. I'd pick one or the other and merge the information.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139983917,heaths,User,2026-04-24T19:54:30Z,,.github/workflows/issue-triage.md,"Given the rest of the instructions seem more English, IMO I'd go with that and just add the labels to your existing bullet points.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3139994300,heaths,User,2026-04-24T19:56:55Z,,.github/workflows/issue-triage.md,"I'll not repeat for brevity but, again, this seems very duplicative. We should be trying to reduce token count. I'd either go all in on more written English instructions or these concise almost programmatic instructions. I don't see a point in both.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3140003444,heaths,User,2026-04-24T19:59:02Z,,.github/workflows/issue-triage.md,"Given our lower corpus of issues than .NET (they've been around longer, not that their code is more buggy...even though they have a `null` 😜), I still think we should also search PRs. There is some good information in there we could draw from. Eventually we might turn that off, but I think we're throwing away good context for triaging *in our repo* currently.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3140011320,heaths,User,2026-04-24T20:00:53Z,,.github/workflows/issue-triage.md,"This is a more confusing way of saying that the *last* match wins, just like a `.gitignore`. Can we simplify this? It's cringy to say it this way. It's more natural for programs to read files top->bottom anyway, and so we just say ""last match"". I imagine the LLM would probably have an easier time as well. Wouldn't surprise me if it's reversing order and going ""first match"" anyway because that's how file reads work.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3140014227,heaths,User,2026-04-24T20:01:31Z,,.github/workflows/issue-triage.md,"Waste of tokens: ""Comment labels like AzureSDKOwners are case-insensitive"". Bam. Works for all of them then.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3149700968,RickWinter,User,2026-04-27T19:30:35Z,,.github/workflows/issue-triage.md,LEts start with this and see how it goes. We can add PRs later if neede,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3149704215,RickWinter,User,2026-04-27T19:31:17Z,,.github/workflows/issue-triage.md,I'll optimize once I know this works.,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3149705026,RickWinter,User,2026-04-27T19:31:28Z,,.github/workflows/issue-triage.md,Fixed,2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3149770567,heaths,User,2026-04-27T19:45:25Z,,.github/workflows/issue-triage.md,"This is 2 ""tabs"" over instead of 1. I see this elsewhere below. I worry this might not work as planned since initial ""tabs"" are less than this. I honestly don't know about their YAML parser. What editor did you use? If VSCode, make sure you install the suggested EditorConfig extension since that's what we primarily use for formatting a lot of file types.",2026-11-25T02:09:44Z
+Azure/azure-sdk-for-rust,4274,review_comment,3149775934,heaths,User,2026-04-27T19:46:34Z,,.github/workflows/issue-triage.md,Did it really change names or did we have the wrong one before?,2026-11-25T02:09:44Z

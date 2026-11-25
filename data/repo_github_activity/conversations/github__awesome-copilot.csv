@@ -1,0 +1,1176 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+github/awesome-copilot,759,review,3822702906,copilot-pull-request-reviewer[bot],Bot,2026-02-18T23:22:23Z,COMMENTED,,"## Pull request overview
+
+Adds a new GitHub Agentic Workflow (gh-aw) that generates a weekly “resource staleness” report across repository resource directories and files an issue with the results.
+
+**Changes:**
+- Added `.github/workflows/resource-staleness-report.md` defining the staleness-report agent workflow prompt/spec.
+- Added the compiled GitHub Actions workflow `.github/workflows/resource-staleness-report.lock.yml` plus the generated `.github/aw/actions-lock.json`.
+- Marked compiled `.github/workflows/*.lock.yml` as generated (and merge-protected) via `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/resource-staleness-report.md | Defines the agent instructions for scanning resources and producing an issue report. |
+| .github/workflows/resource-staleness-report.lock.yml | Compiled GitHub Actions workflow that runs the agent and posts results via safe outputs. |
+| .github/aw/actions-lock.json | Generated action lock metadata for gh-aw compilation. |
+| .gitattributes | Marks `*.lock.yml` workflows as generated and uses `merge=ours` to avoid conflicts. |
+
+
+
+",2026-11-25T02:35:35Z
+github/awesome-copilot,759,review_comment,2824916795,Copilot,Bot,2026-02-18T23:22:22Z,,.github/workflows/resource-staleness-report.lock.yml,"The agent job checks out the repo with the default shallow clone (no `fetch-depth: 0`). Because this workflow’s prompt relies on `git log` to find the last major change, a shallow checkout will often report incorrect dates (only the most recent commit is available). Set the checkout step to fetch full history (e.g., `fetch-depth: 0`, and if submodules are relevant also configure those) so staleness calculations are accurate.
+```suggestion
+          persist-credentials: false
+          fetch-depth: 0
+```",2026-11-25T02:35:35Z
+github/awesome-copilot,759,review_comment,2824916821,Copilot,Bot,2026-02-18T23:22:23Z,,.github/workflows/resource-staleness-report.md,"The text says to use `git log` with `--diff-filter=M` **and `--follow`**, and to ignore whitespace-only changes, but the provided command example omits `--follow` (and doesn’t use an option like `-w` to ignore whitespace). This mismatch makes the workflow instructions likely to produce incorrect “last major change” dates for renamed files or whitespace-only commits. Update the example command(s) to match the stated approach.",2026-11-25T02:35:35Z
+github/awesome-copilot,762,review,3823498959,github-actions[bot],Bot,2026-02-19T04:54:12Z,CHANGES_REQUESTED,,"⚠️ **Materialized files or symlinks detected in plugin directories**
+
+Plugin directories on the `staged` branch should only contain:
+- `.github/plugin/plugin.json` (metadata)
+- `README.md`
+
+Agent, command, and skill files are copied in automatically when publishing to `main`.
+
+**Issues found:**
+- plugins/awesome-copilot/agents/ contains 1 file(s): meta-agentic-project-scaffold.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/awesome-copilot/commands/ contains 4 file(s): suggest-awesome-github-copilot-agents.md, suggest-awesome-github-copilot-instructions.md, suggest-awesome-github-copilot-prompts.md, suggest-awesome-github-copilot-skills.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/azure-cloud-development/agents/ contains 7 file(s): azure-logic-apps-expert.md, azure-principal-architect.md, azure-saas-architect.md, azure-verified-modules-bicep.md, azure-verified-modules-terraform.md, terraform-azure-implement.md, terraform-azure-planning.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/azure-cloud-development/commands/ contains 2 file(s): az-cost-optimize.md, azure-resource-health-diagnose.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/cast-imaging/agents/ contains 3 file(s): cast-imaging-impact-analysis.md, cast-imaging-software-discovery.md, cast-imaging-structural-quality-advisor.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/clojure-interactive-programming/agents/ contains 1 file(s): clojure-interactive-programming.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/clojure-interactive-programming/commands/ contains 1 file(s): remember-interactive-programming.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/context-engineering/agents/ contains 1 file(s): context-architect.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/context-engineering/commands/ contains 3 file(s): context-map.md, refactor-plan.md, what-context-needed.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/copilot-sdk/skills/ contains 1 file(s): copilot-sdk. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/csharp-dotnet-development/agents/ contains 1 file(s): expert-dotnet-software-engineer.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/csharp-dotnet-development/commands/ contains 8 file(s): aspnet-minimal-api-openapi.md, csharp-async.md, csharp-mstest.md, csharp-nunit.md, csharp-tunit.md, csharp-xunit.md, dotnet-best-practices.md, dotnet-upgrade.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/csharp-mcp-development/agents/ contains 1 file(s): csharp-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/csharp-mcp-development/commands/ contains 1 file(s): csharp-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/database-data-management/agents/ contains 2 file(s): ms-sql-dba.md, postgresql-dba.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/database-data-management/commands/ contains 4 file(s): postgresql-code-review.md, postgresql-optimization.md, sql-code-review.md, sql-optimization.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/dataverse-sdk-for-python/commands/ contains 4 file(s): dataverse-python-advanced-patterns.md, dataverse-python-production-code.md, dataverse-python-quickstart.md, dataverse-python-usecase-builder.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/devops-oncall/agents/ contains 1 file(s): azure-principal-architect.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/devops-oncall/commands/ contains 2 file(s): azure-resource-health-diagnose.md, multi-stage-dockerfile.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/edge-ai-tasks/agents/ contains 2 file(s): task-planner.md, task-researcher.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/frontend-web-dev/agents/ contains 2 file(s): electron-angular-native.md, expert-react-frontend-engineer.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/frontend-web-dev/commands/ contains 2 file(s): playwright-explore-website.md, playwright-generate-test.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/gem-team/agents/ contains 8 file(s): gem-browser-tester.md, gem-devops.md, gem-documentation-writer.md, gem-implementer.md, gem-orchestrator.md, gem-planner.md, gem-researcher.md, gem-reviewer.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/go-mcp-development/agents/ contains 1 file(s): go-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/go-mcp-development/commands/ contains 1 file(s): go-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/java-development/commands/ contains 4 file(s): create-spring-boot-java-project.md, java-docs.md, java-junit.md, java-springboot.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/java-mcp-development/agents/ contains 1 file(s): java-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/java-mcp-development/commands/ contains 1 file(s): java-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/kotlin-mcp-development/agents/ contains 1 file(s): kotlin-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/kotlin-mcp-development/commands/ contains 1 file(s): kotlin-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/mcp-m365-copilot/agents/ contains 1 file(s): mcp-m365-agent-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/mcp-m365-copilot/commands/ contains 3 file(s): mcp-create-adaptive-cards.md, mcp-create-declarative-agent.md, mcp-deploy-manage-agents.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-csharp-dotnet/agents/ contains 1 file(s): openapi-to-application.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-csharp-dotnet/commands/ contains 1 file(s): openapi-to-application-code.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-go/agents/ contains 1 file(s): openapi-to-application.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-go/commands/ contains 1 file(s): openapi-to-application-code.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-java-spring-boot/agents/ contains 1 file(s): openapi-to-application.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-java-spring-boot/commands/ contains 1 file(s): openapi-to-application-code.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-nodejs-nestjs/agents/ contains 1 file(s): openapi-to-application.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-nodejs-nestjs/commands/ contains 1 file(s): openapi-to-application-code.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-python-fastapi/agents/ contains 1 file(s): openapi-to-application.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/openapi-to-application-python-fastapi/commands/ contains 1 file(s): openapi-to-application-code.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/ospo-sponsorship/skills/ contains 1 file(s): sponsor-finder. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/partners/agents/ contains 20 file(s): amplitude-experiment-implementation.md, apify-integration-expert.md, arm-migration.md, comet-opik.md, diffblue-cover.md, droid.md, dynatrace-expert.md, elasticsearch-observability.md, jfrog-sec.md, launchdarkly-flag-cleanup.md, lingodotdev-i18n.md, monday-bug-fixer.md, mongodb-performance-advisor.md, neo4j-docker-client-generator.md, neon-migration-specialist.md, neon-optimization-analyzer.md, octopus-deploy-release-notes-mcp.md, pagerduty-incident-responder.md, stackhawk-security-onboarding.md, terraform.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/php-mcp-development/agents/ contains 1 file(s): php-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/php-mcp-development/commands/ contains 1 file(s): php-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/polyglot-test-agent/agents/ contains 8 file(s): polyglot-test-builder.md, polyglot-test-fixer.md, polyglot-test-generator.md, polyglot-test-implementer.md, polyglot-test-linter.md, polyglot-test-planner.md, polyglot-test-researcher.md, polyglot-test-tester.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/polyglot-test-agent/skills/ contains 1 file(s): polyglot-test-agent. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-apps-code-apps/agents/ contains 1 file(s): power-platform-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-apps-code-apps/commands/ contains 1 file(s): power-apps-code-app-scaffold.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-bi-development/agents/ contains 4 file(s): power-bi-data-modeling-expert.md, power-bi-dax-expert.md, power-bi-performance-expert.md, power-bi-visualization-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-bi-development/commands/ contains 4 file(s): power-bi-dax-optimization.md, power-bi-model-design-review.md, power-bi-performance-troubleshooting.md, power-bi-report-design-consultation.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-platform-mcp-connector-development/agents/ contains 1 file(s): power-platform-mcp-integration-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/power-platform-mcp-connector-development/commands/ contains 2 file(s): mcp-copilot-studio-server-generator.md, power-platform-mcp-connector-suite.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/project-planning/agents/ contains 7 file(s): implementation-plan.md, plan.md, planner.md, prd.md, research-technical-spike.md, task-planner.md, task-researcher.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/project-planning/commands/ contains 8 file(s): breakdown-epic-arch.md, breakdown-epic-pm.md, breakdown-feature-implementation.md, breakdown-feature-prd.md, create-github-issues-feature-from-implementation-plan.md, create-implementation-plan.md, create-technical-spike.md, update-implementation-plan.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/python-mcp-development/agents/ contains 1 file(s): python-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/python-mcp-development/commands/ contains 1 file(s): python-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/ruby-mcp-development/agents/ contains 1 file(s): ruby-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/ruby-mcp-development/commands/ contains 1 file(s): ruby-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/rug-agentic-workflow/agents/ contains 3 file(s): qa-subagent.md, rug-orchestrator.md, swe-subagent.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/rust-mcp-development/agents/ contains 1 file(s): rust-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/rust-mcp-development/commands/ contains 1 file(s): rust-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/security-best-practices/commands/ contains 1 file(s): ai-prompt-engineering-safety-review.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/software-engineering-team/agents/ contains 7 file(s): se-gitops-ci-specialist.md, se-product-manager-advisor.md, se-responsible-ai-code.md, se-security-reviewer.md, se-system-architecture-reviewer.md, se-technical-writer.md, se-ux-ui-designer.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/structured-autonomy/commands/ contains 3 file(s): structured-autonomy-generate.md, structured-autonomy-implement.md, structured-autonomy-plan.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/swift-mcp-development/agents/ contains 1 file(s): swift-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/swift-mcp-development/commands/ contains 1 file(s): swift-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/technical-spike/agents/ contains 1 file(s): research-technical-spike.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/technical-spike/commands/ contains 1 file(s): create-technical-spike.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/testing-automation/agents/ contains 4 file(s): playwright-tester.md, tdd-green.md, tdd-red.md, tdd-refactor.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/testing-automation/commands/ contains 5 file(s): ai-prompt-engineering-safety-review.md, csharp-nunit.md, java-junit.md, playwright-explore-website.md, playwright-generate-test.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/typescript-mcp-development/agents/ contains 1 file(s): typescript-mcp-expert.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/typescript-mcp-development/commands/ contains 1 file(s): typescript-mcp-server-generator.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+- plugins/typespec-m365-copilot/commands/ contains 3 file(s): typespec-api-operations.md, typespec-create-agent.md, typespec-create-api-plugin.md. Plugin directories on staged should only contain .github/plugin/plugin.json and README.md. Agent, command, and skill files are materialized automatically during publish to main.
+
+---
+
+### How to fix
+
+It looks like your branch may be based on `main` (which contains materialized files). Here are two options:
+
+**Option 1: Rebase onto `staged`** (recommended if you have few commits)
+```bash
+git fetch origin staged
+git rebase --onto origin/staged origin/main overlapping-items-workflow
+git push --force-with-lease
+```
+
+**Option 2: Remove the extra files manually**
+```bash
+# Remove materialized files from plugin directories
+find plugins/ -mindepth 2 -maxdepth 2 -type d \( -name agents -o -name commands -o -name skills \) -exec rm -rf {} +
+# Remove any symlinks
+find plugins/ -type l -delete
+git add -A && git commit -m ""fix: remove materialized plugin files""
+git push
+```",2026-11-25T02:35:38Z
+github/awesome-copilot,762,review,3823499797,copilot-pull-request-reviewer[bot],Bot,2026-02-19T04:54:32Z,COMMENTED,,"## Pull request overview
+
+This PR adds a new GitHub Agentic Workflow that performs weekly automated scans to identify potential duplicate resources across agents, prompts, instructions, and skills, creating GitHub issues with grouped findings while excluding previously-reviewed pairs.
+
+**Changes:**
+- New agentic workflow with weekly scheduling and manual trigger support
+- Automated duplicate detection using name, description, and content similarity
+- Integration with existing duplicate-review issues to avoid re-flagging accepted pairs
+
+
+
+",2026-11-25T02:35:38Z
+github/awesome-copilot,762,review_comment,2825677899,Copilot,Bot,2026-02-19T04:54:32Z,,.github/workflows/duplicate-resource-detector.md,"The field name `toolsets` is ambiguous in the GitHub tools context. Based on GitHub API conventions, this should likely be `scopes` or `endpoints` to clearly indicate which GitHub API capabilities are being requested.
+```suggestion
+    scopes: [repos, issues]
+```",2026-11-25T02:35:38Z
+github/awesome-copilot,870,review,3885658809,copilot-pull-request-reviewer[bot],Bot,2026-03-03T23:21:45Z,COMMENTED,,"## Pull request overview
+
+Adds a new agentic workflow to automate CODEOWNERS updates when a maintainer triggers it via a `#codeowner` PR comment, generating a follow-up PR against `staged` and notifying on the original PR.
+
+**Changes:**
+- Introduces an agentic workflow definition that reacts to `issue_comment` events containing `#codeowner` on PRs.
+- Adds the compiled `gh-aw` lock workflow that executes the agent, performs threat detection, and applies safe outputs (create PR + comment).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/codeowner-update.md` | Defines the agent prompt, trigger, and safe outputs for generating a CODEOWNERS-update PR. |
+| `.github/workflows/codeowner-update.lock.yml` | Compiled workflow implementing the runtime, safety gates, and safe-output handling for the agent. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:40Z
+github/awesome-copilot,870,review_comment,2880990177,Copilot,Bot,2026-03-03T23:21:44Z,,.github/workflows/codeowner-update.md,"`create-pull-request` safe output calls must include a `branch` field, but the workflow instructions never tell the agent to choose/provide one. In this repo’s compiled workflow, the safe-outputs validator marks `create_pull_request.branch` as required, so omitting it will cause the tool call to fail. Update the instructions to require a deterministic, unique branch name (e.g., derived from PR number and username).
+```suggestion
+- **Body:** A summary listing every new or updated CODEOWNERS entry and the PR creator who was assigned ownership.
+- **Branch:** Set the `branch` field in the `create-pull-request` call to a deterministic, unique name derived from the triggering PR and its creator, for example: `codeowner-update/pr-${{ github.event.issue.number }}-<pr-creator-username>`. Normalize the username by lowercasing it and replacing any non-alphanumeric characters with `-`.
+```",2026-11-25T02:35:40Z
+github/awesome-copilot,870,review_comment,2880990191,Copilot,Bot,2026-03-03T23:21:44Z,,.github/workflows/codeowner-update.md,"The instructions say to **replace** the owner for an existing CODEOWNERS entry when the exact path already exists. This can unintentionally remove existing owners (e.g., `/workflows/ @brunoborges` in the current CODEOWNERS) and transfer ownership entirely to the PR author. Consider preserving existing owners (append the PR author) or only replacing entries that were previously added by this workflow’s own comment blocks.
+```suggestion
+- If an entry for that exact path already exists in CODEOWNERS, **preserve all existing owners** and add the PR creator as an additional owner if they are not already listed. You may update a prior `#codeowner` comment block created by this workflow instead of adding a duplicate line, but do not remove any existing owners for that path.
+```",2026-11-25T02:35:40Z
+github/awesome-copilot,870,review_comment,2880990201,Copilot,Bot,2026-03-03T23:21:44Z,,.github/workflows/codeowner-update.md,"Other agentic workflows in this repo declare minimal GitHub MCP toolsets (e.g., `toolsets: [repos, issues]`). Using `toolsets: [default]` here is less explicit about required capabilities and can make reviews/audits harder. Prefer listing the specific toolsets needed (likely `repos`, `issues`, `pull_requests`, and optionally `context`).
+```suggestion
+    toolsets: [repos, issues, pull_requests, context]
+```",2026-11-25T02:35:40Z
+github/awesome-copilot,871,review,3885973419,copilot-pull-request-reviewer[bot],Bot,2026-03-04T00:10:07Z,COMMENTED,,"## Pull request overview
+
+Updates the Codeowner Update agentic workflow to use an explicit write-capable token when creating pull requests, addressing Git auth failures caused by this org’s default `GITHUB_TOKEN` being unable to push branches.
+
+**Changes:**
+- Add `github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}` to the `create-pull-request` safe output configuration.
+- Regenerate the compiled workflow so the safe-outputs PR-creation path uses `GH_AW_GITHUB_TOKEN` for checkout and git remote authentication.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/codeowner-update.md | Configures the `create-pull-request` safe output to use `GH_AW_GITHUB_TOKEN`. |
+| .github/workflows/codeowner-update.lock.yml | Compiled workflow updates checkout + git auth to use `GH_AW_GITHUB_TOKEN` during PR creation. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:42Z
+github/awesome-copilot,871,review_comment,2881121862,Copilot,Bot,2026-03-04T00:10:07Z,,.github/workflows/codeowner-update.md,"`github-token` is now required for PR creation, but the workflow doesn’t appear to validate that `secrets.GH_AW_GITHUB_TOKEN` is set/non-empty. If it’s missing, failures later in the run can be hard to diagnose. Consider adding an explicit validation step (similar to the existing COPILOT_GITHUB_TOKEN validation) to fail fast with a clear message.",2026-11-25T02:35:42Z
+github/awesome-copilot,871,review_comment,2881121884,Copilot,Bot,2026-03-04T00:10:07Z,,.github/workflows/codeowner-update.lock.yml,"`actions/checkout` now uses `token: ${{ secrets.GH_AW_GITHUB_TOKEN }}` without a fallback. If the secret is missing/empty in a new environment, checkout/push will fail with an auth error. A small fail-fast validation for GH_AW_GITHUB_TOKEN earlier in the workflow would make this easier to troubleshoot.",2026-11-25T02:35:42Z
+github/awesome-copilot,954,review,3940277389,copilot-pull-request-reviewer[bot],Bot,2026-03-12T22:47:20Z,COMMENTED,,"## Pull request overview
+
+Adds a new gh-aw “PR Duplicate Check” agentic workflow that runs on PR events to detect potentially duplicate resources (agents/instructions/skills/workflows) and report findings back on the PR.
+
+**Changes:**
+- Adds `.github/workflows/pr-duplicate-check.md` defining the agent instructions and safe outputs for PR commenting/no-op.
+- Adds `.github/workflows/pr-duplicate-check.lock.yml` compiled workflow that runs the Copilot-based agent and posts/updates a single PR comment when needed.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/pr-duplicate-check.md` | Defines the PR-triggered duplicate-detection agent behavior and reporting format. |
+| `.github/workflows/pr-duplicate-check.lock.yml` | Compiled gh-aw workflow wiring (jobs, permissions, safe-outputs, MCP config) to execute the agent and post results. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:44Z
+github/awesome-copilot,954,review_comment,2927833297,Copilot,Bot,2026-03-12T22:47:19Z,,.github/workflows/pr-duplicate-check.md,"This workflow triggers on every PR open/sync/reopen, even when no relevant resource files changed; it will still spin up the full gh-aw/Copilot execution before it can `noop`. Consider adding a `paths:` filter under `on.pull_request` (e.g., agents/**, instructions/**, skills/**, workflows/**) to prevent unnecessary runs and reduce Actions cost/noise. (Similar PR workflows like `.github/workflows/validate-readme.yml` use `paths:` filters.)
+```suggestion
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'agents/**'
+      - 'instructions/**'
+      - 'skills/**'
+      - 'workflows/**'
+```",2026-11-25T02:35:44Z
+github/awesome-copilot,954,review_comment,2927833318,Copilot,Bot,2026-03-12T22:47:20Z,,.github/workflows/pr-duplicate-check.md,"Because this runs on the `pull_request` event, it will execute for PRs from forks as well. In that context, repository secrets (e.g., `COPILOT_GITHUB_TOKEN`) are unavailable and the PR token is typically read-only, so the workflow is likely to fail or be unable to post/update the PR comment. Consider adding an `if:` guard to skip forked PRs (or to run in a read-only/no-comment mode), similar to how `.github/workflows/validate-readme.yml` gates PR commenting based on the contributor’s permissions.",2026-11-25T02:35:44Z
+github/awesome-copilot,996,review,3940997037,copilot-pull-request-reviewer[bot],Bot,2026-03-13T01:26:49Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s GitHub Agentic Workflows/Copilot Agent integration by upgrading generated gh-aw workflow lockfiles to a newer compiler version, adding a Copilot setup workflow, and introducing an agent definition plus local MCP configuration.
+
+**Changes:**
+- Add local VS Code MCP server configuration and a new Copilot setup workflow.
+- Upgrade multiple generated `.lock.yml` workflows to gh-aw v0.57.2 (including new activation artifacts, inline threat detection, and updated MCP gateway/server versions).
+- Update PR duplicate-check workflow source configuration and refresh the actions lock manifest.
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.vscode/mcp.json` | Adds a workspace MCP server entry for `gh aw mcp-server`. |
+| `.github/workflows/resource-staleness-report.lock.yml` | Regenerated lockfile with gh-aw v0.57.2 and updated execution/threat-detection plumbing. |
+| `.github/workflows/pr-duplicate-check.md` | Adjusts permissions and safe-outputs behavior for the PR duplicate check source workflow. |
+| `.github/workflows/pr-duplicate-check.lock.yml` | Regenerated lockfile with gh-aw v0.57.2 and updated activation/artifacts + inline detection. |
+| `.github/workflows/duplicate-resource-detector.lock.yml` | Regenerated lockfile with gh-aw v0.57.2 and updated activation/artifacts + inline detection. |
+| `.github/workflows/copilot-setup-steps.yml` | Adds the Copilot Agent “setup steps” workflow. |
+| `.github/workflows/codeowner-update.lock.yml` | Regenerated lockfile with gh-aw v0.57.2 and updated activation/artifacts + inline detection. |
+| `.github/aw/actions-lock.json` | Updates pinned actions entries for workflow compilation/validation. |
+| `.github/agents/agentic-workflows.agent.md` | Adds an agent definition for working with gh-aw workflows/prompts. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:47Z
+github/awesome-copilot,996,review_comment,2928440951,Copilot,Bot,2026-03-13T01:26:48Z,,.github/aw/actions-lock.json,"`.github/aw/actions-lock.json` pins `actions/download-artifact@v8` to SHA `3e5f45…`, but the updated generated workflow lockfiles in this PR reference `actions/download-artifact@70fc10…` (also labeled v8). This inconsistency can cause `gh aw compile` / validation to produce different SHAs than what the repo expects. Update the pinned SHA in actions-lock.json to match the version used by the generated workflows (or re-run the generator/compile step so both are aligned).
+",2026-11-25T02:35:47Z
+github/awesome-copilot,996,review_comment,2928440977,Copilot,Bot,2026-03-13T01:26:49Z,,.github/agents/agentic-workflows.agent.md,"A new agent file is added under `.github/agents/`, but the repository’s agent index is `docs/README.agents.md` (which currently lists entries from the top-level `agents/` directory). To keep the agent discoverable and consistent with the repo’s documentation structure, add this agent to `docs/README.agents.md` (and ensure the link/path matches where the file is intended to live).",2026-11-25T02:35:47Z
+github/awesome-copilot,1037,review,3957843560,copilot-pull-request-reviewer[bot],Bot,2026-03-17T02:32:54Z,COMMENTED,,"## Pull request overview
+
+Adds a new agentic workflow to keep the Learning Hub content current, and refreshes the repository’s existing gh-aw compiled workflows/locks to the latest toolchain and action pins.
+
+**Changes:**
+- Introduces a new scheduled agentic workflow (`learning-hub-updater`) intended to scan Copilot update sources and open PRs for Learning Hub updates.
+- Updates existing gh-aw compiled `.lock.yml` workflows to gh-aw v0.59.0 / AWF v0.24.2, including updated action pins and artifact handling.
+- Updates `.github/aw/actions-lock.json` to reflect the new action versions/repos used by compilation.
+
+### Reviewed changes
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/learning-hub-updater.md | New workflow source definition for daily Learning Hub update checks and PR creation. |
+| .github/workflows/learning-hub-updater.lock.yml | Compiled workflow implementation for the new Learning Hub updater. |
+| .github/workflows/resource-staleness-report.lock.yml | Recompiled lock workflow to newer gh-aw/AWF and updated artifact handling/pins. |
+| .github/workflows/pr-duplicate-check.lock.yml | Recompiled lock workflow to newer gh-aw/AWF and updated artifact handling/pins. |
+| .github/workflows/duplicate-resource-detector.lock.yml | Recompiled lock workflow to newer gh-aw/AWF and updated artifact handling/pins. |
+| .github/workflows/codeowner-update.lock.yml | Recompiled lock workflow to newer gh-aw/AWF and updated artifact handling/pins. |
+| .github/aw/actions-lock.json | Updates locked action entries to match newly compiled workflows’ dependencies. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:49Z
+github/awesome-copilot,1037,review_comment,2944020579,Copilot,Bot,2026-03-17T02:32:54Z,,.github/workflows/learning-hub-updater.md,"The workflow’s `create-pull-request` safe output doesn’t specify a base branch. In this repo PRs are expected to target `staged` (see `.github/workflows/check-pr-target.yml`), so leaving this unset may cause the bot to open PRs against `main` by default. Add `base-branch: staged` under `safe-outputs.create-pull-request` and recompile the lock workflow.
+",2026-11-25T02:35:49Z
+github/awesome-copilot,1037,review_comment,2944020592,Copilot,Bot,2026-03-17T02:32:54Z,,.github/workflows/learning-hub-updater.md,"Step 1 requires fetching `github.blog`, `code.visualstudio.com`, and `nishanil.github.io`, but the compiled workflow’s AWF firewall allowlist (`awf --allow-domains ...` in the generated `.lock.yml`) doesn’t include these domains, so the agent won’t be able to reach the sources it’s supposed to monitor. Add these domains to the workflow’s allowed-domains/firewall configuration (per gh-aw spec) and recompile so they appear in the `--allow-domains` list.",2026-11-25T02:35:49Z
+github/awesome-copilot,1078,issue_comment,4095501898,github-actions[bot],Bot,2026-03-20T04:42:54Z,,,"## 🔍 Potential Duplicate Resources Detected
+
+This PR adds resources that may be similar to existing ones in the repository. Please review these potential overlaps before merging to avoid redundancy.
+
+### Possible Duplicates
+
+#### Group 1: Salesforce development agents
+
+| Resource | Type | Description |
+|----------|------|-------------|
+| `agents/salesforce-apex-triggers.agent.md` *(new)* | Agent | Implement Salesforce business logic using Apex classes and triggers with production-quality code following Salesforce best practices. |
+| `agents/salesforce-aura-lwc.agent.md` *(new)* | Agent | Implement Salesforce UI components using Lightning Web Components and Aura components following Lightning framework best practices. |
+| `agents/salesforce-expert.agent.md` *(existing)* | Agent | Provide expert Salesforce Platform guidance, including Apex Enterprise Patterns, LWC, integration, and Aura-to-LWC migration. |
+
+**Why flagged:** The existing `salesforce-expert.agent.md` explicitly covers Apex Enterprise Patterns **and** LWC/Aura development (including Aura-to-LWC migration), which directly overlaps the scope of both new agents. All three target the same Salesforce platform tasks, with the existing agent functioning as a broader umbrella.
+
+**Suggestion:** Consider whether the new focused agents add enough distinct value beyond `salesforce-expert`, or whether the existing agent could be updated to add Apex Triggers and Visualforce coverage instead.
+
+---
+
+#### Group 2: Spring Boot testing skills
+
+| Resource | Type | Description |
+|----------|------|-------------|
+| `skills/spring-boot-testing/` *(new)* | Skill | Expert Spring Boot 4 testing specialist that selects the best Spring Boot testing techniques for your situation with JUnit 6 and AssertJ. |
+| `skills/java-junit/` *(existing)* | Skill | Get best practices for JUnit 5 unit testing, including data-driven tests. |
+| `skills/java-springboot/` *(existing)* | Skill | Get best practices for developing applications with Spring Boot. |
+
+**Why flagged:** The new `spring-boot-testing` skill targets Spring Boot + JUnit testing best practices — a topic area already covered (in part) by the combination of `java-junit` (JUnit 5 best practices) and `java-springboot` (Spring Boot best practices). While the new skill focuses specifically on Spring Boot 4 test slices and modern APIs (MockMvcTester, RestTestClient), there is meaningful topical overlap, particularly with `java-junit`.
+
+**Suggestion:** If `spring-boot-testing` targets Spring Boot 4-specific testing patterns not covered by the existing skills, it is likely distinct enough to stand alone. Consider noting the version differentiation (Spring Boot 4 / JUnit 6) clearly in the description to avoid confusion.
+
+---
+
+#### Group 3: Feature-to-issue planning agents
+
+| Resource | Type | Description |
+|----------|------|-------------|
+| `agents/one-shot-feature-issue-planner.agent.md` *(new)* | Agent | Turn a single new-feature request into a complete, issue-ready implementation plan without follow-up questions. |
+| `agents/implementation-plan.agent.md` *(existing)* | Agent | Generate an implementation plan for new features or refactoring existing code. |
+
+**Why flagged:** Both agents generate implementation plans for new features from a single prompt. The new agent emphasizes ""no follow-up questions"" and GitHub issue output formatting, while the existing agent focuses on AI-to-AI execution plans. The core activity (feature → plan) is shared.
+
+**Suggestion:** These are likely distinct enough to coexist — the new agent's one-shot, issue-ready output and GitHub integration angle differentiate it. However, cross-referencing both agents in their descriptions would help users choose the right one.
+
+---
+
+> 💡 This is an advisory check only. If these are intentionally different, no action is needed — feel free to proceed with your PR.
+
+> Generated by [PR Duplicate Check](https://github.com/github/awesome-copilot/actions/runs/23329275290) for issue #1078 · [◷](https://github.com/search?q=repo%3Agithub%2Fawesome-copilot+%22gh-aw-workflow-call-id%3A+github%2Fawesome-copilot%2Fpr-duplicate-check%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: PR Duplicate Check, engine: copilot, id: 23329275290, workflow_id: pr-duplicate-check, run: https://github.com/github/awesome-copilot/actions/runs/23329275290 -->
+<!-- gh-aw-workflow-call-id: github/awesome-copilot/pr-duplicate-check -->",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review,3972488136,github-actions[bot],Bot,2026-03-19T03:07:32Z,CHANGES_REQUESTED,,"⚠️ **This PR targets `main`, but PRs should target `staged`.**
+
+The `main` branch is auto-published from `staged` and should not receive direct PRs.
+Please close this PR and re-open it against the `staged` branch.
+
+You can change the base branch using the **Edit** button at the top of this PR,
+or run: `gh pr edit 1078 --base staged`",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review,3972506470,copilot-pull-request-reviewer[bot],Bot,2026-03-19T03:11:11Z,COMMENTED,,"## Pull request overview
+
+This PR adds a new “Copilot CLI for Beginners” Learning Hub course experience to the Astro/Starlight website, including course content pages, sidebar navigation, launch CTAs, and supporting assets/styles.
+
+**Changes:**
+- Added a new `learning-hub/cli-for-beginners/` course with chapters 00–07 plus an overview page.
+- Added a reusable “repo launch” CTA block (HTML markup in docs + new global CSS styles).
+- Updated the Learning Hub landing page and Starlight sidebar to surface the new course.
+
+### Reviewed changes
+
+Copilot reviewed 13 out of 69 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| website/src/styles/global.css | Switches font URL to a public-path reference and adds styles for the new repo launch CTA component. |
+| website/src/content/docs/learning-hub/index.md | Adds a new section linking to the Copilot CLI for Beginners course. |
+| website/src/content/docs/learning-hub/cli-for-beginners/index.md | New course overview page including chapter map and repo launch CTA. |
+| website/src/content/docs/learning-hub/cli-for-beginners/00-quick-start.md | New Chapter 00 content with installation/auth/verification flow and CTA. |
+| website/src/content/docs/learning-hub/cli-for-beginners/01-setup-and-first-steps.md | New Chapter 01 content describing modes, demos, and practice tasks. |
+| website/src/content/docs/learning-hub/cli-for-beginners/02-context-and-conversations.md | New Chapter 02 content covering context usage and session workflows. |
+| website/src/content/docs/learning-hub/cli-for-beginners/03-development-workflows.md | New Chapter 03 content with workflow patterns (review/refactor/debug/test/git). |
+| website/src/content/docs/learning-hub/cli-for-beginners/04-agents-and-custom-instructions.md | New Chapter 04 content covering agents vs instructions and setup practice. |
+| website/src/content/docs/learning-hub/cli-for-beginners/05-skills.md | New Chapter 05 content explaining skills and how to create/use them. |
+| website/src/content/docs/learning-hub/cli-for-beginners/06-mcp-servers.md | New Chapter 06 content explaining MCP servers with prompts and assignments. |
+| website/src/content/docs/learning-hub/cli-for-beginners/07-putting-it-all-together.md | New Chapter 07 capstone content combining prompts/agents/skills/MCP/hooks. |
+| website/public/images/learning-hub/copilot-cli-for-beginners/07/integration-pattern.png | Adds course illustration asset for Chapter 07. |
+| website/public/images/learning-hub/copilot-cli-for-beginners/03/test-gen-swimlane-single.png | Adds course illustration asset for Chapter 03. |
+| website/public/images/learning-hub/copilot-cli-for-beginners/03/git-integration-swimlane-single.png | Adds course illustration asset for Chapter 03. |
+| website/public/images/learning-hub/copilot-cli-for-beginners/03/code-review-swimlane-single.png | Adds course illustration asset for Chapter 03. |
+| website/astro.config.mjs | Adds a dedicated sidebar section for the new course and its chapters. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**website/src/content/docs/learning-hub/cli-for-beginners/index.md:76**
+* The chapter links in the course table use `../copilot-cli-for-beginners-XX-.../` paths, but the chapters in this PR are located under `cli-for-beginners/` (e.g., `./00-quick-start.md`). These links will 404; update them to the correct relative paths (e.g., `./00-quick-start/`, `./01-setup-and-first-steps/`, etc.).
+</details>
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review_comment,2957563097,Copilot,Bot,2026-03-19T03:11:10Z,,website/src/content/docs/learning-hub/cli-for-beginners/index.md,"`relatedArticles` points to `./copilot-cli-for-beginners-00-quick-start.md`, but the first chapter file in this folder is `00-quick-start.md`. This will create a broken related-article link; update the entry to the correct relative path.
+
+This issue also appears on line 72 of the same file.",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review_comment,2957563144,Copilot,Bot,2026-03-19T03:11:10Z,,website/src/content/docs/learning-hub/cli-for-beginners/02-context-and-conversations.md,"This example references `@website/src/content/docs/learning-hub/copilot-cli-for-beginners.md`, but that file doesn't exist in this repo (the course overview is `.../cli-for-beginners/index.md`). Update the example to point at a real file path so readers can copy/paste it successfully.",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review_comment,2957563180,Copilot,Bot,2026-03-19T03:11:10Z,,website/src/content/docs/learning-hub/cli-for-beginners/06-mcp-servers.md,"In `relatedArticles`, `./understanding-mcp-servers.md` and `./installing-and-using-plugins.md` are not in this `cli-for-beginners/` folder (they live in the parent `learning-hub/` directory). As written, those related-article links will be broken; change them to `../understanding-mcp-servers.md` and `../installing-and-using-plugins.md` (or the correct relative paths).",2026-11-25T02:35:51Z
+github/awesome-copilot,1078,review_comment,2957563200,Copilot,Bot,2026-03-19T03:11:11Z,,website/src/content/docs/learning-hub/cli-for-beginners/07-putting-it-all-together.md,"`relatedArticles` includes `./automating-with-hooks.md`, but `automating-with-hooks.md` is in the parent `learning-hub/` directory, not in `cli-for-beginners/`. This will produce a broken related-article link; update it to the correct relative path (likely `../automating-with-hooks.md`).",2026-11-25T02:35:51Z
+github/awesome-copilot,1080,review,3972739757,github-actions[bot],Bot,2026-03-19T04:12:17Z,CHANGES_REQUESTED,,"⚠️ **This PR targets `main`, but PRs should target `staged`.**
+
+The `main` branch is auto-published from `staged` and should not receive direct PRs.
+Please close this PR and re-open it against the `staged` branch.
+
+You can change the base branch using the **Edit** button at the top of this PR,
+or run: `gh pr edit 1080 --base staged`",2026-11-25T02:35:53Z
+github/awesome-copilot,1080,review,3972750597,copilot-pull-request-reviewer[bot],Bot,2026-03-19T04:16:50Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic workflow lockfiles to match gh-aw v0.61.2 output, including related runtime/script path changes and new MCP/guard configuration. Also updates the Learning Hub updater workflow source to align with the repo’s `staged`-base PR convention.
+
+**Changes:**
+- Regenerated multiple `.github/workflows/*.lock.yml` files with gh-aw v0.61.2 (and AWF v0.24.3), updating setup action pins and runtime paths.
+- Updated MCP gateway configuration (guard policies) and Safe Outputs tool generation flow.
+- Adjusted Learning Hub updater workflow source to set allowed domains under `safe-outputs` and require `staged` as the PR base branch.
+
+### Reviewed changes
+
+Copilot reviewed 7 out of 7 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/resource-staleness-report.lock.yml | Regenerated workflow lockfile for gh-aw v0.61.2; updates setup/action paths, AWF version, and safe-outputs/MCP config. |
+| .github/workflows/pr-duplicate-check.lock.yml | Regenerated workflow lockfile for gh-aw v0.61.2; updates setup/action paths, AWF version, and safe-outputs/MCP config. |
+| .github/workflows/learning-hub-updater.md | Moves allowed domains under `safe-outputs` and clarifies PRs must target `staged` with required labels. |
+| .github/workflows/learning-hub-updater.lock.yml | Regenerated workflow lockfile for gh-aw v0.61.2; includes staged base-branch handling and updated safe-outputs/MCP config. |
+| .github/workflows/duplicate-resource-detector.lock.yml | Regenerated workflow lockfile for gh-aw v0.61.2; updates setup/action paths, AWF version, and safe-outputs/MCP config. |
+| .github/workflows/codeowner-update.lock.yml | Regenerated workflow lockfile for gh-aw v0.61.2; updates setup/action paths, AWF version, and safe-outputs/MCP config. |
+| .github/aw/actions-lock.json | Adds v0.61.2 lock entries for gh-aw setup actions. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:35:53Z
+github/awesome-copilot,1080,review_comment,2957761814,Copilot,Bot,2026-03-19T04:16:50Z,,.github/workflows/learning-hub-updater.lock.yml,"The workflow’s agent run is firewalled via `awf --allow-domains`, but this allowlist does not include the external sources the prompt explicitly fetches (e.g., github.blog, code.visualstudio.com, nishanil.github.io). As a result, `web_fetch`/`curl` calls to those URLs are likely to be blocked and the updater won’t be able to gather the required input data. Please add these domains to the `--allow-domains` list used for the agent execution (or adjust the workflow/frontmatter so compilation injects them there).
+",2026-11-25T02:35:53Z
+github/awesome-copilot,1135,review,3989233255,copilot-pull-request-reviewer[bot],Bot,2026-03-23T04:31:08Z,COMMENTED,,"## Pull request overview
+
+Updates the PR duplicate-check agentic workflow configuration so `noop` outputs don’t get reported as issues, reducing noise when the workflow has nothing actionable to do.
+
+**Changes:**
+- Configure the workflow’s `safe-outputs.noop` to set `report-as-issue: false`.
+- Regenerate/update the compiled workflow lock file so the runtime env/config reflects the new noop behavior.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/pr-duplicate-check.md` | Sets `safe-outputs.noop.report-as-issue: false` to prevent noop from being treated as an issue. |
+| `.github/workflows/pr-duplicate-check.lock.yml` | Updates generated metadata and safe-output handler env/config to match the new noop setting. |
+
+
+
+",2026-11-25T02:35:55Z
+github/awesome-copilot,1189,review,4018375983,copilot-pull-request-reviewer[bot],Bot,2026-03-27T01:40:08Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic GitHub Actions workflows to the latest `gh-aw` compilation output and adjusts the Learning Hub updater instructions to exclude the “CLI for Beginners” course content, which is managed separately.
+
+**Changes:**
+- Bumped compiled workflow artifacts to `gh-aw v0.64.2` / schema `v3` (and related AWF/MCPG versions), including updated job structure (notably threat detection separation) and runtime wiring.
+- Updated the Learning Hub updater workflow source instructions to ignore the `cli-for-beginners` content.
+- Refreshed the central `.github/aw/actions-lock.json` entry for the `setup` action to the new version.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/resource-staleness-report.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2` and updated execution/detection/artifact handling. |
+| .github/workflows/pr-duplicate-check.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2` and updated execution/detection/artifact handling. |
+| .github/workflows/learning-hub-updater.md | Adjusted updater instructions to explicitly exclude `cli-for-beginners` updates. |
+| .github/workflows/learning-hub-updater.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2` (and updated safe-outputs config formatting/structure). |
+| .github/workflows/duplicate-resource-detector.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2` and updated execution/detection/artifact handling. |
+| .github/workflows/codeowner-update.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2` and updated execution/detection/artifact handling (incl. token redaction list changes). |
+| .github/workflows/cli-for-beginners-sync.lock.yml | Regenerated compiled workflow to `gh-aw v0.64.2`, updated cache action SHAs, and updated execution/detection/artifact handling. |
+| .github/aw/actions-lock.json | Updated `setup` action lock entry to `v0.64.2` and removed older entries. |
+</details>
+
+
+
+
+",2026-11-25T02:35:58Z
+github/awesome-copilot,1189,review_comment,2998541921,Copilot,Bot,2026-03-27T01:40:08Z,,.github/workflows/learning-hub-updater.md,"The instruction to ignore the `cli-for-beginners` “section” is ambiguous (it could be interpreted as a docs heading rather than the on-disk content). To make the workflow reliably ignore that content, explicitly call out the repo path(s) that must not be edited (e.g., `website/src/content/docs/learning-hub/cli-for-beginners/**`) and instruct the agent to avoid proposing any changes under those paths.
+```suggestion
+Read the pages in the current Learning Hub and compare the features documented there against what you found in Step 1. When doing this, do not read or propose any additions, deletions, or modifications to files under `website/src/content/docs/learning-hub/cli-for-beginners/**`, as updates to that content are handled separately. Any suggested changes to files in that path will be rejected.
+```",2026-11-25T02:35:58Z
+github/awesome-copilot,1189,review_comment,2998541938,Copilot,Bot,2026-03-27T01:40:08Z,,.github/workflows/learning-hub-updater.lock.yml,"This workflow change is intended to ignore CLI for Beginners content, but the Safe Outputs protections currently only cover `.github/` and `.agents/`. As-is, the agent can still generate a PR that edits `website/src/content/docs/learning-hub/cli-for-beginners/**`, and the only guard is the prompt text. Consider adding the CLI-for-Beginners directory to `protected_path_prefixes` (and/or `protected_files`) in the `create_pull_request` safe-outputs config so changes are prevented at enforcement time, not just discouraged in the prompt.
+```suggestion
+          {""create_pull_request"":{""base_branch"":""staged"",""labels"":[""automated-update"",""copilot-updates""],""max"":1,""max_patch_size"":1024,""protected_files"":[""package.json"",""bun.lockb"",""bunfig.toml"",""deno.json"",""deno.jsonc"",""deno.lock"",""global.json"",""NuGet.Config"",""Directory.Packages.props"",""mix.exs"",""mix.lock"",""go.mod"",""go.sum"",""stack.yaml"",""stack.yaml.lock"",""pom.xml"",""build.gradle"",""build.gradle.kts"",""settings.gradle"",""settings.gradle.kts"",""gradle.properties"",""package-lock.json"",""yarn.lock"",""pnpm-lock.yaml"",""npm-shrinkwrap.json"",""requirements.txt"",""Pipfile"",""Pipfile.lock"",""pyproject.toml"",""setup.py"",""setup.cfg"",""Gemfile"",""Gemfile.lock"",""uv.lock"",""CODEOWNERS""],""protected_path_prefixes"":["".github/"","".agents/"",""website/src/content/docs/learning-hub/cli-for-beginners/""],""title_prefix"":""[bot] ""},""missing_data"":{},""missing_tool"":{},""noop"":{""max"":1,""report-as-issue"":""true""}}
+```",2026-11-25T02:35:58Z
+github/awesome-copilot,1263,issue_comment,4175613963,github-actions[bot],Bot,2026-04-02T08:35:21Z,,,"<!-- skill-validator-results -->
+## 🔍 Skill Validator Results
+
+**117 resource(s) checked** | ✅ All checks passed
+
+<details>
+<summary>Full output</summary>
+
+```
+Found 116 skill(s)
+[arize-ai-provider-integration] 📊 arize-ai-provider-integration: 2,305 BPE tokens [chars/4: 2,216] (detailed ✓), 29 sections, 16 code blocks
+[arize-ai-provider-integration]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[arize-annotation] 📊 arize-annotation: 1,822 BPE tokens [chars/4: 1,930] (detailed ✓), 18 sections, 7 code blocks
+[arize-annotation]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[arize-dataset] 📊 arize-dataset: 3,482 BPE tokens [chars/4: 3,444] (standard ~), 51 sections, 16 code blocks
+[arize-dataset]    ⚠  Skill is 3,482 BPE tokens (chars/4 estimate: 3,444) — approaching ""comprehensive"" range where gains diminish.
+[arize-evaluator] 📊 arize-evaluator: 6,243 BPE tokens [chars/4: 6,326] (comprehensive ✗), 57 sections, 22 code blocks
+[31m❌ [arize-evaluator] SKILL.md body is 576 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[arize-evaluator]    ⚠  Skill is 6,243 BPE tokens (chars/4 estimate: 6,326) — ""comprehensive"" skills hurt performance by 2.9pp on average. Consider splitting into 2–3 focused skills.
+[arize-experiment] 📊 arize-experiment: 3,204 BPE tokens [chars/4: 3,167] (standard ~), 33 sections, 18 code blocks
+[arize-experiment]    ⚠  Skill is 3,204 BPE tokens (chars/4 estimate: 3,167) — approaching ""comprehensive"" range where gains diminish.
+[arize-instrumentation] 📊 arize-instrumentation: 4,790 BPE tokens [chars/4: 4,901] (standard ~), 19 sections, 3 code blocks
+[arize-instrumentation]    ⚠  Skill is 4,790 BPE tokens (chars/4 estimate: 4,901) — approaching ""comprehensive"" range where gains diminish.
+[arize-link] 📊 arize-link: 1,191 BPE tokens [chars/4: 1,073] (detailed ✓), 9 sections, 6 code blocks
+[arize-prompt-optimization] 📊 arize-prompt-optimization: 4,296 BPE tokens [chars/4: 4,594] (standard ~), 58 sections, 19 code blocks
+[arize-prompt-optimization]    ⚠  Skill is 4,296 BPE tokens (chars/4 estimate: 4,594) — approaching ""comprehensive"" range where gains diminish.
+[arize-trace] 📊 arize-trace: 5,220 BPE tokens [chars/4: 5,151] (comprehensive ✗), 42 sections, 10 code blocks
+[arize-trace]    ⚠  Skill is 5,220 BPE tokens (chars/4 estimate: 5,151) — ""comprehensive"" skills hurt performance by 2.9pp on average. Consider splitting into 2–3 focused skills.
+[automate-this] 📊 automate-this: 2,869 BPE tokens [chars/4: 3,107] (standard ~), 16 sections, 8 code blocks
+[automate-this]    ⚠  Skill is 2,869 BPE tokens (chars/4 estimate: 3,107) — approaching ""comprehensive"" range where gains diminish.
+[suggest-awesome-github-copilot-agents] 📊 suggest-awesome-github-copilot-agents: 1,467 BPE tokens [chars/4: 1,979] (detailed ✓), 9 sections, 0 code blocks
+[suggest-awesome-github-copilot-agents]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[suggest-awesome-github-copilot-instructions] 📊 suggest-awesome-github-copilot-instructions: 1,499 BPE tokens [chars/4: 1,904] (detailed ✓), 11 sections, 1 code blocks
+[suggest-awesome-github-copilot-skills] 📊 suggest-awesome-github-copilot-skills: 1,725 BPE tokens [chars/4: 2,018] (detailed ✓), 11 sections, 1 code blocks
+[az-cost-optimize] 📊 az-cost-optimize: 2,956 BPE tokens [chars/4: 3,218] (standard ~), 12 sections, 7 code blocks
+[az-cost-optimize]    ⚠  Skill is 2,956 BPE tokens (chars/4 estimate: 3,218) — approaching ""comprehensive"" range where gains diminish.
+[azure-pricing] 📊 azure-pricing: 2,315 BPE tokens [chars/4: 2,371] (detailed ✓), 23 sections, 4 code blocks
+[azure-resource-health-diagnose] 📊 azure-resource-health-diagnose: 2,492 BPE tokens [chars/4: 2,859] (detailed ✓), 12 sections, 8 code blocks
+[import-infrastructure-as-code] 📊 import-infrastructure-as-code: 4,135 BPE tokens [chars/4: 4,680] (standard ~), 30 sections, 11 code blocks
+[import-infrastructure-as-code]    ⚠  Skill is 4,135 BPE tokens (chars/4 estimate: 4,680) — approaching ""comprehensive"" range where gains diminish.
+[remember-interactive-programming] 📊 remember-interactive-programming: 175 BPE tokens [chars/4: 221] (compact ✓), 0 sections, 0 code blocks
+[remember-interactive-programming]    ⚠  Skill is only 175 BPE tokens (chars/4 estimate: 221) — may be too sparse to provide actionable guidance.
+[remember-interactive-programming]    ⚠  No section headers — agents navigate structured documents better.
+[remember-interactive-programming]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[remember-interactive-programming]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[context-map] 📊 context-map: 249 BPE tokens [chars/4: 287] (compact ✓), 10 sections, 1 code blocks
+[refactor-plan] 📊 refactor-plan: 356 BPE tokens [chars/4: 355] (compact ✓), 15 sections, 1 code blocks
+[what-context-needed] 📊 what-context-needed: 209 BPE tokens [chars/4: 219] (compact ✓), 9 sections, 1 code blocks
+[integrate-context-matic] 📊 integrate-context-matic: 1,412 BPE tokens [chars/4: 1,495] (detailed ✓), 12 sections, 0 code blocks
+[integrate-context-matic]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[integrate-context-matic]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[onboard-context-matic] 📊 onboard-context-matic: 3,039 BPE tokens [chars/4: 3,261] (standard ~), 13 sections, 12 code blocks
+[onboard-context-matic]    ⚠  Skill is 3,039 BPE tokens (chars/4 estimate: 3,261) — approaching ""comprehensive"" range where gains diminish.
+[copilot-sdk] 📊 copilot-sdk: 5,748 BPE tokens [chars/4: 6,042] (comprehensive ✗), 63 sections, 41 code blocks
+[31m❌ [copilot-sdk] SKILL.md body is 910 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[copilot-sdk]    ⚠  Skill is 5,748 BPE tokens (chars/4 estimate: 6,042) — ""comprehensive"" skills hurt performance by 2.9pp on average. Consider splitting into 2–3 focused skills.
+[aspnet-minimal-api-openapi] 📊 aspnet-minimal-api-openapi: 343 BPE tokens [chars/4: 439] (compact ✓), 5 sections, 0 code blocks
+[aspnet-minimal-api-openapi]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[aspnet-minimal-api-openapi]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[csharp-async] 📊 csharp-async: 379 BPE tokens [chars/4: 466] (compact ✓), 7 sections, 0 code blocks
+[csharp-async]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-async]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[csharp-mstest] 📊 csharp-mstest: 3,249 BPE tokens [chars/4: 3,458] (standard ~), 31 sections, 22 code blocks
+[csharp-mstest]    ⚠  Skill is 3,249 BPE tokens (chars/4 estimate: 3,458) — approaching ""comprehensive"" range where gains diminish.
+[csharp-nunit] 📊 csharp-nunit: 636 BPE tokens [chars/4: 711] (detailed ✓), 8 sections, 0 code blocks
+[csharp-nunit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-nunit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[csharp-tunit] 📊 csharp-tunit: 1,164 BPE tokens [chars/4: 1,287] (detailed ✓), 10 sections, 0 code blocks
+[csharp-tunit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-tunit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[csharp-xunit] 📊 csharp-xunit: 599 BPE tokens [chars/4: 677] (detailed ✓), 8 sections, 0 code blocks
+[csharp-xunit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-xunit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[dotnet-best-practices] 📊 dotnet-best-practices: 602 BPE tokens [chars/4: 808] (detailed ✓), 12 sections, 0 code blocks
+[dotnet-best-practices]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[dotnet-best-practices]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[dotnet-upgrade] 📊 dotnet-upgrade: 1,354 BPE tokens [chars/4: 1,768] (detailed ✓), 1 sections, 0 code blocks
+[dotnet-upgrade]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[dotnet-upgrade]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[csharp-mcp-server-generator] 📊 csharp-mcp-server-generator: 459 BPE tokens [chars/4: 560] (detailed ✓), 9 sections, 0 code blocks
+[csharp-mcp-server-generator]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[postgresql-code-review] 📊 postgresql-code-review: 1,646 BPE tokens [chars/4: 1,847] (detailed ✓), 21 sections, 8 code blocks
+[postgresql-optimization] 📊 postgresql-optimization: 2,651 BPE tokens [chars/4: 2,834] (standard ~), 36 sections, 20 code blocks
+[postgresql-optimization]    ⚠  Skill is 2,651 BPE tokens (chars/4 estimate: 2,834) — approaching ""comprehensive"" range where gains diminish.
+[postgresql-optimization]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[sql-code-review] 📊 sql-code-review: 2,112 BPE tokens [chars/4: 2,220] (detailed ✓), 36 sections, 15 code blocks
+[sql-optimization] 📊 sql-optimization: 2,212 BPE tokens [chars/4: 2,298] (detailed ✓), 28 sections, 14 code blocks
+[dataverse-python-advanced-patterns] 📊 dataverse-python-advanced-patterns: 242 BPE tokens [chars/4: 291] (compact ✓), 0 sections, 0 code blocks
+[dataverse-python-advanced-patterns]    ⚠  No section headers — agents navigate structured documents better.
+[dataverse-python-advanced-patterns]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[dataverse-python-production-code] 📊 dataverse-python-production-code: 813 BPE tokens [chars/4: 913] (detailed ✓), 9 sections, 3 code blocks
+[dataverse-python-quickstart] 📊 dataverse-python-quickstart: 133 BPE tokens [chars/4: 163] (compact ✓), 0 sections, 0 code blocks
+[dataverse-python-quickstart]    ⚠  Skill is only 133 BPE tokens (chars/4 estimate: 163) — may be too sparse to provide actionable guidance.
+[dataverse-python-quickstart]    ⚠  No section headers — agents navigate structured documents better.
+[dataverse-python-quickstart]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[dataverse-python-quickstart]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[dataverse-python-usecase-builder] 📊 dataverse-python-usecase-builder: 1,538 BPE tokens [chars/4: 1,684] (detailed ✓), 38 sections, 5 code blocks
+[azure-resource-health-diagnose] 📊 azure-resource-health-diagnose: 2,492 BPE tokens [chars/4: 2,859] (detailed ✓), 12 sections, 8 code blocks
+[multi-stage-dockerfile] 📊 multi-stage-dockerfile: 443 BPE tokens [chars/4: 577] (detailed ✓), 5 sections, 0 code blocks
+[multi-stage-dockerfile]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[multi-stage-dockerfile]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[doublecheck] 📊 doublecheck: 3,254 BPE tokens [chars/4: 3,973] (standard ~), 26 sections, 3 code blocks
+[doublecheck]    ⚠  Skill is 3,254 BPE tokens (chars/4 estimate: 3,973) — approaching ""comprehensive"" range where gains diminish.
+[geofeed-tuner] 📊 geofeed-tuner: 11,662 BPE tokens [chars/4: 12,215] (comprehensive ✗), 35 sections, 15 code blocks
+[31m❌ [geofeed-tuner] SKILL.md body is 848 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/report-data.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference 'assets/example/01-user-input-rfc8805-feed.csv' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/comments.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/report-data.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/mcp-server-payload.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/mcp-server-payload.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/report-data.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[31m❌ [geofeed-tuner] File reference './run/data/report-data.json' is 2 directories deep — maximum is 1 level from SKILL.md.[0m
+[geofeed-tuner]    ⚠  Skill is 11,662 BPE tokens (chars/4 estimate: 12,215) — ""comprehensive"" skills hurt performance by 2.9pp on average. Consider splitting into 2–3 focused skills.
+[flowstudio-power-automate-build] 📊 flowstudio-power-automate-build: 4,164 BPE tokens [chars/4: 4,298] (standard ~), 38 sections, 15 code blocks
+[flowstudio-power-automate-build]    ⚠  Skill is 4,164 BPE tokens (chars/4 estimate: 4,298) — approaching ""comprehensive"" range where gains diminish.
+[flowstudio-power-automate-build]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[flowstudio-power-automate-debug] 📊 flowstudio-power-automate-debug: 2,926 BPE tokens [chars/4: 2,784] (standard ~), 65 sections, 13 code blocks
+[flowstudio-power-automate-debug]    ⚠  Skill is 2,926 BPE tokens (chars/4 estimate: 2,784) — approaching ""comprehensive"" range where gains diminish.
+[flowstudio-power-automate-mcp] 📊 flowstudio-power-automate-mcp: 4,522 BPE tokens [chars/4: 4,330] (standard ~), 62 sections, 11 code blocks
+[flowstudio-power-automate-mcp]    ⚠  Skill is 4,522 BPE tokens (chars/4 estimate: 4,330) — approaching ""comprehensive"" range where gains diminish.
+[flowstudio-power-automate-mcp]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[playwright-explore-website] 📊 playwright-explore-website: 140 BPE tokens [chars/4: 171] (compact ✓), 2 sections, 0 code blocks
+[playwright-explore-website]    ⚠  Skill is only 140 BPE tokens (chars/4 estimate: 171) — may be too sparse to provide actionable guidance.
+[playwright-explore-website]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[playwright-generate-test] 📊 playwright-generate-test: 178 BPE tokens [chars/4: 220] (compact ✓), 2 sections, 0 code blocks
+[playwright-generate-test]    ⚠  Skill is only 178 BPE tokens (chars/4 estimate: 220) — may be too sparse to provide actionable guidance.
+[playwright-generate-test]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[playwright-generate-test]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[go-mcp-server-generator] 📊 go-mcp-server-generator: 1,740 BPE tokens [chars/4: 1,759] (detailed ✓), 21 sections, 8 code blocks
+[create-spring-boot-java-project] 📊 create-spring-boot-java-project: 1,110 BPE tokens [chars/4: 1,159] (detailed ✓), 17 sections, 11 code blocks
+[create-spring-boot-java-project]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[java-docs] 📊 java-docs: 316 BPE tokens [chars/4: 360] (compact ✓), 1 sections, 0 code blocks
+[java-docs]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[java-docs]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[java-junit] 📊 java-junit: 695 BPE tokens [chars/4: 746] (detailed ✓), 8 sections, 0 code blocks
+[java-junit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[java-junit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[java-springboot] 📊 java-springboot: 855 BPE tokens [chars/4: 1,034] (detailed ✓), 10 sections, 0 code blocks
+[java-springboot]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[java-springboot]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[java-mcp-server-generator] 📊 java-mcp-server-generator: 4,637 BPE tokens [chars/4: 5,506] (standard ~), 28 sections, 19 code blocks
+[31m❌ [java-mcp-server-generator] SKILL.md body is 752 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[java-mcp-server-generator]    ⚠  Skill is 4,637 BPE tokens (chars/4 estimate: 5,506) — approaching ""comprehensive"" range where gains diminish.
+[kotlin-mcp-server-generator] 📊 kotlin-mcp-server-generator: 2,456 BPE tokens [chars/4: 2,672] (detailed ✓), 29 sections, 13 code blocks
+[mcp-create-adaptive-cards] 📊 mcp-create-adaptive-cards: 2,949 BPE tokens [chars/4: 3,136] (standard ~), 33 sections, 22 code blocks
+[31m❌ [mcp-create-adaptive-cards] SKILL.md body is 528 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[mcp-create-adaptive-cards]    ⚠  Skill is 2,949 BPE tokens (chars/4 estimate: 3,136) — approaching ""comprehensive"" range where gains diminish.
+[mcp-create-declarative-agent] 📊 mcp-create-declarative-agent: 1,978 BPE tokens [chars/4: 2,036] (detailed ✓), 30 sections, 12 code blocks
+[mcp-deploy-manage-agents] 📊 mcp-deploy-manage-agents: 2,036 BPE tokens [chars/4: 2,471] (detailed ✓), 49 sections, 2 code blocks
+[napkin] 📊 napkin: 1,649 BPE tokens [chars/4: 1,784] (detailed ✓), 12 sections, 4 code blocks
+[noob-mode] 📊 noob-mode: 2,604 BPE tokens [chars/4: 2,765] (standard ~), 13 sections, 9 code blocks
+[noob-mode]    ⚠  Skill is 2,604 BPE tokens (chars/4 estimate: 2,765) — approaching ""comprehensive"" range where gains diminish.
+[openapi-to-application-code] 📊 openapi-to-application-code: 931 BPE tokens [chars/4: 1,144] (detailed ✓), 11 sections, 1 code blocks
+[openapi-to-application-code] 📊 openapi-to-application-code: 931 BPE tokens [chars/4: 1,144] (detailed ✓), 11 sections, 1 code blocks
+[openapi-to-application-code] 📊 openapi-to-application-code: 931 BPE tokens [chars/4: 1,144] (detailed ✓), 11 sections, 1 code blocks
+[openapi-to-application-code] 📊 openapi-to-application-code: 931 BPE tokens [chars/4: 1,144] (detailed ✓), 11 sections, 1 code blocks
+[openapi-to-application-code] 📊 openapi-to-application-code: 931 BPE tokens [chars/4: 1,144] (detailed ✓), 11 sections, 1 code blocks
+[creating-oracle-to-postgres-master-migration-plan] 📊 creating-oracle-to-postgres-master-migration-plan: 755 BPE tokens [chars/4: 790] (detailed ✓), 6 sections, 2 code blocks
+[creating-oracle-to-postgres-migration-bug-report] 📊 creating-oracle-to-postgres-migration-bug-report: 473 BPE tokens [chars/4: 567] (detailed ✓), 6 sections, 0 code blocks
+[creating-oracle-to-postgres-migration-bug-report]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[creating-oracle-to-postgres-migration-bug-report]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[creating-oracle-to-postgres-migration-integration-tests] 📊 creating-oracle-to-postgres-migration-integration-tests: 605 BPE tokens [chars/4: 760] (detailed ✓), 4 sections, 1 code blocks
+[creating-oracle-to-postgres-migration-integration-tests]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[migrating-oracle-to-postgres-stored-procedures] 📊 migrating-oracle-to-postgres-stored-procedures: 493 BPE tokens [chars/4: 576] (detailed ✓), 2 sections, 1 code blocks
+[migrating-oracle-to-postgres-stored-procedures]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[planning-oracle-to-postgres-migration-integration-testing] 📊 planning-oracle-to-postgres-migration-integration-testing: 438 BPE tokens [chars/4: 547] (detailed ✓), 4 sections, 1 code blocks
+[planning-oracle-to-postgres-migration-integration-testing]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[reviewing-oracle-to-postgres-migration] 📊 reviewing-oracle-to-postgres-migration: 605 BPE tokens [chars/4: 762] (detailed ✓), 5 sections, 2 code blocks
+[scaffolding-oracle-to-postgres-migration-test-project] 📊 scaffolding-oracle-to-postgres-migration-test-project: 527 BPE tokens [chars/4: 632] (detailed ✓), 3 sections, 1 code blocks
+[scaffolding-oracle-to-postgres-migration-test-project]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[sponsor-finder] 📊 sponsor-finder: 3,085 BPE tokens [chars/4: 2,991] (standard ~), 25 sections, 6 code blocks
+[sponsor-finder]    ⚠  Skill is 3,085 BPE tokens (chars/4 estimate: 2,991) — approaching ""comprehensive"" range where gains diminish.
+[phoenix-cli] 📊 phoenix-cli: 1,615 BPE tokens [chars/4: 1,563] (detailed ✓), 13 sections, 12 code blocks
+[phoenix-cli]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[phoenix-evals] 📊 phoenix-evals: 1,089 BPE tokens [chars/4: 1,126] (detailed ✓), 5 sections, 0 code blocks
+[phoenix-evals]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[phoenix-evals]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[phoenix-tracing] 📊 phoenix-tracing: 1,488 BPE tokens [chars/4: 1,690] (detailed ✓), 17 sections, 1 code blocks
+[php-mcp-server-generator] 📊 php-mcp-server-generator: 2,723 BPE tokens [chars/4: 2,697] (standard ~), 37 sections, 25 code blocks
+[31m❌ [php-mcp-server-generator] SKILL.md body is 518 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[php-mcp-server-generator]    ⚠  Skill is 2,723 BPE tokens (chars/4 estimate: 2,697) — approaching ""comprehensive"" range where gains diminish.
+[polyglot-test-agent] 📊 polyglot-test-agent: 1,611 BPE tokens [chars/4: 1,676] (detailed ✓), 22 sections, 5 code blocks
+[power-apps-code-app-scaffold] 📊 power-apps-code-app-scaffold: 1,424 BPE tokens [chars/4: 1,786] (detailed ✓), 18 sections, 2 code blocks
+[power-bi-dax-optimization] 📊 power-bi-dax-optimization: 1,114 BPE tokens [chars/4: 1,390] (detailed ✓), 18 sections, 6 code blocks
+[power-bi-model-design-review] 📊 power-bi-model-design-review: 2,126 BPE tokens [chars/4: 2,782] (detailed ✓), 28 sections, 17 code blocks
+[power-bi-performance-troubleshooting] 📊 power-bi-performance-troubleshooting: 2,078 BPE tokens [chars/4: 2,591] (detailed ✓), 31 sections, 19 code blocks
+[power-bi-report-design-consultation] 📊 power-bi-report-design-consultation: 2,357 BPE tokens [chars/4: 2,723] (detailed ✓), 22 sections, 13 code blocks
+[mcp-copilot-studio-server-generator] 📊 mcp-copilot-studio-server-generator: 942 BPE tokens [chars/4: 1,063] (detailed ✓), 6 sections, 2 code blocks
+[power-platform-mcp-connector-suite] 📊 power-platform-mcp-connector-suite: 1,348 BPE tokens [chars/4: 1,590] (detailed ✓), 19 sections, 1 code blocks
+[power-platform-mcp-connector-suite]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[breakdown-epic-arch] 📊 breakdown-epic-arch: 601 BPE tokens [chars/4: 712] (detailed ✓), 12 sections, 0 code blocks
+[breakdown-epic-arch]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[breakdown-epic-arch]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[breakdown-epic-pm] 📊 breakdown-epic-pm: 509 BPE tokens [chars/4: 575] (detailed ✓), 13 sections, 0 code blocks
+[breakdown-epic-pm]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[breakdown-epic-pm]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[breakdown-feature-implementation] 📊 breakdown-feature-implementation: 966 BPE tokens [chars/4: 1,189] (detailed ✓), 9 sections, 2 code blocks
+[breakdown-feature-implementation]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[breakdown-feature-prd] 📊 breakdown-feature-prd: 557 BPE tokens [chars/4: 620] (detailed ✓), 13 sections, 0 code blocks
+[breakdown-feature-prd]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[breakdown-feature-prd]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[create-github-issues-feature-from-implementation-plan] 📊 create-github-issues-feature-from-implementation-plan: 191 BPE tokens [chars/4: 237] (compact ✓), 4 sections, 0 code blocks
+[create-github-issues-feature-from-implementation-plan]    ⚠  Skill is only 191 BPE tokens (chars/4 estimate: 237) — may be too sparse to provide actionable guidance.
+[create-github-issues-feature-from-implementation-plan]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[create-implementation-plan] 📊 create-implementation-plan: 1,390 BPE tokens [chars/4: 1,575] (detailed ✓), 22 sections, 1 code blocks
+[create-implementation-plan]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[create-technical-spike] 📊 create-technical-spike: 1,358 BPE tokens [chars/4: 1,643] (detailed ✓), 33 sections, 1 code blocks
+[update-implementation-plan] 📊 update-implementation-plan: 1,400 BPE tokens [chars/4: 1,595] (detailed ✓), 22 sections, 1 code blocks
+[update-implementation-plan]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[python-mcp-server-generator] 📊 python-mcp-server-generator: 871 BPE tokens [chars/4: 990] (detailed ✓), 13 sections, 0 code blocks
+[python-mcp-server-generator]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[roundup] 📊 roundup: 2,219 BPE tokens [chars/4: 2,591] (detailed ✓), 28 sections, 0 code blocks
+[roundup]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[roundup]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[roundup-setup] 📊 roundup-setup: 3,202 BPE tokens [chars/4: 3,669] (standard ~), 18 sections, 1 code blocks
+[roundup-setup]    ⚠  Skill is 3,202 BPE tokens (chars/4 estimate: 3,669) — approaching ""comprehensive"" range where gains diminish.
+[ruby-mcp-server-generator] 📊 ruby-mcp-server-generator: 3,459 BPE tokens [chars/4: 3,631] (standard ~), 37 sections, 24 code blocks
+[31m❌ [ruby-mcp-server-generator] SKILL.md body is 656 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[ruby-mcp-server-generator]    ⚠  Skill is 3,459 BPE tokens (chars/4 estimate: 3,631) — approaching ""comprehensive"" range where gains diminish.
+[rust-mcp-server-generator] 📊 rust-mcp-server-generator: 3,088 BPE tokens [chars/4: 3,190] (standard ~), 31 sections, 24 code blocks
+[31m❌ [rust-mcp-server-generator] SKILL.md body is 573 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[rust-mcp-server-generator]    ⚠  Skill is 3,088 BPE tokens (chars/4 estimate: 3,190) — approaching ""comprehensive"" range where gains diminish.
+[ai-prompt-engineering-safety-review] 📊 ai-prompt-engineering-safety-review: 2,185 BPE tokens [chars/4: 2,540] (detailed ✓), 19 sections, 0 code blocks
+[ai-prompt-engineering-safety-review]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[structured-autonomy-generate] 📊 structured-autonomy-generate: 921 BPE tokens [chars/4: 1,033] (detailed ✓), 10 sections, 3 code blocks
+[structured-autonomy-implement] 📊 structured-autonomy-implement: 209 BPE tokens [chars/4: 272] (compact ✓), 0 sections, 0 code blocks
+[structured-autonomy-implement]    ⚠  No section headers — agents navigate structured documents better.
+[structured-autonomy-implement]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[structured-autonomy-implement]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[structured-autonomy-plan] 📊 structured-autonomy-plan: 677 BPE tokens [chars/4: 759] (detailed ✓), 9 sections, 1 code blocks
+[swift-mcp-server-generator] 📊 swift-mcp-server-generator: 3,781 BPE tokens [chars/4: 4,374] (standard ~), 30 sections, 18 code blocks
+[31m❌ [swift-mcp-server-generator] SKILL.md body is 665 lines — maximum is 500. Move detailed reference material to separate files.[0m
+[swift-mcp-server-generator]    ⚠  Skill is 3,781 BPE tokens (chars/4 estimate: 4,374) — approaching ""comprehensive"" range where gains diminish.
+[create-technical-spike] 📊 create-technical-spike: 1,358 BPE tokens [chars/4: 1,643] (detailed ✓), 33 sections, 1 code blocks
+[ai-prompt-engineering-safety-review] 📊 ai-prompt-engineering-safety-review: 2,185 BPE tokens [chars/4: 2,540] (detailed ✓), 19 sections, 0 code blocks
+[ai-prompt-engineering-safety-review]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-nunit] 📊 csharp-nunit: 636 BPE tokens [chars/4: 711] (detailed ✓), 8 sections, 0 code blocks
+[csharp-nunit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[csharp-nunit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[java-junit] 📊 java-junit: 695 BPE tokens [chars/4: 746] (detailed ✓), 8 sections, 0 code blocks
+[java-junit]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[java-junit]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[playwright-explore-website] 📊 playwright-explore-website: 140 BPE tokens [chars/4: 171] (compact ✓), 2 sections, 0 code blocks
+[playwright-explore-website]    ⚠  Skill is only 140 BPE tokens (chars/4 estimate: 171) — may be too sparse to provide actionable guidance.
+[playwright-explore-website]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[playwright-generate-test] 📊 playwright-generate-test: 178 BPE tokens [chars/4: 220] (compact ✓), 2 sections, 0 code blocks
+[playwright-generate-test]    ⚠  Skill is only 178 BPE tokens (chars/4 estimate: 220) — may be too sparse to provide actionable guidance.
+[playwright-generate-test]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[playwright-generate-test]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[typescript-mcp-server-generator] 📊 typescript-mcp-server-generator: 759 BPE tokens [chars/4: 925] (detailed ✓), 12 sections, 0 code blocks
+[typescript-mcp-server-generator]    ⚠  No code blocks — agents perform better with concrete snippets and commands.
+[typespec-api-operations] 📊 typespec-api-operations: 2,327 BPE tokens [chars/4: 2,287] (detailed ✓), 35 sections, 16 code blocks
+[typespec-api-operations]    ⚠  No numbered workflow steps — agents follow sequenced procedures more reliably.
+[typespec-create-agent] 📊 typespec-create-agent: 672 BPE tokens [chars/4: 737] (detailed ✓), 5 sections, 1 code blocks
+[typespec-create-api-plugin] 📊 typespec-create-api-plugin: 979 BPE tokens [chars/4: 1,013] (detailed ✓), 11 sections, 9 code blocks
+[winui3-migration-guide] 📊 winui3-migration-guide: 2,196 BPE tokens [chars/4: 2,226] (detailed ✓), 18 sections, 13 code blocks
+{Ansi.Red}Skill spec conformance failures — fix the errors above.{Ansi.Reset}
+[31m❌ Duplicate skill name 'azure-resource-health-diagnose' found in 'plugins/devops-oncall/skills/azure-resource-health-diagnose' (first seen in 'plugins/azure-cloud-development/skills/azure-resource-health-diagnose')[0m
+[31m❌ Duplicate skill name 'openapi-to-application-code' found in 'plugins/openapi-to-application-go/skills/openapi-to-application-code' (first seen in 'plugins/openapi-to-application-csharp-dotnet/skills/openapi-to-application-code')[0m
+[31m❌ Duplicate skill name 'openapi-to-application-code' found in 'plugins/openapi-to-application-java-spring-boot/skills/openapi-to-application-code' (first seen in 'plugins/openapi-to-application-csharp-dotnet/skills/openapi-to-application-code')[0m
+[31m❌ Duplicate skill name 'openapi-to-application-code' found in 'plugins/openapi-to-application-nodejs-nestjs/skills/openapi-to-application-code' (first seen in 'plugins/openapi-to-application-csharp-dotnet/skills/openapi-to-application-code')[0m
+[31m❌ Duplicate skill name 'openapi-to-application-code' found in 'plugins/openapi-to-application-python-fastapi/skills/openapi-to-application-code' (first seen in 'plugins/openapi-to-application-csharp-dotnet/skills/openapi-to-application-code')[0m
+[31m❌ Duplicate skill name 'create-technical-spike' found in 'plugins/technical-spike/skills/create-technical-spike' (first seen in 'plugins/project-planning/skills/create-technical-spike')[0m
+[31m❌ Duplicate skill name 'ai-prompt-engineering-safety-review' found in 'plugins/testing-automation/skills/ai-prompt-engineering-safety-review' (first seen in 'plugins/security-best-practices/skills/ai-prompt-engineering-safety-review')[0m
+[31m❌ Duplicate skill name 'csharp-nunit' found in 'plugins/testing-automation/skills/csharp-nunit' (first seen in 'plugins/csharp-dotnet-development/skills/csharp-nunit')[0m
+[31m❌ Duplicate skill name 'java-junit' found in 'plugins/testing-automation/skills/java-junit' (first seen in 'plugins/java-development/skills/java-junit')[0m
+[31m❌ Duplicate skill name 'playwright-explore-website' found in 'plugins/testing-automation/skills/playwright-explore-website' (first seen in 'plugins/frontend-web-dev/skills/playwright-explore-website')[0m
+[31m❌ Duplicate skill name 'playwright-generate-test' found in 'plugins/testing-automation/skills/playwright-generate-test' (first seen in 'plugins/frontend-web-dev/skills/playwright-generate-test')[0m
+```
+
+</details>
+
+> **Note:** Errors were found. These are currently reported as warnings and do not block merge. Please review and address when possible.",2026-11-25T02:36:00Z
+github/awesome-copilot,1263,review,4051865033,copilot-pull-request-reviewer[bot],Bot,2026-04-02T16:43:13Z,COMMENTED,,Copilot encountered an error and was unable to review this pull request. You can try again by re-requesting a review.,2026-11-25T02:36:00Z
+github/awesome-copilot,1263,review,4079070564,aaronpowell,User,2026-04-09T00:22:29Z,APPROVED,,,2026-11-25T02:36:00Z
+github/awesome-copilot,1397,review,4110187069,copilot-pull-request-reviewer[bot],Bot,2026-04-15T01:13:41Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s compiled agentic workflow lock files to the latest `gh-aw` toolchain release and aligns workflow runtime behavior with the new generated patterns.
+
+**Changes:**
+- Recompiled multiple `.github/workflows/*.lock.yml` workflows with `gh-aw v0.68.3` (Copilot CLI `1.0.21`, AWF `v0.25.20`), including new lock/compile validation steps and updated pinned action SHAs.
+- Updated the agent execution plumbing (new Copilot driver invocation, expanded error detection outputs, additional artifact outputs like rate limits / token usage).
+- Tweaked the workflow source for `codeowner-update.md` to match current compilation expectations.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/resource-staleness-report.lock.yml` | Recompiled workflow with updated gh-aw version, action pins, and additional validation / reporting steps. |
+| `.github/workflows/pr-duplicate-check.lock.yml` | Recompiled workflow with updated gh-aw version, action pins, and expanded outputs/validation steps. |
+| `.github/workflows/learning-hub-updater.lock.yml` | Recompiled workflow with updated gh-aw version, action pins, and updated Safe Outputs handling/reporting. |
+| `.github/workflows/duplicate-resource-detector.lock.yml` | Recompiled workflow with updated gh-aw version, action pins, and expanded outputs/validation steps. |
+| `.github/workflows/codeowner-update.md` | Adjusted workflow source metadata and removed explicit Safe Outputs `github-token` override. |
+| `.github/aw/actions-lock.json` | Updated action lock entries for new compilation output (but currently incomplete vs new pins). |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 8/8 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:36:02Z
+github/awesome-copilot,1397,review_comment,3083382594,Copilot,Bot,2026-04-15T01:13:40Z,,.github/aw/actions-lock.json,"`.github/aw/actions-lock.json` is missing an entry for `actions/upload-artifact@v7.0.1` (sha `043fb46d1a93c77aae656e7c1c64a875d1fc6a0a`), but the updated compiled workflows are pinned to that SHA/version. If `gh aw compile --validate` checks actions against this lock file, compilation/validation will fail. Add a lock entry for `actions/upload-artifact@v7.0.1` (and keep `v7.0.0` if still referenced elsewhere).
+```suggestion
+    },
+    ""actions/upload-artifact@v7.0.1"": {
+      ""repo"": ""actions/upload-artifact"",
+      ""version"": ""v7.0.1"",
+      ""sha"": ""043fb46d1a93c77aae656e7c1c64a875d1fc6a0a""
+    },
+```",2026-11-25T02:36:02Z
+github/awesome-copilot,1666,review,4260214213,copilot-pull-request-reviewer[bot],Bot,2026-05-11T01:06:49Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic workflow infrastructure by upgrading pinned gh-aw/AWF/MCP dependencies and refreshing generated workflow lock files, while clarifying that related automation should base PRs on the `staged` branch.
+
+**Changes:**
+- Regenerates multiple `.lock.yml` workflows with gh-aw `v0.71.5` (updated actions SHAs, pinned container digests, updated runtime/bootstrap steps).
+- Updates shared action pinning in `.github/aw/actions-lock.json` and bumps the gh-aw CLI setup action version used by the Copilot setup workflow.
+- Updates the “CLI for Beginners Content Sync” workflow instructions/config to use `staged` as the PR base branch.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/resource-staleness-report.lock.yml | Regenerated lock workflow with updated gh-aw/AWF/MCP versions and refreshed execution/bootstrap steps. |
+| .github/workflows/pr-duplicate-check.lock.yml | Regenerated lock workflow with updated gh-aw/AWF/MCP versions and refreshed execution/bootstrap steps. |
+| .github/workflows/learning-hub-updater.lock.yml | Regenerated lock workflow with updated gh-aw/AWF/MCP versions and updated safe-outputs constraints. |
+| .github/workflows/duplicate-resource-detector.lock.yml | Regenerated lock workflow with updated gh-aw/AWF/MCP versions and refreshed execution/bootstrap steps. |
+| .github/workflows/copilot-setup-steps.yml | Bumps gh-aw CLI setup action/version used for Copilot agent environment setup. |
+| .github/workflows/cli-for-beginners-sync.md | Sets `base-branch: staged` and updates instructions to avoid branching from `main`. |
+| .github/aw/actions-lock.json | Updates pinned action entries (e.g., github-script v9.0.0, upload-artifact v7.0.1, gh-aw setup v0.71.5). |
+| .github/agents/agentic-workflows.agent.md | Updates gh-aw documentation links and adds CLI command reference routing guidance. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (4)</summary>
+
+**.github/workflows/resource-staleness-report.lock.yml:396**
+* This step pins `actions/github-script` to SHA `3a2844…` but the inline version comment says `# v9` while other steps (and the actions lock) refer to `v9.0.0`. Align the comment/version annotation to a single canonical value to avoid ambiguity during audits.
+```
+      - name: Determine automatic lockdown mode for GitHub MCP Server
+        id: determine-automatic-lockdown
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+```
+**.github/workflows/pr-duplicate-check.lock.yml:412**
+* This step pins `actions/github-script` to SHA `3a2844…` but the inline version comment says `# v9` while other steps (and the actions lock) refer to `v9.0.0`. Align the comment/version annotation to a single canonical value to avoid ambiguity during audits.
+```
+      - name: Determine automatic lockdown mode for GitHub MCP Server
+        id: determine-automatic-lockdown
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+```
+**.github/workflows/learning-hub-updater.lock.yml:400**
+* This step pins `actions/github-script` to SHA `3a2844…` but the inline version comment says `# v9` while other steps (and the actions lock) refer to `v9.0.0`. Align the comment/version annotation to a single canonical value to avoid ambiguity during audits.
+```
+      - name: Determine automatic lockdown mode for GitHub MCP Server
+        id: determine-automatic-lockdown
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+```
+**.github/workflows/duplicate-resource-detector.lock.yml:397**
+* This step pins `actions/github-script` to SHA `3a2844…` but the inline version comment says `# v9` while other steps (and the actions lock) refer to `v9.0.0`. Align the comment/version annotation to a single canonical value to avoid ambiguity during audits.
+```
+      - name: Determine automatic lockdown mode for GitHub MCP Server
+        id: determine-automatic-lockdown
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+```
+</details>
+
+
+- **Files reviewed:** 10/10 changed files
+- **Comments generated:** 5
+
+
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1666,review_comment,3215852281,Copilot,Bot,2026-05-11T01:06:48Z,,.github/workflows/resource-staleness-report.lock.yml,"The generated header lists `actions/github-script` twice (once as `# v9` and again as `# v9.0.0`) even though both entries point at the same SHA. This is redundant and can be confusing when auditing pinned dependencies; consider deduplicating this list (or updating the generator) so each action appears once with a single canonical version string.
+
+This issue also appears on line 394 of the same file.
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1666,review_comment,3215852298,Copilot,Bot,2026-05-11T01:06:48Z,,.github/workflows/pr-duplicate-check.lock.yml,"The generated header lists `actions/github-script` twice (once as `# v9` and again as `# v9.0.0`) even though both entries point at the same SHA. This is redundant and can be confusing when auditing pinned dependencies; consider deduplicating this list (or updating the generator) so each action appears once with a single canonical version string.
+
+This issue also appears on line 410 of the same file.
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1666,review_comment,3215852310,Copilot,Bot,2026-05-11T01:06:49Z,,.github/workflows/learning-hub-updater.lock.yml,"The generated header lists `actions/github-script` twice (once as `# v9` and again as `# v9.0.0`) even though both entries point at the same SHA. This is redundant and can be confusing when auditing pinned dependencies; consider deduplicating this list (or updating the generator) so each action appears once with a single canonical version string.
+
+This issue also appears on line 398 of the same file.
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1666,review_comment,3215852316,Copilot,Bot,2026-05-11T01:06:49Z,,.github/workflows/duplicate-resource-detector.lock.yml,"The generated header lists `actions/github-script` twice (once as `# v9` and again as `# v9.0.0`) even though both entries point at the same SHA. This is redundant and can be confusing when auditing pinned dependencies; consider deduplicating this list (or updating the generator) so each action appears once with a single canonical version string.
+
+This issue also appears on line 395 of the same file.
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1666,review_comment,3215852320,Copilot,Bot,2026-05-11T01:06:49Z,,.github/workflows/copilot-setup-steps.yml,"This workflow switches the setup action from `github/gh-aw/actions/setup-cli@…` to `github/gh-aw-actions/setup-cli@…`. The repo still uses the former pattern elsewhere (e.g. `.github/workflows/validate-agentic-workflows-pr.yml:80`), so it would help to standardize on one action source (or add a short comment explaining why this workflow uses the `gh-aw-actions` repo) to reduce maintenance confusion.
+",2026-11-25T02:36:04Z
+github/awesome-copilot,1727,review,4295941762,copilot-pull-request-reviewer[bot],Bot,2026-05-15T06:36:18Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic workflows by enhancing the “Resource Staleness Report” workflow prompt and regenerating multiple compiled workflow lockfiles with a newer `gh-aw` compiler/tooling version.
+
+**Changes:**
+- Extend the Resource Staleness Report instructions to include a deeper, content-based review of the oldest stale resources.
+- Regenerate several `*.lock.yml` workflow files with `gh-aw` v0.72.1 / AWF v0.25.41, including new steps/artifact paths (e.g., inline sub-agent restore, additional prompt artifacts).
+- Update `.github/aw/actions-lock.json` to reflect the new `gh-aw` setup action versions and SHAs.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/resource-staleness-report.md` | Adds a “deep review” section and output format guidance for prioritizing stale resources. |
+| `.github/workflows/resource-staleness-report.lock.yml` | Regenerated lockfile with updated gh-aw/AWF versions and workflow step changes. |
+| `.github/workflows/pr-duplicate-check.lock.yml` | Regenerated lockfile with updated gh-aw/AWF versions and workflow step changes. |
+| `.github/workflows/learning-hub-updater.lock.yml` | Regenerated lockfile; adds a base-branch extraction step and other gh-aw/AWF updates. |
+| `.github/workflows/duplicate-resource-detector.lock.yml` | Regenerated lockfile with updated gh-aw/AWF versions and workflow step changes. |
+| `.github/workflows/codeowner-update.lock.yml` | Regenerated lockfile; adds a base-branch extraction step and other gh-aw/AWF updates. |
+| `.github/workflows/cli-for-beginners-sync.lock.yml` | Regenerated lockfile; adds a base-branch extraction step and other gh-aw/AWF updates. |
+| `.github/aw/actions-lock.json` | Bumps pinned gh-aw setup action entries to v0.72.1 with updated SHAs. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (3)</summary>
+
+**.github/workflows/learning-hub-updater.lock.yml:1358**
+* This workflow adds an ""Extract base branch from agent output"" step, but its output isn’t used anywhere (e.g., `actions/checkout` still hardcodes `ref: staged`). Please either wire `steps.extract-base-branch.outputs.base-branch` into the later steps that need the base branch, or remove this step to avoid dead code and unnecessary execution.
+```
+      - name: Extract base branch from agent output
+        id: extract-base-branch
+        if: steps.download-agent-output.outcome == 'success'
+        shell: bash
+        run: |
+          if [ -f ""/tmp/gh-aw/agent_output.json"" ]; then
+            GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
+            BASE_BRANCH=$(""$GH_AW_NODE"" -e ""
+              try {
+                const data = JSON.parse(require('fs').readFileSync('/tmp/gh-aw/agent_output.json', 'utf8'));
+                const item = (data.items || []).find(i =>
+                  (i.type === 'create_pull_request' || i.type === 'push_to_pull_request_branch') &&
+                  i.base_branch
+                );
+                if (item) process.stdout.write(item.base_branch);
+              } catch(e) {}
+            "" 2>/dev/null || true)
+            # Validate: only allow safe git branch name characters
+            if [[ ""$BASE_BRANCH"" =~ ^[a-zA-Z0-9/_.-]+$ ]] && [ ${#BASE_BRANCH} -le 255 ]; then
+              printf 'base-branch=%s\n' ""$BASE_BRANCH"" >> ""$GITHUB_OUTPUT""
+              echo ""Extracted base branch from safe output: $BASE_BRANCH""
+            fi
+          fi
+      - name: Checkout repository
+        if: (!cancelled()) && needs.agent.result != 'skipped' && contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: staged
+          token: ${{ secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+```
+**.github/workflows/codeowner-update.lock.yml:1418**
+* This workflow adds an ""Extract base branch from agent output"" step, but its output isn’t used anywhere (e.g., `actions/checkout` still hardcodes `ref: staged`). Please either wire `steps.extract-base-branch.outputs.base-branch` into the later steps that need the base branch, or remove this step to avoid dead code and unnecessary execution.
+```
+      - name: Extract base branch from agent output
+        id: extract-base-branch
+        if: steps.download-agent-output.outcome == 'success'
+        shell: bash
+        run: |
+          if [ -f ""/tmp/gh-aw/agent_output.json"" ]; then
+            GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
+            BASE_BRANCH=$(""$GH_AW_NODE"" -e ""
+              try {
+                const data = JSON.parse(require('fs').readFileSync('/tmp/gh-aw/agent_output.json', 'utf8'));
+                const item = (data.items || []).find(i =>
+                  (i.type === 'create_pull_request' || i.type === 'push_to_pull_request_branch') &&
+                  i.base_branch
+                );
+                if (item) process.stdout.write(item.base_branch);
+              } catch(e) {}
+            "" 2>/dev/null || true)
+            # Validate: only allow safe git branch name characters
+            if [[ ""$BASE_BRANCH"" =~ ^[a-zA-Z0-9/_.-]+$ ]] && [ ${#BASE_BRANCH} -le 255 ]; then
+              printf 'base-branch=%s\n' ""$BASE_BRANCH"" >> ""$GITHUB_OUTPUT""
+              echo ""Extracted base branch from safe output: $BASE_BRANCH""
+            fi
+          fi
+      - name: Checkout repository
+        if: (!cancelled()) && needs.agent.result != 'skipped' && contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: staged
+          token: ${{ secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+```
+**.github/workflows/cli-for-beginners-sync.lock.yml:1368**
+* This workflow adds an ""Extract base branch from agent output"" step, but its output isn’t used anywhere (e.g., `actions/checkout` still hardcodes `ref: staged`). Please either wire `steps.extract-base-branch.outputs.base-branch` into the later steps that need the base branch, or remove this step to avoid dead code and unnecessary execution.
+```
+      - name: Extract base branch from agent output
+        id: extract-base-branch
+        if: steps.download-agent-output.outcome == 'success'
+        shell: bash
+        run: |
+          if [ -f ""/tmp/gh-aw/agent_output.json"" ]; then
+            GH_AW_NODE=$(which node 2>/dev/null || command -v node 2>/dev/null || echo node)
+            BASE_BRANCH=$(""$GH_AW_NODE"" -e ""
+              try {
+                const data = JSON.parse(require('fs').readFileSync('/tmp/gh-aw/agent_output.json', 'utf8'));
+                const item = (data.items || []).find(i =>
+                  (i.type === 'create_pull_request' || i.type === 'push_to_pull_request_branch') &&
+                  i.base_branch
+                );
+                if (item) process.stdout.write(item.base_branch);
+              } catch(e) {}
+            "" 2>/dev/null || true)
+            # Validate: only allow safe git branch name characters
+            if [[ ""$BASE_BRANCH"" =~ ^[a-zA-Z0-9/_.-]+$ ]] && [ ${#BASE_BRANCH} -le 255 ]; then
+              printf 'base-branch=%s\n' ""$BASE_BRANCH"" >> ""$GITHUB_OUTPUT""
+              echo ""Extracted base branch from safe output: $BASE_BRANCH""
+            fi
+          fi
+      - name: Checkout repository
+        if: (!cancelled()) && needs.agent.result != 'skipped' && contains(needs.agent.outputs.output_types, 'create_pull_request')
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: staged
+          token: ${{ secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+```
+</details>
+
+
+- **Files reviewed:** 8/8 changed files
+- **Comments generated:** 7
+
+
+",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347767,Copilot,Bot,2026-05-15T06:36:16Z,,.github/workflows/resource-staleness-report.md,"The instructions require a deep review of the ""10 oldest stale resources"" but don’t define what to do when there are fewer than 10 stale resources (or none). Please clarify this as “up to 10” and specify the expected behavior when the stale list is empty (e.g., skip the section or note that there are no stale resources to review).
+",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347802,Copilot,Bot,2026-05-15T06:36:17Z,,.github/workflows/resource-staleness-report.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347823,Copilot,Bot,2026-05-15T06:36:17Z,,.github/workflows/pr-duplicate-check.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347842,Copilot,Bot,2026-05-15T06:36:17Z,,.github/workflows/duplicate-resource-detector.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347860,Copilot,Bot,2026-05-15T06:36:18Z,,.github/workflows/learning-hub-updater.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347882,Copilot,Bot,2026-05-15T06:36:18Z,,.github/workflows/codeowner-update.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).",2026-11-25T02:36:07Z
+github/awesome-copilot,1727,review_comment,3246347900,Copilot,Bot,2026-05-15T06:36:18Z,,.github/workflows/cli-for-beginners-sync.lock.yml,"The firewall container images are downloaded by mutable tags (e.g., `ghcr.io/github/gh-aw-firewall/agent:0.25.41`) rather than being pinned to an immutable digest. This weakens supply-chain security and build reproducibility compared to the previous `@sha256:...` form; please pin these images to digests (or adjust the gh-aw generation so the lockfile retains pinned digests).
+",2026-11-25T02:36:07Z
+github/awesome-copilot,2092,issue_comment,4771411369,github-actions[bot],Bot,2026-06-22T18:14:18Z,,,"<!-- external-plugin-pr-quality -->
+## ✅ External plugin PR checks passed
+
+- **Changed entries detected:** 0
+- **Workflow state label:** `ready-for-review`
+
+### Per-plugin quality summary
+
+| Plugin | skill-validator | install smoke test | overall | source tree |
+|---|---|---|---|---|
+| _none_ | not_run | not_run | not_run | _n/a_ |
+
+No changed external plugin entries were detected in this PR.",2026-11-25T02:36:09Z
+github/awesome-copilot,2092,review,4546946641,copilot-pull-request-reviewer[bot],Bot,2026-06-22T18:21:16Z,COMMENTED,,Copilot wasn't able to review this pull request because it exceeds the maximum number of files (300). Try reducing the number of changed files and requesting a review from Copilot again.,2026-11-25T02:36:09Z
+github/awesome-copilot,2092,review,4549292455,aaronpowell,User,2026-06-23T01:25:43Z,APPROVED,,,2026-11-25T02:36:09Z
+github/awesome-copilot,2122,review,4567815177,brunoborges,User,2026-06-25T04:18:17Z,DISMISSED,,"small pr, well done!",2026-11-25T02:36:11Z
+github/awesome-copilot,2122,review,4567821504,copilot-pull-request-reviewer[bot],Bot,2026-06-25T04:20:00Z,COMMENTED,,"## Pull request overview
+
+This PR completes Phase 2 of the branch-model migration by retargeting contributor guidance and automation from `staged` to `main`, and by updating publish automation to publish materialized artifacts only to `marketplace` (with `main` becoming the human-authored source branch).
+
+**Changes:**
+- Retarget PR validation and content checks to run against PRs targeting `main` instead of `staged`.
+- Update publish automation to trigger on `main` and publish only to `marketplace`.
+- Update contributor-facing docs/templates and external-plugin automation messaging to reflect `main` as the PR base/target.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| website/src/content/docs/learning-hub/agentic-workflows.md | Updates Learning Hub docs to instruct PRs targeting `main`. |
+| CONTRIBUTING.md | Updates contributor flow and external plugin process to target `main`. |
+| AGENTS.md | Updates agent contribution guidance to target `main`. |
+| .github/workflows/validate-readme.yml | Retargets README validation workflow to PRs against `main`. |
+| .github/workflows/validate-canvas-extensions.yml | Retargets canvas extension validation to PRs against `main`. |
+| .github/workflows/validate-agentic-workflows-pr.yml | Retargets workflow contribution validation to PRs against `main`. |
+| .github/workflows/skill-check.yml | Retargets skill validation gate to PRs against `main`. |
+| .github/workflows/setup-labels.yml | Updates label metadata to reflect new branch model (needs alignment with labeling logic). |
+| .github/workflows/publish.yml | Publishes materialized artifacts from `main` to `marketplace` only. |
+| .github/workflows/pr-risk-scan.yml | Retargets PR risk scan gate to PRs against `main`. |
+| .github/workflows/learning-hub-updater.md | Updates gh-aw workflow to open PRs against `main`. |
+| .github/workflows/learning-hub-updater.lock.yml | Updates compiled lock workflow to use `main` for checkout/PR base. |
+| .github/workflows/external-plugin-rereview.yml | Updates rereview messaging to reference `main` PRs. |
+| .github/workflows/external-plugin-rereview-command.yml | Retargets rereview command automation to operate on `main` and open PRs against `main`. |
+| .github/workflows/external-plugin-quality-gates.yml | Retargets quality gates to checkout `main`. |
+| .github/workflows/external-plugin-pr-quality-gates.yml | Retargets PR quality gates (pull_request_target) to `main` and updates checkouts. |
+| .github/workflows/external-plugin-intake.yml | Retargets intake workflow checkouts to `main`. |
+| .github/workflows/external-plugin-command-router.yml | Retargets approve/reject router automation to checkout `main` and open PRs against `main`. |
+| .github/workflows/contributors.yml | Retargets contributor update automation to use `main` as checkout/base. |
+| .github/workflows/codespell.yml | Retargets spelling checks to run on `main` push/PRs. |
+| .github/workflows/codeowner-update.md | Updates gh-aw CODEOWNERS update workflow to base PRs on `main`. |
+| .github/workflows/codeowner-update.lock.yml | Updates compiled lock workflow to use `main` for checkout/PR base. |
+| .github/workflows/cli-for-beginners-sync.md | Updates gh-aw sync workflow to base PRs on `main`. |
+| .github/workflows/cli-for-beginners-sync.lock.yml | Updates compiled lock workflow to use `main` for checkout/PR base. |
+| .github/workflows/check-pr-target.yml | Inverts PR base enforcement to block `staged` and direct PRs to `main`. |
+| .github/workflows/check-plugin-structure.yml | Retargets plugin-structure enforcement to `main` and updates remediation text (rebase recipe needs correction). |
+| .github/workflows/check-line-endings.yml | Retargets line-ending checks to run on `main` push/PRs. |
+| .github/workflows/build-website.yml | Retargets website build validation to PRs against `main`. |
+| .github/pull_request_template.md | Updates PR checklist to reflect targeting `main`. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 29/29 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:36:11Z
+github/awesome-copilot,2122,review_comment,3471855401,Copilot,Bot,2026-06-25T04:19:59Z,,.github/workflows/publish.yml,"`plugins/*/commands/` is gitignored (see `.gitignore`), but the publish step only force-adds `plugins/*/agents` and `plugins/*/skills`. This means materialized command files won’t be committed to the published `marketplace` branch even though `eng/materialize-plugins.mjs` supports `commands`, potentially breaking published plugins that define commands.
+
+Force-add `commands` as well when publishing.",2026-11-25T02:36:11Z
+github/awesome-copilot,2122,review_comment,3471855410,Copilot,Bot,2026-06-25T04:20:00Z,,.github/workflows/check-plugin-structure.yml,"The rebase recipe is currently a no-op: `git rebase --onto origin/main origin/main …` rebases a branch onto the same upstream it is already based on, so it won’t remove any unwanted published/materialized history.
+
+If the common failure mode is “branched from `marketplace` (or another published branch) and opened a PR against `main`”, the guidance should rebase *from* the published branch *onto* `main`.",2026-11-25T02:36:11Z
+github/awesome-copilot,2122,review_comment,3471855419,Copilot,Bot,2026-06-25T04:20:00Z,,.github/workflows/setup-labels.yml,"The updated `targets-main` label description (“PR targets staged instead of main”) no longer matches how the label is applied.
+
+`.github/workflows/label-pr-intent.yml` currently adds `targets-main` when `pull_request.base.ref === 'main'`, so after this change the label’s semantics and its description will contradict each other (and the label will likely be applied to most PRs, making it noisy). Please align the label name/description with the labeling logic (e.g., switch the intent workflow to label `staged`-targeting PRs, and consider renaming the label to `targets-staged` for clarity).",2026-11-25T02:36:11Z

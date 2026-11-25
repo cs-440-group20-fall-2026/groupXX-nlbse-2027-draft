@@ -1,0 +1,775 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/macios,0d19b01bcc939557224d5eefc9a8665d52cf50a0,ok,"[github] Fix agentic workflows based on gh-aw guide (#25364)
+
+I asked Copilot to review our agentic workflows according to https://github.com/dotnet/vitals/blob/main/.agents/skills/gh-aw-guide/SKILL.md,
+and this is what it came up with:
+
+* Fix 'maintainer' → 'maintain' (correct GitHub role name)
+* Change min-integrity from 'none' to 'approved' for both workflows (safer default
+  for public repos, prevents XPIA from untrusted content)
+* Add concurrency groups (cancel-in-progress: false for slash_command, true for
+  schedule/dispatch)
+* Add supersede-older-reviews: true on reviewer (auto-dismiss stale REQUEST_CHANGES
+  reviews)
+* Use fuzzy schedule 'daily' instead of fixed cron for code-radiator
+* Add target: ""*"" on add-comment/add-labels for code-radiator (no triggering PR
+  context on schedule/dispatch)
+* Recompile lock files
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-05-11T02:47:30Z,2026-05-11T02:47:30Z,1,4,59,47,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md""]",25364,[github] Fix agentic workflows based on gh-aw guide,"I asked Copilot to review our agentic workflows according to https://github.com/dotnet/vitals/blob/main/.agents/skills/gh-aw-guide/SKILL.md,
+and this is what it came up with:
+
+* Fix 'maintainer' → 'maintain' (correct GitHub role name)
+* Change min-integrity from 'none' to 'approved' for both workflows (safer default
+  for public repos, prevents XPIA from untrusted content)
+* Add concurrency groups (cancel-in-progress: false for slash_command, true for
+  schedule/dispatch)
+* Add supersede-older-reviews: true on reviewer (auto-dismiss stale REQUEST_CHANGES
+  reviews)
+* Use fuzzy schedule 'daily' instead of fixed cron for code-radiator
+* Add target: ""*"" on add-comment/add-labels for code-radiator (no triggering PR
+  context on schedule/dispatch)
+* Recompile lock files",closed,rolfbjarne,User,[],dev/rolf/workflow-improver,main,2026-05-07T19:36:38Z,2026-05-11T02:47:31Z,https://github.com/dotnet/macios/pull/25364,2026-11-25T01:24:28Z
+dotnet/macios,15c3604804420eeb34eb3a0ff0cc9e8c3f90b435,ok,"Add macios-reviewer skill for PR code review (#25206)
+
+Create a Copilot skill that reviews PRs against conventions distilled from
+past reviews by senior maintainers (Sebastien, Rolf, Chris, Manuel, Alex).
+
+Covers:
+- Binding definitions (Export selectors, NullAllowed, platform attributes,
+  naming conventions, protocol patterns, breaking change guards)
+- MSBuild tasks and targets (Required properties, incremental builds,
+  SessionId for remote execution)
+- Nullable reference types (no null-forgiving operator, ThrowIfNull)
+- Formatting (Mono style with tabs, space before parens)
+- Memory management (GC.KeepAlive, Dispose patterns, SIMD marshalling)
+- Performance, security, testing, and AI-specific pitfalls
+
+Modelled after dotnet/android's reviewer skill with rules adapted
+for this repository's Apple platform binding patterns.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-04-23T06:11:53Z,2026-04-23T06:11:53Z,1,6,1736,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/skills/macios-reviewer/SKILL.md"", "".github/skills/macios-reviewer/references/review-rules.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md""]",25206,Add macios-reviewer skill for PR code review,"Create a Copilot skill that reviews PRs against conventions distilled from
+past reviews by senior maintainers (Sebastien, Rolf, Chris, Manuel, Alex).
+
+Covers:
+- Binding definitions (Export selectors, NullAllowed, platform attributes,
+  naming conventions, protocol patterns, breaking change guards)
+- MSBuild tasks and targets (Required properties, incremental builds,
+  SessionId for remote execution)
+- Nullable reference types (no null-forgiving operator, ThrowIfNull)
+- Formatting (Mono style with tabs, space before parens)
+- Memory management (GC.KeepAlive, Dispose patterns, SIMD marshalling)
+- Performance, security, testing, and AI-specific pitfalls
+
+Modelled after dotnet/android's reviewer skill with rules adapted
+for this repository's Apple platform binding patterns.",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/macios-reviewer,main,2026-04-21T14:43:49Z,2026-04-23T06:11:54Z,https://github.com/dotnet/macios/pull/25206,2026-11-25T01:24:30Z
+dotnet/macios,27809d5399a5fc99e823f18d4f1bff9de51dcade,ok,"[github] Set the agentic workflow's environment to 'gh-aw-environment'. (#25806)
+
+And recompile. This should eventually get rid of the COPILOT_GITHUB_TOKEN secret, once https://github.com/github/gh-aw/issues/38900 is released (and we update and recompile with that version of gh-aw).",rolfbjarne,User,2026-06-25T09:42:41Z,2026-06-25T09:42:41Z,1,6,19,24,"["".github/workflows/ci-postmortem.lock.yml"", "".github/workflows/ci-postmortem.md"", "".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md""]",25806,[github] Set the agentic workflow's environment to 'gh-aw-environment'.,"And recompile. This should eventually get rid of the COPILOT_GITHUB_TOKEN secret, once https://github.com/github/gh-aw/issues/38900 is released (and we update and recompile with that version of gh-aw).",closed,rolfbjarne,User,[],dev/rolf/gh-aw-use-environment,main,2026-06-24T17:25:55Z,2026-06-25T09:42:42Z,https://github.com/dotnet/macios/pull/25806,2026-11-25T01:24:31Z
+dotnet/macios,4e6c9b2619d876b20d38d5a1a791a8d42eba7a95,ok,"[aw] Allow dotted Xcode branches in Code Radiator PR base policy (#25426)
+
+Code Radiator failed when attempting to emit `create_pull_request` for
+`xcode26.5` because safe outputs only allowed `xcode[0-9]*` (no dotted
+minor form). This updates the workflow policy so existing branch
+selection rules and safe-output enforcement are aligned.
+
+- **Safe-output base branch policy**
+- Added dotted Xcode branch support to
+`create-pull-request.allowed-base-branches` in
+`.github/workflows/code-radiator.md`.
+  - New allowed pattern: `xcode[0-9]*.[0-9]*`.
+
+- **Compiled workflow lock update**
+- Regenerated `.github/workflows/code-radiator.lock.yml` so runtime
+safe-output config includes the new pattern.
+
+- **Resulting policy shape**
+  - Supports both major and minor Xcode branch naming:
+    - `xcode26`
+    - `xcode26.5`
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    allowed-base-branches:
+      - ""net[0-9]*.0""
+      - ""xcode[0-9]*""
+      - ""xcode[0-9]*.[0-9]*""
+```
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>
+Co-authored-by: Rolf Bjarne Kvinge <rokvin@microsoft.com>",Copilot,Bot,2026-05-14T11:10:59Z,2026-05-14T11:10:59Z,1,2,18,17,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25426,[aw] Allow dotted Xcode branches in Code Radiator PR base policy,"Code Radiator failed when attempting to emit `create_pull_request` for `xcode26.5` because safe outputs only allowed `xcode[0-9]*` (no dotted minor form). This updates the workflow policy so existing branch selection rules and safe-output enforcement are aligned.
+
+- **Safe-output base branch policy**
+  - Added dotted Xcode branch support to `create-pull-request.allowed-base-branches` in `.github/workflows/code-radiator.md`.
+  - New allowed pattern: `xcode[0-9]*.[0-9]*`.
+
+- **Compiled workflow lock update**
+  - Regenerated `.github/workflows/code-radiator.lock.yml` so runtime safe-output config includes the new pattern.
+
+- **Resulting policy shape**
+  - Supports both major and minor Xcode branch naming:
+    - `xcode26`
+    - `xcode26.5`
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    allowed-base-branches:
+      - ""net[0-9]*.0""
+      - ""xcode[0-9]*""
+      - ""xcode[0-9]*.[0-9]*""
+```",closed,Copilot,Bot,[],copilot/debug-code-radiator-failure,main,2026-05-14T05:59:44Z,2026-05-14T11:11:00Z,https://github.com/dotnet/macios/pull/25426,2026-11-25T01:24:33Z
+dotnet/macios,4f6df60e44511b8809bffa4e47d6d71e35d8642e,ok,"[github] Add code-radiator agentic workflow (#25349)
+
+
+Adds a new agentic workflow (`code-radiator`) that merges `main` into active target branches daily at midnight UTC.
+
+**Target branches:** `net[0-9]*.0`, `xcode[0-9]*`, `xcode[0-9]*.[0-9]*` (with activity in the last 30 days).
+
+**Features:**
+- Creates or updates merge PRs for each active target branch
+- Resolves `eng/Version.Details.{props,xml}` conflicts by picking highest versions
+- Resolves `NuGet.config` conflicts by including feeds from both branches
+- Excludes conflicting `tests/dotnet/UnitTests/expected/*` files from merge commits
+- Merges target branch into PR branch first to pick up new target commits
+- For other conflicts: resolves best-effort, adds `do-not-merge` label and requests human review
+- Enables automerge for clean merges; skips draft PRs with a comment
+
+🤖 Pull request created by Copilot
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-05-07T06:08:21Z,2026-05-07T06:08:21Z,1,5,1887,3,"["".github/agents/agentic-workflows.agent.md"", "".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/inter-branch-merge-flow.yml""]",25349,Add code-radiator agentic workflow,"Adds a new agentic workflow (`code-radiator`) that merges `main` into active target branches daily at midnight UTC.
+
+**Target branches:** `net[0-9]*.0`, `xcode[0-9]*`, `xcode[0-9]*.[0-9]*` (with activity in the last 30 days).
+
+**Features:**
+- Creates or updates merge PRs for each active target branch
+- Resolves `eng/Version.Details.{props,xml}` conflicts by picking highest versions
+- Resolves `NuGet.config` conflicts by including feeds from both branches
+- Excludes conflicting `tests/dotnet/UnitTests/expected/*` files from merge commits
+- Merges target branch into PR branch first to pick up new target commits
+- For other conflicts: resolves best-effort, adds `do-not-merge` label and requests human review
+- Enables automerge for clean merges; skips draft PRs with a comment
+
+🤖 Pull request created by Copilot",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/code-radiator,main,2026-05-06T15:29:47Z,2026-05-07T06:08:22Z,https://github.com/dotnet/macios/pull/25349,2026-11-25T01:24:35Z
+dotnet/macios,53ffc7202a22a069931b5ef744224c2c772a096b,ok,"[github] Raise Code Radiator PR patch-file limit to 1000 for inter-branch merges (#25576)
+
+Inter-branch merge PR creation was blocked because the safe-output patch
+file cap was too low for `main => net11.0` (195 files). This change
+raises the cap to accommodate large automated merge PRs.
+
+- **Workflow source update**
+- Added a repository-level safe-output limit in
+`/.github/workflows/code-radiator.md`:
+    - `safe-outputs.max-patch-files: 1000`
+
+- **Compiled workflow parity**
+- Updated the generated lockfile
+`/.github/workflows/code-radiator.lock.yml` so runtime safe-output
+config uses:
+    - `create_pull_request.max_patch_files: 1000`
+
+- **Effective config (example)**
+  ```yaml
+  safe-outputs:
+    max-patch-files: 1000
+    create-pull-request:
+      max: 10
+      allowed-base-branches:
+        - ""net*.0""
+        - ""xcode*""
+        - ""xcode*.*""
+  ```
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-06-01T11:24:32Z,2026-06-01T11:24:32Z,1,2,3,2,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25576,[github] Raise Code Radiator PR patch-file limit to 1000 for inter-branch merges,"Inter-branch merge PR creation was blocked because the safe-output patch file cap was too low for `main => net11.0` (195 files). This change raises the cap to accommodate large automated merge PRs.
+
+- **Workflow source update**
+  - Added a repository-level safe-output limit in `/.github/workflows/code-radiator.md`:
+    - `safe-outputs.max-patch-files: 1000`
+
+- **Compiled workflow parity**
+  - Updated the generated lockfile `/.github/workflows/code-radiator.lock.yml` so runtime safe-output config uses:
+    - `create_pull_request.max_patch_files: 1000`
+
+- **Effective config (example)**
+  ```yaml
+  safe-outputs:
+    max-patch-files: 1000
+    create-pull-request:
+      max: 10
+      allowed-base-branches:
+        - ""net*.0""
+        - ""xcode*""
+        - ""xcode*.*""
+  ```",closed,Copilot,Bot,[],copilot/bump-max-patch-files,main,2026-05-29T06:59:31Z,2026-06-01T11:24:32Z,https://github.com/dotnet/macios/pull/25576,2026-11-25T01:24:36Z
+dotnet/macios,55b19c2bb6cb9968353c9b415f9f304b171c8682,ok,"[aw] Harden Code Radiator safe-outputs for scheduled runs (#25371)
+
+Code Radiator failed on `main` scheduled execution because safe outputs
+assumed PR-trigger context and rejected dynamic base overrides. This updates
+workflow constraints so scheduled runs can safely update existing merge PRs
+and create new ones across target branches.
+
+- **Safe output policy updates**
+  - Enabled per-run PR base override for expected branch families:
+- `safe-outputs.create-pull-request.allowed-base-branches: [""net*.0"", ""xcode*""]`
+- Switched PR-branch push targeting from implicit triggering PR to explicit any-PR mode:
+    - `safe-outputs.push-to-pull-request-branch.target: ""*""`
+  - Added push guardrail to restrict eligible PRs:
+- `safe-outputs.push-to-pull-request-branch.title-prefix: ""🤖 Merge 'main' => '""`
+
+- **Checkout behavior aligned to safe-output targeting**
+- Added wildcard ref fetch config required for `target: ""*""` PR-branch pushes:
+    - `checkout.fetch: [""*""]`
+    - `checkout.fetch-depth: 0`
+
+- **Compiled workflow artifact refresh**
+- Regenerated `.github/workflows/code-radiator.lock.yml` from updated source workflow frontmatter.
+
+```yaml
+checkout:
+  fetch: [""*""]
+  fetch-depth: 0
+
+safe-outputs:
+  create-pull-request:
+    max: 10
+    allowed-base-branches:
+      - ""net*.0""
+      - ""xcode*""
+  push-to-pull-request-branch:
+    max: 10
+    target: ""*""
+    title-prefix: ""🤖 Merge 'main' => '""
+```
+
+---------
+
+Co-authored-by: Rolf Bjarne Kvinge <rolf@xamarin.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Copilot,Bot,2026-05-13T12:19:19Z,2026-05-13T12:19:19Z,1,6,182,85,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/macios-reviewer.lock.yml""]",25371,[aw] Harden Code Radiator safe-outputs for scheduled runs,"Code Radiator failed on `main` scheduled execution because safe outputs assumed PR-trigger context and rejected dynamic base overrides. This updates workflow constraints so scheduled runs can safely update existing merge PRs and create new ones across target branches.
+
+- **Safe output policy updates**
+  - Enabled per-run PR base override for expected branch families:
+    - `safe-outputs.create-pull-request.allowed-base-branches: [""net*.0"", ""xcode*""]`
+  - Switched PR-branch push targeting from implicit triggering PR to explicit any-PR mode:
+    - `safe-outputs.push-to-pull-request-branch.target: ""*""`
+  - Added push guardrail to restrict eligible PRs:
+    - `safe-outputs.push-to-pull-request-branch.title-prefix: ""🤖 Merge 'main' => '""`
+
+- **Checkout behavior aligned to safe-output targeting**
+  - Added wildcard ref fetch config required for `target: ""*""` PR-branch pushes:
+    - `checkout.fetch: [""*""]`
+    - `checkout.fetch-depth: 0`
+
+- **Compiled workflow artifact refresh**
+  - Regenerated `.github/workflows/code-radiator.lock.yml` from updated source workflow frontmatter.
+
+```yaml
+checkout:
+  fetch: [""*""]
+  fetch-depth: 0
+
+safe-outputs:
+  create-pull-request:
+    max: 10
+    allowed-base-branches:
+      - ""net*.0""
+      - ""xcode*""
+  push-to-pull-request-branch:
+    max: 10
+    target: ""*""
+    title-prefix: ""🤖 Merge 'main' => '""
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/checkout/git/ref/tags/v6.0.2`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/checkout/git/ref/tags/v6.0.2 --jq [.object.sha, .object.type] | @tsv .js` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/checkout/git/ref/tags/v6.0.2 --jq [.object.sha, .object.type] | @tsv` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/checkout/git/ref/tags/v6.0.2 --jq [.object.sha, .object.type] | @tsv 0 -j ACCEPT` (http block)
+> - `https://api.github.com/repos/actions/download-artifact/git/ref/tags/v8.0.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/download-artifact/git/ref/tags/v8.0.1 --jq [.object.sha, .object.type] | @tsv` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/download-artifact/git/ref/tags/v8.0.1 --jq [.object.sha, .object.type] | @tsv INVALID,NEW -j DROP` (http block)
+> - `https://api.github.com/repos/actions/setup-node/git/ref/tags/v6.4.0`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/setup-node/git/ref/tags/v6.4.0 --jq [.object.sha, .object.type] | @tsv` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/setup-node/git/ref/tags/v6.4.0 --jq [.object.sha, .object.type] | @tsv INVALID,NEW -j DROP` (http block)
+> - `https://api.github.com/repos/actions/upload-artifact/git/ref/tags/v7.0.1`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/upload-artifact/git/ref/tags/v7.0.1 --jq [.object.sha, .object.type] | @tsv` (http block)
+> - `https://api.github.com/repos/dotnet/macios`
+>   - Triggering command: `/usr/bin/gh gh api /repos/dotnet/macios --jq .visibility` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/dotnet/macios/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/fix-code-radiator-failure,main,2026-05-08T05:33:15Z,2026-05-13T12:19:20Z,https://github.com/dotnet/macios/pull/25371,2026-11-25T01:24:38Z
+dotnet/macios,60bb8dce9dd724bc56072f3b85e29f0828ddf925,ok,"[github] Change code radiator to create ready (non-draft) pull requests (#25794)
+
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-06-24T13:26:13Z,2026-06-24T13:26:13Z,1,2,6,5,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25794,[github] Change code radiator to create ready (non-draft) pull requests,,closed,rolfbjarne,User,"[""copilot""]",dev/rolf/code-radiator-non-draft-prs,main,2026-06-24T07:41:31Z,2026-06-24T13:26:14Z,https://github.com/dotnet/macios/pull/25794,2026-11-25T01:24:39Z
+dotnet/macios,621547e5569c9e8e3de28449e5761916f669cfd1,ok,"[github] Disable signed-commit replay in Code Radiator merge PR pushes (#25577)
+
+Code Radiator failed to create the `main -> xcode26.5` merge PR because
+safe-outputs attempted signed commit replay, then refused unsigned
+fallback when a submodule update was present. This change switches the
+merge workflow to explicit unsigned push behavior for PR branch updates.
+
+- **Root cause addressed**
+- Configure safe-outputs PR write paths to avoid `pushSignedCommits`
+replay for merge branches that can include unsupported commit shapes
+(notably submodule bumps).
+
+- **Workflow source updates (`code-radiator.md`)**
+  - Set `signed-commits: false` under:
+    - `safe-outputs.create-pull-request`
+    - `safe-outputs.push-to-pull-request-branch`
+
+- **Compiled workflow parity (`code-radiator.lock.yml`)**
+  - Updated generated safe-outputs handler/config payloads to include:
+    - `""signed_commits"": false` for `create_pull_request`
+    - `""signed_commits"": false` for `push_to_pull_request_branch`
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    max: 10
+    signed-commits: false
+  push-to-pull-request-branch:
+    max: 10
+    signed-commits: false
+```
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-06-03T07:33:56Z,2026-06-03T07:33:56Z,1,2,19,17,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25577,[github] Disable signed-commit replay in Code Radiator merge PR pushes,"Code Radiator failed to create the `main -> xcode26.5` merge PR because safe-outputs attempted signed commit replay, then refused unsigned fallback when a submodule update was present. This change switches the merge workflow to explicit unsigned push behavior for PR branch updates.
+
+- **Root cause addressed**
+  - Configure safe-outputs PR write paths to avoid `pushSignedCommits` replay for merge branches that can include unsupported commit shapes (notably submodule bumps).
+
+- **Workflow source updates (`code-radiator.md`)**
+  - Set `signed-commits: false` under:
+    - `safe-outputs.create-pull-request`
+    - `safe-outputs.push-to-pull-request-branch`
+
+- **Compiled workflow parity (`code-radiator.lock.yml`)**
+  - Updated generated safe-outputs handler/config payloads to include:
+    - `""signed_commits"": false` for `create_pull_request`
+    - `""signed_commits"": false` for `push_to_pull_request_branch`
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    max: 10
+    signed-commits: false
+  push-to-pull-request-branch:
+    max: 10
+    signed-commits: false
+```",closed,Copilot,Bot,[],copilot/xcode265,main,2026-05-29T07:01:55Z,2026-06-03T07:33:57Z,https://github.com/dotnet/macios/pull/25577,2026-11-25T01:24:40Z
+dotnet/macios,70bac4ad23286a94ec5ca3a12971b6f388f24acd,ok,"[aw] Align Code Radiator base-branch policy with safe-output glob matching (#25440)
+
+Code Radiator was failing in `safe_outputs` when processing `create_pull_request` for `xcode26.5`, causing code-push output cancellation and masking subsequent `missing_tool` reporting. The root issue was branch-allowlist pattern semantics not matching runtime glob behavior.
+
+- **Safe-output base branch policy update**
+  - Updated `safe-outputs.create-pull-request.allowed-base-branches` in `.github/workflows/code-radiator.md` to runtime-compatible globs:
+    - `net*.0`
+    - `xcode*`
+    - `xcode*.*`
+  - This preserves support for both major-only and dotted Xcode branches (for example `xcode26` and `xcode26.5`).
+
+- **Workflow lock regeneration**
+  - Recompiled `.github/workflows/code-radiator.lock.yml` so generated `create_pull_request.allowed_base_branches` matches source frontmatter.
+
+- **Prompt/body pattern alignment**
+  - Updated the workflow’s documented “Target Branch Patterns” in the markdown body to match the same glob set and avoid config/prompt drift.
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    allowed-base-branches:
+      - ""net*.0""
+      - ""xcode*""
+      - ""xcode*.*""
+```
+
+---------
+
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-05-27T11:19:42Z,2026-05-27T11:19:42Z,1,2,23,23,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25440,[aw] Align Code Radiator base-branch policy with safe-output glob matching,"Code Radiator was failing in `safe_outputs` when processing `create_pull_request` for `xcode26.5`, causing code-push output cancellation and masking subsequent `missing_tool` reporting. The root issue was branch-allowlist pattern semantics not matching runtime glob behavior.
+
+- **Safe-output base branch policy update**
+  - Updated `safe-outputs.create-pull-request.allowed-base-branches` in `.github/workflows/code-radiator.md` to runtime-compatible globs:
+    - `net*.0`
+    - `xcode*`
+    - `xcode*.*`
+  - This preserves support for both major-only and dotted Xcode branches (for example `xcode26` and `xcode26.5`).
+
+- **Workflow lock regeneration**
+  - Recompiled `.github/workflows/code-radiator.lock.yml` so generated `create_pull_request.allowed_base_branches` matches source frontmatter.
+
+- **Prompt/body pattern alignment**
+  - Updated the workflow’s documented “Target Branch Patterns” in the markdown body to match the same glob set and avoid config/prompt drift.
+
+```yaml
+safe-outputs:
+  create-pull-request:
+    allowed-base-branches:
+      - ""net*.0""
+      - ""xcode*""
+      - ""xcode*.*""
+```",closed,Copilot,Bot,[],copilot/fix-code-radiator-failure,main,2026-05-15T07:41:14Z,2026-05-27T11:19:43Z,https://github.com/dotnet/macios/pull/25440,2026-11-25T01:24:42Z
+dotnet/macios,931eb83d09c23402f6ae74ac3f905b9bf2991da9,ok,"[gh-aw] Eliminate magic GH_AW_* secret references from lock files (#25765)
+
+
+The dotnet/macios secret-audit report flags every secret name that appears in a compiled agentic workflow, including the ""magic"" fallback secrets that gh-aw emits as the tail of its token-resolution chains (`GH_AW_GITHUB_TOKEN` and `GH_AW_GITHUB_MCP_SERVER_TOKEN`). Those names showed up in all three `*.lock.yml` files even though we never configure them, because gh-aw bakes the full fallback expression into every safe-output handler, into the GitHub MCP server wiring, and into the checkout ""Fetch additional refs"" step.
+
+Set explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` overrides so the compiler short-circuits each fallback chain before it references the magic names:
+
+- `tools.github.github-token` → replaces the `GH_AW_GITHUB_MCP_SERVER_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the GitHub MCP server container.
+- `safe-outputs.github-token` → replaces the `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the safe-output handlers.
+- `checkout.github-token` (code-radiator only) → replaces the `GH_AW_GITHUB_MCP_SERVER_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the ""Fetch additional refs"" step that `checkout.fetch: [""*""]` generates. `GITHUB_TOKEN` is sufficient to fetch refs from the same repository, so there is no functional change.
+
+`GH_AW_CI_TRIGGER_TOKEN` is intentionally left in place in code-radiator. Unlike the chains above it is **not** a magic fallback: it is the documented secret gh-aw uses to push an empty commit after `create-pull-request` / `push-to-pull-request-branch` so that CI runs on the auto-created merge PRs (pushes made with `GITHUB_TOKEN` do not trigger workflow runs — a GitHub Actions security feature). Overriding it with `GITHUB_TOKEN` would silently stop CI from triggering on those PRs.
+
+This branch also recompiles all three workflows with the locally installed gh-aw compiler (v0.79.8), which refreshes the generated lock files, the `agentics-maintenance.yml` maintenance workflow, `actions-lock.json`, and the gh-aw dependabot ignore entry.
+
+After recompiling, the `# Secrets used:` block in each lock file lists only secrets that are actually configured:
+
+| Workflow | Secrets |
+|----------|---------|
+| `ci-postmortem.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+| `code-radiator.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GH_AW_CI_TRIGGER_TOKEN`, `GITHUB_TOKEN` |
+| `macios-reviewer.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+
+`gh aw compile` reports 0 errors on all three workflows.
+
+Inspired by dotnet/android#11685 (commit `dbd72dd`).
+
+🤖 Pull request created by Copilot
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-06-22T15:43:38Z,2026-06-22T15:43:38Z,1,10,1226,286,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/ci-postmortem.lock.yml"", "".github/workflows/ci-postmortem.md"", "".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md"", "".github/workflows/zizmor.yml""]",25765,[gh-aw] Eliminate magic GH_AW_* secret references from lock files,"The dotnet/macios secret-audit report flags every secret name that appears in a compiled agentic workflow, including the ""magic"" fallback secrets that gh-aw emits as the tail of its token-resolution chains (`GH_AW_GITHUB_TOKEN` and `GH_AW_GITHUB_MCP_SERVER_TOKEN`). Those names showed up in all three `*.lock.yml` files even though we never configure them, because gh-aw bakes the full fallback expression into every safe-output handler, into the GitHub MCP server wiring, and into the checkout ""Fetch additional refs"" step.
+
+Set explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` overrides so the compiler short-circuits each fallback chain before it references the magic names:
+
+- `tools.github.github-token` → replaces the `GH_AW_GITHUB_MCP_SERVER_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the GitHub MCP server container.
+- `safe-outputs.github-token` → replaces the `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the safe-output handlers.
+- `checkout.github-token` (code-radiator only) → replaces the `GH_AW_GITHUB_MCP_SERVER_TOKEN` → `GH_AW_GITHUB_TOKEN` → `GITHUB_TOKEN` chain used by the ""Fetch additional refs"" step that `checkout.fetch: [""*""]` generates. `GITHUB_TOKEN` is sufficient to fetch refs from the same repository, so there is no functional change.
+
+`GH_AW_CI_TRIGGER_TOKEN` is intentionally left in place in code-radiator. Unlike the chains above it is **not** a magic fallback: it is the documented secret gh-aw uses to push an empty commit after `create-pull-request` / `push-to-pull-request-branch` so that CI runs on the auto-created merge PRs (pushes made with `GITHUB_TOKEN` do not trigger workflow runs — a GitHub Actions security feature). Overriding it with `GITHUB_TOKEN` would silently stop CI from triggering on those PRs.
+
+This branch also recompiles all three workflows with the locally installed gh-aw compiler (v0.79.8), which refreshes the generated lock files, the `agentics-maintenance.yml` maintenance workflow, `actions-lock.json`, and the gh-aw dependabot ignore entry.
+
+After recompiling, the `# Secrets used:` block in each lock file lists only secrets that are actually configured:
+
+| Workflow | Secrets |
+|----------|---------|
+| `ci-postmortem.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+| `code-radiator.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GH_AW_CI_TRIGGER_TOKEN`, `GITHUB_TOKEN` |
+| `macios-reviewer.lock.yml` | `COPILOT_GITHUB_TOKEN`, `GITHUB_TOKEN` |
+
+`gh aw compile` reports 0 errors on all three workflows.
+
+Inspired by dotnet/android#11685 (commit `dbd72dd`).
+
+🤖 Pull request created by Copilot
+",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/gh-tokens,main,2026-06-22T15:35:05Z,2026-06-22T15:43:39Z,https://github.com/dotnet/macios/pull/25765,2026-11-25T01:24:43Z
+dotnet/macios,93434fe7adb0e1613e5c307c5ac96e5a5332c6ed,ok,"[github] Fix reviewer skill to submit COMMENT on re-reviews to clear REQUEST_CHANGES state (#25350)
+
+When the reviewer previously requested changes and those issues are fixed, it
+must submit a COMMENT review (not just stay silent) to replace the previous
+REQUEST_CHANGES state on the PR. Without this, PRs remain red forever.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-05-07T05:52:32Z,2026-05-07T05:52:32Z,1,4,129,74,"["".github/aw/actions-lock.json"", "".github/skills/macios-reviewer/SKILL.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md""]",25350,[github] Fix reviewer skill to submit COMMENT on re-reviews to clear REQUEST_CHANGES state,"When the reviewer previously requested changes and those issues are fixed, it
+must submit a COMMENT review (not just stay silent) to replace the previous
+REQUEST_CHANGES state on the PR. Without this, PRs remain red forever.",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/reviewer-never-approves,main,2026-05-06T15:45:42Z,2026-05-07T05:52:33Z,https://github.com/dotnet/macios/pull/25350,2026-11-25T01:24:45Z
+dotnet/macios,9811eaae7efab7671f5c7a721c6031fbb25c77e2,ok,"[code-radiator] Skip branches with closed milestones and close stale PRs (#25761)
+
+
+Two improvements to the code radiator workflow:
+
+## Milestone-based filtering
+
+After identifying candidate branches, the workflow now checks whether each branch has a
+corresponding closed milestone. If the milestone is closed, the branch is skipped.
+
+Milestone mapping:
+
+| Branch pattern   | Milestone name                               |
+|------------------|----------------------------------------------|
+| `net<major>.0`   | `.NET <major>` (e.g., `net10.0` → `.NET 10`) |
+| `xcode<version>` | `xcode<version>` (direct match)              |
+
+## Close stale PRs superseded by manual merges
+
+When an existing workflow-created PR is found, the workflow now checks if someone manually
+merged `main` into the target branch after the PR was created. If so, the existing PR is
+closed with a comment and a fresh one is created from scratch.
+
+This handles cases like #25728 where a manual merge was done after the automated PR was
+created, making the automated PR stale.
+
+🤖 Pull request created by Copilot
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-06-22T14:50:19Z,2026-06-22T14:50:19Z,1,2,95,27,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25761,[code-radiator] Skip branches with closed milestones and close stale PRs,"Two improvements to the code radiator workflow:
+
+## Milestone-based filtering
+
+After identifying candidate branches, the workflow now checks whether each branch has a
+corresponding closed milestone. If the milestone is closed, the branch is skipped.
+
+Milestone mapping:
+
+| Branch pattern   | Milestone name                               |
+|------------------|----------------------------------------------|
+| `net<major>.0`   | `.NET <major>` (e.g., `net10.0` → `.NET 10`) |
+| `xcode<version>` | `xcode<version>` (direct match)              |
+
+## Close stale PRs superseded by manual merges
+
+When an existing workflow-created PR is found, the workflow now checks if someone manually
+merged `main` into the target branch after the PR was created. If so, the existing PR is
+closed with a comment and a fresh one is created from scratch.
+
+This handles cases like #25728 where a manual merge was done after the automated PR was
+created, making the automated PR stale.
+
+🤖 Pull request created by Copilot",closed,rolfbjarne,User,"[""copilot""]",rolfbjarne/dev-rolf-code-radiator-milestone-check,main,2026-06-22T11:35:18Z,2026-06-22T14:50:20Z,https://github.com/dotnet/macios/pull/25761,2026-11-25T01:24:47Z
+dotnet/macios,a0cb586f57572437b9613f81950a0ee0b98d7f2d,ok,"[github] Code radiator: file an issue if PR creation fails (#25814)
+
+Add fallback logic so that when the create_pull_request safeoutput
+tool fails, the workflow files a GitHub issue to track the failure
+instead of silently dropping it. This ensures merge failures are
+visible and can be resolved manually.
+
+Changes:
+- Add create-issue safe-output (max: 10)
+- Add fallback section (step 2f) describing issue creation on failure
+- Update summary to report PR creation failures with issue links
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-06-25T21:08:16Z,2026-06-25T21:08:16Z,1,2,77,16,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25814,[github] Code radiator: file an issue if PR creation fails,"Add fallback logic so that when the create_pull_request safeoutput
+tool fails, the workflow files a GitHub issue to track the failure
+instead of silently dropping it. This ensures merge failures are
+visible and can be resolved manually.
+
+Changes:
+- Add create-issue safe-output (max: 10)
+- Add fallback section (step 2f) describing issue creation on failure
+- Update summary to report PR creation failures with issue links",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/rolfbjarne-code-radiator-issue-fallback,main,2026-06-25T07:37:11Z,2026-06-25T21:08:17Z,https://github.com/dotnet/macios/pull/25814,2026-11-25T01:24:48Z
+dotnet/macios,a584d6e224930279d9a4c0bc98a3a7a019348853,ok,"[github] Fix Code Radiator: prevent upstream unsetting that breaks safeoutputs PR creation. Fixes #25555. (#25563)
+
+
+The Code Radiator workflow consistently failed with `""No changes to commit - no commits found""` from `safeoutputs create_pull_request` despite the agent having verified commits via `git log origin/base..HEAD`.
+
+## Root Cause
+
+The safeoutputs `create_pull_request` tool detects pushable commits using `@{upstream}..HEAD`. The agent was unsetting the upstream tracking branch after creating the merge branch (to avoid accidentally pushing to the target branch via plain `git push`), which caused the tool to find no commits. The manual `git push origin ""<local-branch>""` instruction was also broken — the agent job only has `contents: read` permission.
+
+## Changes (`code-radiator.md`)
+
+- **Remove manual `git push` instruction** — the agent cannot push (read-only token); safeoutputs handles all pushing
+- **Explicit `do NOT unset upstream` warning** — explains that `@{upstream}` is how the tool detects commits; unsetting it silently breaks PR creation
+- **Require `base` parameter** when calling `safeoutputs create_pull_request` as a backup reference for commit detection
+- **Update Important Notes** — replace ambiguous ""use `gh` CLI for PR operations"" with clear guidance to use safeoutputs for push/create and `gh`/MCP tools only for non-push operations
+
+Fixes https://github.com/dotnet/macios/issues/25555.
+
+---------
+
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-05-28T16:01:43Z,2026-05-28T16:01:43Z,1,3,103,83,"["".github/aw/actions-lock.json"", "".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25563,Fix Code Radiator: prevent upstream unsetting that breaks safeoutputs PR creation,"The Code Radiator workflow consistently failed with `""No changes to commit - no commits found""` from `safeoutputs create_pull_request` despite the agent having verified commits via `git log origin/base..HEAD`.
+
+## Root Cause
+
+The safeoutputs `create_pull_request` tool detects pushable commits using `@{upstream}..HEAD`. The agent was unsetting the upstream tracking branch after creating the merge branch (to avoid accidentally pushing to the target branch via plain `git push`), which caused the tool to find no commits. The manual `git push origin ""<local-branch>""` instruction was also broken — the agent job only has `contents: read` permission.
+
+## Changes (`code-radiator.md`)
+
+- **Remove manual `git push` instruction** — the agent cannot push (read-only token); safeoutputs handles all pushing
+- **Explicit `do NOT unset upstream` warning** — explains that `@{upstream}` is how the tool detects commits; unsetting it silently breaks PR creation
+- **Require `base` parameter** when calling `safeoutputs create_pull_request` as a backup reference for commit detection
+- **Update Important Notes** — replace ambiguous ""use `gh` CLI for PR operations"" with clear guidance to use safeoutputs for push/create and `gh`/MCP tools only for non-push operations",closed,Copilot,Bot,[],copilot/aw-code-radiator-failure-fix,main,2026-05-28T09:37:56Z,2026-05-28T16:01:43Z,https://github.com/dotnet/macios/pull/25563,2026-11-25T01:24:50Z
+dotnet/macios,ac159468375779e75d07ca0a41eeb414b838304c,ok,"[github] Increase Code Radiator safe-output patch size limit (#25642)
+
+
+Code Radiator failed when large merge PRs exceeded the default 1024 KB safe-output patch limit, causing PR creation to fall back to an issue. This updates the workflow to allow substantially larger generated patches.
+
+- **Workflow source**
+  - Raise the top-level `safe-outputs.max-patch-size` in `code-radiator.md` from the default to `10240` KB.
+
+- **Compiled workflow**
+  - Update the generated safe-output config in `code-radiator.lock.yml` so both PR creation and PR branch updates use the new `10240` KB limit.
+
+- **Result**
+  - Large inter-branch merge patches can proceed through `create_pull_request` instead of being rejected by the safe-output size guard.
+
+```yaml
+safe-outputs:
+  max-patch-files: 1000
+  max-patch-size: 10240
+```
+
+---------
+
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-06-04T16:05:37Z,2026-06-04T16:05:37Z,1,2,18,17,"["".github/workflows/code-radiator.lock.yml"", "".github/workflows/code-radiator.md""]",25642,Increase Code Radiator safe-output patch size limit,"Code Radiator failed when large merge PRs exceeded the default 1024 KB safe-output patch limit, causing PR creation to fall back to an issue. This updates the workflow to allow substantially larger generated patches.
+
+- **Workflow source**
+  - Raise the top-level `safe-outputs.max-patch-size` in `code-radiator.md` from the default to `10240` KB.
+
+- **Compiled workflow**
+  - Update the generated safe-output config in `code-radiator.lock.yml` so both PR creation and PR branch updates use the new `10240` KB limit.
+
+- **Result**
+  - Large inter-branch merge patches can proceed through `create_pull_request` instead of being rejected by the safe-output size guard.
+
+```yaml
+safe-outputs:
+  max-patch-files: 1000
+  max-patch-size: 10240
+```",closed,Copilot,Bot,[],copilot/increase-max-patch-size,main,2026-06-04T06:15:08Z,2026-06-04T16:05:38Z,https://github.com/dotnet/macios/pull/25642,2026-11-25T01:24:51Z
+dotnet/macios,d30dc133fce63bb65b5c169aa4b7f67830b677d7,ok,"[copilot] Add CI postmortem skill and weekly agentic workflow (#25303)
+
+
+## Summary
+
+Adds a new Copilot skill and agentic workflow for automated weekly CI post-mortem analysis. The skill identifies flaky tests, infrastructure issues, and shared regressions that are unrelated to any specific PR, and files/updates GitHub issues to track them.
+
+### What's included
+
+- **`.agents/skills/macios-ci-postmortem/SKILL.md`** — Skill definition with a 4-phase workflow:
+  1. **Discovery** — collect recent PR-validation builds from AzDO (pipelines 16533, 21922, 23727)
+  2. **Extraction** — download TestSummary (fast triage), then targeted HtmlReport artifacts; parse NUnit XML for individual test failures; extract timeline data for bot/worker correlation
+  3. **Classification** — categorize as flaky (rerun recovery / cross-PR), infrastructure/bot-specific, shared regression, or PR-specific
+  4. **Issue Actions** — file/update GitHub issues with `ci-postmortem` + `copilot` labels
+
+- **`.agents/skills/macios-ci-postmortem/references/azure-devops-cli.md`** — AzDO CLI reference
+
+- **`.github/workflows/ci-postmortem.md`** (+ compiled `.lock.yml`) — Agentic workflow running every Sunday at midnight UTC
+
+### Key design decisions
+
+- **TestSummary-first triage**: Only download large HtmlReport zips (~100MB each) for jobs with confirmed test failures, not all failed jobs
+- **One issue per test**: Easier to merge than split
+- **AppSizeTest excluded**: Expected to fail across PRs, not actionable
+- **First-failed-step root cause detection**: Only report the first failed step (ignoring `continueOnError: true` steps) — all subsequent failures in the same job are cascading effects
+- **Bot-specific analysis**: Extracts `workerName` from timelines to detect bot-concentrated failures
+- **Windows integration macOS bot tracking**: For any failure in the Windows integration stage, always extract and report the macOS bot name from the 'Reserve macOS bot for tests' job
+- **Rerun detection**: Uses commit SHA matching to confirm flaky tests
+- **Deep links**: Links to specific job + task in AzDO (`j=` and `t=` parameters) so the reader lands directly on the failing log
+- **Specific error messages**: Includes actual compiler/linker/MSBuild error codes (CS####, MT####, etc.) and NUnit assertion messages in issues
+- **Build failure analysis**: Collects binlogs when available and includes specific build error messages
+- **Reopen policy**: Closed issues are only reopened if the fix is >2 weeks old and failures still occur on builds targeting `main` that incorporate the fix
+
+### Validation
+
+The skill has been run weekly since late April 2026. Results across multiple runs:
+- Filed issues for flaky tests (#25222–#25225, #25240–#25242, #25384–#25390, #25444–#25447)
+- Filed issues for infrastructure patterns (#25263–#25265, #25299, #25309, #25312–#25314)
+- Updated existing issues with weekly occurrence data
+- Correctly identified and skipped PR-specific failures
+- Successfully tracked resolution (e.g., workload install failures in #25312 went to 0)
+
+🤖 Pull request created by Copilot
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Rolf Bjarne Kvinge <rokvin@microsoft.com>",rolfbjarne,User,2026-05-20T13:40:11Z,2026-05-20T13:40:11Z,1,4,2184,0,"["".agents/skills/macios-ci-postmortem/SKILL.md"", "".agents/skills/macios-ci-postmortem/references/azure-devops-cli.md"", "".github/workflows/ci-postmortem.lock.yml"", "".github/workflows/ci-postmortem.md""]",25303,[copilot] Add CI postmortem skill and weekly agentic workflow,"## Summary
+
+Adds a new Copilot skill and agentic workflow for automated weekly CI post-mortem analysis. The skill identifies flaky tests, infrastructure issues, and shared regressions that are unrelated to any specific PR, and files/updates GitHub issues to track them.
+
+### What's included
+
+- **`.agents/skills/macios-ci-postmortem/SKILL.md`** — Skill definition with a 4-phase workflow:
+  1. **Discovery** — collect recent PR-validation builds from AzDO (pipelines 16533, 21922, 23727)
+  2. **Extraction** — download TestSummary (fast triage), then targeted HtmlReport artifacts; parse NUnit XML for individual test failures; extract timeline data for bot/worker correlation
+  3. **Classification** — categorize as flaky (rerun recovery / cross-PR), infrastructure/bot-specific, shared regression, or PR-specific
+  4. **Issue Actions** — file/update GitHub issues with `ci-postmortem` + `copilot` labels
+
+- **`.agents/skills/macios-ci-postmortem/references/azure-devops-cli.md`** — AzDO CLI reference
+
+- **`.github/workflows/ci-postmortem.md`** (+ compiled `.lock.yml`) — Agentic workflow running weekly on Sunday (scheduled)
+
+### Key design decisions
+
+- **TestSummary-first triage**: Only download large HtmlReport zips (~100MB each) for jobs with confirmed test failures, not all failed jobs
+- **One issue per test**: Easier to merge than split
+- **AppSizeTest excluded**: Expected to fail across PRs, not actionable
+- **First-failed-step root cause detection**: Only report the first failed step (ignoring `continueOnError: true` steps) — all subsequent failures in the same job are cascading effects
+- **Bot-specific analysis**: Extracts `workerName` from timelines to detect bot-concentrated failures
+- **Windows integration macOS bot tracking**: For any failure in the Windows integration stage, always extract and report the macOS bot name from the 'Reserve macOS bot for tests' job
+- **Rerun detection**: Uses commit SHA matching to confirm flaky tests
+- **Deep links**: Links to specific job + task in AzDO (`j=` and `t=` parameters) so the reader lands directly on the failing log
+- **Specific error messages**: Includes actual compiler/linker/MSBuild error codes (CS####, MT####, etc.) and NUnit assertion messages in issues
+- **Build failure analysis**: Collects binlogs when available and includes specific build error messages
+- **Reopen policy**: Closed issues are only reopened if the fix is >2 weeks old and failures still occur on builds targeting `main` that incorporate the fix
+
+### Validation
+
+The skill has been run weekly since late April 2026. Results across multiple runs:
+- Filed issues for flaky tests (#25222–#25225, #25240–#25242, #25384–#25390, #25444–#25447)
+- Filed issues for infrastructure patterns (#25263–#25265, #25299, #25309, #25312–#25314)
+- Updated existing issues with weekly occurrence data
+- Correctly identified and skipped PR-specific failures
+- Successfully tracked resolution (e.g., workload install failures in #25312 went to 0)
+
+🤖 Pull request created by Copilot
+",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/ci-postmortem,main,2026-05-04T08:10:39Z,2026-05-20T13:40:12Z,https://github.com/dotnet/macios/pull/25303,2026-11-25T01:24:53Z
+dotnet/macios,d6e2e27583f617bc6ee5add2cdae69f482eda365,ok,"[github] Update reviewer skill: never request changes, always use COMMENT (#25747)
+
+
+Remove REQUEST_CHANGES from allowed review events and update instructions in
+both the workflow file and SKILL.md to always submit COMMENT reviews. The
+supersede-older-reviews setting was already enabled to hide previous review
+comments as outdated.
+
+🤖 Pull request created by Copilot
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",rolfbjarne,User,2026-06-21T11:54:02Z,2026-06-21T11:54:02Z,1,3,22,26,"["".github/skills/macios-reviewer/SKILL.md"", "".github/workflows/macios-reviewer.lock.yml"", "".github/workflows/macios-reviewer.md""]",25747,"Update reviewer skill: never request changes, always use COMMENT","Remove REQUEST_CHANGES from allowed review events and update instructions in
+both the workflow file and SKILL.md to always submit COMMENT reviews. The
+supersede-older-reviews setting was already enabled to hide previous review
+comments as outdated.
+
+🤖 Pull request created by Copilot",closed,rolfbjarne,User,"[""copilot""]",dev/rolf/update-reviewer-skill,main,2026-06-19T07:12:16Z,2026-06-21T11:54:02Z,https://github.com/dotnet/macios/pull/25747,2026-11-25T01:24:54Z
+dotnet/macios,dc9651151bc2d439dc17261589ed8274e4d1c71c,ok,"[github] Disable weekly schedule trigger for CI Post-Mortem Analysis workflow (#25602)
+
+
+The CI Post-Mortem workflow was failing on its weekly schedule because it requires authenticated Azure DevOps access that isn't available in the scheduled runner environment. Disabling the schedule so the workflow can only be triggered manually (`workflow_dispatch`).
+
+## Changes
+
+- **`.github/workflows/ci-postmortem.md`** — removed the `schedule` trigger from the frontmatter `on:` block
+- **`.github/workflows/ci-postmortem.lock.yml`** — recompiled from updated source
+
+---------
+
+Co-authored-by: rolfbjarne <249268+rolfbjarne@users.noreply.github.com>",Copilot,Bot,2026-06-04T16:06:18Z,2026-06-04T16:06:18Z,1,2,13,21,"["".github/workflows/ci-postmortem.lock.yml"", "".github/workflows/ci-postmortem.md""]",25602,Disable weekly schedule trigger for CI Post-Mortem Analysis workflow,"The CI Post-Mortem workflow was failing on its weekly schedule because it requires authenticated Azure DevOps access that isn't available in the scheduled runner environment. Disabling the schedule so the workflow can only be triggered manually (`workflow_dispatch`).
+
+## Changes
+
+- **`.github/workflows/ci-postmortem.md`** — removed the `schedule` trigger from the frontmatter `on:` block
+- **`.github/workflows/ci-postmortem.lock.yml`** — recompiled from updated source",closed,Copilot,Bot,[],copilot/aw-ci-post-mortem-analysis-failure,main,2026-06-01T16:31:05Z,2026-06-04T16:06:19Z,https://github.com/dotnet/macios/pull/25602,2026-11-25T01:24:56Z

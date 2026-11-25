@@ -1,0 +1,171 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+taosdata/TDengine,34581,issue_comment,3950552609,gemini-code-assist[bot],Bot,2026-02-24T10:11:13Z,,,"## Summary of Changes
+
+Hello @taos-support, I'm Gemini Code Assist[^1]! I'm currently reviewing this pull request and will post my feedback shortly. In the meantime, here's a summary to help you and other reviewers quickly get up to speed!
+
+This pull request updates the `.gitattributes` file to properly configure how Git and GitHub's Linguist handle `.lock.yml` files located within the `.github/workflows` directory. This change marks these files as generated and sets a 'merge=ours' strategy, which is a common practice for files that are automatically generated and should not cause merge conflicts when updated by different branches. This is likely a foundational step for integrating an 'agentic workflow issue-triage' system, ensuring its associated lock files are managed effectively.
+
+### Highlights
+
+* **Git Configuration Update**: Modified the `.gitattributes` file to include specific rules for workflow lock files, ensuring they are correctly identified as generated and handled with a 'merge=ours' strategy.
+
+🧠 **New Feature in Public Preview:** You can now enable **Memory** to help **Gemini Code Assist** learn from your team's feedback. This makes future code reviews more consistent and personalized to your project's style. **Click [here](https://codeassist.google/code-review/login) to enable Memory in your admin console.**
+
+<details>
+<summary><b>Changelog</b></summary>
+
+* **.gitattributes**
+    * Added a new rule to mark `.github/workflows/*.lock.yml` files as `linguist-generated=true`.
+    * Configured a `merge=ours` strategy for `.github/workflows/*.lock.yml` files.
+</details>
+
+<details>
+<summary><b>Ignored Files</b></summary>
+
+*   **Ignored by pattern:** `.github/workflows/**` (2)
+    *   .github/workflows/issue-triage.lock.yml
+    *   .github/workflows/issue-triage.md
+</details>
+
+<details>
+<summary><b>Activity</b></summary>
+
+* No human activity has been recorded for this pull request yet.
+</details>
+
+<details>
+<summary><b>Using Gemini Code Assist</b></summary>
+<br>
+
+The full guide for Gemini Code Assist can be found on our [documentation page](https://developers.google.com/gemini-code-assist/docs/review-github-code), here are some quick tips.
+
+<b>Invoking Gemini</b>
+
+You can request assistance from Gemini at any point by creating a comment using either `/gemini <command>` or `@gemini-code-assist <command>`. Below is a summary of the supported commands on the current page.
+
+Feature | Command | Description
+--- | --- | ---
+Code Review | `/gemini review` | Performs a code review for the current pull request in its current state.
+Pull Request Summary | `/gemini summary` | Provides a summary of the current pull request in its current state.
+Comment | @gemini-code-assist | Responds in comments when explicitly tagged, both in pull request comments and review comments.
+Help | `/gemini help` | Displays a list of available commands.
+
+<b>Customization</b>
+
+To customize Gemini Code Assist for GitHub experience, repository maintainers can create a configuration file and/or provide a custom code review style guide (such as PEP-8 for Python) by creating and adding files to a `.gemini/` folder in the base of the repository. Detailed instructions can be found [here](https://developers.google.com/gemini-code-assist/docs/customize-gemini-behavior-github).
+
+<b>Limitations & Feedback</b>
+
+Gemini Code Assist may make mistakes. Please leave feedback on any instances where its feedback is incorrect or counter productive. You can react with :thumbsup: and :thumbsdown: on @gemini-code-assist comments. If you're interested in giving your feedback about your experience with Gemini Code Assist for Github and other Google products, sign up [here](https://google.qualtrics.com/jfe/form/SV_2cyuGuTWsEw84yG).
+
+<b>You can also get AI-powered code generation, chat, as well as code reviews directly in the IDE at no cost with the [Gemini Code Assist IDE Extension](https://cloud.google.com/products/gemini/code-assist).</b>
+</details>
+
+
+[^1]: Review the [Privacy Notices](https://policies.google.com/privacy), [Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy), [Terms of Service](https://policies.google.com/terms), and learn how to configure Gemini Code Assist in GitHub [here](https://developers.google.com/gemini-code-assist/docs/customize-gemini-behavior-github). Gemini can make mistakes, so double check it and [use code with caution](https://support.google.com/legal/answer/13505487).
+",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review,3846552805,gemini-code-assist[bot],Bot,2026-02-24T10:13:42Z,COMMENTED,,"## Code Review
+
+This pull request updates the `.gitattributes` file to mark workflow lock files as generated and to use the 'ours' merge strategy for them. My review suggests adding a newline at the end of the file, which is a common best practice to avoid potential issues with some tools.",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review,3846554658,feici02,User,2026-02-24T10:13:58Z,COMMENTED,,,2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review,3846571861,copilot-pull-request-reviewer[bot],Bot,2026-02-24T10:16:51Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Actions workflow to automatically triage newly opened/reopened issues using the GitHub Agentics (gh-aw) framework and Copilot as the execution engine.
+
+**Changes:**
+- Introduces an `issue-triage` agentic workflow definition (`.md`) and its compiled GitHub Actions workflow (`.lock.yml`).
+- Configures `.gitattributes` to treat workflow lockfiles as generated and resolve merges via `ours`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 6 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Defines the agentic triage prompt and workflow frontmatter (triggers, tools, safe outputs). |
+| `.github/workflows/issue-triage.lock.yml` | Compiled GitHub Actions workflow that runs Copilot CLI with safe-outputs handling, threat detection, and activation gating. |
+| `.gitattributes` | Marks `*.lock.yml` workflows as generated and sets `merge=ours` for them. |
+
+
+
+
+
+---
+
+💡 <a href=""/taosdata/TDengine/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845844947,gemini-code-assist[bot],Bot,2026-02-24T10:13:42Z,,.gitattributes,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+It's a good practice to end files with a newline character. This can prevent issues with file concatenation and some tools that expect a final newline. Please add one at the end of the file.
+
+```
+.github/workflows/*.lock.yml linguist-generated=true merge=ours
+
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845846925,feici02,User,2026-02-24T10:13:59Z,,.github/workflows/issue-triage.md,"```suggestion
+   - Use collapsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all sections except the short main summary at the top.
+
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864341,Copilot,Bot,2026-02-24T10:16:50Z,,.github/workflows/issue-triage.md,"The instructions tell the agent to use the `update_issue` tool to apply labels, but this workflow’s safe-output tooling exposes `add_labels` (and the GitHub MCP server is configured read-only). As written, the agent will likely attempt a non-permitted/nonexistent tool and fail to label issues; update the instructions to use `add_labels` (or whatever tool is actually available) for labeling.
+```suggestion
+   - Use the `add-labels` safe output to request the labels be applied to the issue
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864394,Copilot,Bot,2026-02-24T10:16:50Z,,.github/workflows/issue-triage.md,"The prompt says “DO NOT communicate directly with users” but later instructs posting a public issue comment. If the intent is “don’t request info / don’t mention users” or “keep tone internal”, rephrase to avoid contradictory guidance that could lead to confusing public comments.
+```suggestion
+   - Do not ask the issue reporter for information, request actions, or address them directly; keep your actions focused on internal triage for maintainers.
+   - If no labels are clearly applicable, do not apply any labels
+
+8. Add an issue comment to the issue with your analysis:
+   - Start with ""🎯 Agentic Issue Triage""
+   - Write the comment as internal triage notes for maintainers, not as a support reply to the reporter, and do not ask the reporter questions or request actions.
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864418,Copilot,Bot,2026-02-24T10:16:50Z,,.github/workflows/issue-triage.md,"Trailing whitespace after `lockdown: false` should be removed to avoid unnecessary diffs and keep the workflow source clean.
+```suggestion
+    lockdown: false
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864457,Copilot,Bot,2026-02-24T10:16:51Z,,.github/workflows/issue-triage.lock.yml,"This job uploads a broad set of artifacts (prompt, logs, session state, MCP logs, etc.) without setting `retention-days`, so they’ll default to the repository/org default (often 90 days). These artifacts can contain issue content and potentially sensitive context; consider restricting what’s uploaded and/or explicitly setting a short retention period.
+```suggestion
+          if-no-files-found: ignore
+          retention-days: 3
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864486,Copilot,Bot,2026-02-24T10:16:51Z,,.github/workflows/issue-triage.lock.yml,"This workflow is triggered only by `issues`, but several jobs request `discussions: write` permission. If discussions support isn’t needed (and `add_comment` is only used for issues), drop the Discussions permission and/or configure safe-outputs `add-comment` to not require it to follow least-privilege.
+```suggestion
+      issues: write
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34581,review_comment,2845864523,Copilot,Bot,2026-02-24T10:16:51Z,,.github/workflows/issue-triage.lock.yml,"`pre_activation` runs on every `issues` event (including from external reporters) and currently requests `discussions: write` and `pull-requests: write`. Since this job appears to only add a reaction and check membership, consider narrowing permissions to just what’s required (e.g., `issues: write`, possibly `contents: read`).
+```suggestion
+      contents: read
+      issues: write
+```",2026-11-25T02:57:12Z
+taosdata/TDengine,34709,review,3911061510,copilot-pull-request-reviewer[bot],Bot,2026-03-08T06:32:47Z,COMMENTED,,"## Pull request overview
+
+This PR introduces a scheduled GitHub Agentic Workflow that automatically generates a weekly repository summary (covering PRs, issues, and branch hygiene for the prior week in Asia/Shanghai time) and posts it as a GitHub Discussion every Monday at 06:00 CST (Sunday 22:00 UTC). The agent operates in a structurally read-only mode for GitHub data, with only a single `create-discussion` write output permitted.
+
+**Changes:**
+- Adds `.github/workflows/weekly-report.md` — the human-editable agent source defining the schedule, permissions, data collection instructions (date math, PR/issue/branch queries), and report structure
+- Adds `.github/workflows/weekly-report.lock.yml` — the compiled GitHub Actions YAML generated by `gh aw compile`, defining the multi-job workflow with activation, agent execution, safe-output processing, and threat detection jobs
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/weekly-report.md` | Agent source: defines cron schedule, read-only permissions, Python date calculation, GitHub MCP tool usage, report format template, and strict read-only constraints |
+| `.github/workflows/weekly-report.lock.yml` | Compiled workflow: implements the full multi-job gh-aw pipeline including activation, Copilot CLI agent execution, MCP gateway, safe outputs processing, and threat detection |
+
+
+
+
+
+---
+
+💡 <a href=""/taosdata/TDengine/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:57:14Z
+taosdata/TDengine,34709,review_comment,2901424372,Copilot,Bot,2026-03-08T06:32:46Z,,.github/workflows/weekly-report.md,"The `import sys` statement in the Python snippet is unused. No `sys` functions or attributes are referenced anywhere in the script. This is dead code and can be removed.
+```suggestion
+
+```",2026-11-25T02:57:14Z
+taosdata/TDengine,34709,review_comment,2901424401,Copilot,Bot,2026-03-08T06:32:47Z,,.github/workflows/weekly-report.md,"The ""Still open"" PR query description is ambiguous and potentially problematic for a large, active repository like TDengine. ""Use the list of PRs opened before END that remain open"" could be interpreted as retrieving all currently open PRs in the entire repository (potentially thousands), rather than just the PRs opened during the reporting window that are still open. Compare with the Issues section at line 99, which correctly scopes ""Still open"" by filtering from the already-fetched ""created"" list. Consider clarifying this to ""PRs opened during the window (START..END) that are still open"" or ""filter from the opened-during-window list where state is still open"" to match the issues approach and avoid unbounded data fetches.
+```suggestion
+- **Still open** as of now: From the PRs opened during the window (`created:START..END`), select those whose state is still `open` as of END
+```",2026-11-25T02:57:14Z
+taosdata/TDengine,34709,review_comment,2901424415,Copilot,Bot,2026-03-08T06:32:47Z,,.github/workflows/weekly-report.lock.yml,"The `conclusion` job holds `issues: write` permission and has `GH_AW_NOOP_REPORT_AS_ISSUE: ""true""` set. This means if the agent completes without any output (no-op), the framework will automatically create a GitHub Issue. Similarly, the `safe_outputs` job has `""fallback_to_issue"":true` in `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`, meaning if creating the discussion fails, an issue will be created as a fallback. This constitutes additional write operations beyond the ""single GitHub Discussion"" described in the PR description and the agent prompt, and could create repository noise on failures or no-ops. Consider whether these fallback behaviors are intentional and document them accordingly in the workflow description.",2026-11-25T02:57:14Z
