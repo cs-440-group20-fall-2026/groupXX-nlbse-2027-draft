@@ -1,0 +1,65 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+apolloconfig/apollo,1e16e54b95cb525ef66fa33577db2bac35f7542c,ok,feat: add agentic issue triage workflow,nobodyiam,User,2026-02-10T13:59:22Z,2026-02-10T14:07:20Z,1,4,1191,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",5541,feat: add agentic issue triage workflow,"## What's the purpose of this PR
+
+Add a low-risk agentic workflow for new issue triage in Apollo.
+
+## Which issue(s) this PR fixes:
+Fixes #
+
+## Brief changelog
+
+- Add `.github/workflows/issue-triage.md` for issue-opened triage with safe outputs (`add-labels`, `add-comment`)
+- Add compiled lock workflow `.github/workflows/issue-triage.lock.yml`
+- Add `.github/aw/actions-lock.json` for pinned action resolution
+- Update `.gitattributes` to mark lock workflows as generated
+
+## Validation
+
+- `gh aw compile`
+- `gh aw list`
+- `gh aw status`
+
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+
+## Summary by CodeRabbit
+
+* **New Features**
+  * Introduced automated issue triage system that automatically categorizes and labels newly opened issues with appropriate type and area labels.
+  * Automatic triage comments are posted in the issue's language (Chinese or English).
+  * Workflow includes security scanning and safety validation for new issues.
+
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,nobodyiam,User,"[""size:XXL""]",codex/issue-triage-workflow,master,2026-02-10T14:00:33Z,2026-02-10T14:07:20Z,https://github.com/apolloconfig/apollo/pull/5541,2026-11-25T01:18:52Z
+apolloconfig/apollo,8d0ee32195976e598394357fcd44c8d71099c3f9,ok,"fix: allow issue triage to run for external reporters (#5547)
+
+* fix: allow issue triage to run for external reporters
+
+* chore: harden issue triage workflow for external triggers",nobodyiam,User,2026-02-13T08:31:15Z,2026-02-13T08:31:15Z,1,2,24,32,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",5547,fix: allow issue triage to run for external reporters,"## What's the purpose of this PR
+
+Fix issue triage activation for external issue reporters (read permission users).
+
+## Which issue(s) this PR fixes:
+Fixes #
+
+## Brief changelog
+
+- Add `roles: all` to `.github/workflows/issue-triage.md`
+- Recompile `.github/workflows/issue-triage.lock.yml`
+- Remove `pre_activation` membership gate from compiled workflow (`admin/maintainer/write` check)
+
+## Validation
+
+- `gh aw compile`
+
+
+
+<!-- This is an auto-generated comment: release notes by coderabbit.ai -->
+## Summary by CodeRabbit
+
+* **Chores**
+  * Updated GitHub Actions workflow for issue triage automation.
+  * Removed the prior activation gate to streamline activation.
+  * Tightened external domain allowlist and reduced tool exposure in workflows.
+  * Added safe-outputs constraints (max 3 labels; limits on comments/mentions).
+  * Introduced top-level roles, network.allowed, tools.toolsets and enabled cancel-in-progress for concurrency.
+<!-- end of auto-generated comment: release notes by coderabbit.ai -->",closed,nobodyiam,User,"[""size:S""]",codex/issue-triage-allow-external-trigger,master,2026-02-13T08:02:46Z,2026-02-13T08:31:15Z,https://github.com/apolloconfig/apollo/pull/5547,2026-11-25T01:18:54Z

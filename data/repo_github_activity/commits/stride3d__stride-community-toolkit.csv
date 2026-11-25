@@ -1,0 +1,368 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+stride3d/stride-community-toolkit,6eac2420e82733bebd4c50d52721733fc8707455,ok,"Add daily activity report workflow
+
+Co-authored-by: VaclavElias <4528464+VaclavElias@users.noreply.github.com>",Copilot,Bot,2026-02-16T08:42:00Z,2026-02-16T08:42:00Z,1,3,1125,0,"["".gitattributes"", "".github/workflows/daily-activity-report.lock.yml"", "".github/workflows/daily-activity-report.md""]",323,Add GitHub Agentic Workflow for daily activity reports,"Implements automated daily repository activity reports delivered as GitHub issues using GitHub Agentic Workflows.
+
+## Changes
+
+- **`.github/workflows/daily-activity-report.md`**: Agentic workflow that analyzes last 24 hours of activity (commits, PRs, issues, releases) and generates structured markdown reports
+  - Runs on daily schedule
+  - Creates issues with `daily-report` label
+  - Auto-closes older reports
+  - Skips report creation when no activity detected
+  
+- **`.github/workflows/daily-activity-report.lock.yml`**: Compiled workflow artifact (auto-generated, 50KB)
+
+- **`.gitattributes`**: Marks `*.lock.yml` as linguist-generated with `merge=ours` strategy
+
+## Workflow behavior
+
+The agent attributes bot activity (GitHub Actions, Copilot) to the humans who triggered or reviewed them, presenting automation as a productivity tool rather than an independent actor. Reports use UTC timestamps and maintain consistent section structure even on quiet days.
+
+**Report structure**: Summary → Pull Requests (merged/opened/closed) → Issues (opened/closed) → Commits (grouped by author) → Releases
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v8`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v8 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.45.0`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.45.0 --jq .object.sha` (http block)
+> - `https://api.github.com/user`
+>   - Triggering command: `/usr/bin/gh gh api user --jq .login` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/stride3d/stride-community-toolkit/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+## Overview
+
+Create a GitHub Agentic Workflow (gh-aw) that generates a **daily report on recent activity** in the `stride3d/stride-community-toolkit` repository, delivered as a GitHub issue.
+
+## What to do
+
+### Step 1: Install GitHub Agentic Workflows CLI Extension
+
+Check if `gh aw` is installed by running:
+
+```bash
+gh aw version
+```
+
+If it is installed, run:
+
+```bash
+gh extension upgrade aw
+```
+
+to upgrade to latest. If it is not installed, run the installation script:
+
+```bash
+curl -sL https://raw.githubusercontent.com/github/gh-aw/main/install-gh-aw.sh | bash
+```
+
+Verify installation:
+
+```bash
+gh aw version
+```
+
+### Step 2: Create the Workflow File
+
+Create the file `.github/workflows/daily-activity-report.md` with the following content:
+
+```markdown
+---
+description: Daily report on recent repository activity, delivered as a GitHub issue
+on:
+  schedule: daily
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+tools:
+  github:
+    toolsets: [default]
+safe-outputs:
+  create-issue:
+    max: 1
+    close-older-issues: true
+  noop:
+---
+
+# Daily Activity Report
+
+You are an AI agent that generates a daily summary of recent activity in the `stride3d/stride-community-toolkit` repository.
+
+## Your Task
+
+Analyze the repository's activity from the **last 24 hours** and create a comprehensive but concise daily report as a GitHub issue.
+
+## Data to Collect
+
+Gather the following information for the last 24 hours:
+
+### Commits
+- List recent commits to the default branch
+- Group by author where possible
+- Summarize the nature of changes (e.g., bug fixes, new features, documentation, tests)
+
+### Pull Requests
+- **Opened**: List newly opened PRs with title, author, and brief description
+- **Merged**: List merged PRs with title, author, and who merged them
+- **Closed** (without merge): Note any PRs closed without merging
+
+### Issues
+- **Opened**: List newly opened issues with title, author, and labels
+- **Closed**: List recently closed issues with title and who closed them
+- **Commented**: Note issues that received significant discussion (3+ comments)
+
+### Releases
+- Note any new releases or tags created
+
+## Report Format
+
+Create a GitHub issue with:
+- **Title**: `📊 Daily Activity Report — YYYY-MM-DD` (use today's date)
+- **Labels**: `daily-report`
+
+### Issue Body Structure
+
+Use GitHub-flavored markdown (GFM). Start headers at h3 (###).
+
+```
+### 📋 Summary
+
+A 2-3 sentence overview of the day's activity highlighting the most notable changes.
+
+### 🔀 Pull Requests
+
+#### Merged (N)
+- [#PR_NUMBER TITLE](link) by @author — merged by @merger
+
+#### Opened (N)
+- [#PR_NUMBER TITLE](link) by @author — brief description
+
+#### Closed without merge (N)
+- [#PR_NUMBER TITLE](link) by @author
+
+### 🐛 Issues
+
+#### Opened (N)
+- [#ISSUE_NUMBER TITLE](link) by @author `label1` `label2`
+
+#### Closed (N)
+- [#ISSUE_NUMBER TITLE](link) — closed by @user
+
+### 📝 Commits (N total)
+
+<details><summary><b>Commit details</b></summary>
+
+- [`abc1234`](link) commit message — @author
+- [`def5678`](link) commit message — @author
+
+</details>
+
+### 🏷️ Releases
+
+- No new releases (or list them)
+```
+
+## Guidelines
+
+- **Human agency**: When reporting on bot activity (e.g., @github-actions[bot], @Copilot), always attribute the work to the human who triggered, reviewed, or merged it. Present automation as a productivity tool used BY humans.
+- **Quiet days**: If there was no activity in a category, show ""No activity"" instead of omitting the section. This makes it clear the report is complete.
+- **Conciseness**: Keep descriptions brief. Link to PRs/issues for full details.
+- **Accuracy**: Only report on activity that actually occurred. Do not fabricate or speculate.
+- **Timezone**: Use UTC for all date/time references.
+
+## Safe Outputs
+
+When you successfully complete your work:
+- **If there was activity**: Create a GitHub issue using the `create-issue` safe output with the report formatted as described above.
+- **If there was NO activity at all**: Call the `noop` safe output with a message like ""No repository activity detected in the last 24 hours. Skipping daily report.""
+```
+
+### Step 3: Compile the Workflow
+
+Run:
+
+```bash
+gh aw compile daily-activity-report
+```
+
+If compilation fails, fix all syntax errors and recompile until it succeeds.
+
+### Step 4: Ensure .gitattributes
+
+Make sure `.gitattributes` exists and contains:
+
+```text
+.github/workflows/*.lock.yml linguist-generated=true merge=ours
+```
+
+If the file already exists, append this line only if it's not already present.
+
+### Step 5: Commit
+
+Commit ONLY these files:
+- `.gitattributes`
+- `.github/workflows/daily-activity-report.md`
+- `.github/workflows/daily-activity-report.lock.yml`
+
+Do NOT commit any other files (like `.github/aw/`, `.vscode/`, etc.) even if they were created during the process.
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,"[""ci-cd""]",copilot/create-daily-report-workflow,main,2026-02-16T08:40:02Z,2026-02-16T08:50:32Z,https://github.com/stride3d/stride-community-toolkit/pull/323,2026-11-25T02:02:24Z
+stride3d/stride-community-toolkit,965196d41587b311c1671fc21cf6910e7131db5a,ok,"feat: easy daily/weekly cadence switch for activity report workflow (#350)
+
+* Initial plan
+
+* feat: support easy daily/weekly cadence switch in activity report workflow
+
+Agent-Logs-Url: https://github.com/stride3d/stride-community-toolkit/sessions/751bd072-5e65-4f91-9426-1aa05c5ea818
+
+Co-authored-by: VaclavElias <4528464+VaclavElias@users.noreply.github.com>
+
+* Change report cadence from daily to weekly
+
+* Update cron schedule in daily-activity-report workflow
+
+Comment out daily cron job and uncomment weekly cron job.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: VaclavElias <4528464+VaclavElias@users.noreply.github.com>",Copilot,Bot,2026-04-29T20:54:53Z,2026-04-29T20:54:53Z,1,2,65,24,"["".github/workflows/daily-activity-report.lock.yml"", "".github/workflows/daily-activity-report.md""]",350,feat: easy daily/weekly cadence switch for activity report workflow,"Switching from daily to weekly reporting required editing many scattered strings across two files. This change centralizes cadence-specific configuration so the switch is two targeted edits.
+
+## Changes
+
+### `daily-activity-report.md` (agent prompt)
+- Added a prominent `## ⚙️ Configuration` section with a single `CADENCE: daily` value the AI agent reads at runtime
+- Prompt now branches on `CADENCE` for time window (24 h vs 7 d), issue title, and label
+- Comments cross-reference the corresponding cron change in the lock file
+
+### `daily-activity-report.lock.yml` (compiled workflow)
+- Schedule block now has both cron options; daily is active, weekly is commented out — switching is a one-line swap
+- Renamed workflow display name and all `GH_AW_WORKFLOW_NAME` / `WORKFLOW_NAME` / `WORKFLOW_DESCRIPTION` env vars to the cadence-neutral `""Activity Report""` — no stale ""daily"" strings left to hunt down when switching
+
+## Switching to weekly (two edits)
+
+**`daily-activity-report.md`**
+```
+CADENCE: weekly
+```
+
+**`daily-activity-report.lock.yml`**
+```yaml
+# - cron: ""47 18 * * *""   # daily  (every day at 18:47 UTC)
+- cron: ""47 18 * * 0""     # weekly (every Sunday at 18:47 UTC)
+```
+
+Default behavior (`CADENCE: daily`, daily cron) is preserved.
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Please update the workflow in repository `stride3d/stride-community-toolkit` so it supports an easy switch between daily and weekly reporting for the activity report workflow.
+> 
+> Context:
+> - The relevant files are `.github/workflows/daily-activity-report.md` and the generated `.github/workflows/daily-activity-report.lock.yml`.
+> - The current workflow is a daily activity report that analyzes the last 24 hours and creates a GitHub issue.
+> - The user wants a pull request that makes it easy to switch from daily to weekly.
+> 
+> Requirements:
+> 1. Introduce a simple, maintainable mechanism so a contributor can switch between daily and weekly reporting without manually rewriting multiple places.
+> 2. Update the markdown source workflow definition (`.github/workflows/daily-activity-report.md`) so the prompt/instructions can support weekly reporting as well as daily reporting.
+> 3. Update the generated lock workflow (`.github/workflows/daily-activity-report.lock.yml`) accordingly.
+> 4. Prefer a design that centralizes the cadence-specific configuration, such as schedule, title wording, and reporting window, so changing cadence is straightforward.
+> 5. Preserve existing behavior by default unless there is a clear reason to change it.
+> 6. Ensure the resulting workflow still creates a report issue when there is activity, and uses noop when there is none.
+> 7. Keep the implementation concise and readable.
+> 
+> Suggested outcome:
+> - A contributor should be able to switch from daily to weekly by changing one obvious configuration value or one small section, rather than editing many scattered strings.
+> - If renaming files is helpful for clarity, that is acceptable, but keep the change set practical.
+> 
+> Please create a pull request with the implementation and a concise PR title and description.
+> 
+> The following is the prior conversation context from the user's chat exploration (may be truncated):
+> 
+> User: If I woud like a weekly report shall I just change this? @stride3d/stride-community-toolkit/files/.github/workflows/daily-activity-report.md
+> 
+> Assistant: Not just that file.
+> 
+> `daily-activity-report.md` is the prompt/content template, but the workflow file also controls the schedule, workflow name, labels, and likely the generated issue title/date wording. To make this a true weekly report, you’d typically update at least:
+> 
+> - `.github/workflows/daily-activity-report.md`  
+>   - change “last 24 hours” to “last 7 days”
+>   - adjust the report wording and title format
+> - `.github/workflows/daily-activity-report.lock.yml`  
+>   - change the cron schedule from daily to weekly
+>   - possibly rename the workflow/run name if desired
+> - any related generated metadata or docs if they reference “daily”
+> 
+> If you want, I can inspect the workflow and tell you the exact lines to change for a weekly version.
+> 
+> User: Yes, can you make a PR? And an easy way to switch from daily to weekly?
+> 
+> Assistant: I’ve started the PR creation and we’re now waiting for your approval/confirmation in the GitHub dialog before I can continue.
+> 
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>",closed,Copilot,Bot,[],copilot/update-activity-report-workflow,main,2026-04-23T23:07:52Z,2026-04-29T20:54:53Z,https://github.com/stride3d/stride-community-toolkit/pull/350,2026-11-25T02:02:26Z
+stride3d/stride-community-toolkit,f9a11868a71638da0d99b91f1f3da158587eeb62,ok,"fix: Fix disable weekly action (#361)
+
+* chore: Switch activity report cadence to weekly
+
+- Update daily-activity-report.md schedule from daily to weekly
+- Change CADENCE value to weekly for consistency
+- Add instructions to keep schedule and CADENCE in sync
+- Advise maintainers to use gh-aw for lock file regeneration
+
+* feat: Add actions-lock.json for GitHub Actions dependencies
+
+- Add actions-lock.json to lock GitHub Actions versions
+- Specify actions/github-script@v9.0.0 with commit SHA
+- Specify github/gh-aw-actions/setup@v0.74.8 with commit SHA",VaclavElias,User,2026-05-24T23:20:52Z,2026-05-24T23:20:52Z,1,3,937,589,"["".github/aw/actions-lock.json"", "".github/workflows/daily-activity-report.lock.yml"", "".github/workflows/daily-activity-report.md""]",361,fix: Fix disable weekly action,This PR sets running a scheduled weekly summary only on upstrem.,closed,VaclavElias,User,"[""ci-cd""]",fix-disable-weekly-action,main,2026-05-24T23:20:20Z,2026-05-24T23:20:53Z,https://github.com/stride3d/stride-community-toolkit/pull/361,2026-11-25T02:02:27Z

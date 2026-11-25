@@ -1,0 +1,189 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/wassette,310,issue_comment,3367055299,Mossaka,User,2025-10-03T20:05:04Z,,,Going to merge this in and we can observe on how it affects our operations. ,2026-11-25T02:48:28Z
+microsoft/wassette,351,none,,,,,,,,2026-11-25T02:48:30Z
+microsoft/wassette,359,none,,,,,,,,2026-11-25T02:48:32Z
+microsoft/wassette,424,none,,,,,,,,2026-11-25T02:48:34Z
+microsoft/wassette,441,review,3363787800,Mossaka,User,2025-10-22T05:43:02Z,APPROVED,,,2026-11-25T02:48:36Z
+microsoft/wassette,442,review,3363831115,Mossaka,User,2025-10-22T06:05:57Z,APPROVED,,,2026-11-25T02:48:39Z
+microsoft/wassette,442,review,3363833819,Mossaka,User,2025-10-22T06:07:12Z,APPROVED,,,2026-11-25T02:48:39Z
+microsoft/wassette,485,issue_comment,3478144829,Copilot,Bot,2025-11-02T17:53:27Z,,,"
+> @copilot please addrss my feedback and the most important thing is that you should first understand fully the towncrier format and then modify the relevant instrucitons and examples
+
+I've updated the workflow to fully use towncrier format in commit ac2c433. Changes include:
+
+1. **Safe-outputs**: Changed to `push-to-pull-request-branch` with `[skip-ci]`
+2. **Change types**: Updated to towncrier categories (feature, bugfix, doc, removal, misc)
+3. **Fragment naming**: Now follows `<pr_number>.<type>.md` convention
+4. **Examples**: All examples updated to towncrier format
+5. **Documentation**: README.md updated with towncrier reference and usage instructions
+
+The workflow now correctly implements the towncrier specification as documented at https://towncrier.readthedocs.io/",2026-11-25T02:48:41Z
+microsoft/wassette,485,review,3408888700,Mossaka,User,2025-11-02T17:45:08Z,CHANGES_REQUESTED,,@copilot please addrss my feedback and the most important thing is that you should first understand fully the towncrier format and then modify the relevant instrucitons and examples,2026-11-25T02:48:41Z
+microsoft/wassette,485,review,3408892741,copilot-swe-agent[bot],Bot,2025-11-02T17:53:27Z,COMMENTED,,,2026-11-25T02:48:41Z
+microsoft/wassette,485,review,3408892743,copilot-swe-agent[bot],Bot,2025-11-02T17:53:27Z,COMMENTED,,,2026-11-25T02:48:41Z
+microsoft/wassette,485,review,3408892747,copilot-swe-agent[bot],Bot,2025-11-02T17:53:27Z,COMMENTED,,,2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484924936,Mossaka,User,2025-11-02T17:41:03Z,,.github/workflows/changelog-fragment.md,"this safeoutput should be 
+  push-to-pull-request-branch:
+    commit-title-suffix: "" [skip-ci]""",2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484926177,Mossaka,User,2025-11-02T17:44:12Z,,.github/workflows/changelog-fragment.md,"Modify the instrucitons to make sure that the change fragment format is the towncrier format
+
+https://towncrier.readthedocs.io/en/latest/tutorial.html
+
+
+Reference: 
+Creating News Fragments
+towncrier news fragments are categorised according to their ‘type’. There are five default types, but you can configure them freely (see [Configuration](https://towncrier.readthedocs.io/en/latest/configuration.html) for details).
+
+The five default types are:
+
+feature: Signifying a new feature.
+
+bugfix: Signifying a bug fix.
+
+doc: Signifying a documentation improvement.
+
+removal: Signifying a deprecation or removal of public API.
+
+misc: An issue has been closed, but it is not of interest to users.
+
+When you create a news fragment, the filename consists of the issue/ticket ID (or some other unique identifier) as well as the ‘type’. towncrier does not care about the fragment’s suffix.
+
+You can create those fragments either by hand, or using the towncrier create command. Let’s create some example news fragments to demonstrate:
+
+$ echo 'Fixed a thing!' > src/myproject/newsfragments/1234.bugfix
+$ towncrier create --content 'Can also be ``rst`` as well!' 3456.doc.rst
+# You can associate multiple issue numbers with a news fragment by giving them the same contents.
+$ towncrier create --content 'Can also be ``rst`` as well!' 7890.doc.rst
+$ echo 'The final part is ignored, so set it to whatever you want.' > src/myproject/newsfragments/8765.removal.txt
+$ echo 'misc is special, and does not put the contents of the file in the newsfile.' > src/myproject/newsfragments/1.misc
+$ towncrier create --edit 2.misc.rst  # starts an editor
+$ towncrier create -c ""Orphan fragments have no issue ID."" +random.bugfix.rst
+For orphan news fragments (those that don’t need to be linked to any issue ID or other identifier), start the file name with +. The content will still be included in the release notes, at the end of the category corresponding to the file extension:
+
+$ echo 'Fixed an unreported thing!' > src/myproject/newsfragments/+anything.bugfix
+We can then see our news fragments compiled by running towncrier in draft mode:
+
+$ towncrier build --draft --name myproject --version 1.0.2 --date 2015-12-27
+You should get an output similar to this:
+
+Loading template...
+Finding news fragments...
+Rendering news fragments...
+Draft only -- nothing has been written.
+What is seen below is what would be written.
+
+myproject 1.0.2 (2015-12-27)
+============================
+
+Bugfixes
+--------
+
+- Fixed a thing! (#1234)
+- Orphan fragments have no issue ID.
+
+
+Improved Documentation
+----------------------
+
+- Can also be ``rst`` as well! (#3456, #7890)
+
+
+Deprecations and Removals
+-------------------------
+
+- The final part is ignored, so set it to whatever you want. (#8765)
+
+
+Misc
+----
+
+- #1, #2
+Note: if you configure a Markdown file (for example, filename = ""CHANGES.md"") in your configuration file, the titles will be output in Markdown format instead.
+
+Note: all files (news fragments, the news file, the configuration file, and templates) are encoded and are expected to be encoded as UTF-8.",2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484926337,Mossaka,User,2025-11-02T17:44:35Z,,.github/workflows/changelog-fragment.md,the exmaples should follow the towncrier format as stated above,2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484929887,Copilot,Bot,2025-11-02T17:53:27Z,,.github/workflows/changelog-fragment.md,"Updated to follow towncrier format in commit ac2c433. Changes include:
+- Change types now use towncrier categories: `feature`, `bugfix`, `doc`, `removal`, `misc`
+- Fragment naming follows towncrier convention: `<pr_number>.<type>.md`
+- Instructions updated to reference towncrier documentation
+- Added towncrier reference section at the end",2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484929888,Copilot,Bot,2025-11-02T17:53:27Z,,.github/workflows/changelog-fragment.md,"Updated to use `push-to-pull-request-branch` with `commit-title-suffix: "" [skip-ci]""` in commit ac2c433.",2026-11-25T02:48:41Z
+microsoft/wassette,485,review_comment,2484929891,Copilot,Bot,2025-11-02T17:53:27Z,,.github/workflows/changelog-fragment.md,"Updated all examples to follow towncrier format in commit ac2c433:
+- Example 1: `<pr_number>.feature.md` with ""Added support for...""
+- Example 2: `<pr_number>.bugfix.md` with ""Fixed crash when...""
+- Example 3: `<pr_number>.removal.md` for deprecations
+- Example 4: `<pr_number>.doc.md` for documentation
+- Example 5: `<pr_number>.misc.md` for miscellaneous changes",2026-11-25T02:48:41Z
+microsoft/wassette,500,review,3408920717,Mossaka,User,2025-11-02T18:42:12Z,CHANGES_REQUESTED,,,2026-11-25T02:48:43Z
+microsoft/wassette,500,review,3408923601,copilot-swe-agent[bot],Bot,2025-11-02T18:50:15Z,COMMENTED,,,2026-11-25T02:48:43Z
+microsoft/wassette,500,review,3408923602,copilot-swe-agent[bot],Bot,2025-11-02T18:50:15Z,COMMENTED,,,2026-11-25T02:48:43Z
+microsoft/wassette,500,review,3409121353,Mossaka,User,2025-11-02T23:53:26Z,APPROVED,,,2026-11-25T02:48:43Z
+microsoft/wassette,500,review_comment,2484949214,Mossaka,User,2025-11-02T18:40:51Z,,CHANGELOG.md,@copilot delete ,2026-11-25T02:48:43Z
+microsoft/wassette,500,review_comment,2484949365,Mossaka,User,2025-11-02T18:41:20Z,,RELEASE.md,@copilot the monitor pipeline should not be in release.md. but it should be documented in the docs on what agentic workflow we use ,2026-11-25T02:48:43Z
+microsoft/wassette,500,review_comment,2484953006,Copilot,Bot,2025-11-02T18:50:15Z,,RELEASE.md,Done in e55e3ed. Moved the release-doctor documentation from RELEASE.md to docs/design/agentic-workflows.md where it's listed alongside other agentic workflows.,2026-11-25T02:48:43Z
+microsoft/wassette,500,review_comment,2484953007,Copilot,Bot,2025-11-02T18:50:15Z,,CHANGELOG.md,Done in e55e3ed. Removed the CHANGELOG entry for release-doctor.,2026-11-25T02:48:43Z
+microsoft/wassette,507,review,3409120424,Mossaka,User,2025-11-02T23:51:04Z,APPROVED,,,2026-11-25T02:48:46Z
+microsoft/wassette,527,review,3451765413,Mossaka,User,2025-11-12T06:20:34Z,CHANGES_REQUESTED,,@copilot address the comment ,2026-11-25T02:48:48Z
+microsoft/wassette,527,review,3451777608,copilot-pull-request-reviewer[bot],Bot,2025-11-12T06:22:51Z,COMMENTED,,"## Pull Request Overview
+
+This PR adds a `/plan` agentic workflow that analyzes complex issues and breaks them down into manageable sub-tasks with parent-child relationships using GitHub's sub-issue linking functionality.
+
+**Key changes:**
+- New command-triggered workflow for authorized users (admin/maintainer/write roles)
+- Automated sub-issue creation with structured format and parent linking
+- Cache-memory persistence for deep repository analysis
+- Safe-outputs configuration for secure issue and comment creation
+
+### Reviewed Changes
+
+Copilot reviewed 1 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/plan.md` | Workflow definition with command trigger, safe-outputs config, and detailed agent instructions for task decomposition |
+| `.github/workflows/plan.lock.yml` | Auto-generated GitHub Actions workflow with multi-job orchestration, MCP server setup, and GraphQL sub-issue linking |
+
+
+
+
+
+---
+
+💡 <a href=""/microsoft/wassette/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:48:48Z
+microsoft/wassette,527,review,3451789430,copilot-swe-agent[bot],Bot,2025-11-12T06:25:47Z,COMMENTED,,,2026-11-25T02:48:48Z
+microsoft/wassette,527,review_comment,2517030203,Mossaka,User,2025-11-12T06:19:53Z,,.github/workflows/plan.md,Remove those labels since there is an agentic workflow to assign labels ,2026-11-25T02:48:48Z
+microsoft/wassette,527,review_comment,2517038385,Copilot,Bot,2025-11-12T06:22:50Z,,.github/workflows/plan.md,"The `retention-days` field is not a valid configuration option for `cache-memory` according to the schema. The cache-memory configuration only supports a `key` field (string) or boolean value.
+
+**Issue:** Line 15 shows `retention-days: 7` which is not supported.
+
+**Solution:** Remove the `retention-days` field. If you need to control cache retention, use the standard GitHub Actions cache retention settings at the repository level. The correct configuration should be:
+
+```yaml
+tools:
+  cache-memory:
+    key: memory-${{ github.workflow }}-${{ github.run_id }}
+```
+
+or simply:
+
+```yaml
+tools:
+  cache-memory: true
+```
+```suggestion
+  cache-memory: true
+```",2026-11-25T02:48:48Z
+microsoft/wassette,527,review_comment,2517038406,Copilot,Bot,2025-11-12T06:22:51Z,,.github/workflows/plan.md,"The field name `timeout-minutes` is incorrect. According to the schema, it should be `timeout_minutes` (with an underscore, not a hyphen).
+
+**Fix:** Change `timeout-minutes: 15` to `timeout_minutes: 15`
+```suggestion
+timeout_minutes: 15
+```",2026-11-25T02:48:48Z
+microsoft/wassette,527,review_comment,2517038432,Copilot,Bot,2025-11-12T06:22:51Z,,.github/workflows/plan.md,"The `strict: true` field is not a valid configuration option according to the agentic workflow schema. This field does not exist in the frontmatter specification.
+
+**Solution:** Remove this line as it will cause compilation errors.
+```suggestion
+
+```",2026-11-25T02:48:48Z
+microsoft/wassette,527,review_comment,2517046286,Copilot,Bot,2025-11-12T06:25:47Z,,.github/workflows/plan.md,Removed the labels configuration in 2fe3b43. Sub-issues created by `/plan` will now be labeled by the issue-triage workflow instead.,2026-11-25T02:48:48Z
+microsoft/wassette,550,none,,,,,,,,2026-11-25T02:48:50Z

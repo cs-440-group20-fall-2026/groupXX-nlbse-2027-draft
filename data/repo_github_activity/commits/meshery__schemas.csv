@@ -1,0 +1,15 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+meshery/schemas,8d454f9c8fef18cbcadbde78a7889cd0d81e19e7,ok,"chore: add agentic first-time contributor workflow
+
+Signed-off-by: Junnygram <junnexclusive@gmail.com>",Junnygram,User,2026-05-12T12:09:46Z,2026-05-12T12:15:29Z,1,5,1333,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/first-time-contributor.lock.yml"", "".github/workflows/first-time-contributor.md"", "".github/workflows/shared/mood.md""]",894,chore: add agentic first-time contributor workflow,"### Description
+This PR replaces the legacy (or missing) newcomer welcoming logic with a modern, agentic workflow using the `gh-aw` framework. This is part of the effort to standardize and harden newcomer onboarding across the Meshery ecosystem.
+
+### Key Features:
+- **Personalized Onboarding**: The assistant analyzes the PR content and provides tailored resource links based on the specific files touched (e.g., schemas vs. documentation).
+- **Hardened Bot Filter**: Includes a production-grade filter to ignore Dependabot, Copilot, and other automated agents, reducing notification noise.
+- **DCO Compliance**: Automatically checks for commit sign-offs and provides immediate fix instructions if they are missing.
+- **Security**: Hardened with `checkout: false` to prevent untrusted code execution during the `pull_request_target` event.
+
+### Next Steps
+This workflow is being evaluated for its effectiveness in providing high-quality, relevant guidance to first-time contributors.
+",closed,Junnygram,User,"[""area/ci""]",chore/first-time-contributor-assistant,master,2026-05-12T12:14:21Z,2026-05-12T19:46:35Z,https://github.com/meshery/schemas/pull/894,2026-11-25T01:48:14Z

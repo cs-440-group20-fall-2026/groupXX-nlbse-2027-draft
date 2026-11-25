@@ -1,0 +1,106 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/vscode-black-formatter,608,issue_comment,3930913882,edvilme,User,2026-02-20T00:31:48Z,,,"Fixes #605, #546 ",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3828741887,edvilme,User,2026-02-19T21:53:31Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829241040,edvilme,User,2026-02-20T00:35:25Z,COMMENTED,,Updated to latest python version (3.10) and added variables for easier maintanability in the future.,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829360418,rchiodo,User,2026-02-20T01:21:19Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829360889,rchiodo,User,2026-02-20T01:21:27Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829361608,rchiodo,User,2026-02-20T01:21:44Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829704749,edvilme,User,2026-02-20T03:30:54Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3829793542,edvilme,User,2026-02-20T04:01:03Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3834481708,rchiodo,User,2026-02-20T22:30:29Z,COMMENTED,,,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review,3834484915,rchiodo,User,2026-02-20T22:31:49Z,APPROVED,,Approved via Review Center.,2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2830344191,edvilme,User,2026-02-19T21:53:32Z,,bundled/tool/lsp_server.py,"Added because the previous logic was failing for tests
+> FAILED src/test/python_tests/test_formatting.py::test_formatting_cell - pyls_jsonrpc.exceptions.JsonRpcException: AssertionError: INTERNAL ERROR: `root` must be absolute but is d:
+",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2830916422,rchiodo,User,2026-02-20T01:21:19Z,,.github/workflows/check-python-versions.md,"Contradictory instruction: Line 109 says ""Do not include pre-release Python versions (status feature or prerelease)"" but Step 1 (line 42) says to extract versions where status is security, bugfix, or feature. This is contradictory - feature status should be consistently included or excluded.",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2830916770,rchiodo,User,2026-02-20T01:21:28Z,,src/test/python_tests/test_edit_utils.py,"Position change needs verification: The range changed from (0, 8)-(0, 9) to (0, 9)-(0, 10). This appears to be adapting to a change in how Black 26.1.0 or the underlying LSP library calculates positions. Please verify this reflects actual behavioral changes and not a regression.",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2830917348,rchiodo,User,2026-02-20T01:21:44Z,,bundled/tool/lsp_server.py,"Potential bug in URI construction: The urlunparse call uses parsed[1:-1] which excludes the fragment but keeps an empty string for the query. For notebook URIs like vscode-notebook-cell:/path/to/notebook.ipynb#cell123, this becomes urlunparse(('file', '', '/path/to/notebook.ipynb', '', '', '')) which should work, but the slicing [1:-1] is fragile.
+Consider being more explicit:
+file_uri = urlunparse(('file', parsed.netloc, parsed.path, '', '', ''))
+
+This makes the intent clearer and avoids relying on tuple indices.",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2831178443,edvilme,User,2026-02-20T03:30:54Z,,.github/workflows/check-python-versions.md,"You are right, thanks for the feedback!!",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2831254718,edvilme,User,2026-02-20T04:01:03Z,,src/test/python_tests/test_edit_utils.py,"This is actually a change with Pygls
+
+The test value changes for UTF-8 positions are reverting back to the original correct values from #409, which had a hand-rolled position encoding implementation.
+
+#414 switched to pygls v1's PositionCodec, which had a bug in UTF-8 position encoding. That bug required adjusting the test expectations to match the (incorrect) pygls output.
+
+pygls fixed this in v2.0.0a5 via openlawlibrary/pygls#564 (""Fix UTF-8 position encoding"")
+
+> Bug Fixes: ""Utf8 encodings""
+Testing: ""Fix some incorrect utf-8 offsets""
+So the test changes here are just reverting to the original correct values now that pygls 2 computes UTF-8 offsets correctly. Only the UTF-8 test cases are affected; UTF-16 and UTF-32 values remain unchanged.",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,608,review_comment,2835353076,rchiodo,User,2026-02-20T22:30:29Z,,bundled/tool/lsp_server.py,"Copilot generated:
+Potential issue with fallback path: If uris.to_fs_path(file_uri) returns an empty string (falsy but not None), the function will fall through to return document.path. However, TextDocument.path in Pygls 2.0 may behave differently than expected for non-file URIs.
+Consider being more explicit:
+result = uris.to_fs_path(file_uri)
+if result:  # Already handles None and empty string
+    return result
+return document.path or ''
+
+Also, verify that document.path exists and behaves correctly in Pygls 2.0 for all URI schemes you expect to handle.",2026-11-25T02:45:50Z
+microsoft/vscode-black-formatter,634,review,3851216276,rchiodo,User,2026-02-25T00:32:10Z,DISMISSED,,Approved via Review Center.,2026-11-25T02:45:52Z
+microsoft/vscode-black-formatter,634,review,3855867702,StellaHuang95,User,2026-02-25T17:54:30Z,APPROVED,,,2026-11-25T02:45:52Z
+microsoft/vscode-black-formatter,635,review,3856148594,rchiodo,User,2026-02-25T18:46:32Z,APPROVED,,Approved via Review Center.,2026-11-25T02:45:55Z
+microsoft/vscode-black-formatter,640,review,3868176012,rchiodo,User,2026-02-27T17:33:07Z,APPROVED,,Approved via Review Center.,2026-11-25T02:45:57Z
+microsoft/vscode-black-formatter,641,review,3868798802,rchiodo,User,2026-02-27T19:57:02Z,APPROVED,,Approved via Review Center.,2026-11-25T02:45:59Z
+microsoft/vscode-black-formatter,646,review,3884334232,bschnurr,User,2026-03-03T18:18:10Z,APPROVED,,,2026-11-25T02:46:02Z
+microsoft/vscode-black-formatter,646,review,3884341072,rchiodo,User,2026-03-03T18:19:30Z,APPROVED,,Approved via Review Center.,2026-11-25T02:46:02Z
+microsoft/vscode-black-formatter,679,review,3983786640,rchiodo,User,2026-03-20T19:59:18Z,APPROVED,,Approved via Review Center.,2026-11-25T02:46:04Z
+microsoft/vscode-black-formatter,683,review,4000618607,rchiodo,User,2026-03-24T16:29:42Z,DISMISSED,,Approved via Review Center.,2026-11-25T02:46:06Z
+microsoft/vscode-black-formatter,683,review,4000642201,StellaHuang95,User,2026-03-24T16:33:01Z,DISMISSED,,,2026-11-25T02:46:06Z
+microsoft/vscode-black-formatter,683,review,4023833716,rchiodo,User,2026-03-27T21:37:56Z,APPROVED,,Approved via Review Center.,2026-11-25T02:46:06Z
+microsoft/vscode-black-formatter,753,review,4461013447,StellaHuang95,User,2026-06-09T17:33:23Z,APPROVED,,,2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review,4461028230,copilot-pull-request-reviewer[bot],Bot,2026-06-09T17:35:31Z,COMMENTED,,"## Pull request overview
+
+Updates repo automation to (1) expand the agentic issue-triage workflow to consider root causes in the `vscode-common-python-lsp` shared package, and (2) prevent most non-essential workflows from running in forked repositories by gating jobs on `github.repository_owner == 'microsoft'`.
+
+**Changes:**
+- Extended the Issue Triage agent prompt + checkout steps to include `microsoft/vscode-common-python-lsp`, and updated the comment template to report shared-package impact.
+- Added fork guards (`if: github.repository_owner == 'microsoft'`) across scheduled/automation workflows (and most jobs in `push-check.yml`) so forks don’t run these workflows.
+- Regenerated corresponding `*.lock.yml` compiled agent workflows to reflect the updated `.md` sources and added fork gating.
+
+### Reviewed changes
+
+Copilot reviewed 10 out of 10 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/push-check.yml | Gate push validation jobs so they only run in the upstream `microsoft` repo. |
+| .github/workflows/pr-labels.yml | Gate the required-labels job so it doesn’t run in forks. |
+| .github/workflows/issue-triage.md | Add shared-package checkout + analysis step and update the output template; add repo-owner gate. |
+| .github/workflows/issue-triage.lock.yml | Compiled workflow updates: add shared-package checkout + repo-owner gating in activation/pre-activation. |
+| .github/workflows/issue-labels.yml | Gate issue label automation so it doesn’t run in forks. |
+| .github/workflows/extension-template-sync.md | Gate template sync agent so it doesn’t run in forks. |
+| .github/workflows/extension-template-sync.lock.yml | Compiled workflow updates: add repo-owner gating. |
+| .github/workflows/codeql-analysis.yml | Gate CodeQL job so it doesn’t run in forks. |
+| .github/workflows/check-python-versions.md | Gate annual Python version update agent so it doesn’t run in forks. |
+| .github/workflows/check-python-versions.lock.yml | Compiled workflow updates: add repo-owner gating. |
+</details>
+
+
+
+
+
+",2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review,4461098438,rchiodo,User,2026-06-09T17:45:58Z,COMMENTED,,,2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review,4461099951,rchiodo,User,2026-06-09T17:46:11Z,COMMENTED,,,2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review,4461102179,rchiodo,User,2026-06-09T17:46:28Z,COMMENTED,,,2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review_comment,3382662706,Copilot,Bot,2026-06-09T17:35:30Z,,.github/workflows/issue-triage.md,"Step 5 asks the agent to search both issues and PRs in `microsoft/vscode-common-python-lsp`, but this workflow’s GitHub toolset allowlist (in the generated `.lock.yml`) is currently limited to `repos,issues`. Either expand the toolset allowlist (and recompile the workflow) or adjust this instruction so the agent doesn’t attempt a PR search it can’t perform.",2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review_comment,3382721766,rchiodo,User,2026-06-09T17:45:58Z,,.github/workflows/issue-triage.md,"Copilot generated:
+The Skeptic verified (GitHub API → HTTP 404 on `/contents/src`) that the shared package has no top-level `src/` directory — TypeScript source lives under `typescript/src/`. As written, the agent will look in the wrong place and may either abandon the shared-package analysis or hallucinate a path into the ""Shared package file:"" field of a comment posted to a real reporter. Change ""TypeScript modules under `src/`"" to ""TypeScript modules under `typescript/src/`"" (the `python/` half is correct), then recompile `issue-triage.lock.yml`.
+
+[verified]",2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review_comment,3382722957,rchiodo,User,2026-06-09T17:46:11Z,,.github/workflows/push-check.yml,"Copilot generated:
+The Architect flags a behavioral trade-off for a conscious decision: guarding all four jobs (`build-vsix`, `lint`, `tests`, `ts-tests`) means fork contributors lose push-triggered CI on their own branches and only get validation when they open a PR via `pr-check.yml`. This is a defensible cost-control choice, but please confirm it's intentional rather than incidental — a fork owner can no longer see CI results pre-PR.
+
+[verified]",2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,753,review_comment,3382724469,rchiodo,User,2026-06-09T17:46:28Z,,.github/workflows/issue-triage.lock.yml,"Copilot generated:
+Both the Skeptic and Advocate noted the owner guard is redundant here: `pre_activation` already carries `if: github.repository_owner == 'microsoft'` (:994), and `activation` needs `pre_activation`, so a skipped parent already cascades the skip — the extra `&& (github.repository_owner == 'microsoft')` on `activation` adds nothing. Harmless and this is generated output, but it suggests the guard was applied mechanically; worth a glance to confirm no *intended* job was missed.
+
+[verified]",2026-11-25T02:46:08Z
+microsoft/vscode-black-formatter,768,review,4556377747,rchiodo,User,2026-06-23T19:17:48Z,APPROVED,,Approved via Review Center.,2026-11-25T02:46:11Z

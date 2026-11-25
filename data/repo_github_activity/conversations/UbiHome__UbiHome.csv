@@ -1,0 +1,285 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+UbiHome/UbiHome,135,issue_comment,4468485101,DanielHabenicht,User,2026-05-16T23:07:21Z,,,":tada: This PR is included in version 0.15.0-next.2 :tada:
+
+The release is available on [GitHub release](https://github.com/UbiHome/UbiHome/releases/tag/v0.15.0-next.2)
+
+Your **[semantic-release](https://github.com/semantic-release/semantic-release)** bot :package::rocket:",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,issue_comment,5004032648,DanielHabenicht,User,2026-07-17T13:58:26Z,,,":tada: This PR is included in version 0.15.0 :tada:
+
+The release is available on [GitHub release](https://github.com/UbiHome/UbiHome/releases/tag/v0.15.0)
+
+Your **[semantic-release](https://github.com/semantic-release/semantic-release)** bot :package::rocket:",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review,4303634125,copilot-pull-request-reviewer[bot],Bot,2026-05-16T12:25:02Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Agentic Workflow to scan pull requests for documentation gaps and post a single PR comment with the results.
+
+**Changes:**
+- Adds the gh-aw source prompt/frontmatter for documentation checks.
+- Adds the compiled GitHub Actions lock workflow that runs Copilot, threat detection, and safe comment output.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/pr-documentation-check.md` | Defines the documentation-review workflow instructions and safe-output configuration. |
+| `.github/workflows/pr-documentation-check.lock.yml` | Adds the compiled GitHub Actions workflow for executing the gh-aw documentation check. |
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (3)</summary>
+
+**.github/workflows/pr-documentation-check.md:92**
+* This workflow tells the agent to require `NEXT_CHANGELOG.md`, but that file does not exist in the repository; the current release configuration writes `CHANGELOG.md` via semantic-release. As written, code-changing PRs will be reported as missing a changelog entry even when contributors follow the repo's actual release process, so the check should be aligned with the real changelog/release convention or removed.
+```
+Check if `NEXT_CHANGELOG.md` was modified in this PR.
+
+Flag this if **ALL** of the following are true:
+- The PR modifies Rust source files (`.rs`) in `src/` or `components/`
+- The changes appear to be a feature, fix, or breaking change (not just
+  refactoring, formatting, or tests)
+- `NEXT_CHANGELOG.md` was **not** modified
+```
+**.github/workflows/pr-documentation-check.md:104**
+* The documentation-site check only treats new components or root `src/commands`/`src/config.rs` changes as user-facing, but this repo's existing platform crates define user-facing configuration and behavior under `components/*/src/lib.rs` (for example `MqttConfig`, `ShellConfig`, and other component config structs). Changes that add options/features to an existing component would bypass this check even though they may require `documentation/` updates.
+```
+Flag this if **ALL** of the following are true:
+- The PR adds a new platform component (new directory under `components/`)
+- OR the PR adds significant new CLI commands, config options, or user-facing
+  features visible in `src/commands/` or `src/config.rs`
+- The `documentation/` directory was **not** modified
+```
+**.github/workflows/pr-documentation-check.md:20**
+* For a workflow that runs on pull_request data and only needs to inspect the current PR, disabling GitHub tool lockdown and setting `min-integrity: none` is broader than necessary. The compiled workflow allows GitHub MCP access with `repos: all`; if a higher-privileged GitHub token is configured later, untrusted PR content could steer the agent into reading data outside this repository and include it in the generated comment. Restrict the tool guard to the current repository and require an appropriate integrity level for PR-triggered runs.
+```
+tools:
+  github:
+    toolsets: [repos, pull_requests]
+    lockdown: false
+    min-integrity: none
+```
+</details>
+
+
+
+---
+
+💡 <a href=""/UbiHome/UbiHome/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review,4303656327,DanielHabenicht,User,2026-05-16T12:51:01Z,COMMENTED,,,2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review,4303656330,DanielHabenicht,User,2026-05-16T12:51:01Z,COMMENTED,,,2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review,4303656680,DanielHabenicht,User,2026-05-16T12:51:29Z,COMMENTED,,,2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review_comment,3252793726,Copilot,Bot,2026-05-16T12:25:01Z,,.github/workflows/pr-documentation-check.lock.yml,"The lock metadata is committed with the placeholder `frontmatter_hash`, so the workflow's own lock-file check will treat this generated workflow as stale on every run. Please regenerate the lock file before merging rather than relying on a follow-up, otherwise the new check starts life in a known bad state and may fail or report stale-lock failures for every PR.
+",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review_comment,3252793737,Copilot,Bot,2026-05-16T12:25:02Z,,.github/workflows/pr-documentation-check.md,"This is triggered with `pull_request`, but the compiled workflow requires `COPILOT_GITHUB_TOKEN`; GitHub does not expose repository secrets to pull_request runs from forks, and there is no fork-specific skip/fallback. As a result, external fork PRs will fail the secret validation instead of being checked/commented on, so the trigger/secret model needs to be adjusted or those PRs should be explicitly skipped with a clear result.
+
+This issue also appears in the following locations of the same file:
+- line 16
+- line 86
+- line 100
+",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review_comment,3252820359,DanielHabenicht,User,2026-05-16T12:51:01Z,,.github/workflows/pr-documentation-check.lock.yml,"Acknowledged — the `frontmatter_hash: RECOMPILE_REQUIRED` placeholder is a known limitation of this PR: `gh aw compile` requires the `gh-aw` extension and a shell environment that isn't available here. The lock file `strict: true` flag sets `stale_lock_file_failed=true` as a job output but does not abort the workflow, so runs will succeed with a warning until the lock file is regenerated. The CONTRIBUTING.md now documents the recompile step as the first post-merge action for maintainers.",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review_comment,3252820367,DanielHabenicht,User,2026-05-16T12:51:01Z,,.github/workflows/pr-documentation-check.md,"Not applicable — UbiHome is a **private repository**. GitHub does not allow external forks of private repos, so all PRs can only be opened by collaborators who have repository access. The `COPILOT_GITHUB_TOKEN` secret is always available to these runs. `lockdown: false` has also been removed in the latest commit as it was an undocumented field.",2026-11-25T02:16:12Z
+UbiHome/UbiHome,135,review_comment,3252820885,DanielHabenicht,User,2026-05-16T12:51:29Z,,.github/workflows/pr-documentation-check.md,"Correction to my previous reply — this is a public repository, so fork PRs are possible. However, the gh-aw framework **blocks fork PRs by default** when using the `pull_request` trigger (it compares repository IDs at the activation stage and cancels the run for fork-originated PRs). This means fork PRs are skipped gracefully rather than failing with a secret validation error. The `forks:` field is omitted intentionally to keep this default safe behaviour.",2026-11-25T02:16:12Z
+UbiHome/UbiHome,144,issue_comment,4525378628,DanielHabenicht,User,2026-05-23T12:40:22Z,,,@copilot please fix the ci check issue ,2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,issue_comment,4525388730,Copilot,Bot,2026-05-23T12:44:33Z,,,"
+> @copilot please fix the ci check issue 
+
+Fixed in commit `48680bb`.
+
+I investigated the failed runs (`CI - Checks` and `docs`) and both were failing because `astro` was not found in the Dagger docs container. I updated `.dagger/src/index.ts` so the documentation directory is mounted before running `npm ci`, ensuring dependencies are installed in the mounted workspace used by CI checks.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,issue_comment,4626682553,DanielHabenicht,User,2026-06-04T22:51:20Z,,,":tada: This PR is included in version 0.15.0-next.4 :tada:
+
+The release is available on [GitHub release](https://github.com/UbiHome/UbiHome/releases/tag/v0.15.0-next.4)
+
+Your **[semantic-release](https://github.com/semantic-release/semantic-release)** bot :package::rocket:",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,issue_comment,5004030839,DanielHabenicht,User,2026-07-17T13:58:14Z,,,":tada: This PR is included in version 0.15.0 :tada:
+
+The release is available on [GitHub release](https://github.com/UbiHome/UbiHome/releases/tag/v0.15.0)
+
+Your **[semantic-release](https://github.com/semantic-release/semantic-release)** bot :package::rocket:",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review,4351437915,copilot-pull-request-reviewer[bot],Bot,2026-05-23T21:07:08Z,COMMENTED,,"## Pull request overview
+
+This pull request migrates the project documentation site from MkDocs Material to Astro Starlight, updates the documentation content structure accordingly, and adjusts CI/Dagger workflows to build/preview the new docs while improving dependency caching behavior.
+
+**Changes:**
+- Replaced MkDocs docs site (configs/hooks/content) with an Astro Starlight site (Astro config, content collections, components, tags, examples/features pages).
+- Added Starlight plugins/features (tags, site graph/backlinks, latest version component, links validator) and reorganized docs navigation/content.
+- Updated Dagger/CI wiring to build and preview the new documentation site and refreshed related workflow/docs references.
+
+### Reviewed changes
+
+Copilot reviewed 111 out of 132 changed files in this pull request and generated 9 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| documentation/tsconfig.json | Add Astro TypeScript config for docs site. |
+| documentation/tags.yml | Define tag catalog used by starlight-tags. |
+| documentation/src/env.d.ts | Add Astro client type reference. |
+| documentation/src/content/docs/roadmap/index..mdx | Add Roadmap page (note: filename typo flagged). |
+| documentation/src/content/docs/index.mdx | New Starlight home page content. |
+| documentation/src/content/docs/help/logging.md | Convert logging help page to Starlight frontmatter + inline YAML examples. |
+| documentation/src/content/docs/getting_started/windows.yml | Update Windows getting-started example config. |
+| documentation/src/content/docs/getting_started/macos.yml | Add macOS getting-started example config. |
+| documentation/src/content/docs/getting_started/linux.yml | Update Linux getting-started example config. |
+| documentation/src/content/docs/getting_started/index.mdx | Add Starlight Getting Started page with OS tabs. |
+| documentation/src/content/docs/features/platforms/shell.md | Add frontmatter + backlink handling for Shell platform docs. |
+| documentation/src/content/docs/features/platforms/sendspin.md | Add frontmatter/tags and experimental badge for Sendspin docs. |
+| documentation/src/content/docs/features/platforms/power_utils.md | Add frontmatter/tags and backlink handling for Power Utilities docs. |
+| documentation/src/content/docs/features/platforms/logger.md | Add frontmatter/tags and updated Logger docs formatting. |
+| documentation/src/content/docs/features/platforms/illuminance.md | Update Illuminance docs + tags/backlinks (empty anchor flagged). |
+| documentation/src/content/docs/features/platforms/gpio.md | Add GPIO platform docs page. |
+| documentation/src/content/docs/features/platforms/bme280.md | Add BME280 platform docs page. |
+| documentation/src/content/docs/features/platforms/bluetooth.md | Add frontmatter/tags for Bluetooth platform docs. |
+| documentation/src/content/docs/features/index.mdx | Add new Features overview page (typos flagged). |
+| documentation/src/content/docs/features/entities/valve.md | Stub Valve entity docs (draft). |
+| documentation/src/content/docs/features/entities/text.md | Stub Text entity docs. |
+| documentation/src/content/docs/features/entities/text_sensor.md | Convert Text Sensor entity docs to Starlight format. |
+| documentation/src/content/docs/features/entities/switch.md | Add Switch entity docs page. |
+| documentation/src/content/docs/features/entities/sensor.md | Add Sensor entity docs page. |
+| documentation/src/content/docs/features/entities/select.md | Stub Select entity docs (draft). |
+| documentation/src/content/docs/features/entities/number.md | Add Number entity docs page. |
+| documentation/src/content/docs/features/entities/media_player.md | Stub Media Player entity docs. |
+| documentation/src/content/docs/features/entities/light.md | Stub Light entity docs. |
+| documentation/src/content/docs/features/entities/fan.md | Stub Fan entity docs (draft). |
+| documentation/src/content/docs/features/entities/cover.md | Stub Cover entity docs (draft). |
+| documentation/src/content/docs/features/entities/climate.md | Stub Climate entity docs (draft). |
+| documentation/src/content/docs/features/entities/button.md | Add Button entity docs page. |
+| documentation/src/content/docs/features/entities/binary_sensor.md | Add Binary Sensor entity docs page. |
+| documentation/src/content/docs/features/connectivity/web_server.md | Add Web Server connectivity docs stub. |
+| documentation/src/content/docs/features/connectivity/native_api.mdx | Update Native API docs and add EncryptionKeyGenerator component usage. |
+| documentation/src/content/docs/features/connectivity/mqtt.md | Convert MQTT connectivity docs to Starlight frontmatter. |
+| documentation/src/content/docs/features/connectivity/mdns.md | Add mDNS connectivity docs page. |
+| documentation/src/content/docs/features/connectivity/http.md | Add HTTP connectivity docs stub. |
+| documentation/src/content/docs/features/components/speaker.md | Stub Speaker component docs (draft). |
+| documentation/src/content/docs/features/components/output.md | Stub Output component docs (draft). |
+| documentation/src/content/docs/features/components/infrared.md | Stub Infrared component docs (draft). |
+| documentation/src/content/docs/features/components/filters.md | Convert Filters docs to Starlight frontmatter + updated links. |
+| documentation/src/content/docs/features/components/base.md | Add Common Properties page for components. |
+| documentation/src/content/docs/features/components/actions.md | Convert Actions docs to Starlight and fix links. |
+| documentation/src/content/docs/examples/system_ressources/windows.yml | Add Windows system resources example (RAM command flagged). |
+| documentation/src/content/docs/examples/system_ressources/linux.yml | Add Linux system resources example. |
+| documentation/src/content/docs/examples/system_ressources/index.md | Add rendered System Resources example page (RAM command flagged). |
+| documentation/src/content/docs/examples/stop_reboot/index.md | Add Stop/Reboot example page. |
+| documentation/src/content/docs/examples/screen_on_off/raspberry_x11.yml | Add Raspberry X11 screen control example YAML. |
+| documentation/src/content/docs/examples/screen_on_off/raspberry_wayland.yml | Add Raspberry Wayland screen control example YAML. |
+| documentation/src/content/docs/examples/screen_on_off/index.md | Add Screen on/off example page. |
+| documentation/src/content/docs/examples/open_chrome_tab/windows.yml | Add Windows “open Chrome tab” example YAML. |
+| documentation/src/content/docs/examples/open_chrome_tab/linux.yml | Add Linux “open Chrome tab” example YAML. |
+| documentation/src/content/docs/examples/open_chrome_tab/index.md | Add Open Chrome Tab example page. |
+| documentation/src/content/docs/examples/motion_detection/raspberry.yml | Add Raspberry motion detection example YAML. |
+| documentation/src/content/docs/examples/motion_detection/index.md | Add Motion Detection example page. |
+| documentation/src/content/docs/examples/measure_temperature/raspberry.yml | Add BME280 measurement example YAML. |
+| documentation/src/content/docs/examples/measure_temperature/index.md | Add Measure Temperature example page. |
+| documentation/src/content/docs/examples/index.mdx | Add Examples overview page using starlight-showcases. |
+| documentation/src/content/docs/examples/illuminance/windows.yaml | Add Windows illuminance example YAML. |
+| documentation/src/content/docs/examples/illuminance/index.md | Add Illuminance example page. |
+| documentation/src/content/docs/examples/exampleEntries.ts | Generate examples listing from Astro content collection. |
+| documentation/src/content/docs/examples/display_notification/windows.yml | Add Windows notification example YAML. |
+| documentation/src/content/docs/examples/display_notification/ubuntu.yml | Add Ubuntu notification example YAML. |
+| documentation/src/content/docs/examples/display_notification/index.md | Add Display Notification example page (link typo flagged). |
+| documentation/src/content/docs/examples/bluetooth_monitor_control/linux_hcitool.yml | Add Linux hcitool Bluetooth monitor example YAML. |
+| documentation/src/content/docs/examples/bluetooth_monitor_control/linux_bluetoothctl.yml | Add Linux bluetoothctl monitor/control example YAML. |
+| documentation/src/content/docs/examples/bluetooth_monitor_control/index.md | Add Bluetooth monitor/control example page. |
+| documentation/src/content/docs/examples/automatic_screen_power_control/raspberry.yml | Update Raspberry automatic screen power example YAML formatting. |
+| documentation/src/content/docs/examples/automatic_screen_power_control/index.md | Add Automatic Screen Power Control page (empty backlinks flagged). |
+| documentation/src/content.config.ts | Add Astro content collections config + schema extensions. |
+| documentation/src/config/tags-schema.ts | Define custom tag schema extension type. |
+| documentation/src/components/PageTitleOverride.astro | Override PageTitle to display OS tags. |
+| documentation/src/components/PageSidebarOverride.astro | Override sidebar to show site graph + grouped backlinks. |
+| documentation/src/components/EncryptionKeyGenerator.astro | Add UI component to generate/copy encryption keys. |
+| documentation/README.md | Update docs README to Astro workflow (script description mismatch flagged). |
+| documentation/public/assets/logo.png | Add public logo asset. |
+| documentation/public/assets/favicon.png | Add public favicon asset. |
+| documentation/package.json | Add docs site package definition and scripts/dependencies. |
+| documentation/overrides/partials/integrations/analytics/custom.html | Remove MkDocs analytics override. |
+| documentation/mkdocs.yml | Remove MkDocs configuration. |
+| documentation/main.py | Remove MkDocs macros hook. |
+| documentation/hooks.py | Remove MkDocs nav hook logic. |
+| documentation/docs/index.md | Remove old MkDocs home page. |
+| documentation/docs/help/index.md | Remove old MkDocs help index. |
+| documentation/docs/getting_started/index.md | Remove old MkDocs getting started page. |
+| documentation/docs/features/utilities/index.md | Remove old MkDocs utilities index. |
+| documentation/docs/features/platforms/index.md | Remove old MkDocs platforms index. |
+| documentation/docs/features/platforms/gpio.md | Remove old MkDocs GPIO page. |
+| documentation/docs/features/platforms/bme280.md | Remove old MkDocs BME280 page. |
+| documentation/docs/features/index.md | Remove old MkDocs features overview. |
+| documentation/docs/features/connectivity/web_server.md | Remove old MkDocs web server page. |
+| documentation/docs/features/connectivity/mdns.md | Remove old MkDocs mdns page. |
+| documentation/docs/features/connectivity/index.md | Remove old MkDocs connectivity index. |
+| documentation/docs/features/connectivity/http.md | Remove old MkDocs http page. |
+| documentation/docs/features/components/switch.md | Remove old MkDocs switch component page. |
+| documentation/docs/features/components/sensor.md | Remove old MkDocs sensor component page. |
+| documentation/docs/features/components/number.md | Remove old MkDocs number component page. |
+| documentation/docs/features/components/index.md | Remove old MkDocs components index. |
+| documentation/docs/features/components/button.md | Remove old MkDocs button component page. |
+| documentation/docs/features/components/binary_sensor.md | Remove old MkDocs binary sensor component page. |
+| documentation/docs/features/components/base.md | Remove old MkDocs common component props page. |
+| documentation/docs/examples/system_ressources/index.md | Remove old MkDocs system resources example page. |
+| documentation/docs/examples/stop_reboot/index.md | Remove old MkDocs stop/reboot example page. |
+| documentation/docs/examples/stop_reboot/example.yml | Remove old MkDocs stop/reboot example YAML. |
+| documentation/docs/examples/screen_on_off/index.md | Remove old MkDocs screen on/off example page. |
+| documentation/docs/examples/open_chrome_tab/index.md | Remove old MkDocs open chrome tab example page. |
+| documentation/docs/examples/motion_detection/index.md | Remove old MkDocs motion detection example page. |
+| documentation/docs/examples/measure_temperature/index.md | Remove old MkDocs measure temperature example page. |
+| documentation/docs/examples/logging/logging_directory.yml | Remove old MkDocs logging snippet YAML. |
+| documentation/docs/examples/logging/logging_components.yml | Remove old MkDocs logging snippet YAML. |
+| documentation/docs/examples/logging/logging_base.yml | Remove old MkDocs logging snippet YAML. |
+| documentation/docs/examples/index.md | Remove old MkDocs examples index (templated nav). |
+| documentation/docs/examples/illuminance/index.md | Remove old MkDocs illuminance example page. |
+| documentation/docs/examples/display_notification/index.md | Remove old MkDocs display notification example page. |
+| documentation/docs/examples/bluetooth_monitor_control/index.md | Remove old MkDocs bluetooth monitor/control example page. |
+| documentation/docs/examples/automatic_screen_power_control/index.md | Remove old MkDocs automatic screen power control example page. |
+| documentation/docs/.nav.yml | Remove old MkDocs awesome-nav nav file. |
+| documentation/components/generate_encryption_key.html | Remove old MkDocs HTML macro component. |
+| documentation/biome.json | Add Biome config for docs formatting/linting. |
+| documentation/astro.config.mjs | Add Astro/Starlight site configuration and sidebar generation. |
+| documentation/.vscode/extensions.json | Recommend Astro VS Code extension for docs workspace. |
+| documentation/.gitignore | Update ignore list for Astro build artifacts. |
+| CLAUDE.md | Update repo docs-site description (MkDocs → Astro). |
+| .github/workflows/release.yml | Update release workflow to copy new docs example config paths. |
+| .github/workflows/pr-documentation-check.md | Update PR doc-check guidance (MkDocs → Astro). |
+| .devcontainer/devcontainer.json | Add Astro extension to devcontainer recommendations. |
+| .dagger/yarn.lock | Update resolved URL for TypeScript in dagger lockfile. |
+| .dagger/src/index.ts | Switch Dagger docs container to Node/Astro build + caching approach (behavior mismatch flagged). |
+</details>
+
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (6)</summary>
+
+**documentation/src/content/docs/features/platforms/illuminance.md:10**
+* Grammar: ""a laptop ambient light sensors"" reads incorrect (singular/plural mismatch). Consider changing to ""a laptop ambient light sensor"" or ""laptop ambient light sensors"".
+**documentation/src/content/docs/features/platforms/illuminance.md:111**
+* This hidden backlinks section contains an empty `<a>` (no link text). Empty anchors are bad for accessibility and may be ignored by tooling that extracts backlinks. Provide descriptive link text (e.g., the example title) or remove the anchor if it isn’t needed.
+**documentation/src/content/docs/help/logging.md:23**
+* Typo: ""document"" should be ""documented"" in this sentence.
+**documentation/src/content/docs/features/index.mdx:110**
+* There’s a stray trailing `platform.` after the closing `</CardGrid>` which reads like an accidental leftover and will show up in the rendered page. Remove it.
+**documentation/src/content/docs/getting_started/windows.yml:7**
+* This example enables the `api.encryption` block but leaves `key` empty. In the current config schema the empty value parses as `null`/`None`, so encryption will effectively be disabled even though the block is present. Consider either commenting this block out by default or providing a clear placeholder value + instructions to generate a real key.
+**documentation/src/content/docs/getting_started/linux.yml:7**
+* Same as the Windows example: `api.encryption.key` is present but empty, which parses as `null`/`None` and disables encryption despite the section being present. Consider commenting it out or using a placeholder string + generation instructions to avoid confusing copy/paste configs.
+</details>
+
+
+
+---
+
+💡 <a href=""/UbiHome/UbiHome/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482960,Copilot,Bot,2026-05-23T21:07:05Z,,documentation/src/content/docs/roadmap/index.mdx,"This page file is named `index..mdx` (double dot). Astro/Starlight routing and content collection slugs are based on filenames, so this is likely to produce an unexpected URL/slug (e.g., `index.`) and break navigation. Rename the file to `index.mdx` (or `index.mdx`/`index.mdx` as intended) and update any links if needed.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482968,Copilot,Bot,2026-05-23T21:07:06Z,,documentation/src/content/docs/roadmap/index.mdx,"Typo: ""Web Enpoint"" should be ""Web Endpoint"" (and consider consistent capitalization like ""Bluetooth"" / ""Home Assistant"" elsewhere in the list).",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482972,Copilot,Bot,2026-05-23T21:07:06Z,,documentation/src/content/docs/examples/automatic_screen_power_control/index.md,"Two empty anchors (no link text) in the hidden backlinks block. This is problematic for accessibility and may prevent backlink extraction. Add descriptive text for these links (e.g., ""Triggers and Actions"", ""Filters"") or remove them if not needed.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482975,Copilot,Bot,2026-05-23T21:07:06Z,,documentation/src/content/docs/examples/system_ressources/index.md,"Same issue as the Windows YAML example: this command returns a 0..1 free-memory ratio, but the doc claims ""RAM usage"" with unit `%`. Adjust the command (or wording/unit) so the output matches what Home Assistant will display.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482980,Copilot,Bot,2026-05-23T21:07:07Z,,documentation/src/content/docs/examples/display_notification/index.md,"This markdown link has an extra closing parenthesis at the end, which will render incorrectly. Remove the trailing `)` so the link is valid.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482986,Copilot,Bot,2026-05-23T21:07:07Z,,documentation/src/content/docs/index.mdx,"`<Version />` is placed inside a fenced code block, so it will be rendered literally (not evaluated) and readers will see ""<Version />"" instead of the version. Consider moving the version component outside the code fence (or replace with a static example version) so the output matches the intent.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293482991,Copilot,Bot,2026-05-23T21:07:07Z,,.dagger/src/index.ts,"The PR description mentions introducing a dedicated docs dependency container and copying docs sources while excluding `node_modules` (to avoid overwriting the cached install layer). In this implementation, the full docs directory is still mounted to `/docs` and then the cache is remounted. If the intent is the described behavior, consider switching to a deps-only container + `withDirectory(... exclude: ['node_modules', ...])` (or similar) instead of `withMountedDirectory` + cache remount, so dependency isolation is explicit and aligns with the PR description.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293483001,Copilot,Bot,2026-05-23T21:07:07Z,,documentation/src/content/docs/features/index.mdx,"Grammar: ""it's REST API"" should be ""its REST API"" (possessive) in the Web Server card description.",2026-11-25T02:16:15Z
+UbiHome/UbiHome,144,review_comment,3293483010,Copilot,Bot,2026-05-23T21:07:08Z,,documentation/README.md,"`npm run check` runs `biome check --write` per package.json, so it’s a formatter/linter that mutates files—not a content/type-check step. Either adjust the script naming/behavior (e.g., make `check` non-mutating) or update this README line to describe what the command actually does (and point CI users to `check-only`).
+",2026-11-25T02:16:15Z

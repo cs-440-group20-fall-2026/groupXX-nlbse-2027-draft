@@ -1,0 +1,119 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/AI-Engineering-Coach,13f01e694ffd9c9e77a2f76b6004e7a02a09bc9c,ok,"Allow issue triage to run for any issue author
+
+Add 'roles: all' to the issue-triage workflow trigger so triage activates for issues opened by users without write access (the typical external author case), instead of being skipped by the default admin/maintainer/write role gate. Recompiled the lock file.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",,,2026-06-10T15:43:43Z,2026-06-10T15:43:43Z,1,2,18,55,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",119,Allow issue triage to run for any issue author,"## What
+Adds `roles: all` to the `issue-triage` agentic workflow trigger and recompiles the lock file.
+
+## Why
+The triage workflow was being **skipped** for issues opened by users without write access. gh-aw applies a default activation gate (`GH_AW_REQUIRED_ROLES: admin,maintainer,write`), so an external author opening an issue never triggered triage. Triage exists precisely to process issues from external authors, so the default gate defeats its purpose.
+
+## Change
+Added `roles: all` under the `on:` trigger and regenerated `issue-triage.lock.yml` via `gh aw compile` (0 errors, 0 warnings).
+
+## Safety notes
+- Workflow remains `permissions: read-all`.
+- All writes go through `safe-outputs` in a separate sanitized job, so untrusted issue text can't escalate to arbitrary repo writes.
+- Uses `engine: model: small` to keep per-run cost low.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",closed,TamasBoncz,User,[],enh/83-agentic-workflow,main,2026-06-10T15:45:44Z,2026-06-12T08:30:50Z,https://github.com/microsoft/AI-Engineering-Coach/pull/119,2026-11-25T01:48:23Z
+microsoft/AI-Engineering-Coach,60d89952ec3405b2a655e9a36804a10a9e60ddf8,ok,"Add intelligent issue triage workflow for automated issue management
+
+This workflow analyzes new and reopened issues, categorizes them, detects spam and duplicates, and provides structured triage reports. It aims to assist maintainers in quickly understanding and prioritizing incoming issues while ensuring quality and completeness in issue reporting.",,,2026-06-07T18:40:49Z,2026-06-07T18:40:49Z,1,4,1730,22,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",112,Enh/83 agentic workflow,"This pull request introduces initial support for GitHub Agentic Workflows (gh-aw) and related automation, including configuration, documentation, workflow files, and supporting infrastructure. The main changes add agentic workflow routing, lock files, Copilot setup, and an advanced issue triage workflow, as well as improvements to dependency management and developer tooling.
+
+**Agentic Workflows Support and Routing:**
+
+- Added a comprehensive agent and skill definition for GitHub Agentic Workflows, including dispatcher logic, routing instructions, and prompt references in `.github/agents/agentic-workflows.md` and `.github/skills/agentic-workflows/SKILL.md`. These files describe how to create, debug, upgrade, and manage agentic workflows using specialized prompts and clarify when to use each prompt. [[1]](diffhunk://#diff-c6de3741457b1794c245c05d80693ed27060772ba40a5da91a88c1048764bf63R1-R224) [[2]](diffhunk://#diff-ebb063cad5eed7e40445e97dc84d33eb84a61317eb25a96e79933d53e16b2738R1-R29)
+
+- Introduced a lock file for actions required by agentic workflows in `.github/aw/actions-lock.json`, and configured `.gitattributes` to treat workflow lock files as generated and use a merge strategy that avoids conflicts. [[1]](diffhunk://#diff-72675ab3a4e8286a4b44f03515c577c1cc2a7035d666fe479ba537ec81592c43R1-R14) [[2]](diffhunk://#diff-618cd5b83d62060ba3d027e314a21ceaf75d36067ff820db126642944145393eR1)
+
+resolves #83 
+
+**Workflow Automation and Copilot Integration:**
+
+- Added `.github/workflows/copilot-setup-steps.yml` to automate setup for the Copilot Agent, including installing the gh-aw CLI extension with minimal permissions.
+
+- Added `.github/mcp.json` to configure the MCP server for agentic workflows, enabling the repository to run gh-aw as an MCP tool.
+
+**Advanced Issue Triage Workflow:**
+
+- Introduced `.github/workflows/issue-triage.md`, a detailed agentic workflow for intelligent triage of new and reopened issues. This workflow analyzes issue content, detects spam/incomplete reports, applies labels and types, detects duplicates, and generates structured triage reports for maintainers.
+
+**Dependency Management and Tooling Improvements:**
+
+- Refactored `.github/dependabot.yml` to group dependencies, limit open PRs, and explicitly ignore gh-aw-managed actions, ensuring that workflow dependencies are only updated via the gh-aw compiler. [[1]](diffhunk://#diff-dd4fbda47e51f1e35defb9275a9cd9c212ecde0b870cba89ddaaae65c5f3cd28L1-R2) [[2]](diffhunk://#diff-dd4fbda47e51f1e35defb9275a9cd9c212ecde0b870cba89ddaaae65c5f3cd28L19-R25)
+
+- Added `.vscode/settings.json` to enable Copilot specifically for markdown files, improving developer experience.## Description
+
+<!-- What does this PR do? -->
+
+## Related Issues
+
+<!-- Link related issues: Fixes #123, Relates to #456 -->
+
+## Checklist
+
+- [ ] `npm run check` passes (typecheck + lint + spellcheck + knip + tests)
+- [ ] Changes are covered by tests (if applicable)
+- [ ] Documentation updated (if applicable)
+
+
+## Resolution
+
+Implemented an agentic GitHub issue triage workflow for this repository.
+
+The new workflow automatically triages newly opened and reopened issues by:
+
+- Reading the issue body, comments, existing labels, and similar issues.
+- Detecting spam, invalid, duplicate, incomplete, and actionable issues.
+- Applying conservative repository labels only when clearly supported.
+- Setting the issue type when the content provides enough signal.
+- Adding a maintainer-facing triage report as an issue comment.
+- Assessing coding-agent suitability so maintainers can see whether an issue is ready for automated implementation.
+- Reporting severity as `High`, `Medium`, `Low`, or `Unknown` in the triage comment.
+
+The workflow is intentionally scoped for safe open source use:
+
+- The agent job remains constrained.
+- GitHub writes go through configured safe outputs.
+- It can add up to 5 labels.
+- It can set at most 1 issue type.
+- It can comment with a structured triage report.
+- It can close only the triggering issue, and only for spam/invalid cases using `not_planned`.
+
+Repository-specific label guidance was added so the workflow only uses labels that exist in this repo, such as:
+
+- `bug`
+- `enhancement`
+- `documentation`
+- `security`
+- `testing`
+- `accessibility`
+- `dx`
+- `performance`
+- `duplicate`
+- `invalid`
+- `question`
+- `help wanted`
+- `good first issue`
+- `backlog`
+
+Since the repository does not currently have explicit severity or priority labels, the workflow now reports severity in the triage comment instead of inventing labels that do not exist.
+
+Validation completed successfully:
+
+```powershell
+gh aw compile issue-triage --strict",closed,TamasBoncz,User,[],enh/83-agentic-workflow,main,2026-06-07T18:48:53Z,2026-06-09T21:01:45Z,https://github.com/microsoft/AI-Engineering-Coach/pull/112,2026-11-25T01:48:25Z
+microsoft/AI-Engineering-Coach,bc6256ee2650f4c3a262a7f95e85b9ae836e5ff5,ok,"Update issue triage workflow model and add agentics maintenance workflow
+
+- Changed the model in the issue triage workflow from 'small' to 'gpt-5.4' for better performance.
+- Introduced a new agentics maintenance workflow with various operations including closing expired issues, cleaning cache memories, and generating activity reports.
+- Implemented scheduled and manual triggers for the maintenance workflow, allowing for flexible operation management.
+- Added permissions and job definitions to handle different maintenance tasks effectively.",,,2026-06-19T08:30:28Z,2026-06-19T08:30:28Z,1,5,805,85,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",145,Update issue triage workflow model and add agentics maintenance workflow,"- Changed the model in the issue triage workflow from 'small' to 'gpt-5.4' for better performance.
+- Introduced a new agentics maintenance workflow with various operations including closing expired issues, cleaning cache memories, and generating activity reports.
+- Implemented scheduled and manual triggers for the maintenance workflow, allowing for flexible operation management.
+- Added permissions and job definitions to handle different maintenance tasks effectively.
+
+Fixes #141 #134 #129 #124 
+",closed,TamasBoncz,User,[],fix/issue-triage-model,main,2026-06-19T08:34:50Z,2026-06-19T08:36:43Z,https://github.com/microsoft/AI-Engineering-Coach/pull/145,2026-11-25T01:48:26Z

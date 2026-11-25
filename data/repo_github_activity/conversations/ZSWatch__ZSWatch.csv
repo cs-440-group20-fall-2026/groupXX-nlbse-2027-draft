@@ -1,0 +1,50 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+ZSWatch/ZSWatch,521,issue_comment,3921201921,github-actions[bot],Bot,2026-02-18T14:38:22Z,,,"<table><tr><th><th>Tests</th><th>Passed ✅</th><th>Skipped</th><th>Failed</th></tr><tr><td>JUnit Test Report</td><td>14 ran</td><td>14 passed</td><td>0 skipped</td><td>0 failed</td></tr></table>
+
+<table><tr><th>Test</th><th>Result</th></tr><tr><td colspan=""2""><strong>JUnit Test Report</strong></td></tr><tr><td>test_linux.test_native_sim_boots[native_sim]</td><td>✅ passed</td></tr><tr><td>test_basic.test_boot[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_ble.test_advertises[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_ble.test_connect[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_ble.test_smp_echo[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_power_consumption.test_current_display_on_active[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_power_consumption.test_display_sleeping_inactive[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_power_consumption.test_not_worn_stationary[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_usb_firmware_update[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_ble_firmware_update[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_serial_recovery_firmware_update[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_usb_auto_disable[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_shell_command_over_usb[watchdk@1]</td><td>✅ passed</td></tr><tr><td>test_usb_fw_update.test_shell_command_over_ble[watchdk@1]</td><td>✅ passed</td></tr></table><ul><li><a href=""https://github.com/ZSWatch/ZSWatch/runs/64016263380"">View JUnit Test Report</a></li></ul>
+
+
+
+<!-- Summary comment for [""JUnit Test Report""] by mikepenz/action-junit-report -->",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,issue_comment,3921202120,github-actions[bot],Bot,2026-02-18T14:38:24Z,,,"## ⚡ Power Consumption Results
+
+| Test | Average Current | Range |
+|------|----------------|-------|
+| Current Display On Active | 22.414 mA | 923 µA - 42.855 mA |
+| Display Sleeping Inactive | 338 µA | 64 µA - 11.047 mA |
+| Not Worn Stationary | 6.071 mA | 66 µA - 215223.222 mA |
+
+",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,review,3820118282,copilot-pull-request-reviewer[bot],Bot,2026-02-18T14:07:39Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Actions workflow (via `gh-aw`) that runs on merged PRs affecting firmware/config paths and can open a draft documentation-only PR when docs need updates.
+
+**Changes:**
+- Introduces a `gh-aw` markdown workflow prompt for analyzing merged PR diffs and mapping code areas to likely docs.
+- Adds the compiled/locked GitHub Actions workflow implementing the agent run + safe-outputs PR creation.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/docs-pr-analyze.md | Defines the agent instructions, trigger paths, and safe-output settings for doc PR generation. |
+| .github/workflows/docs-pr-analyze.lock.yml | Compiled workflow that runs the agent, performs threat detection, and (optionally) creates a draft docs PR. |
+
+
+
+",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,review_comment,2822544128,Copilot,Bot,2026-02-18T14:07:38Z,,.github/workflows/docs-pr-analyze.md,"The Markdown table is malformed (each row begins with `||`), which typically renders as an extra empty column or may not render as intended. Use standard table syntax with a single leading `|` per row so the mapping table is readable in GitHub and in the generated prompt.",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,review_comment,2822544164,Copilot,Bot,2026-02-18T14:07:38Z,,.github/workflows/docs-pr-analyze.lock.yml,"The workflow is intended to run only when a PR is merged, but there’s no guard checking `github.event.pull_request.merged == true`. As-is, the expensive agent jobs can still run for PRs that are simply closed (not merged). Add a merged check early (e.g., in `pre_activation` and/or the first executable job `if:`) to skip the entire workflow when `merged` is false.
+```suggestion
+    if: github.event_name != 'pull_request' || (github.event.pull_request.merged == true && github.event.pull_request.head.repo.id == github.repository_id)
+```",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,review_comment,2822544186,Copilot,Bot,2026-02-18T14:07:39Z,,.github/workflows/docs-pr-analyze.lock.yml,"For `pull_request` events, `${{ github.ref_name }}` is typically a PR ref like `<number>/merge`, not the repository branch (e.g., `main`). Using it as `base_branch` can cause doc PR creation to fail or target a non-branch ref. Set `base_branch` to the actual base branch (e.g., `${{ github.event.pull_request.base.ref }}` or the repository default branch).
+```suggestion
+          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: ""{\""create_pull_request\"":{\""base_branch\"":\""${{ github.event.pull_request.base.ref }}\"",\""draft\"":true,\""labels\"":[\""documentation\""],\""max\"":1,\""max_patch_size\"":1024},\""missing_data\"":{},\""missing_tool\"":{}}""
+```",2026-11-25T02:16:49Z
+ZSWatch/ZSWatch,521,review_comment,2822544209,Copilot,Bot,2026-02-18T14:07:39Z,,.github/workflows/docs-pr-analyze.lock.yml,"`max_patch_size` is set to 1024, which is likely too small for real-world documentation updates (even modest MDX edits can exceed 1KB of patch). Increase this limit so the workflow doesn’t fail when generating legitimate docs PRs.
+```suggestion
+          GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG: ""{\""create_pull_request\"":{\""base_branch\"":\""${{ github.ref_name }}\"",\""draft\"":true,\""labels\"":[\""documentation\""],\""max\"":1,\""max_patch_size\"":65536},\""missing_data\"":{},\""missing_tool\"":{}}""
+```",2026-11-25T02:16:49Z

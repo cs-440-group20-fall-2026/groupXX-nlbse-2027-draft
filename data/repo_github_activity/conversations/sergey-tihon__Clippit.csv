@@ -1,0 +1,116 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+sergey-tihon/Clippit,109,review,3931683020,copilot-pull-request-reviewer[bot],Bot,2026-03-11T18:39:24Z,COMMENTED,,"## Pull request overview
+
+Adds a new “Daily Repo Status” agentic workflow that generates a daily repository status report as a GitHub issue, along with its compiled (gh-aw) workflow lock file and repository attributes for generated workflow handling.
+
+**Changes:**
+- Added the agentic workflow source prompt: `.github/workflows/daily-repo-status.md`
+- Added the compiled GitHub Actions workflow: `.github/workflows/daily-repo-status.lock.yml`
+- Marked `*.lock.yml` workflows as generated and set a custom merge strategy in `.gitattributes`
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-repo-status.md | Defines the workflow intent/prompt and safe-output issue creation settings. |
+| .github/workflows/daily-repo-status.lock.yml | Compiled GitHub Actions workflow that runs the agent, threat detection, and safe-output issue creation. |
+| .gitattributes | Treats workflow lock files as generated and configures merge behavior. |
+
+
+
+
+
+---
+
+💡 <a href=""/sergey-tihon/Clippit/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,109,review_comment,2920253104,Copilot,Bot,2026-03-11T18:39:22Z,,.github/workflows/daily-repo-status.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (this repo’s other workflow uses `ubuntu-latest`). If you don’t have a self-hosted runner labeled `ubuntu-slim`, the workflow will fail to start; switch these jobs to a supported runner label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or document/provision the required runner label.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,109,review_comment,2920253146,Copilot,Bot,2026-03-11T18:39:23Z,,.github/workflows/daily-repo-status.md,"The prompt/config says to include “discussions”, but the GitHub MCP server toolset in the compiled workflow is restricted to `context,repos,issues,pull_requests` (no discussions). Either remove discussions from the report scope here or extend the workflow/tool configuration to allow reading discussions so the agent can actually collect that data.",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,109,review_comment,2920253173,Copilot,Bot,2026-03-11T18:39:23Z,,.github/workflows/daily-repo-status.lock.yml,"If threat detection fails (`needs.agent.outputs.detection_success != 'true'`), `safe_outputs` is skipped but the `conclusion` job still runs and may produce no visible failure/report. Consider gating `conclusion` on `detection_success` or adding a dedicated reporting path for detection failures so the run can’t silently succeed without creating the daily issue.
+```suggestion
+    if: (always()) && (needs.agent.result != 'skipped') && (needs.agent.outputs.detection_success == 'true')
+```",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,109,review_comment,2920253201,Copilot,Bot,2026-03-11T18:39:23Z,,.github/workflows/daily-repo-status.lock.yml,"The Copilot invocation enables `--allow-all-tools --allow-all-paths`, which grants the agent very broad capabilities within the runner filesystem and tool surface. Consider restricting this to a minimal allowlist (or relying on MCP tool allowlists) to reduce the blast radius in case of prompt injection or model/tool misuse.
+```suggestion
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --add-dir ""${GITHUB_WORKSPACE}"" --disable-builtin-mcps --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""' 2>&1 | tee -a /tmp/gh-aw/agent-stdio.log
+```",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,109,review_comment,2920253238,Copilot,Bot,2026-03-11T18:39:24Z,,.gitattributes,"Setting `merge=ours` for generated workflow lock files will cause merges to silently prefer the current branch’s `.lock.yml`, potentially discarding updates from other branches (including security/version bumps). If the intent is “always regenerate instead of merging”, consider documenting that expectation in-repo (or using a CI check) so changes aren’t lost unexpectedly.
+```suggestion
+.github/workflows/*.lock.yml linguist-generated=true
+```",2026-11-25T02:56:36Z
+sergey-tihon/Clippit,172,issue_comment,4175485548,sergey-tihon,User,2026-04-02T08:11:04Z,,,@copilot but it failed to push to https://github.com/sergey-tihon/Clippit/pull/168/changes that does not change workflow definition,2026-11-25T02:56:38Z
+sergey-tihon/Clippit,172,issue_comment,4175507438,Copilot,Bot,2026-04-02T08:15:21Z,,,"
+> @copilot but it failed to push to https://github.com/sergey-tihon/Clippit/pull/168/changes that does not change workflow definition
+
+Right — PR #168 itself doesn't touch workflow files, but the 127 KB patch Clippy generated incidentally includes `.github/workflows/clippy.lock.yml` and `.github/workflows/clippy.md`. That's because the PR branch diverged from master after the workflow files were updated on master (the ""chore: update clippy instructions"" commit), so any new patch Clippy generates for that branch picks up those diffs.
+
+The `protected-files: fallback-to-issue` fix (commit `731124c`) addresses exactly this scenario — it's one of the two options the error message explicitly offered. With this in place, when Clippy's patch incidentally includes protected workflow files (whether or not the PR intends to change them), the workflow will create a review issue instead of hard-failing. Without it, the entire Clippy workflow job crashes and nothing gets done.",2026-11-25T02:56:38Z
+sergey-tihon/Clippit,172,review,4049591142,copilot-pull-request-reviewer[bot],Bot,2026-04-02T09:51:13Z,COMMENTED,,"## Pull request overview
+
+Adjusts Clippy’s safe-output configuration so that when a run attempts to push changes that touch protected paths under `.github/` (notably workflow files), it falls back to creating an issue instead of hard-failing—aligning `push-to-pull-request-branch` behavior with `create-pull-request` and resolving #171.
+
+**Changes:**
+- Add `protected-files: fallback-to-issue` to the `push-to-pull-request-branch` safe-output config in `.github/workflows/clippy.md`.
+- Propagate `protected_files_policy: ""fallback-to-issue""` into the `push_to_pull_request_branch` entry inside `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` in `.github/workflows/clippy.lock.yml`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/clippy.md | Enables fallback-to-issue for protected file changes when pushing to PR branches. |
+| .github/workflows/clippy.lock.yml | Keeps the locked safe-outputs handler config in sync by adding the same protected-files fallback policy for push-to-PR-branch. |
+
+
+
+
+
+---
+
+💡 <a href=""/sergey-tihon/Clippit/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:56:38Z
+sergey-tihon/Clippit,202,none,,,,,,,,2026-11-25T02:56:40Z
+sergey-tihon/Clippit,346,review,4556489105,copilot-pull-request-reviewer[bot],Bot,2026-06-23T19:31:51Z,COMMENTED,,"## Pull request overview
+
+Updates repository tooling and dependencies (local .NET tools, NuGet packages, and the repo-assist “Clippy” workflow lockfiles), including a SkiaSharp 4.x migration adjustment in the core library to keep text measurement working.
+
+**Changes:**
+- Bump SkiaSharp to 4.148.0 (plus Linux native assets) and update `MetricsGetter` to use `SKFont.MeasureText`.
+- Update CLI/test dependencies (System.CommandLine preview.5; Microsoft.NET.Test.Sdk 18.7.0) and local tools (csharpier, dotnet-outdated-tool).
+- Refresh “Clippy” workflow configuration/lock artifacts and change its schedule cadence.
+
+### Reviewed changes
+
+Copilot reviewed 10 out of 10 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| Directory.Build.props | Updates SkiaSharp package versions (including Linux native assets). |
+| Clippit/MetricsGetter.cs | Migrates text-width measurement to SkiaSharp 4.x `SKFont.MeasureText`. |
+| Clippit.Tests/Clippit.Tests.csproj | Bumps Microsoft.NET.Test.Sdk version for the test project. |
+| Clippit.Cli/Clippit.Cli.csproj | Updates System.CommandLine preview version; minor formatting normalization. |
+| Clippit.Cli/CHANGELOG.md | Adds release notes for CLI version 0.4.1 reflecting dependency updates. |
+| CHANGELOG.md | Adds release notes for 3.5.1 reflecting repo-wide dependency updates and SkiaSharp migration note. |
+| .github/workflows/clippy.md | Changes Clippy schedule to `daily`. |
+| .github/workflows/clippy.lock.yml | Regenerates the locked Clippy workflow (actions/container pins, schedule cron, internal scripts). |
+| .github/aw/actions-lock.json | Updates gh-aw action lock entries to v0.80.9. |
+| .config/dotnet-tools.json | Updates local tool versions (csharpier, dotnet-outdated-tool). |
+</details>
+
+
+
+
+
+
+
+---
+
+💡 <a href=""/sergey-tihon/Clippit/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:56:42Z
+sergey-tihon/Clippit,346,review_comment,3462409949,Copilot,Bot,2026-06-23T19:31:51Z,,.github/workflows/clippy.md,"The workflow schedule was changed to `daily`, but the frontmatter description still says it “runs 2 times a day”, which is now inaccurate and can confuse maintainers about expected cadence.",2026-11-25T02:56:42Z

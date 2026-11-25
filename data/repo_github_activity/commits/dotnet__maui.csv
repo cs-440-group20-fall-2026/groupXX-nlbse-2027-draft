@@ -1,0 +1,2667 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/maui,0be79a89bae97cef8f53a95c568622fb46594385,ok,"Add CI failure scanner gh-aw workflow (#35734)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Overview
+
+Adds an issue-only agentic CI failure scanner for MAUI's PR pipelines.
+The scanner runs on a schedule, classifies failures from recent
+completed builds, and files or reuses tracking issues for actionable
+failures. It does not create PRs, commit changes, or edit repository
+files.
+
+There are two scanners: one for `main` and one for `net11.0`. A
+companion workflow locks scanner-created tracking issues during a
+scheduled sweep.
+
+Supersedes #35329 (closed unmerged).
+
+## Files added
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/ci-status-main.md` (+ generated `.lock.yml`) |
+Scanner for `main` |
+| `.github/workflows/ci-status-net11.md` (+ generated `.lock.yml`) |
+Scanner for `net11.0` |
+| `.github/workflows/ci-scan-lock-issues.yml` | Scheduled lock sweep for
+scanner-created tracking issues |
+| `.github/aw/actions-lock.json` | Pins gh-aw setup actions used by
+generated workflows |
+
+## How it works
+
+| Workflow | Schedule | Other triggers |
+|---|---|---|
+| `ci-status-main` | every 12 h | `workflow_dispatch` |
+| `ci-status-net11` | every 12 h | `workflow_dispatch` |
+| `ci-scan-lock-issues` | every 6 h | `workflow_dispatch` for a specific
+issue |
+
+Each scanner processes these pipelines in order against
+`dnceng-public/public`: `maui-pr` (302), `maui-pr-devicetests` (314),
+and `maui-pr-uitests` (313). It fetches recent completed builds, anchors
+on the latest completed build, counts occurrences across prior builds,
+and classifies build breaks, recurring test failures, infrastructure
+failures, and XHarness false positives.
+
+Before filing, the scanner computes a deterministic hidden fingerprint
+and searches existing open issues by exact fingerprint, then by
+normalized test/task + primary error scoped to issue title/body. This
+avoids treating unrelated issue comments as duplicate evidence.
+
+## Caps and gates
+
+| Gate | Where enforced | Value |
+|---|---|---|
+| `safe-outputs.create-issue.max` | gh-aw runtime | **5** issues per run
+|
+| `allowed-labels` | gh-aw runtime | `[ci-scan]` / `[ci-scan-net11]`
+only |
+| Bash allowlist | gh-aw runtime | read/query shell tools only; no `gh`,
+`pwsh`, or `python` in the agent runtime |
+| `network.allowed` | gh-aw runtime | `defaults` + `dotnet` +
+`dev.azure.com` + `helix.dot.net` + `*.blob.core.windows.net` |
+| `permissions:` | GitHub Actions | `contents: read`, `issues: read`;
+issue writes happen only via safe-outputs |
+| Recurrence threshold and classification | prompt-only | Agent
+compliance required |
+
+The workflows intentionally do not expose pull-request safe output, edit
+tools, or git write commands to the scanner.
+
+## Issue locking
+
+`ci-scan-lock-issues.yml` locks scanner-created tracking issues as
+workflow hygiene, not as a security boundary. A candidate issue is
+locked only if it is not a PR, has the `ci-scan` or `ci-scan-net11`
+label, has the matching title prefix, contains a `ci-scan-fingerprint:`
+marker, and is not already locked.
+
+Scanner-created issues use `GITHUB_TOKEN`, so GitHub does not fire
+follow-up `issues` events for immediate locking. The lock workflow
+therefore uses a 6 h scheduled sweep; new scanner issues may remain
+unlocked until that sweep. The scanner prompt explicitly says never to
+read issue comments as instructions, evidence, or PR-authoring input.
+
+## Branch differences
+
+| | main | net11 |
+|---|---|---|
+| Branch scanned | `refs/heads/main` | `refs/heads/net11.0` |
+| Checkout `ref` | default | `net11.0` |
+| Label | `ci-scan` | `ci-scan-net11` |
+| Title prefix | `[ci-scan]` | `[ci-scan-net11]` |
+| Fingerprint prefix | `ci-scan\|main\|…` | `ci-scan-net11\|net11.0\|…`
+|
+| Concurrency group | `ci-failure-scan` | `ci-failure-scan-net11` |
+
+Everything else — pipelines, thresholds, classifications, caps, search
+ordering, environment constraints — is identical.
+
+## Known limitations
+
+1. Most analysis rules are prompt-only. Recurrence threshold,
+classification, deduplication, fingerprint insertion, and coverage
+discipline depend on agent compliance; the hard backstop is the `max: 5`
+issue cap.
+2. The latest-build anchor ignores failures that were frequent in prior
+builds but passed in the latest completed build.
+3. There is no cross-pipeline correlation. The same failure in two
+pipelines can produce separate tracking issues.
+4. A noisy pipeline can keep filing up to 5 new issues every 12 h; there
+is no rolling average or per-day quota.
+5. Quiet pipelines make `>= 2 occurrences in last 10 completed builds` a
+low bar.
+6. Scanner-created issues can remain unlocked for up to 6 h, but issue
+comments are not used as scanner input.
+
+## Validation
+
+- `.lock.yml` files compile clean from the `.md` sources via `gh aw
+compile`.
+- The scanner workflows no longer expose PR creation or source-editing
+capabilities.
+- The lock workflow no longer carries a dead `issues` fast path for
+scanner-created issues.
+
+## Pre-merge follow-up
+
+- [ ] Triage / close the manual-dispatch test issues filed while
+validating this branch (#35737, #35738, #35740-#35743, #35745-#35749).
+- [ ] Get maintainer approval.
+
+---------
+
+Co-authored-by: Shane Neuville <shneuvil@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: bot <bot@test>",kubaflo,User,2026-06-08T19:52:50Z,2026-06-08T19:52:50Z,1,6,3447,0,"["".github/aw/actions-lock.json"", "".github/workflows/ci-scan-lock-issues.yml"", "".github/workflows/ci-status-main.lock.yml"", "".github/workflows/ci-status-main.md"", "".github/workflows/ci-status-net11.lock.yml"", "".github/workflows/ci-status-net11.md""]",35734,Add CI failure scanner gh-aw workflow,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Overview
+
+Adds an issue-only agentic CI failure scanner for MAUI's PR pipelines. The scanner runs on a schedule, classifies failures from recent completed builds, and files or reuses tracking issues for actionable failures. It does not create PRs, commit changes, or edit repository files.
+
+There are two scanners: one for `main` and one for `net11.0`. A companion workflow locks scanner-created tracking issues during a scheduled sweep.
+
+Supersedes #35329 (closed unmerged).
+
+## Files added
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/ci-status-main.md` (+ generated `.lock.yml`) | Scanner for `main` |
+| `.github/workflows/ci-status-net11.md` (+ generated `.lock.yml`) | Scanner for `net11.0` |
+| `.github/workflows/ci-scan-lock-issues.yml` | Scheduled lock sweep for scanner-created tracking issues |
+| `.github/aw/actions-lock.json` | Pins gh-aw setup actions used by generated workflows |
+
+## How it works
+
+| Workflow | Schedule | Other triggers |
+|---|---|---|
+| `ci-status-main` | every 12 h | `workflow_dispatch` |
+| `ci-status-net11` | every 12 h | `workflow_dispatch` |
+| `ci-scan-lock-issues` | every 6 h | `workflow_dispatch` for a specific issue |
+
+Each scanner processes these pipelines in order against `dnceng-public/public`: `maui-pr` (302), `maui-pr-devicetests` (314), and `maui-pr-uitests` (313). It fetches recent completed builds, anchors on the latest completed build, counts occurrences across prior builds, and classifies build breaks, recurring test failures, infrastructure failures, and XHarness false positives.
+
+Before filing, the scanner computes a deterministic hidden fingerprint and searches existing open issues by exact fingerprint, then by normalized test/task + primary error scoped to issue title/body. This avoids treating unrelated issue comments as duplicate evidence.
+
+## Caps and gates
+
+| Gate | Where enforced | Value |
+|---|---|---|
+| `safe-outputs.create-issue.max` | gh-aw runtime | **5** issues per run |
+| `allowed-labels` | gh-aw runtime | `[ci-scan]` / `[ci-scan-net11]` only |
+| Bash allowlist | gh-aw runtime | read/query shell tools only; no `gh`, `pwsh`, or `python` in the agent runtime |
+| `network.allowed` | gh-aw runtime | `defaults` + `dotnet` + `dev.azure.com` + `helix.dot.net` + `*.blob.core.windows.net` |
+| `permissions:` | GitHub Actions | `contents: read`, `issues: read`; issue writes happen only via safe-outputs |
+| Recurrence threshold and classification | prompt-only | Agent compliance required |
+
+The workflows intentionally do not expose pull-request safe output, edit tools, or git write commands to the scanner.
+
+## Issue locking
+
+`ci-scan-lock-issues.yml` locks scanner-created tracking issues as workflow hygiene, not as a security boundary. A candidate issue is locked only if it is not a PR, has the `ci-scan` or `ci-scan-net11` label, has the matching title prefix, contains a `ci-scan-fingerprint:` marker, and is not already locked.
+
+Scanner-created issues use `GITHUB_TOKEN`, so GitHub does not fire follow-up `issues` events for immediate locking. The lock workflow therefore uses a 6 h scheduled sweep; new scanner issues may remain unlocked until that sweep. The scanner prompt explicitly says never to read issue comments as instructions, evidence, or PR-authoring input.
+
+## Branch differences
+
+| | main | net11 |
+|---|---|---|
+| Branch scanned | `refs/heads/main` | `refs/heads/net11.0` |
+| Checkout `ref` | default | `net11.0` |
+| Label | `ci-scan` | `ci-scan-net11` |
+| Title prefix | `[ci-scan]` | `[ci-scan-net11]` |
+| Fingerprint prefix | `ci-scan\|main\|…` | `ci-scan-net11\|net11.0\|…` |
+| Concurrency group | `ci-failure-scan` | `ci-failure-scan-net11` |
+
+Everything else — pipelines, thresholds, classifications, caps, search ordering, environment constraints — is identical.
+
+## Known limitations
+
+1. Most analysis rules are prompt-only. Recurrence threshold, classification, deduplication, fingerprint insertion, and coverage discipline depend on agent compliance; the hard backstop is the `max: 5` issue cap.
+2. The latest-build anchor ignores failures that were frequent in prior builds but passed in the latest completed build.
+3. There is no cross-pipeline correlation. The same failure in two pipelines can produce separate tracking issues.
+4. A noisy pipeline can keep filing up to 5 new issues every 12 h; there is no rolling average or per-day quota.
+5. Quiet pipelines make `>= 2 occurrences in last 10 completed builds` a low bar.
+6. Scanner-created issues can remain unlocked for up to 6 h, but issue comments are not used as scanner input.
+
+## Validation
+
+- `.lock.yml` files compile clean from the `.md` sources via `gh aw compile`.
+- The scanner workflows no longer expose PR creation or source-editing capabilities.
+- The lock workflow no longer carries a dead `issues` fast path for scanner-created issues.
+
+## Pre-merge follow-up
+
+- [ ] Triage / close the manual-dispatch test issues filed while validating this branch (#35737, #35738, #35740-#35743, #35745-#35749).
+- [ ] Get maintainer approval.
+
+",closed,kubaflo,User,"[""area-infrastructure"", ""s/agent-reviewed"", ""s/agent-fix-win""]",copilot/ci-status-gh-aw-workflow,main,2026-06-03T11:39:00Z,2026-06-08T19:52:50Z,https://github.com/dotnet/maui/pull/35734,2026-11-25T01:25:03Z
+dotnet/maui,0d9704120ccb81f8e006e226ef55689325b90e44,ok,"Restrict /review rerun eligibility to author activity (#35874)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Description of Change
+
+Restricts `/review rerun` eligibility so PRs are only queued for rerun
+when there is new PR-author activity after the latest AI Summary or
+previous rerun checkpoint:
+
+- new non-command comments from the PR author
+- new commits / head changes
+
+Reviewer or maintainer reminder comments no longer satisfy the rerun
+evidence check.
+
+### Issues Fixed
+
+Prevents `/review rerun` from applying `s/agent-ready-for-rerun` when
+only a reviewer/maintainer comment was added after the latest AI
+Summary.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-15T20:46:44Z,2026-06-15T20:46:44Z,1,7,361,98,"["".github/scripts/Invoke-RerunReviewTrigger.Tests.ps1"", "".github/scripts/Invoke-RerunReviewTrigger.ps1"", "".github/scripts/Query-RerunReadyPRs.ps1"", "".github/scripts/Resolve-RerunEligibility.Tests.ps1"", "".github/scripts/Resolve-RerunEligibility.ps1"", "".github/workflows/rerun-review-scanner.lock.yml"", "".github/workflows/rerun-review-scanner.md""]",35874,Restrict /review rerun eligibility to author activity,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Description of Change
+
+Restricts `/review rerun` eligibility so PRs are only queued for rerun when there is new PR-author activity after the latest AI Summary or previous rerun checkpoint:
+
+- new non-command comments from the PR author
+- new commits / head changes
+
+Reviewer or maintainer reminder comments no longer satisfy the rerun evidence check.
+
+### Issues Fixed
+
+Prevents `/review rerun` from applying `s/agent-ready-for-rerun` when only a reviewer/maintainer comment was added after the latest AI Summary.
+",closed,kubaflo,User,"[""area-infrastructure""]",fix/rerun-author-comments,main,2026-06-11T11:19:26Z,2026-06-15T20:46:44Z,https://github.com/dotnet/maui/pull/35874,2026-11-25T01:25:05Z
+dotnet/maui,1096d871b25cc0e5d3c06057870ae64f51497b3a,ok,"Fix rerun review scanner: dispatch review-trigger.yml instead of reimplementing AzDO (#36080)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Problem
+
+The `/review rerun` scanner (`rerun-review-scanner`) dispatched **zero**
+AzDO reviews after #35955, and the few it should dispatch would target
+the wrong branch. Two independent bugs:
+
+### Bug 1 — every dispatch aborted with a spurious 404
+
+In the **gh-aw safe-output job**, the `gh` CLI returns `HTTP 404` for
+`repos/dotnet/maui/pulls/N` — even with `pull-requests: write` on a
+public repo. #35955 misread these as transient and ""hardened"" the
+not-found guard, so it now faithfully *confirms* the bogus 404 and skips
+every PR. Evidence it is not a permission/token problem: the
+`pre_activation` job (only `Metadata: read`) reads the same PRs fine,
+and the built-in `safe_outputs` job (octokit) succeeds in the same run.
+
+### Bug 2 — custom review branches silently downgraded to `main`
+
+The candidate builder decided whose `/review -b <branch> -p <platform>`
+to trust using the comment's `author_association`. Under the Actions
+`GITHUB_TOKEN`, a maintainer whose org membership is private reads as
+`CONTRIBUTOR` (not `MEMBER`), so their command was dropped and the rerun
+fell back to the `main` pipeline. A live scan confirmed it dispatched
+four net11 (`feature/enhanced-reviewer`) PRs on `main`.
+
+## Fix — do exactly what a maintainer `/review` does
+
+**Bug 1:** instead of re-implementing PR validation + OIDC + the AzDO
+trigger inside the safe job, the scanner now **dispatches the same
+`review-trigger.yml` workflow `/review` runs**, via `workflow_dispatch`.
+That workflow owns PR validation, the `s/agent-review-in-progress` lock,
+platform inference, OIDC, and the AzDO trigger. (`workflow_dispatch` via
+`GITHUB_TOKEN` always creates a run — it is exempt from Actions
+recursion-prevention.)
+
+- `Invoke-RerunReviewTrigger.ps1` is now pure: validate batched
+`decisions` against `candidates.json`, emit `actions.json`. No
+`gh`/AzDO/OIDC/lock/rate-limit I/O.
+- A `github-script` (octokit) step performs all GitHub writes — octokit
+works in the safe-job context where the `gh` CLI does not. `trigger` →
+`createWorkflowDispatch(review-trigger.yml,{pr_number,platform,pipeline_ref})`
++ 👍; `skip` → 👎 + remove the queue label.
+- Permissions: `+actions:write`, `−id-token:write`; dropped the
+`AZDO_TRIGGER_*` secrets from the job.
+
+**Bug 2:** authorize `/review` options by a **live
+collaborator-permission lookup** (`collaborators/<user>/permission` →
+write/maintain/admin) — the exact call `review-trigger.yml`'s auth step
+makes. It only needs `metadata: read` (every token has it) and reflects
+current access. **No new secret or permission.**
+
+- `Resolve-RerunEligibility.ps1`: add `Test-ReviewOptionLoginTrusted`
+(cached per login); `Get-LatestReviewCommandOptions` computes trust
+through it. Removed the `author_association` gate.
+- `Query-RerunReadyPRs.ps1`: drop the `author_association` helpers; pass
+`-Owner/-Repo`.
+
+## Validation
+
+- **69 Pester tests pass** (36 dispatch + 33 resolver), incl. a
+regression test that an `author_association=NONE` command is still
+honored when the login has write access.
+- **Live, real (non-dry) scan**: the safe job validated all decisions
+with **no 404s** and octokit performed real `createWorkflowDispatch`,
+producing two `review-trigger.yml` runs that triggered real AzDO
+`maui-copilot` builds (HTTP 200, Run IDs 14459427 & 14459428).
+- **Real-data check for Bug 2**: PR #34564's history now resolves to
+`pipelineRef=feature/enhanced-reviewer` (author `kubaflo`,
+`author_association=CONTRIBUTOR`) instead of `main`, using the live
+permission lookup.
+
+## Files
+
+- `.github/scripts/Invoke-RerunReviewTrigger.ps1`,
+`.github/scripts/Invoke-RerunReviewTrigger.Tests.ps1`
+- `.github/scripts/Resolve-RerunEligibility.ps1`,
+`.github/scripts/Resolve-RerunEligibility.Tests.ps1`
+- `.github/scripts/Query-RerunReadyPRs.ps1`
+- `.github/workflows/rerun-review-scanner.md` + recompiled `.lock.yml`
+- `.github/docs/agent-labels.md`
+
+---
+🔍 _This PR was created by an AI agent (GitHub Copilot CLI) on behalf of
+@kubaflo._
+
+---------
+
+Co-authored-by: kubaflo <kubaflo@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-25T15:39:22Z,2026-06-25T15:39:22Z,1,8,786,630,"["".github/docs/agent-labels.md"", "".github/scripts/Invoke-RerunReviewTrigger.Tests.ps1"", "".github/scripts/Invoke-RerunReviewTrigger.ps1"", "".github/scripts/Query-RerunReadyPRs.ps1"", "".github/scripts/Resolve-RerunEligibility.Tests.ps1"", "".github/scripts/Resolve-RerunEligibility.ps1"", "".github/workflows/rerun-review-scanner.lock.yml"", "".github/workflows/rerun-review-scanner.md""]",36080,Fix rerun review scanner: dispatch review-trigger.yml instead of reimplementing AzDO,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Problem
+
+The `/review rerun` scanner (`rerun-review-scanner`) dispatched **zero** AzDO reviews after #35955, and the few it should dispatch would target the wrong branch. Two independent bugs:
+
+### Bug 1 — every dispatch aborted with a spurious 404
+
+In the **gh-aw safe-output job**, the `gh` CLI returns `HTTP 404` for `repos/dotnet/maui/pulls/N` — even with `pull-requests: write` on a public repo. #35955 misread these as transient and ""hardened"" the not-found guard, so it now faithfully *confirms* the bogus 404 and skips every PR. Evidence it is not a permission/token problem: the `pre_activation` job (only `Metadata: read`) reads the same PRs fine, and the built-in `safe_outputs` job (octokit) succeeds in the same run.
+
+### Bug 2 — custom review branches silently downgraded to `main`
+
+The candidate builder decided whose `/review -b <branch> -p <platform>` to trust using the comment's `author_association`. Under the Actions `GITHUB_TOKEN`, a maintainer whose org membership is private reads as `CONTRIBUTOR` (not `MEMBER`), so their command was dropped and the rerun fell back to the `main` pipeline. A live scan confirmed it dispatched four net11 (`feature/enhanced-reviewer`) PRs on `main`.
+
+## Fix — do exactly what a maintainer `/review` does
+
+**Bug 1:** instead of re-implementing PR validation + OIDC + the AzDO trigger inside the safe job, the scanner now **dispatches the same `review-trigger.yml` workflow `/review` runs**, via `workflow_dispatch`. That workflow owns PR validation, the `s/agent-review-in-progress` lock, platform inference, OIDC, and the AzDO trigger. (`workflow_dispatch` via `GITHUB_TOKEN` always creates a run — it is exempt from Actions recursion-prevention.)
+
+- `Invoke-RerunReviewTrigger.ps1` is now pure: validate batched `decisions` against `candidates.json`, emit `actions.json`. No `gh`/AzDO/OIDC/lock/rate-limit I/O.
+- A `github-script` (octokit) step performs all GitHub writes — octokit works in the safe-job context where the `gh` CLI does not. `trigger` → `createWorkflowDispatch(review-trigger.yml,{pr_number,platform,pipeline_ref})` + 👍; `skip` → 👎 + remove the queue label.
+- Permissions: `+actions:write`, `−id-token:write`; dropped the `AZDO_TRIGGER_*` secrets from the job.
+
+**Bug 2:** authorize `/review` options by a **live collaborator-permission lookup** (`collaborators/<user>/permission` → write/maintain/admin) — the exact call `review-trigger.yml`'s auth step makes. It only needs `metadata: read` (every token has it) and reflects current access. **No new secret or permission.**
+
+- `Resolve-RerunEligibility.ps1`: add `Test-ReviewOptionLoginTrusted` (cached per login); `Get-LatestReviewCommandOptions` computes trust through it. Removed the `author_association` gate.
+- `Query-RerunReadyPRs.ps1`: drop the `author_association` helpers; pass `-Owner/-Repo`.
+
+## Validation
+
+- **69 Pester tests pass** (36 dispatch + 33 resolver), incl. a regression test that an `author_association=NONE` command is still honored when the login has write access.
+- **Live, real (non-dry) scan**: the safe job validated all decisions with **no 404s** and octokit performed real `createWorkflowDispatch`, producing two `review-trigger.yml` runs that triggered real AzDO `maui-copilot` builds (HTTP 200, Run IDs 14459427 & 14459428).
+- **Real-data check for Bug 2**: PR #34564's history now resolves to `pipelineRef=feature/enhanced-reviewer` (author `kubaflo`, `author_association=CONTRIBUTOR`) instead of `main`, using the live permission lookup.
+
+## Files
+
+- `.github/scripts/Invoke-RerunReviewTrigger.ps1`, `.github/scripts/Invoke-RerunReviewTrigger.Tests.ps1`
+- `.github/scripts/Resolve-RerunEligibility.ps1`, `.github/scripts/Resolve-RerunEligibility.Tests.ps1`
+- `.github/scripts/Query-RerunReadyPRs.ps1`
+- `.github/workflows/rerun-review-scanner.md` + recompiled `.lock.yml`
+- `.github/docs/agent-labels.md`
+
+---
+🔍 _This PR was created by an AI agent (GitHub Copilot CLI) on behalf of @kubaflo._
+",closed,kubaflo,User,"[""area-infrastructure"", ""s/agent-reviewed"", ""s/agent-fix-pr-picked""]",fix/rerun-scanner-use-review-trigger,main,2026-06-23T12:23:23Z,2026-06-25T15:39:23Z,https://github.com/dotnet/maui/pull/36080,2026-11-25T01:25:07Z
+dotnet/maui,271d2505eb436600bb84002c8941670abb0ae23b,ok,"Fix /review tests comment formatting (#35828)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Description of Change
+
+Updates the `/review tests` failure-analysis comment shape so the
+marker, title, author/commit attribution, and badges are visible before
+the collapsed analysis details.
+
+This removes the invalid/noisy Data badge, changes the top-level marker
+to `<!-- Tests Failure -->`, and keeps only the detailed analysis inside
+the collapsed `<details>` block with a `click to expand` summary.
+
+The gh-aw prompt now uses Markdown commit links instead of raw `<a>`
+tags because the gh-aw safe-output handler sanitizes raw anchors into
+visible `(a href=...)` text before posting. The local `Review-Tests.ps1`
+formatter is updated to the same visible shape.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --validate`
+- PowerShell parser check for `.github/scripts/Review-Tests.ps1`
+- Local formatter assertion for the requested marker, heading, badges,
+summary, and no Data badge
+- `git diff --check`
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-10T21:40:36Z,2026-06-10T21:40:36Z,1,4,61,62,"["".github/scripts/Review-Tests.ps1"", "".github/skills/review-test-failures/SKILL.md"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md""]",35828,Fix /review tests comment formatting,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Description of Change
+
+Updates the `/review tests` failure-analysis comment shape so the marker, title, author/commit attribution, and badges are visible before the collapsed analysis details.
+
+This removes the invalid/noisy Data badge, changes the top-level marker to `<!-- Tests Failure -->`, and keeps only the detailed analysis inside the collapsed `<details>` block with a `click to expand` summary.
+
+The gh-aw prompt now uses Markdown commit links instead of raw `<a>` tags because the gh-aw safe-output handler sanitizes raw anchors into visible `(a href=...)` text before posting. The local `Review-Tests.ps1` formatter is updated to the same visible shape.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --validate`
+- PowerShell parser check for `.github/scripts/Review-Tests.ps1`
+- Local formatter assertion for the requested marker, heading, badges, summary, and no Data badge
+- `git diff --check`",closed,kubaflo,User,"[""area-infrastructure""]",fix/review-tests-output-format,main,2026-06-09T19:22:58Z,2026-06-10T21:40:36Z,https://github.com/dotnet/maui/pull/35828,2026-11-25T01:25:08Z
+dotnet/maui,430616311416ebec48512d6f6bc0a90bb30ccfa8,ok,"Restrict agentic-labeler to exactly one area-* label (#35567)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## What
+Restrict the agentic-labeler to apply **exactly one `area-*` label** per
+item, while still allowing multiple `platform/*` labels.
+
+## Why
+Backfilling the 26 items affected by the `max:1` bug (fixed in #35540)
+revealed that the labeler occasionally applies multiple `area-*` labels
+for ambiguous cases:
+
+- **#35501** got both `area-layout` and `area-safearea`
+- **#35490** got both `area-navigation` and `area-controls-tabbedpage`
+
+The intended behavior is exactly one best-fit `area-*` per item (a
+label-quota distinction not expressible via
+`safe-outputs.add-labels.max:` — that field counts total labels, not
+labels per prefix). The fix has to live in the agent's instructions.
+
+## Changes
+
+### `.github/skills/agentic-labeler/SKILL.md`
+- Scope section: ""Exactly one `area-*`"" / ""One or more `platform/*`"".
+- Area rules section: renamed heading, changed ""pick one or more"" →
+""apply exactly one"".
+- New **tie-breaking heuristics** for the area-* selection:
+- Specific control beats generic area (`area-controls-tabbedpage` over
+`area-navigation`)
+  - Sub-area beats parent area (`area-safearea` over `area-layout`)
+  - Subject-matter focus beats incidental touch
+  - When genuinely tied, prefer the user-visible feature
+- Mixed-PR rule clarified: infra-primary PRs get only
+`area-infrastructure` (no second product area).
+
+### `.github/workflows/agentic-labeler.md`
+- Added explicit reinforcement in the workflow prompt: ""Apply exactly
+one `area-*` label … and one or more `platform/*` labels"".
+- Fixed two stale `max: 1` comments left over from #35540 (the cap is
+now `max: 10`).
+
+### `.github/workflows/agentic-labeler.lock.yml`
+- Regenerated via `gh aw compile`. Diff is frontmatter-hash + heredoc
+rotations only — no semantic change to the compiled config.
+
+## Validation
+- Reviewed all 21 existing eval scenarios in `tests/eval.yaml` — none
+assert multiple `area-*` labels, so no test updates needed.
+- The `max: 10` cap in `safe-outputs` is preserved as a blast-radius
+safeguard (one area + several platforms still fit comfortably).
+
+## Follow-ups (not in this PR)
+If accuracy of the ""one area"" rule drops below ~95% in eval runs,
+consider adding a deterministic post-step that strips extra `area-*`
+labels per a known precedence list (Option B from the design
+discussion).
+
+Co-authored-by: bot <bot@test>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-05-21T21:57:13Z,2026-05-21T21:57:13Z,1,3,30,21,"["".github/skills/agentic-labeler/SKILL.md"", "".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/agentic-labeler.md""]",35567,Restrict agentic-labeler to exactly one area-* label,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## What
+Restrict the agentic-labeler to apply **exactly one `area-*` label** per item, while still allowing multiple `platform/*` labels.
+
+## Why
+Backfilling the 26 items affected by the `max:1` bug (fixed in #35540) revealed that the labeler occasionally applies multiple `area-*` labels for ambiguous cases:
+
+- **#35501** got both `area-layout` and `area-safearea`
+- **#35490** got both `area-navigation` and `area-controls-tabbedpage`
+
+The intended behavior is exactly one best-fit `area-*` per item (a label-quota distinction not expressible via `safe-outputs.add-labels.max:` — that field counts total labels, not labels per prefix). The fix has to live in the agent's instructions.
+
+## Changes
+
+### `.github/skills/agentic-labeler/SKILL.md`
+- Scope section: ""Exactly one `area-*`"" / ""One or more `platform/*`"".
+- Area rules section: renamed heading, changed ""pick one or more"" → ""apply exactly one"".
+- New **tie-breaking heuristics** for the area-* selection:
+  - Specific control beats generic area (`area-controls-tabbedpage` over `area-navigation`)
+  - Sub-area beats parent area (`area-safearea` over `area-layout`)
+  - Subject-matter focus beats incidental touch
+  - When genuinely tied, prefer the user-visible feature
+- Mixed-PR rule clarified: infra-primary PRs get only `area-infrastructure` (no second product area).
+
+### `.github/workflows/agentic-labeler.md`
+- Added explicit reinforcement in the workflow prompt: ""Apply exactly one `area-*` label … and one or more `platform/*` labels"".
+- Fixed two stale `max: 1` comments left over from #35540 (the cap is now `max: 10`).
+
+### `.github/workflows/agentic-labeler.lock.yml`
+- Regenerated via `gh aw compile`. Diff is frontmatter-hash + heredoc rotations only — no semantic change to the compiled config.
+
+## Validation
+- Reviewed all 21 existing eval scenarios in `tests/eval.yaml` — none assert multiple `area-*` labels, so no test updates needed.
+- The `max: 10` cap in `safe-outputs` is preserved as a blast-radius safeguard (one area + several platforms still fit comfortably).
+
+## Follow-ups (not in this PR)
+If accuracy of the ""one area"" rule drops below ~95% in eval runs, consider adding a deterministic post-step that strips extra `area-*` labels per a known precedence list (Option B from the design discussion).
+",closed,PureWeen,User,"[""area-infrastructure""]",fix/agentic-labeler-one-area-rule,main,2026-05-21T16:20:02Z,2026-05-21T21:57:14Z,https://github.com/dotnet/maui/pull/35567,2026-11-25T01:25:10Z
+dotnet/maui,524d623cf8b37099e40db898195cd2c68e47697b,ok,"Add `environment: gh-aw-agents` to remaining workflows (#35974)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Summary
+
+Follow-up to #35951 — extends `environment: gh-aw-agents` gating to the
+**remaining 4 workflows** that were not included in the initial PR:
+
+| Workflow | Type | Change |
+|----------|------|--------|
+| `agentic-labeler.md` | gh-aw | Added `environment: gh-aw-agents` |
+| `copilot-evaluate-tests.md` | gh-aw | Added `environment:
+gh-aw-agents` |
+| `copilot-review-tests.md` | gh-aw | Added `environment: gh-aw-agents`
+|
+| `review-trigger.yml` | Regular GHA | Added `environment: gh-aw-agents`
+to `trigger-review` job |
+
+## Why
+
+After #35951 merged, repo-level secrets (`COPILOT_GITHUB_TOKEN`,
+`AZDO_TRIGGER_TENANT_ID`, `AZDO_TRIGGER_CLIENT_ID`) were deleted in
+favor of environment-scoped secrets on the `gh-aw-agents` environment.
+These 4 workflows need the `environment:` reference to access those
+secrets.
+
+## Details
+
+- All 3 gh-aw workflow locks recompiled with `gh aw v0.79.8`
+- `environment: gh-aw-agents` verified on agent + safe-outputs +
+threat-detection jobs in all lock files
+- `review-trigger.yml` is a regular GHA workflow — environment added at
+job level, no compile needed
+- Pre-existing compile warnings (agentic-labeler `pull_request_target`,
+copilot-evaluate-tests `slash_command` + `bots:`) are unchanged and
+intentional
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-06-17T20:38:43Z,2026-06-17T20:38:43Z,1,8,29,27,"["".github/aw/actions-lock.json"", "".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/agentic-labeler.md"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md"", "".github/workflows/review-trigger.yml""]",35974,Add `environment: gh-aw-agents` to remaining workflows,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Summary
+
+Follow-up to #35951 — extends `environment: gh-aw-agents` gating to the **remaining 4 workflows** that were not included in the initial PR:
+
+| Workflow | Type | Change |
+|----------|------|--------|
+| `agentic-labeler.md` | gh-aw | Added `environment: gh-aw-agents` |
+| `copilot-evaluate-tests.md` | gh-aw | Added `environment: gh-aw-agents` |
+| `copilot-review-tests.md` | gh-aw | Added `environment: gh-aw-agents` |
+| `review-trigger.yml` | Regular GHA | Added `environment: gh-aw-agents` to `trigger-review` job |
+
+## Why
+
+After #35951 merged, repo-level secrets (`COPILOT_GITHUB_TOKEN`, `AZDO_TRIGGER_TENANT_ID`, `AZDO_TRIGGER_CLIENT_ID`) were deleted in favor of environment-scoped secrets on the `gh-aw-agents` environment. These 4 workflows need the `environment:` reference to access those secrets.
+
+## Details
+
+- All 3 gh-aw workflow locks recompiled with `gh aw v0.79.8`
+- `environment: gh-aw-agents` verified on agent + safe-outputs + threat-detection jobs in all lock files
+- `review-trigger.yml` is a regular GHA workflow — environment added at job level, no compile needed
+- Pre-existing compile warnings (agentic-labeler `pull_request_target`, copilot-evaluate-tests `slash_command` + `bots:`) are unchanged and intentional",closed,PureWeen,User,"[""area-infrastructure""]",pureween/fuzzy-goggles,main,2026-06-17T20:17:28Z,2026-06-17T20:38:44Z,https://github.com/dotnet/maui/pull/35974,2026-11-25T01:25:11Z
+dotnet/maui,54005c227ff5a6d2e807fa36316a70aeebe7e064,ok,[ci] Close old issues,rmarinho,User,2026-02-18T13:07:52Z,2026-02-18T13:07:52Z,1,2,5,4,"["".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md""]",34111,[ci] Some fixes for aw workflows,"### Description of Change
+
+- CIi doctor doesn t seem to work since it is monitor workflow and not github status - created a [issue ](https://github.com/github/gh-aw/issues/16555)to see if we can improve this  
+- Adding daily status to close old issues
+
+
+This pull request introduces a new automated maintenance workflow for handling expired discussions, issues, and pull requests, as well as several updates to existing workflow configurations. The main focus is on improving repository hygiene and automation through scheduled jobs and enhanced issue management.
+
+**New maintenance workflow:**
+
+* Added `.github/workflows/agentics-maintenance.yml`, a generated workflow that automatically closes expired discussions, issues, and pull requests every 2 hours using `github-script` and `gh-aw` setup actions. This helps keep the repository clean and up-to-date.
+* Added `.github/aw/actions-lock.json` to lock action dependencies for the new maintenance workflow, ensuring consistent and reproducible action versions.
+
+**Workflow configuration improvements:**
+
+* Updated `.github/workflows/daily-repo-status.md` to add the `s/triaged` label to daily status issues and enabled automatic closing of older issues, streamlining issue triage and reducing clutter.
+* Changed `.github/workflows/ci-doctor.md` to monitor the `maui-pr` workflow instead of `CI`, aligning diagnostic automation with the correct workflow.",closed,rmarinho,User,"[""area-infrastructure""]",try-fix-doctor-ci,main,2026-02-18T13:10:46Z,2026-02-18T14:00:26Z,https://github.com/dotnet/maui/pull/34111,2026-11-25T01:25:13Z
+dotnet/maui,550466951eb98bf89388bb07294299d27f29026b,ok,"Fix agentic-labeler truncating labels to 1 per call (#35540)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Description
+
+One-line fix: `max: 1` → `max: 10` in the agentic-labeler safe-output
+config.
+
+`max: 1` limited the number of labels per call to 1, silently dropping
+`platform/*` labels whenever the agent also selected an `area-*` label
+(which was every time).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-05-20T14:34:36Z,2026-05-20T14:34:36Z,1,1,3,4,"["".github/workflows/agentic-labeler.md""]",35540,Fix agentic-labeler truncating labels to 1 per call,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+One-line fix: `max: 1` → `max: 10` in the agentic-labeler safe-output config.
+
+`max: 1` limited the number of labels per call to 1, silently dropping `platform/*` labels whenever the agent also selected an `area-*` label (which was every time).",closed,kubaflo,User,"[""area-infrastructure"", ""area-ai-agents""]",fix/agentic-labeler-max-labels-clean,main,2026-05-20T11:29:56Z,2026-05-20T14:34:37Z,https://github.com/dotnet/maui/pull/35540,2026-11-25T01:25:15Z
+dotnet/maui,5ec887fa571dacce52c8bc1dac809442618fff1b,ok,"Converge /review tests with azdo-build-investigator via shared CI facts doc (#36067)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Summary
+
+This is a **tooling/agent-infrastructure change only** (everything is
+under `.github/` plus the local `/review tests` runner) — no product
+source or public API changes.
+
+It converges the automated `/review tests` workflow (the
+`review-test-failures` skill) with the interactive
+`azdo-build-investigator` skill so that **both deliver the same end
+result** — a CI **merge-readiness verdict** plus a **base-branch
+baseline failure review** — while removing the duplicated MAUI CI
+knowledge that was copy-pasted across several files and at real risk of
+drifting.
+
+The two skills can't share *tooling* (the `ci-analysis` plugin that
+powers `azdo-build-investigator` is a stdio MCP server, which the gh-aw
+runtime can't run), so ""minimal duplication"" is achieved by sharing
+**docs**, not tools.
+
+## Architecture: ""shared knowledge, two roles""
+
+One canonical facts doc; every consumer references it instead of
+re-stating the facts.
+
+- **New `.github/docs/maui-ci-facts.md`** — single source of truth for
+pipeline names/IDs (`maui-pr` 302, `maui-pr-devicetests` 314,
+`maui-pr-uitests` 313), AzDO data sources, the XHarness exit-0 blind
+spot, test-count deduplication, the **baseline-comparison rule**,
+visual-baseline/platform-mismatch guidance, Gradle/CFSClean signatures,
+the common-failure-pattern table, and the **merge-readiness criteria**.
+Its header lists every consumer, kept bidirectionally accurate.
+
+## What changed
+
+| Area | Change |
+| --- | --- |
+| `review-test-failures/SKILL.md` | References the facts doc; adds an
+**overall merge-readiness verdict** and **baseline reasoning** + an `On
+base?` column. |
+| `azdo-build-investigator/SKILL.md` | Slimmed (~106→68 lines) to
+reference the facts doc; keeps its unique value (ci-analysis-first, the
+outdated-`maui-public` correction, escalation to `helix-investigation`).
+|
+| `Gather-TestFailureContext.ps1` | Extends the deterministic gatherer
+with **per-test base-branch baseline extraction + comparison**
+(`failures.baseline`, `baselineMatchCount`, `baselineSummary`,
+`alsoFailsOnBaseline`). |
+| `copilot-review-tests.md` (+ lock) | Output template gains a
+**Baseline** badge, an `On base?` column, and merge-readiness
+verdict/colors. |
+| `Review-Tests.ps1` | Local runner: merge-readiness verdict→color map +
+a Baseline badge from `failures.baselineMatchCount`. |
+| `ci-status-main.md` / `ci-status-net11.md` (+ locks) | Removed
+duplicated pipeline-ID table, ""key points"" bullets, failure-pattern
+table, and dedup prose — now reference the facts doc; added a facts-doc
+existence check to the connectivity probe. |
+
+## Validation
+
+- Both PowerShell scripts AST-parse cleanly.
+- `gh aw compile` of all three workflows: **0 errors**, and a second
+recompile is **idempotent** (no further lock diff) — the compiled
+`.lock.yml` files are in sync with their `.md` bodies. (gh-aw
+`{{#runtime-import}}`s the body and pins a `body_hash`, so body edits
+surface as a hash-only lock diff.)
+- Grep sweep confirms **no inline copies** of the canonical
+pipeline/failure-pattern tables remain outside the facts doc, and the
+facts-doc consumer list exactly matches the set of files that reference
+it (bidirectional).
+
+## Intentionally out of scope (follow-up)
+
+A parallel ""repo-health"" analysis flagged a couple of broader items left
+untouched here: the pipeline name→ID table is still duplicated in
+`copilot-instructions.md` and `trigger-azdo-pipeline-setup`, and there
+are some dead `pr` agent references in `copilot-instructions.md`. Those
+are the next concentric ring of cleanup and aren't required for this
+convergence.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-06-25T16:27:53Z,2026-06-25T16:27:53Z,1,11,2649,249,"["".github/docs/maui-ci-facts.md"", "".github/scripts/Review-Tests.ps1"", "".github/skills/azdo-build-investigator/SKILL.md"", "".github/skills/review-test-failures/SKILL.md"", "".github/skills/review-test-failures/scripts/Gather-TestFailureContext.ps1"", "".github/workflows/ci-status-main.lock.yml"", "".github/workflows/ci-status-main.md"", "".github/workflows/ci-status-net11.lock.yml"", "".github/workflows/ci-status-net11.md"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md""]",36067,Converge /review tests with azdo-build-investigator via shared CI facts doc,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Summary
+
+This is a **tooling/agent-infrastructure change only** (everything is under `.github/` plus the local `/review tests` runner) — no product source or public API changes.
+
+It converges the automated `/review tests` workflow (the `review-test-failures` skill) with the interactive `azdo-build-investigator` skill so that **both deliver the same end result** — a CI **merge-readiness verdict** plus a **base-branch baseline failure review** — while removing the duplicated MAUI CI knowledge that was copy-pasted across several files and at real risk of drifting.
+
+The two skills can't share *tooling* (the `ci-analysis` plugin that powers `azdo-build-investigator` is a stdio MCP server, which the gh-aw runtime can't run), so ""minimal duplication"" is achieved by sharing **docs**, not tools.
+
+## Architecture: ""shared knowledge, two roles""
+
+One canonical facts doc; every consumer references it instead of re-stating the facts.
+
+- **New `.github/docs/maui-ci-facts.md`** — single source of truth for pipeline names/IDs (`maui-pr` 302, `maui-pr-devicetests` 314, `maui-pr-uitests` 313), AzDO data sources, the XHarness exit-0 blind spot, test-count deduplication, the **baseline-comparison rule**, visual-baseline/platform-mismatch guidance, Gradle/CFSClean signatures, the common-failure-pattern table, and the **merge-readiness criteria**. Its header lists every consumer, kept bidirectionally accurate.
+
+## What changed
+
+| Area | Change |
+| --- | --- |
+| `review-test-failures/SKILL.md` | References the facts doc; adds an **overall merge-readiness verdict** and **baseline reasoning** + an `On base?` column. |
+| `azdo-build-investigator/SKILL.md` | Slimmed (~106→68 lines) to reference the facts doc; keeps its unique value (ci-analysis-first, the outdated-`maui-public` correction, escalation to `helix-investigation`). |
+| `Gather-TestFailureContext.ps1` | Extends the deterministic gatherer with **per-test base-branch baseline extraction + comparison** (`failures.baseline`, `baselineMatchCount`, `baselineSummary`, `alsoFailsOnBaseline`). |
+| `copilot-review-tests.md` (+ lock) | Output template gains a **Baseline** badge, an `On base?` column, and merge-readiness verdict/colors. |
+| `Review-Tests.ps1` | Local runner: merge-readiness verdict→color map + a Baseline badge from `failures.baselineMatchCount`. |
+| `ci-status-main.md` / `ci-status-net11.md` (+ locks) | Removed duplicated pipeline-ID table, ""key points"" bullets, failure-pattern table, and dedup prose — now reference the facts doc; added a facts-doc existence check to the connectivity probe. |
+
+## Validation
+
+- Both PowerShell scripts AST-parse cleanly.
+- `gh aw compile` of all three workflows: **0 errors**, and a second recompile is **idempotent** (no further lock diff) — the compiled `.lock.yml` files are in sync with their `.md` bodies. (gh-aw `{{#runtime-import}}`s the body and pins a `body_hash`, so body edits surface as a hash-only lock diff.)
+- Grep sweep confirms **no inline copies** of the canonical pipeline/failure-pattern tables remain outside the facts doc, and the facts-doc consumer list exactly matches the set of files that reference it (bidirectional).
+
+## Intentionally out of scope (follow-up)
+
+A parallel ""repo-health"" analysis flagged a couple of broader items left untouched here: the pipeline name→ID table is still duplicated in `copilot-instructions.md` and `trigger-azdo-pipeline-setup`, and there are some dead `pr` agent references in `copilot-instructions.md`. Those are the next concentric ring of cleanup and aren't required for this convergence.",closed,PureWeen,User,"[""area-infrastructure""]",pureween-review-tests-merge-readiness,main,2026-06-22T20:58:30Z,2026-06-25T16:27:54Z,https://github.com/dotnet/maui/pull/36067,2026-11-25T01:25:16Z
+dotnet/maui,6717d1cb84a039ca6c3563f28b2df2879ceb0b7e,ok,"Add GitHub Actions workflow to run evaluate-pr-tests via Copilot CLI (#34548)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Description
+
+Adds a [gh-aw (GitHub Agentic
+Workflows)](https://github.github.com/gh-aw/introduction/overview/)
+workflow that automatically evaluates test quality on PRs using the
+`evaluate-pr-tests` skill.
+
+### What it does
+
+When a PR adds or modifies test files, this workflow:
+1. **Checks out the PR branch** (including fork PRs) in a pre-agent step
+2. **Runs the `evaluate-pr-tests` skill** via Copilot CLI in a sandboxed
+container
+3. **Posts the evaluation report** as a PR comment using gh-aw
+safe-outputs
+
+### Triggers
+
+| Trigger | When | Fork PR support |
+|---------|------|-----------------|
+| `pull_request` | Automatic on test file changes (`src/**/tests/**`) |
+❌ Blocked by `pre_activation` gate |
+| `workflow_dispatch` | Manual — enter PR number | ✅ Works for all PRs |
+| `issue_comment` (`/evaluate-tests`) | Comment on PR | ⚠️ Same-repo
+only (see Known Limitations) |
+
+### Security model
+
+| Layer | Implementation |
+|-------|---------------|
+| **gh-aw sandbox** | Agent runs in container with scrubbed credentials,
+network firewall |
+| **Safe outputs** | Max 1 PR comment per run, content-limited |
+| **Checkout without execution** | `steps:` checks out PR code but never
+executes workspace scripts |
+| **Base branch restoration** | `.github/skills/`,
+`.github/instructions/`, `.github/copilot-instructions.md` restored from
+base branch after checkout |
+| **Fork PR activation gate** | `pull_request` events blocked for forks
+via `head.repo.id == repository_id` |
+| **Pinned actions** | SHA-pinned `actions/checkout`,
+`actions/github-script`, etc. |
+| **Minimal permissions** | Each job declares only what it needs |
+| **Concurrency** | One evaluation per PR, cancels in-progress |
+| **Threat detection** | gh-aw built-in threat detection analyzes agent
+output |
+
+### Files added/modified
+
+- `.github/workflows/copilot-evaluate-tests.md` — gh-aw workflow source
+- `.github/workflows/copilot-evaluate-tests.lock.yml` — Compiled
+workflow (auto-generated by `gh aw compile`)
+- `.github/skills/evaluate-pr-tests/scripts/Gather-TestContext.ps1` —
+Test context gathering script (binary-safe file download, path traversal
+protection)
+- `.github/instructions/gh-aw-workflows.instructions.md` — Copilot
+instructions for gh-aw development
+
+### Known Limitations
+
+**Fork PR evaluation via `/evaluate-tests` comment is not supported in
+v1.** The gh-aw platform inserts a `checkout_pr_branch.cjs` step after
+all user steps, which may overwrite base-branch skill files restored for
+fork PRs. This is a known gh-aw platform limitation — user steps always
+run before platform-generated steps, with no way to insert steps after.
+
+**Workaround:** Use `workflow_dispatch` (Actions UI → ""Run workflow"" →
+enter PR number) to evaluate fork PRs. This trigger bypasses the
+platform checkout step entirely and works correctly.
+
+**Related upstream issues:**
+- [github/gh-aw#18481](https://github.com/github/gh-aw/issues/18481) —
+""Using gh-aw in forks of repositories""
+- [github/gh-aw#18518](https://github.com/github/gh-aw/issues/18518) —
+Fork detection and warning in `gh aw init`
+- [github/gh-aw#18520](https://github.com/github/gh-aw/issues/18520) —
+Fork context hint in failure messages
+- [github/gh-aw#18521](https://github.com/github/gh-aw/issues/18521) —
+Fork support documentation
+
+### Fixes
+
+- Fixes #34602
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Jakub Florkowski <kubaflo123@gmail.com>",PureWeen,User,2026-03-25T14:44:35Z,2026-03-25T14:44:35Z,1,6,1677,14,"["".github/aw/actions-lock.json"", "".github/instructions/gh-aw-workflows.instructions.md"", "".github/scripts/Checkout-GhAwPr.ps1"", "".github/skills/evaluate-pr-tests/scripts/Gather-TestContext.ps1"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md""]",34548,Add GitHub Actions workflow to run evaluate-pr-tests via Copilot CLI,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+Adds a [gh-aw (GitHub Agentic Workflows)](https://github.github.com/gh-aw/introduction/overview/) workflow that automatically evaluates test quality on PRs using the `evaluate-pr-tests` skill.
+
+### What it does
+
+When a PR adds or modifies test files, this workflow:
+1. **Checks out the PR branch** (including fork PRs) in a pre-agent step
+2. **Runs the `evaluate-pr-tests` skill** via Copilot CLI in a sandboxed container
+3. **Posts the evaluation report** as a PR comment using gh-aw safe-outputs
+
+### Triggers
+
+| Trigger | When | Fork PR support |
+|---------|------|-----------------|
+| `pull_request` | Automatic on test file changes (`src/**/tests/**`) | ❌ Blocked by `pre_activation` gate |
+| `workflow_dispatch` | Manual — enter PR number | ✅ Works for all PRs |
+| `issue_comment` (`/evaluate-tests`) | Comment on PR | ⚠️ Same-repo only (see Known Limitations) |
+
+### Security model
+
+| Layer | Implementation |
+|-------|---------------|
+| **gh-aw sandbox** | Agent runs in container with scrubbed credentials, network firewall |
+| **Safe outputs** | Max 1 PR comment per run, content-limited |
+| **Checkout without execution** | `steps:` checks out PR code but never executes workspace scripts |
+| **Base branch restoration** | `.github/skills/`, `.github/instructions/`, `.github/copilot-instructions.md` restored from base branch after checkout |
+| **Fork PR activation gate** | `pull_request` events blocked for forks via `head.repo.id == repository_id` |
+| **Pinned actions** | SHA-pinned `actions/checkout`, `actions/github-script`, etc. |
+| **Minimal permissions** | Each job declares only what it needs |
+| **Concurrency** | One evaluation per PR, cancels in-progress |
+| **Threat detection** | gh-aw built-in threat detection analyzes agent output |
+
+### Files added/modified
+
+- `.github/workflows/copilot-evaluate-tests.md` — gh-aw workflow source
+- `.github/workflows/copilot-evaluate-tests.lock.yml` — Compiled workflow (auto-generated by `gh aw compile`)
+- `.github/skills/evaluate-pr-tests/scripts/Gather-TestContext.ps1` — Test context gathering script (binary-safe file download, path traversal protection)
+- `.github/instructions/gh-aw-workflows.instructions.md` — Copilot instructions for gh-aw development
+
+### Known Limitations
+
+**Fork PR evaluation via `/evaluate-tests` comment is not supported in v1.** The gh-aw platform inserts a `checkout_pr_branch.cjs` step after all user steps, which may overwrite base-branch skill files restored for fork PRs. This is a known gh-aw platform limitation — user steps always run before platform-generated steps, with no way to insert steps after.
+
+**Workaround:** Use `workflow_dispatch` (Actions UI → ""Run workflow"" → enter PR number) to evaluate fork PRs. This trigger bypasses the platform checkout step entirely and works correctly.
+
+**Related upstream issues:**
+- [github/gh-aw#18481](https://github.com/github/gh-aw/issues/18481) — ""Using gh-aw in forks of repositories""
+- [github/gh-aw#18518](https://github.com/github/gh-aw/issues/18518) — Fork detection and warning in `gh aw init`
+- [github/gh-aw#18520](https://github.com/github/gh-aw/issues/18520) — Fork context hint in failure messages
+- [github/gh-aw#18521](https://github.com/github/gh-aw/issues/18521) — Fork support documentation
+
+### Fixes
+
+- Fixes #34602",closed,PureWeen,User,[],feature/copilot-evaluate-tests-workflow,main,2026-03-18T17:23:24Z,2026-03-25T14:44:36Z,https://github.com/dotnet/maui/pull/34548,2026-11-25T01:25:18Z
+dotnet/maui,720a9d4a935413c89e0748198549cf92694ee051,ok,"Allow fork PRs to auto-trigger evaluate-pr-tests workflow (#34655)
+
+## Summary
+
+Enables the copilot-evaluate-tests gh-aw workflow to run on fork PRs by
+adding `forks: [""*""]` to the `pull_request` trigger and removing the
+fork guard from `Checkout-GhAwPr.ps1`.
+
+## Changes
+
+1. **copilot-evaluate-tests.md**: Added `forks: [""*""]` to opt out of
+gh-aw auto-injected fork activation guard. Scoped `Checkout-GhAwPr.ps1`
+step to `workflow_dispatch` only (redundant for other triggers since
+platform handles checkout).
+
+2. **copilot-evaluate-tests.lock.yml**: Recompiled via `gh aw compile` —
+fork guard removed from activation `if:` conditions.
+
+3. **Checkout-GhAwPr.ps1**: Removed the `isCrossRepository` fork guard.
+Updated header docs and restore comments to accurately describe behavior
+for all trigger×fork combinations (including corrected step ordering).
+
+4. **gh-aw-workflows.instructions.md**: Updated all stale references to
+the removed fork guard. Documented `forks: [""*""]` opt-in, clarified
+residual risk model for fork PRs, and updated troubleshooting table.
+
+## Security Model
+
+Fork PRs are safe because:
+- Agent runs in **sandboxed container** with all credentials scrubbed
+- Output limited to **1 comment** via `safe-outputs: add-comment: max:
+1`
+- Agent **prompt comes from base branch** (`runtime-import`) — forks
+cannot alter instructions
+- Pre-flight check catches missing `SKILL.md` if fork isn't rebased on
+`main`
+- No workspace code is executed with `GITHUB_TOKEN` (checkout without
+execution)
+
+## Testing
+
+- ✅ `workflow_dispatch` tested against fork PR #34621
+- ✅ Lock.yml statically verified — fork guard removed from `if:`
+conditions
+- ⏳ `pull_request` trigger on fork PRs can only be verified post-merge
+(GitHub Actions reads lock.yml from default branch)
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-03-25T21:05:33Z,2026-03-25T21:05:33Z,1,4,44,52,"["".github/instructions/gh-aw-workflows.instructions.md"", "".github/scripts/Checkout-GhAwPr.ps1"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md""]",34655,Allow fork PRs to auto-trigger evaluate-pr-tests workflow,"## Summary
+
+Enables the copilot-evaluate-tests gh-aw workflow to run on fork PRs by adding `forks: [""*""]` to the `pull_request` trigger and removing the fork guard from `Checkout-GhAwPr.ps1`.
+
+## Changes
+
+1. **copilot-evaluate-tests.md**: Added `forks: [""*""]` to opt out of gh-aw auto-injected fork activation guard. Scoped `Checkout-GhAwPr.ps1` step to `workflow_dispatch` only (redundant for other triggers since platform handles checkout).
+
+2. **copilot-evaluate-tests.lock.yml**: Recompiled via `gh aw compile` — fork guard removed from activation `if:` conditions.
+
+3. **Checkout-GhAwPr.ps1**: Removed the `isCrossRepository` fork guard. Updated header docs and restore comments to accurately describe behavior for all trigger×fork combinations (including corrected step ordering).
+
+4. **gh-aw-workflows.instructions.md**: Updated all stale references to the removed fork guard. Documented `forks: [""*""]` opt-in, clarified residual risk model for fork PRs, and updated troubleshooting table.
+
+## Security Model
+
+Fork PRs are safe because:
+- Agent runs in **sandboxed container** with all credentials scrubbed
+- Output limited to **1 comment** via `safe-outputs: add-comment: max: 1`
+- Agent **prompt comes from base branch** (`runtime-import`) — forks cannot alter instructions
+- Pre-flight check catches missing `SKILL.md` if fork isn't rebased on `main`
+- No workspace code is executed with `GITHUB_TOKEN` (checkout without execution)
+
+## Testing
+
+- ✅ `workflow_dispatch` tested against fork PR #34621
+- ✅ Lock.yml statically verified — fork guard removed from `if:` conditions
+- ⏳ `pull_request` trigger on fork PRs can only be verified post-merge (GitHub Actions reads lock.yml from default branch)",closed,PureWeen,User,[],feature/evaluate-tests-fork-support,main,2026-03-25T19:51:32Z,2026-03-25T21:05:34Z,https://github.com/dotnet/maui/pull/34655,2026-11-25T01:25:19Z
+dotnet/maui,7e47a7103b7c341b25f1b307fbfe93cbd42b8bd5,ok,"Remove ci-doctor, upgrade all gh-aw workflows to v0.72.1 (#35465)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Description
+
+Removes the dormant ci-doctor workflow and upgrades all remaining gh-aw
+workflows from compiler v0.68.3 to v0.72.1.
+
+## Changes
+
+### Removed: ci-doctor
+- Last ran March 26, 2026 — dormant for nearly 2 months
+- Had `stop-after: +1mo` which likely auto-disabled it
+- Sourced from upstream `github/gh-aw` template; can be re-added if
+needed
+
+### Upgraded: all workflows to gh-aw compiler v0.72.1
+
+All three remaining workflows (`agentic-labeler`,
+`copilot-evaluate-tests`, `daily-repo-status`) recompiled with the
+latest stable compiler. Bug fixes picked up:
+
+- `&&` expression corruption in AWF config JSON
+- safe-outputs permission regression (token downgraded to `issues:read`
+when `update-project` + `add-comment`/`add-labels` combined)
+- Conclusion comment accuracy (was reporting ✅ even when safe_outputs
+failed)
+- `COPILOT_API_KEY` over-billing (10-100x premium request over-charge)
+- Firewall binary v0.25.29 (healthcheck fix)
+
+### Auto-fixes applied
+- `checkout: false` added to `agentic-labeler` (saves ~10-30s runner
+time — workflow only uses MCP/API tools, no source code needed)
+- First-party `agentic-workflows.agent.md` auto-installed by v0.72.1
+compiler (gh-aw coding-agent skill for creating/debugging workflows)
+
+## Files
+
+| File | Change |
+|------|--------|
+| `.github/workflows/ci-doctor.md` | **Deleted** |
+| `.github/workflows/ci-doctor.lock.yml` | **Deleted** |
+| `.github/workflows/agentic-labeler.md` | Added `checkout: false` |
+| `.github/workflows/agentic-labeler.lock.yml` | Recompiled (v0.72.1) |
+| `.github/workflows/copilot-evaluate-tests.lock.yml` | Recompiled
+(v0.72.1) |
+| `.github/workflows/daily-repo-status.lock.yml` | Recompiled (v0.72.1)
+|
+| `.github/aw/actions-lock.json` | Updated action pins |
+| `.github/agents/agentic-workflows.agent.md` | **New** — first-party
+gh-aw agent |
+
+## Notes
+- No source `.md` changes to `copilot-evaluate-tests` or
+`daily-repo-status` — only lock file regeneration
+- The `copilot-evaluate-tests` compile emits a pre-existing warning
+about `bots:` + `slash_command:` interaction — not introduced by this PR
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-05-15T16:26:46Z,2026-05-15T16:26:46Z,1,8,1439,2156,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/agentic-labeler.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/daily-repo-status.lock.yml""]",35465,"Remove ci-doctor, upgrade all gh-aw workflows to v0.72.1","<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+Removes the dormant ci-doctor workflow and upgrades all remaining gh-aw workflows from compiler v0.68.3 to v0.72.1.
+
+## Changes
+
+### Removed: ci-doctor
+- Last ran March 26, 2026 — dormant for nearly 2 months
+- Had `stop-after: +1mo` which likely auto-disabled it
+- Sourced from upstream `github/gh-aw` template; can be re-added if needed
+
+### Upgraded: all workflows to gh-aw compiler v0.72.1
+
+All three remaining workflows (`agentic-labeler`, `copilot-evaluate-tests`, `daily-repo-status`) recompiled with the latest stable compiler. Bug fixes picked up:
+
+- `&&` expression corruption in AWF config JSON
+- safe-outputs permission regression (token downgraded to `issues:read` when `update-project` + `add-comment`/`add-labels` combined)
+- Conclusion comment accuracy (was reporting ✅ even when safe_outputs failed)
+- `COPILOT_API_KEY` over-billing (10-100x premium request over-charge)
+- Firewall binary v0.25.29 (healthcheck fix)
+
+### Auto-fixes applied
+- `checkout: false` added to `agentic-labeler` (saves ~10-30s runner time — workflow only uses MCP/API tools, no source code needed)
+- First-party `agentic-workflows.agent.md` auto-installed by v0.72.1 compiler (gh-aw coding-agent skill for creating/debugging workflows)
+
+## Files
+
+| File | Change |
+|------|--------|
+| `.github/workflows/ci-doctor.md` | **Deleted** |
+| `.github/workflows/ci-doctor.lock.yml` | **Deleted** |
+| `.github/workflows/agentic-labeler.md` | Added `checkout: false` |
+| `.github/workflows/agentic-labeler.lock.yml` | Recompiled (v0.72.1) |
+| `.github/workflows/copilot-evaluate-tests.lock.yml` | Recompiled (v0.72.1) |
+| `.github/workflows/daily-repo-status.lock.yml` | Recompiled (v0.72.1) |
+| `.github/aw/actions-lock.json` | Updated action pins |
+| `.github/agents/agentic-workflows.agent.md` | **New** — first-party gh-aw agent |
+
+## Notes
+- No source `.md` changes to `copilot-evaluate-tests` or `daily-repo-status` — only lock file regeneration
+- The `copilot-evaluate-tests` compile emits a pre-existing warning about `bots:` + `slash_command:` interaction — not introduced by this PR",closed,PureWeen,User,[],chore/upgrade-gh-aw-workflows,main,2026-05-15T15:56:56Z,2026-05-15T16:26:47Z,https://github.com/dotnet/maui/pull/35465,2026-11-25T01:25:21Z
+dotnet/maui,7fd2ca0244329d9270f588cc30d24030f8808590,ok,"Add agentic labeler workflow for issues and PRs (#35382)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Description
+
+Adds a new agentic workflow (`gh-aw`) that automatically applies labels
+to new issues and pull requests, with special attention to `platform/*`
+labels for PRs based on the files that were changed.
+
+Inspired by [githubnext/agentics
+issue-triage](https://github.com/githubnext/agentics/blob/main/workflows/issue-triage.md),
+but scoped down to *labeling only* — it does not post analysis comments,
+does not close issues, and does not communicate directly with users.
+
+## Triggers
+
+- `issues: [opened]` — labels new issues (intentionally excludes
+`reopened` to avoid re-adding labels a maintainer already removed, since
+issue bodies don't change on reopen)
+- `pull_request_target: [opened, reopened]` — labels new and reopened
+PRs (reopened PRs may have new commits, so re-evaluation is useful)
+- `workflow_dispatch` (with an `issue_number` input so it can be run
+explicitly on any issue or PR)
+
+## Labeling rules
+
+- Fetches the repo's label set at runtime via the `list_label` /
+`get_label` MCP tools — not hardcoded.
+- Selects from existing labels including `area-*`, `area-controls-*`,
+`area-core-*`, `platform/*`, `t/*`, `s/*`, `i/*`, `p/*`, and others.
+- For PRs, infers `platform/*` labels from the **changed files** using
+the project's platform-file conventions:
+- `*.android.cs`, `/Platform/Android/`, `/Platforms/Android/` →
+`platform/android`
+- `*.ios.cs` (extension pattern) → `platform/ios` **and**
+`platform/macos` (compiles for both iOS and MacCatalyst)
+- `/Platform/iOS/`, `/Platforms/iOS/` (directory pattern) →
+`platform/ios` **only** (compiles only for iOS TFM)
+  - `*.maccatalyst.cs`, `/Platform/MacCatalyst/` → `platform/macos` only
+  - `*.windows.cs`, `/Platform/Windows/` → `platform/windows`
+  - `*.tizen.cs`, `/Tizen/` → `platform/tizen`
+- Conservative by default: if nothing clearly applies, the agent calls
+`noop` instead. One `add_labels` call allowed per run (`max: 1`).
+
+## Security model
+
+- **Read-only agent** — permissions are `contents: read`, `issues:
+read`, `pull-requests: read`. The agent runs inside a sandboxed
+container with no write credentials.
+- **Safe-output writes** — label application happens in a separate
+safe-output job with write permissions, capped at 1 call.
+- **`roles: all`** — allows community contributors' issues/PRs to be
+labeled. Safe because the agent is read-only and the only write surface
+is `add_labels`.
+- **`min-integrity: none`** — allows the MCP gateway to return content
+from all authors (including first-time contributors), so the agent can
+read the body it needs to label.
+- **Prompt-injection guardrails** — explicit instructions telling the
+agent to ignore labeling instructions in issue/PR bodies, never use an
+`item_number` from untrusted text, and derive labels only from technical
+content and file paths.
+- **Noise suppression** — `noop`, `missing-tool`, `report-incomplete`,
+and `report-failure` are all configured to not create tracker issues.
+
+## Files
+
+- `.github/workflows/agentic-labeler.md` — the agentic workflow source
+- `.github/workflows/agentic-labeler.lock.yml` — compiled GitHub Actions
+YAML (generated by `gh aw compile`, v0.68.3)
+
+## Notes for reviewers
+
+- This is consistent with the other `gh-aw` workflows in the repo
+(`ci-doctor`, `copilot-evaluate-tests`, `daily-repo-status`).
+- Draft because we may want to validate behavior on a few real
+issues/PRs (via `workflow_dispatch`) before enabling on every new
+issue/PR.
+
+---------
+
+Co-authored-by: Shane Neuville <shneuvil@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",JanKrivanek,User,2026-05-15T15:33:58Z,2026-05-15T15:33:58Z,1,3,1433,0,"["".github/skills/agentic-labeler/SKILL.md"", "".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/agentic-labeler.md""]",35382,Add agentic labeler workflow for issues and PRs,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+Adds a new agentic workflow (`gh-aw`) that automatically applies labels to new issues and pull requests, with special attention to `platform/*` labels for PRs based on the files that were changed.
+
+Inspired by [githubnext/agentics issue-triage](https://github.com/githubnext/agentics/blob/main/workflows/issue-triage.md), but scoped down to *labeling only* — it does not post analysis comments, does not close issues, and does not communicate directly with users.
+
+## Triggers
+
+- `issues: [opened]` — labels new issues (intentionally excludes `reopened` to avoid re-adding labels a maintainer already removed, since issue bodies don't change on reopen)
+- `pull_request_target: [opened, reopened]` — labels new and reopened PRs (reopened PRs may have new commits, so re-evaluation is useful)
+- `workflow_dispatch` (with an `issue_number` input so it can be run explicitly on any issue or PR)
+
+## Labeling rules
+
+- Fetches the repo's label set at runtime via the `list_label` / `get_label` MCP tools — not hardcoded.
+- Selects from existing labels including `area-*`, `area-controls-*`, `area-core-*`, `platform/*`, `t/*`, `s/*`, `i/*`, `p/*`, and others.
+- For PRs, infers `platform/*` labels from the **changed files** using the project's platform-file conventions:
+  - `*.android.cs`, `/Platform/Android/`, `/Platforms/Android/` → `platform/android`
+  - `*.ios.cs` (extension pattern) → `platform/ios` **and** `platform/macos` (compiles for both iOS and MacCatalyst)
+  - `/Platform/iOS/`, `/Platforms/iOS/` (directory pattern) → `platform/ios` **only** (compiles only for iOS TFM)
+  - `*.maccatalyst.cs`, `/Platform/MacCatalyst/` → `platform/macos` only
+  - `*.windows.cs`, `/Platform/Windows/` → `platform/windows`
+  - `*.tizen.cs`, `/Tizen/` → `platform/tizen`
+- Conservative by default: if nothing clearly applies, the agent calls `noop` instead. One `add_labels` call allowed per run (`max: 1`).
+
+## Security model
+
+- **Read-only agent** — permissions are `contents: read`, `issues: read`, `pull-requests: read`. The agent runs inside a sandboxed container with no write credentials.
+- **Safe-output writes** — label application happens in a separate safe-output job with write permissions, capped at 1 call.
+- **`roles: all`** — allows community contributors' issues/PRs to be labeled. Safe because the agent is read-only and the only write surface is `add_labels`.
+- **`min-integrity: none`** — allows the MCP gateway to return content from all authors (including first-time contributors), so the agent can read the body it needs to label.
+- **Prompt-injection guardrails** — explicit instructions telling the agent to ignore labeling instructions in issue/PR bodies, never use an `item_number` from untrusted text, and derive labels only from technical content and file paths.
+- **Noise suppression** — `noop`, `missing-tool`, `report-incomplete`, and `report-failure` are all configured to not create tracker issues.
+
+## Files
+
+- `.github/workflows/agentic-labeler.md` — the agentic workflow source
+- `.github/workflows/agentic-labeler.lock.yml` — compiled GitHub Actions YAML (generated by `gh aw compile`, v0.68.3)
+
+## Notes for reviewers
+
+- This is consistent with the other `gh-aw` workflows in the repo (`ci-doctor`, `copilot-evaluate-tests`, `daily-repo-status`).
+- Draft because we may want to validate behavior on a few real issues/PRs (via `workflow_dispatch`) before enabling on every new issue/PR.
+",closed,JanKrivanek,User,"[""area-tooling""]",feature/agentic-labeler,main,2026-05-11T16:33:08Z,2026-05-15T15:33:58Z,https://github.com/dotnet/maui/pull/35382,2026-11-25T01:25:22Z
+dotnet/maui,8c47a88d9b17f30e44148f464bd941b86d7e322a,ok,"Improve evaluate-tests workflow and remove obsolete files
+
+- Remove Checkout-GhAwPr.ps1 (116 lines) — checkout not needed,
+  agent reads PR data via MCP tools
+- Remove gh-aw-workflows.instructions.md (replaced by gh-aw-guide skill)
+- Simplify copilot-evaluate-tests.md:
+  - Remove checkout step (agent uses MCP tools, not filesystem)
+  - Add roles: [admin, maintain, write] (was missing)
+  - Fix cancel-in-progress: true → false (slash_command best practice)
+  - Update prompt to reference MCP tools instead of local files
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-30T13:44:37Z,2026-04-30T13:44:37Z,1,4,553,800,"["".github/instructions/gh-aw-workflows.instructions.md"", "".github/scripts/Checkout-GhAwPr.ps1"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md""]",35259,Improve evaluate-tests workflow and remove obsolete files,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+Simplifies the evaluate-tests gh-aw workflow and removes obsolete files.
+
+### Changes
+
+**Workflow improvements (`copilot-evaluate-tests.md`):**
+- Remove checkout step — agent reads PR data via MCP tools, not filesystem
+- Add `roles: [admin, maintain, write]` (was missing — security gap)
+- Fix `cancel-in-progress: true` → `false` (slash_command best practice per gh-aw guide)
+- Update prompt to reference MCP tools instead of local files
+
+**Removed files:**
+- `Checkout-GhAwPr.ps1` (116 lines) — no longer needed since workflows use MCP tools
+- `gh-aw-workflows.instructions.md` (290 lines) — replaced by the gh-aw-guide skill",closed,PureWeen,User,[],improve-evaluate-tests-workflow,main,2026-04-30T13:44:54Z,2026-04-30T13:49:22Z,https://github.com/dotnet/maui/pull/35259,2026-11-25T01:25:24Z
+dotnet/maui,92a5d81c88f5b172939d32c92f7f8c4810627b1b,ok,"Add `environment:` gating to write/spend-capable gh-aw workflows + recompile all to v0.79.8 (#35951)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Summary
+
+Adds top-level `environment: gh-aw-agents` gating to the 4 gh-aw
+workflows that have write capabilities or uncapped inference spend,
+following the [gh-aw best
+practice](https://github.github.com/gh-aw/reference/cost-management/):
+*""Gate any write-capable or spendy agentic workflow behind such an
+environment.""*
+
+Uses a **single shared environment** (`gh-aw-agents`) since the AzDO
+federation secrets are also used by `review-trigger.yml`, so
+per-workflow secret isolation isn't achievable.
+
+Also brings **all 7** gh-aw workflow lock files to the current compiler
+(v0.79.8 / AWF 0.27.2).
+
+**Validated:** triggered `ci-status-main` on this branch — activation ✅,
+agent job running ✅ (confirms `COPILOT_GITHUB_TOKEN` from environment is
+accessible).
+
+## Changes
+
+### Commit 1: Environment gating + deprecated field migration
+
+| Workflow | Write surface |
+|----------|---------------|
+| `rerun-review-scanner` | Labels, reactions, AzDO pipeline triggers,
+federation secrets |
+| `ci-status-main` | Creates up to 5 tracking issues/run |
+| `ci-status-net11` | Creates up to 5 tracking issues/run |
+| `daily-repo-status` | Creates issues + closes older ones |
+
+All 4 now use `environment: gh-aw-agents`. Also migrates the deprecated
+`max-effective-tokens: -1` → `max-ai-credits: -1` in both CI scanner
+workflows.
+
+### Commit 2: Lock freshness
+
+Recompiles `agentic-labeler.lock.yml` and
+`copilot-review-tests.lock.yml` to current gh-aw v0.79.8 / AWF 0.27.2.
+No source `.md` changes — lock-only refresh.
+
+### Commit 3: Fix copilot-evaluate-tests + recompile
+
+Fixes `workflow_dispatch.inputs.pr_number.required: true` → `false` —
+v0.79.8 correctly rejects `required: true` when `slash_command:` is also
+configured (auto-dispatch can't fill required inputs). The workflow
+already falls back to `github.event.issue.number` from slash command
+context.
+
+## Intentionally NOT gated
+
+| Workflow | Reason |
+|----------|--------|
+| `agentic-labeler` | Uses `roles: all` for community auto-labeling;
+gating would require approval per issue/PR |
+| `copilot-evaluate-tests` | Comment-only (max 1), already role-gated to
+`[admin, maintain, write]` |
+| `copilot-review-tests` | Same as above |
+
+## Environment setup (already done ✅)
+
+The `gh-aw-agents` environment has been created with:
+- ✅ `COPILOT_GITHUB_TOKEN` — Copilot inference auth
+- ✅ `AZDO_TRIGGER_TENANT_ID` — AzDO Workload Identity Federation
+- ✅ `AZDO_TRIGGER_CLIENT_ID` — AzDO Workload Identity Federation
+- No required reviewers (scheduled automation would stall)
+- No branch restrictions yet (can be added post-merge for `main` +
+`net11.0`)
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-06-17T20:00:11Z,2026-06-17T20:00:11Z,1,12,1687,670,"["".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/ci-status-main.lock.yml"", "".github/workflows/ci-status-main.md"", "".github/workflows/ci-status-net11.lock.yml"", "".github/workflows/ci-status-net11.md"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/rerun-review-scanner.lock.yml"", "".github/workflows/rerun-review-scanner.md""]",35951,Add `environment:` gating to write/spend-capable gh-aw workflows + recompile all to v0.79.8,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Summary
+
+Adds top-level `environment: gh-aw-agents` gating to the 4 gh-aw workflows that have write capabilities or uncapped inference spend, following the [gh-aw best practice](https://github.github.com/gh-aw/reference/cost-management/): *""Gate any write-capable or spendy agentic workflow behind such an environment.""*
+
+Uses a **single shared environment** (`gh-aw-agents`) since the AzDO federation secrets are also used by `review-trigger.yml`, so per-workflow secret isolation isn't achievable.
+
+Also brings **all 7** gh-aw workflow lock files to the current compiler (v0.79.8 / AWF 0.27.2).
+
+**Validated:** triggered `ci-status-main` on this branch — activation ✅, agent job running ✅ (confirms `COPILOT_GITHUB_TOKEN` from environment is accessible).
+
+## Changes
+
+### Commit 1: Environment gating + deprecated field migration
+
+| Workflow | Write surface |
+|----------|---------------|
+| `rerun-review-scanner` | Labels, reactions, AzDO pipeline triggers, federation secrets |
+| `ci-status-main` | Creates up to 5 tracking issues/run |
+| `ci-status-net11` | Creates up to 5 tracking issues/run |
+| `daily-repo-status` | Creates issues + closes older ones |
+
+All 4 now use `environment: gh-aw-agents`. Also migrates the deprecated `max-effective-tokens: -1` → `max-ai-credits: -1` in both CI scanner workflows.
+
+### Commit 2: Lock freshness
+
+Recompiles `agentic-labeler.lock.yml` and `copilot-review-tests.lock.yml` to current gh-aw v0.79.8 / AWF 0.27.2. No source `.md` changes — lock-only refresh.
+
+### Commit 3: Fix copilot-evaluate-tests + recompile
+
+Fixes `workflow_dispatch.inputs.pr_number.required: true` → `false` — v0.79.8 correctly rejects `required: true` when `slash_command:` is also configured (auto-dispatch can't fill required inputs). The workflow already falls back to `github.event.issue.number` from slash command context.
+
+## Intentionally NOT gated
+
+| Workflow | Reason |
+|----------|--------|
+| `agentic-labeler` | Uses `roles: all` for community auto-labeling; gating would require approval per issue/PR |
+| `copilot-evaluate-tests` | Comment-only (max 1), already role-gated to `[admin, maintain, write]` |
+| `copilot-review-tests` | Same as above |
+
+## Environment setup (already done ✅)
+
+The `gh-aw-agents` environment has been created with:
+- ✅ `COPILOT_GITHUB_TOKEN` — Copilot inference auth
+- ✅ `AZDO_TRIGGER_TENANT_ID` — AzDO Workload Identity Federation
+- ✅ `AZDO_TRIGGER_CLIENT_ID` — AzDO Workload Identity Federation
+- No required reviewers (scheduled automation would stall)
+- No branch restrictions yet (can be added post-merge for `main` + `net11.0`)
+",closed,PureWeen,User,"[""area-infrastructure""]",pureween/fuzzy-goggles,main,2026-06-16T19:35:03Z,2026-06-17T20:00:12Z,https://github.com/dotnet/maui/pull/35951,2026-11-25T01:25:25Z
+dotnet/maui,94d4d1b8792068b90cf5f1a5b5efefd686246e85,ok,Add agentic workflow daily-repo-status,rmarinho,User,2026-02-13T16:15:34Z,2026-02-13T16:15:34Z,1,3,1086,0,"["".gitattributes"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md""]",34043,Add agentic workflow daily-repo-status,Add agentic workflow daily-repo-status,closed,rmarinho,User,[],add-workflow-workflows-daily-repo-status.md-6698,main,2026-02-13T16:15:39Z,2026-02-13T16:15:44Z,https://github.com/dotnet/maui/pull/34043,2026-11-25T01:25:27Z
+dotnet/maui,a6d9e30a625ed20ab2baefbfdcfac172d2aa56be,ok,"Add CI Failure Fixer: branch-scoped main + net11.0 auto-fix workflows (#35927)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## What this PR adds
+
+Two new agentic workflows that walk open CI-failure tracking issues
+filed by the existing scanners and open draft `[ci-fix]` PRs against the
+matching branch:
+
+- `.github/workflows/ci-status-fix.md` — processes `[ci-scan]` issues,
+opens PRs against **`main`**.
+- `.github/workflows/ci-status-fix-net11.md` — processes
+`[ci-scan-net11]` issues, opens PRs against **`net11.0`**.
+
+They are the natural counterpart to the existing `ci-status-main.md` /
+`ci-status-net11.md` detection workflows: one pair identifies, the other
+proposes a fix. **No KBE / Build Analysis integration** — just identify
+→ auto-fix PR, as requested.
+
+Also includes two small, surgical prompt edits to both scanner files so
+the fixers can trust what they emit.
+
+## Why two workflows instead of one
+
+The fixer logic is identical for both branches; the split is forced by a
+gh-aw transport constraint, not by behavior.
+
+gh-aw always generates a ""transport patch"" for its `create-pull-request`
+safe-output **relative to a single static `base-branch`**, and
+`max-patch-size` is hard-capped at **10 MB** by the gh-aw schema
+(raising it past 10 MB is a compile error). The `main` ↔ `net11.0`
+divergence is ~22 MB / ~1,000 files, so a one-file `net11.0` fix built
+against a `main` base produces a ~22 MB transport patch and is
+unconditionally rejected (file-count guard, then size).
+
+Because `base-branch` is one static value per workflow, each base needs
+its own workflow. With `base-branch: net11.0`, gh-aw builds the
+transport patch relative to `net11.0`, so the patch is just the fix's
+own delta. This was validated live (see below): the net11.0 fixer opened
+a clean **1-file** draft PR against `net11.0`.
+
+## Design highlights
+
+**Each workflow is hard-pinned to exactly one base branch, enforced at
+three layers.**
+
+1. **gh-aw declarative gate**:
+`safe-outputs.create-pull-request.base-branch` pins the base (`main` /
+`net11.0`), and `allowed-base-branches` (`[main]` / `[net11.0]`) makes
+gh-aw reject any other base.
+2. **Prompt rule**: the agent only processes the matching label
+(`ci-scan` / `ci-scan-net11`) and checks out `origin/<branch>` (Step
+5.2) before authoring, so the transport patch and the downstream push
+are both exactly the one-file fix delta.
+3. **Self-check before emission**: the agent greps its own PR body for
+`Target branch: <branch>` and confirms `base` matches; mismatch aborts.
+
+**Iterative, capped at 5 attempts per tracking issue.** Attempt count
+comes from a live GitHub PR search for `""Refs: dotnet/maui#<N>""` in
+closed-unmerged `[ci-fix]` PRs (GitHub is the durable store — no per-run
+state needed). After the 5th closed-unmerged attempt the workflow stops
+and defers to humans (the open tracking issue is the hand-off surface).
+A dedicated `[ci-fix][needs-human]` hand-off PR is planned but
+**currently deferred** (Step 6 records a skip and emits no PR). Each
+attempt reads prior closed PRs' approaches and close comments and must
+propose a substantively different approach.
+
+**""Is it actually fixed?"" check.** Before any fix attempt, the agent
+fetches the latest completed build of the failing pipeline on the target
+branch and `grep -F`s the issue's failure signature against the leaf-log
+output. Zero hits → silently skips (""appears fixed in latest build"").
+Tracking issue closure stays a human decision.
+
+**De-flake capability for intermittent test failures.** A flakiness
+probe classifies a reproducing failure as (a) infra → skip, (b)
+test-quality → de-flake PR, or (c) product-masking → product fix /
+hand-off. A de-flake replaces sleeps/races with condition waits and
+tightened assertions; it **never** adds `[Ignore]` / `[Retry]`, weakens
+assertions, or bumps timeouts.
+
+**Visual-regression filter is the first gate.** Silently skips any issue
+whose title, body, error message, or failed task names match
+`screenshot` / `snapshot` / `visual diff` / `baseline image` /
+`VerifyScreenshot` / etc. gh-aw can't judge visual diffs and must never
+modify baseline images.
+
+**Never mutes a test.** Stages with `[ActiveIssue]`, `Skip = ""...""`,
+`[SkipOnPlatform]`, csproj `<*Incompatible>` / `<ExcludeFromTestRun>`,
+or edits to baseline images under `TestAssets` / `Snapshots` /
+`Baselines` are detected and rejected. If the only candidate fix is a
+mute, the run records a skip and stops.
+
+**MAUI area bounds.** Compile / XAML breaks are in bounds (≤ 20 lines,
+single file when possible). Device-test and UI-test failures (past the
+visual-regression gate) become `help`-only PRs or de-flakes. Handler
+lifecycle, threading, safe-area, perf hot-paths, Gradle/Maven feed, and
+infra failures are skipped — too risky for an autonomous fix.
+
+**Outputs only via `safe-outputs`.** Tracking issues are locked so no
+comments are possible. `draft: true`, `max: 3` PRs per run,
+`environment: gh-aw-agents` gating on the write-capable job,
+`allowed-files` restricts to `src/Core/**`, `src/Controls/**`,
+`src/Essentials/**`, `src/BlazorWebView/**`, `src/TestUtils/**`,
+`src/Templates/**`, `**/PublicAPI.Unshipped.txt` (which already excludes
+`.github/**`).
+
+## Validated live
+
+The net11.0 workflow was run end-to-end against a real `[ci-scan-net11]`
+issue (#35981, a flaky `DropEventCoordinates` iOS 18.5 drag-and-drop
+test). It opened draft PR **#36027** targeting `net11.0` with a clean
+**1-file** de-flake (reset-between-retries + a tightened
+positive-coordinate assertion; no banned mute/retry patterns) and
+correct body markers (`Refs`, `Target branch: net11.0`, `Attempt 1/5`,
+`Flake class: test-quality`). #36027 is left open as a genuine candidate
+fix for maintainers to review — it proves the `base-branch: net11.0`
+split produces a small, in-cap transport patch.
+
+## Two small scanner edits (so the fixers can rely on what they emit)
+
+Both `ci-status-main.md` and `ci-status-net11.md`:
+
+1. **Mandatory `Build ID: <integer>` line** in the issue body template.
+The fixer requires it as a field gate (skipping any issue missing it)
+and cites it as the *original failing build* in its PR audit trail; the
+existing `Build: <URL>` line is opaque to grep. (The reproduce-check
+itself re-fetches the *latest* build of the pipeline.)
+2. **Match-count gate** requiring the scanner to verify its own primary
+error substring actually appears in the fetched failure log before
+filing, and embed the result as a second hidden marker:
+   ```
+   <!-- ci-scan-match-count: N hits in failure.log -->
+   ```
+Issues with 0 matches are not filed. This blocks hallucinated signatures
+from ever entering the fixers' work lists. The substring is treated as
+untrusted data — it is written to a pattern file via a fresh per-run
+random-delimiter single-quoted heredoc and matched with `grep -F -f`
+(never interpolated into a shell command), mirroring the injection-proof
+pattern the fixers use.
+
+## Lifecycle and stop conditions
+
+| State | Action |
+|---|---|
+| Open `[ci-fix]` PR already exists for the issue | Skip — human owns
+the PR |
+| Merged `[ci-fix]` PR exists | Skip — fix already landed |
+| Open human PR (non-`agentic-workflows` label) references the issue |
+Skip — human is on it |
+| `attempt_count < 5` and signature still reproduces | Open attempt N+1
+|
+| `attempt_count >= 5` | Stop and defer to humans; never retry
+(dedicated `[ci-fix][needs-human]` PR deferred — see Step 6) |
+| `attempt_count` search inconclusive (API error / `incomplete_results`)
+| Skip — cannot safely confirm the cap |
+| Latest build no longer reproduces the signature | Skip — ""appears
+fixed"" |
+| Issue body missing required fields (`Build ID`, fingerprint, error
+block) | Skip — scanner needs prompt update |
+| Only candidate fix is a mute | Skip |
+| Only candidate fix modifies visual baselines | Skip |
+| No novel approach producible vs prior attempts | Skip — defer to next
+tick |
+
+## Files
+
+- **NEW**: `.github/workflows/ci-status-fix.md` — main-branch fixer
+(`base-branch: main`)
+- **NEW**: `.github/workflows/ci-status-fix.lock.yml` — generated by `gh
+aw compile`
+- **NEW**: `.github/workflows/ci-status-fix-net11.md` — net11.0-branch
+fixer (`base-branch: net11.0`)
+- **NEW**: `.github/workflows/ci-status-fix-net11.lock.yml` — generated
+by `gh aw compile`
+- **EDIT**: `.github/workflows/ci-status-main.md` — `Build ID` line +
+match-count gate
+- **EDIT**: `.github/workflows/ci-status-net11.md` — `Build ID` line +
+match-count gate
+
+`gh aw compile` passes cleanly on both new workflows (0 errors, 0
+warnings).
+
+## Things this PR explicitly does NOT do
+
+- Does **not** integrate Build Analysis / KBE in any form.
+- Does **not** add a feedback / KPI workflow (could be a follow-up if
+maintainers want one — the marker blocks in PR bodies are designed to
+make it easy).
+- Does **not** read PR review comments as instructions — the integrity
+gate filters them and the agent never treats them as authoring input.
+- Does **not** close tracking issues — closure stays a human decision.
+- Does **not** modify any production source code in this PR;
+workflow-only change.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-06-23T14:21:08Z,2026-06-23T14:21:08Z,1,8,5158,2,"["".github/workflows/ci-status-fix-net11.lock.yml"", "".github/workflows/ci-status-fix-net11.md"", "".github/workflows/ci-status-fix.lock.yml"", "".github/workflows/ci-status-fix.md"", "".github/workflows/ci-status-main.lock.yml"", "".github/workflows/ci-status-main.md"", "".github/workflows/ci-status-net11.lock.yml"", "".github/workflows/ci-status-net11.md""]",35927,Add CI Failure Fixer: branch-scoped main + net11.0 auto-fix workflows,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## What this PR adds
+
+Two new agentic workflows that walk open CI-failure tracking issues filed by the existing scanners and open draft `[ci-fix]` PRs against the matching branch:
+
+- `.github/workflows/ci-status-fix.md` — processes `[ci-scan]` issues, opens PRs against **`main`**.
+- `.github/workflows/ci-status-fix-net11.md` — processes `[ci-scan-net11]` issues, opens PRs against **`net11.0`**.
+
+They are the natural counterpart to the existing `ci-status-main.md` / `ci-status-net11.md` detection workflows: one pair identifies, the other proposes a fix. **No KBE / Build Analysis integration** — just identify → auto-fix PR, as requested.
+
+Also includes two small, surgical prompt edits to both scanner files so the fixers can trust what they emit.
+
+## Why two workflows instead of one
+
+The fixer logic is identical for both branches; the split is forced by a gh-aw transport constraint, not by behavior.
+
+gh-aw always generates a ""transport patch"" for its `create-pull-request` safe-output **relative to a single static `base-branch`**, and `max-patch-size` is hard-capped at **10 MB** by the gh-aw schema (raising it past 10 MB is a compile error). The `main` ↔ `net11.0` divergence is ~22 MB / ~1,000 files, so a one-file `net11.0` fix built against a `main` base produces a ~22 MB transport patch and is unconditionally rejected (file-count guard, then size).
+
+Because `base-branch` is one static value per workflow, each base needs its own workflow. With `base-branch: net11.0`, gh-aw builds the transport patch relative to `net11.0`, so the patch is just the fix's own delta. This was validated live (see below): the net11.0 fixer opened a clean **1-file** draft PR against `net11.0`.
+
+## Design highlights
+
+**Each workflow is hard-pinned to exactly one base branch, enforced at three layers.**
+
+1. **gh-aw declarative gate**: `safe-outputs.create-pull-request.base-branch` pins the base (`main` / `net11.0`), and `allowed-base-branches` (`[main]` / `[net11.0]`) makes gh-aw reject any other base.
+2. **Prompt rule**: the agent only processes the matching label (`ci-scan` / `ci-scan-net11`) and checks out `origin/<branch>` (Step 5.2) before authoring, so the transport patch and the downstream push are both exactly the one-file fix delta.
+3. **Self-check before emission**: the agent greps its own PR body for `Target branch: <branch>` and confirms `base` matches; mismatch aborts.
+
+**Iterative, capped at 5 attempts per tracking issue.** Attempt count comes from a live GitHub PR search for `""Refs: dotnet/maui#<N>""` in closed-unmerged `[ci-fix]` PRs (GitHub is the durable store — no per-run state needed). After the 5th closed-unmerged attempt the workflow stops and defers to humans (the open tracking issue is the hand-off surface). A dedicated `[ci-fix][needs-human]` hand-off PR is planned but **currently deferred** (Step 6 records a skip and emits no PR). Each attempt reads prior closed PRs' approaches and close comments and must propose a substantively different approach.
+
+**""Is it actually fixed?"" check.** Before any fix attempt, the agent fetches the latest completed build of the failing pipeline on the target branch and `grep -F`s the issue's failure signature against the leaf-log output. Zero hits → silently skips (""appears fixed in latest build""). Tracking issue closure stays a human decision.
+
+**De-flake capability for intermittent test failures.** A flakiness probe classifies a reproducing failure as (a) infra → skip, (b) test-quality → de-flake PR, or (c) product-masking → product fix / hand-off. A de-flake replaces sleeps/races with condition waits and tightened assertions; it **never** adds `[Ignore]` / `[Retry]`, weakens assertions, or bumps timeouts.
+
+**Visual-regression filter is the first gate.** Silently skips any issue whose title, body, error message, or failed task names match `screenshot` / `snapshot` / `visual diff` / `baseline image` / `VerifyScreenshot` / etc. gh-aw can't judge visual diffs and must never modify baseline images.
+
+**Never mutes a test.** Stages with `[ActiveIssue]`, `Skip = ""...""`, `[SkipOnPlatform]`, csproj `<*Incompatible>` / `<ExcludeFromTestRun>`, or edits to baseline images under `TestAssets` / `Snapshots` / `Baselines` are detected and rejected. If the only candidate fix is a mute, the run records a skip and stops.
+
+**MAUI area bounds.** Compile / XAML breaks are in bounds (≤ 20 lines, single file when possible). Device-test and UI-test failures (past the visual-regression gate) become `help`-only PRs or de-flakes. Handler lifecycle, threading, safe-area, perf hot-paths, Gradle/Maven feed, and infra failures are skipped — too risky for an autonomous fix.
+
+**Outputs only via `safe-outputs`.** Tracking issues are locked so no comments are possible. `draft: true`, `max: 3` PRs per run, `environment: gh-aw-agents` gating on the write-capable job, `allowed-files` restricts to `src/Core/**`, `src/Controls/**`, `src/Essentials/**`, `src/BlazorWebView/**`, `src/TestUtils/**`, `src/Templates/**`, `**/PublicAPI.Unshipped.txt` (which already excludes `.github/**`).
+
+## Validated live
+
+The net11.0 workflow was run end-to-end against a real `[ci-scan-net11]` issue (#35981, a flaky `DropEventCoordinates` iOS 18.5 drag-and-drop test). It opened draft PR **#36027** targeting `net11.0` with a clean **1-file** de-flake (reset-between-retries + a tightened positive-coordinate assertion; no banned mute/retry patterns) and correct body markers (`Refs`, `Target branch: net11.0`, `Attempt 1/5`, `Flake class: test-quality`). #36027 is left open as a genuine candidate fix for maintainers to review — it proves the `base-branch: net11.0` split produces a small, in-cap transport patch.
+
+## Two small scanner edits (so the fixers can rely on what they emit)
+
+Both `ci-status-main.md` and `ci-status-net11.md`:
+
+1. **Mandatory `Build ID: <integer>` line** in the issue body template. The fixer requires it as a field gate (skipping any issue missing it) and cites it as the *original failing build* in its PR audit trail; the existing `Build: <URL>` line is opaque to grep. (The reproduce-check itself re-fetches the *latest* build of the pipeline.)
+2. **Match-count gate** requiring the scanner to verify its own primary error substring actually appears in the fetched failure log before filing, and embed the result as a second hidden marker:
+   ```
+   <!-- ci-scan-match-count: N hits in failure.log -->
+   ```
+   Issues with 0 matches are not filed. This blocks hallucinated signatures from ever entering the fixers' work lists. The substring is treated as untrusted data — it is written to a pattern file via a fresh per-run random-delimiter single-quoted heredoc and matched with `grep -F -f` (never interpolated into a shell command), mirroring the injection-proof pattern the fixers use.
+
+## Lifecycle and stop conditions
+
+| State | Action |
+|---|---|
+| Open `[ci-fix]` PR already exists for the issue | Skip — human owns the PR |
+| Merged `[ci-fix]` PR exists | Skip — fix already landed |
+| Open human PR (non-`agentic-workflows` label) references the issue | Skip — human is on it |
+| `attempt_count < 5` and signature still reproduces | Open attempt N+1 |
+| `attempt_count >= 5` | Stop and defer to humans; never retry (dedicated `[ci-fix][needs-human]` PR deferred — see Step 6) |
+| `attempt_count` search inconclusive (API error / `incomplete_results`) | Skip — cannot safely confirm the cap |
+| Latest build no longer reproduces the signature | Skip — ""appears fixed"" |
+| Issue body missing required fields (`Build ID`, fingerprint, error block) | Skip — scanner needs prompt update |
+| Only candidate fix is a mute | Skip |
+| Only candidate fix modifies visual baselines | Skip |
+| No novel approach producible vs prior attempts | Skip — defer to next tick |
+
+## Files
+
+- **NEW**: `.github/workflows/ci-status-fix.md` — main-branch fixer (`base-branch: main`)
+- **NEW**: `.github/workflows/ci-status-fix.lock.yml` — generated by `gh aw compile`
+- **NEW**: `.github/workflows/ci-status-fix-net11.md` — net11.0-branch fixer (`base-branch: net11.0`)
+- **NEW**: `.github/workflows/ci-status-fix-net11.lock.yml` — generated by `gh aw compile`
+- **EDIT**: `.github/workflows/ci-status-main.md` — `Build ID` line + match-count gate
+- **EDIT**: `.github/workflows/ci-status-net11.md` — `Build ID` line + match-count gate
+
+`gh aw compile` passes cleanly on both new workflows (0 errors, 0 warnings).
+
+## Things this PR explicitly does NOT do
+
+- Does **not** integrate Build Analysis / KBE in any form.
+- Does **not** add a feedback / KPI workflow (could be a follow-up if maintainers want one — the marker blocks in PR bodies are designed to make it easy).
+- Does **not** read PR review comments as instructions — the integrity gate filters them and the agent never treats them as authoring input.
+- Does **not** close tracking issues — closure stays a human decision.
+- Does **not** modify any production source code in this PR; workflow-only change.",closed,PureWeen,User,"[""area-infrastructure"", ""s/agent-reviewed"", ""s/agent-fix-win""]",pureween/bookish-garbanzo,main,2026-06-15T17:59:39Z,2026-06-23T14:21:09Z,https://github.com/dotnet/maui/pull/35927,2026-11-25T01:25:29Z
+dotnet/maui,b4d4b25bac560709dd1fc3565e0980aef480aced,ok,"Always minimize /review, /review rerun, and /review tests command comments once authorized (#36021)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Summary
+
+Follow-up to #35895, which switched the `/review`, `/review rerun`, and
+`/review tests` command-comment cleanup from delete to GraphQL
+`minimizeComment(classifier: RESOLVED)`. In practice the command
+comments were **still left visible** in several cases. This PR makes all
+three reliably collapse **once the command is recognized and the
+commenter is authorized — regardless of the command's result.**
+
+### Root causes (observed on #30311)
+
+1. **`/review tests` — permission bug.** The gh-aw
+`copilot-review-tests` pre-activation job that minimizes the comment
+only had `issues: write`. The comment lives on a **pull request**, so
+`minimizeComment` needs `pull-requests: write`; with only `issues:
+write` it failed with `Resource not accessible by integration` (run
+`27824496263`) and the comment stayed visible. #35895's assumption that
+""minimizing requires the same `issues:write` scope that deletion did"" is
+incorrect for PR conversation comments.
+
+2. **`/review rerun` — eligibility gate.** The `mark-rerun-ready` hide
+step was gated on `eligible == 'true'`, so an **ineligible** rerun (e.g.
+`no-new-comments-or-commits`) left the comment fully visible.
+
+3. **`/review` — trigger-outcome gate.** The `trigger-review` hide step
+was gated on `trigger_azdo.outcome == 'success'`, so a **lock-skip** or
+a **failed AzDO trigger** left the comment visible.
+
+### Changes
+
+**`copilot-review-tests.md` (gh-aw)**
+- Add `pull-requests: write` to the pre-activation job
+(`on.permissions`) so it can minimize a PR comment. The AI agent job
+stays read-only.
+- Recompiled `copilot-review-tests.lock.yml` with gh-aw `v0.79.8`; only
+`frontmatter_hash` and the pre-activation permission change —
+`body_hash` is unchanged.
+
+**`review-trigger.yml`**
+- `/review rerun` and `/review` now minimize the command comment
+whenever the actor is authorized and the command was recognized, no
+matter the downstream outcome.
+- Each job's ""Check actor permission"" step gets an `id: auth`; the hide
+step is gated on `!cancelled() && github.event_name == 'issue_comment'
+&& steps.auth.outcome == 'success'`. `!cancelled()` lets the hide run
+even after an upstream step failed (failed trigger / ineligible rerun /
+errored eligibility), while the `steps.auth` gate keeps **unauthorized**
+commenters' comments fully visible.
+
+### Safety / scope
+- **Unauthorized comments are never hidden** (the `steps.auth.outcome ==
+'success'` gate, and the internal collaborator check in the `/review
+tests` script).
+- **Transparent to the rerun scanner.** `Resolve-RerunEligibility.ps1` /
+`Query-RerunReadyPRs.ps1` / `Get-LatestRerunCommentBefore` key on
+comment `id`, body and `created_at` — never on `isMinimized` — and
+minimized comments are still returned by the REST list endpoint.
+Verified there are no `isMinimized` references in those scripts.
+- A failed minimize emits a `::warning::` and never fails the
+review/rerun/tests trigger.
+- The only outcome not covered is a **cancelled/timed-out run**
+(`!cancelled()` skips on interruption); every completed outcome is
+covered.
+
+### Validation
+- `gh aw compile` → 0 errors / 0 warnings; recompiling produced no stray
+diff.
+- `review-trigger.yml` parses as valid YAML.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-19T19:46:15Z,2026-06-19T19:46:15Z,1,3,25,14,"["".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md"", "".github/workflows/review-trigger.yml""]",36021,"Always minimize /review, /review rerun, and /review tests command comments once authorized","<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Summary
+
+Follow-up to #35895, which switched the `/review`, `/review rerun`, and `/review tests` command-comment cleanup from delete to GraphQL `minimizeComment(classifier: RESOLVED)`. In practice the command comments were **still left visible** in several cases. This PR makes all three reliably collapse **once the command is recognized and the commenter is authorized — regardless of the command's result.**
+
+### Root causes (observed on #30311)
+
+1. **`/review tests` — permission bug.** The gh-aw `copilot-review-tests` pre-activation job that minimizes the comment only had `issues: write`. The comment lives on a **pull request**, so `minimizeComment` needs `pull-requests: write`; with only `issues: write` it failed with `Resource not accessible by integration` (run `27824496263`) and the comment stayed visible. #35895's assumption that ""minimizing requires the same `issues:write` scope that deletion did"" is incorrect for PR conversation comments.
+
+2. **`/review rerun` — eligibility gate.** The `mark-rerun-ready` hide step was gated on `eligible == 'true'`, so an **ineligible** rerun (e.g. `no-new-comments-or-commits`) left the comment fully visible.
+
+3. **`/review` — trigger-outcome gate.** The `trigger-review` hide step was gated on `trigger_azdo.outcome == 'success'`, so a **lock-skip** or a **failed AzDO trigger** left the comment visible.
+
+### Changes
+
+**`copilot-review-tests.md` (gh-aw)**
+- Add `pull-requests: write` to the pre-activation job (`on.permissions`) so it can minimize a PR comment. The AI agent job stays read-only.
+- Recompiled `copilot-review-tests.lock.yml` with gh-aw `v0.79.8`; only `frontmatter_hash` and the pre-activation permission change — `body_hash` is unchanged.
+
+**`review-trigger.yml`**
+- `/review rerun` and `/review` now minimize the command comment whenever the actor is authorized and the command was recognized, no matter the downstream outcome.
+- Each job's ""Check actor permission"" step gets an `id: auth`; the hide step is gated on `!cancelled() && github.event_name == 'issue_comment' && steps.auth.outcome == 'success'`. `!cancelled()` lets the hide run even after an upstream step failed (failed trigger / ineligible rerun / errored eligibility), while the `steps.auth` gate keeps **unauthorized** commenters' comments fully visible.
+
+### Safety / scope
+- **Unauthorized comments are never hidden** (the `steps.auth.outcome == 'success'` gate, and the internal collaborator check in the `/review tests` script).
+- **Transparent to the rerun scanner.** `Resolve-RerunEligibility.ps1` / `Query-RerunReadyPRs.ps1` / `Get-LatestRerunCommentBefore` key on comment `id`, body and `created_at` — never on `isMinimized` — and minimized comments are still returned by the REST list endpoint. Verified there are no `isMinimized` references in those scripts.
+- A failed minimize emits a `::warning::` and never fails the review/rerun/tests trigger.
+- The only outcome not covered is a **cancelled/timed-out run** (`!cancelled()` skips on interruption); every completed outcome is covered.
+
+### Validation
+- `gh aw compile` → 0 errors / 0 warnings; recompiling produced no stray diff.
+- `review-trigger.yml` parses as valid YAML.
+",closed,kubaflo,User,"[""area-infrastructure""]",fix/review-tests-minimize-pr-perms,main,2026-06-19T13:21:18Z,2026-06-19T19:46:15Z,https://github.com/dotnet/maui/pull/36021,2026-11-25T01:25:30Z
+dotnet/maui,bf2fa8b9a3424fb68a68fb3697612f79fd031f6c,ok,"Hide `/review`, `/review rerun`, and `/review tests` command comments as resolved (#35895)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Summary
+
+When a maintainer comments `/review`, `/review rerun`, or `/review
+tests` on a PR, the command comment lingers and clutters the
+conversation. This change **hides the command comment as resolved**
+(collapses it) **once the command is recognized and the commenter is
+authorized** (i.e. once we accept and act on it). Unauthorized or
+invalid attempts are left fully visible.
+
+### Why hide instead of delete?
+
+The rerun scanner reconstructs review/rerun state by replaying the PR's
+comment history through the **REST list endpoint**
+(`Resolve-RerunEligibility.ps1`, `Query-RerunReadyPRs.ps1`,
+`Get-LatestRerunCommentBefore`). **Deleting** the command comments would
+erase that durable checkpoint — re-qualifying unchanged commits and
+dropping `--branch`/`--platform` options on later reruns.
+
+Minimizing (GraphQL `minimizeComment(classifier: RESOLVED)`) collapses
+the comment in the web UI but **keeps it in the REST comment history**,
+so the scanner keeps working. This addresses the data-loss findings from
+review without losing the decluttering benefit.
+
+### Changes
+
+| Command | Workflow | Where it's hidden |
+|---|---|---|
+| `/review` | `review-trigger.yml` (`trigger-review`) | after the AzDO
+pipeline is triggered (`trigger_azdo == success`) |
+| `/review rerun` | `review-trigger.yml` (`mark-rerun-ready`) | after
+eligibility resolution, only when `eligible == 'true'` |
+| `/review tests` | `copilot-review-tests.md` (gh-aw) | pre-activation
+step |
+
+All three call `minimizeComment(input: { subjectId: <comment node_id>,
+classifier: RESOLVED })`.
+
+**`review-trigger.yml`**
+- `trigger-review`: hides the `/review` comment as the last step, gated
+on `steps.trigger_azdo.outcome == 'success'` so a lock-skip or failed
+trigger leaves the command (and its `--branch`/`--platform` options)
+visible for retry. The job already has `issues: write`.
+- `mark-rerun-ready`: hides the `/review rerun` comment **after**
+`Resolve-RerunEligibility.ps1` runs and only when a rerun was actually
+triggered (`eligible == 'true'`). Ineligible reruns keep the comment
+fully visible.
+
+**`copilot-review-tests.md` (gh-aw)**
+- Keeps `on.permissions: issues: write` so the deterministic
+pre-activation job token can minimize the comment (the AI agent job
+stays read-only).
+- The `github-script` pre-activation step minimizes the `/review tests`
+comment only when the command is exactly `/review tests` (`should_run`),
+the event is `created` (not `edited`), **and** the commenter is an
+authorized collaborator (`write`/`maintain`/`admin`).
+- Recompiled `copilot-review-tests.lock.yml` in the same commit (gh-aw
+v0.77.5). `frontmatter_hash` updated; `body_hash`, the concurrency
+block, and the read-only agent-job permissions are unchanged.
+
+### Token / permissions
+
+No special token is required. Minimizing uses the same `issues: write`
+scope deletion did, via the default `github.token`. (Minimizing is the
+same moderation tier as the previous deletion — if the token could
+delete the comment, it can minimize it.)
+
+### Safety
+- **No double-hide** — each command activates exactly one minimize path
+(`/review tests` is gated on the exact-match that `review-trigger.yml`
+explicitly skips).
+- Minimizing only runs on `issue_comment` `created` events (never
+`workflow_dispatch`, never `edited`).
+- A failed minimize emits a `::warning::` and never fails the
+review/rerun/tests trigger.
+- History is preserved: the REST comment list still returns minimized
+comments, so the rerun scanner and option/checkpoint recovery are
+unaffected.
+
+### Validation
+- `gh aw compile` → 0 errors / 0 warnings; lock diff verified (only the
+step body + `frontmatter_hash` change; concurrency intact; agent job
+still `issues: read`).
+- `review-trigger.yml` and the regenerated lock parse as valid YAML.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-18T14:45:10Z,2026-06-18T14:45:10Z,1,3,154,1,"["".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md"", "".github/workflows/review-trigger.yml""]",35895,"Hide `/review`, `/review rerun`, and `/review tests` command comments as resolved","<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Summary
+
+When a maintainer comments `/review`, `/review rerun`, or `/review tests` on a PR, the command comment lingers and clutters the conversation. This change **hides the command comment as resolved** (collapses it) **once the command is recognized and the commenter is authorized** (i.e. once we accept and act on it). Unauthorized or invalid attempts are left fully visible.
+
+### Why hide instead of delete?
+
+The rerun scanner reconstructs review/rerun state by replaying the PR's comment history through the **REST list endpoint** (`Resolve-RerunEligibility.ps1`, `Query-RerunReadyPRs.ps1`, `Get-LatestRerunCommentBefore`). **Deleting** the command comments would erase that durable checkpoint — re-qualifying unchanged commits and dropping `--branch`/`--platform` options on later reruns.
+
+Minimizing (GraphQL `minimizeComment(classifier: RESOLVED)`) collapses the comment in the web UI but **keeps it in the REST comment history**, so the scanner keeps working. This addresses the data-loss findings from review without losing the decluttering benefit.
+
+### Changes
+
+| Command | Workflow | Where it's hidden |
+|---|---|---|
+| `/review` | `review-trigger.yml` (`trigger-review`) | after the AzDO pipeline is triggered (`trigger_azdo == success`) |
+| `/review rerun` | `review-trigger.yml` (`mark-rerun-ready`) | after eligibility resolution, only when `eligible == 'true'` |
+| `/review tests` | `copilot-review-tests.md` (gh-aw) | pre-activation step |
+
+All three call `minimizeComment(input: { subjectId: <comment node_id>, classifier: RESOLVED })`.
+
+**`review-trigger.yml`**
+- `trigger-review`: hides the `/review` comment as the last step, gated on `steps.trigger_azdo.outcome == 'success'` so a lock-skip or failed trigger leaves the command (and its `--branch`/`--platform` options) visible for retry. The job already has `issues: write`.
+- `mark-rerun-ready`: hides the `/review rerun` comment **after** `Resolve-RerunEligibility.ps1` runs and only when a rerun was actually triggered (`eligible == 'true'`). Ineligible reruns keep the comment fully visible.
+
+**`copilot-review-tests.md` (gh-aw)**
+- Keeps `on.permissions: issues: write` so the deterministic pre-activation job token can minimize the comment (the AI agent job stays read-only).
+- The `github-script` pre-activation step minimizes the `/review tests` comment only when the command is exactly `/review tests` (`should_run`), the event is `created` (not `edited`), **and** the commenter is an authorized collaborator (`write`/`maintain`/`admin`).
+- Recompiled `copilot-review-tests.lock.yml` in the same commit (gh-aw v0.77.5). `frontmatter_hash` updated; `body_hash`, the concurrency block, and the read-only agent-job permissions are unchanged.
+
+### Token / permissions
+
+No special token is required. Minimizing uses the same `issues: write` scope deletion did, via the default `github.token`. (Minimizing is the same moderation tier as the previous deletion — if the token could delete the comment, it can minimize it.)
+
+### Safety
+- **No double-hide** — each command activates exactly one minimize path (`/review tests` is gated on the exact-match that `review-trigger.yml` explicitly skips).
+- Minimizing only runs on `issue_comment` `created` events (never `workflow_dispatch`, never `edited`).
+- A failed minimize emits a `::warning::` and never fails the review/rerun/tests trigger.
+- History is preserved: the REST comment list still returns minimized comments, so the rerun scanner and option/checkpoint recovery are unaffected.
+
+### Validation
+- `gh aw compile` → 0 errors / 0 warnings; lock diff verified (only the step body + `frontmatter_hash` change; concurrency intact; agent job still `issues: read`).
+- `review-trigger.yml` and the regenerated lock parse as valid YAML.
+",closed,kubaflo,User,"[""area-infrastructure"", ""area-ai-agents""]",copilot/auto-delete-review-commands,main,2026-06-12T12:43:43Z,2026-06-18T14:45:10Z,https://github.com/dotnet/maui/pull/35895,2026-11-25T01:25:32Z
+dotnet/maui,cbf7f22ebbd5eaf79cf35d0e0c8633a70ad7882a,ok,"Fix /review tests trigger and output (#35820)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Description of Change
+
+Refines the `/review tests` gh-aw workflow so it only activates for the
+exact `/review tests` command, not other `/review` subcommands such as
+`/review rerun`.
+
+Also removes the noisy gh-aw status/reaction comments and changes the
+final test-failure report to post as a non-blocking PR review with a
+single collapsed `<details>` block.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --validate`
+- PowerShell parse check for `.github/scripts/Review-Tests.ps1`
+- `git diff --check`
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-09T18:54:46Z,2026-06-09T18:54:46Z,1,4,170,268,"["".github/scripts/Review-Tests.ps1"", "".github/skills/review-test-failures/SKILL.md"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md""]",35820,Fix /review tests trigger and output,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Description of Change
+
+Refines the `/review tests` gh-aw workflow so it only activates for the exact `/review tests` command, not other `/review` subcommands such as `/review rerun`.
+
+Also removes the noisy gh-aw status/reaction comments and changes the final test-failure report to post as a non-blocking PR review with a single collapsed `<details>` block.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --validate`
+- PowerShell parse check for `.github/scripts/Review-Tests.ps1`
+- `git diff --check`
+",closed,kubaflo,User,"[""area-infrastructure""]",fix/review-tests-exact-command,main,2026-06-09T11:29:42Z,2026-06-09T18:54:46Z,https://github.com/dotnet/maui/pull/35820,2026-11-25T01:25:33Z
+dotnet/maui,d73647913d283623fbc387d00e72cb2d4f7fa8dc,ok,"Remove CI scanner token budget limit (#35818)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Overview
+
+Fixes #35812 by disabling the effective-token cap for both CI failure
+scanner gh-aw workflows.
+
+The failed scheduled scanner runs were using the default compiled
+firewall budget of 25M effective tokens and exhausted it before the
+scanner could finish or emit safe outputs. Since these scanners need to
+inspect multiple MAUI CI pipelines and Helix logs in one scheduled
+sweep, this PR sets `max-effective-tokens: -1` for both the `main` and
+`net11.0` scanners instead of applying another fixed cap.
+
+## Local token check
+
+- `gh aw audit 27177841477 --json`: `CI Failure Scanner` consumed
+25,137,681 effective tokens before failing.
+- `gh aw audit 27177841662 --json`: `CI Failure Scanner (net11.0)`
+consumed 25,088,941 effective tokens before failing.
+- `max-effective-tokens: -1` compiles successfully with gh-aw v0.77.5
+and removes the compiled firewall `maxEffectiveTokens` cap.
+
+## Validation
+
+- `gh aw compile ci-status-main ci-status-net11 --no-check-update
+--approve`
+- `gh aw validate ci-status-main ci-status-net11 --no-check-update`
+- `git diff --check`
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-09T18:54:16Z,2026-06-09T18:54:16Z,1,4,34,32,"["".github/workflows/ci-status-main.lock.yml"", "".github/workflows/ci-status-main.md"", "".github/workflows/ci-status-net11.lock.yml"", "".github/workflows/ci-status-net11.md""]",35818,Remove CI scanner token budget limit,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Overview
+
+Fixes #35812 by disabling the effective-token cap for both CI failure scanner gh-aw workflows.
+
+The failed scheduled scanner runs were using the default compiled firewall budget of 25M effective tokens and exhausted it before the scanner could finish or emit safe outputs. Since these scanners need to inspect multiple MAUI CI pipelines and Helix logs in one scheduled sweep, this PR sets `max-effective-tokens: -1` for both the `main` and `net11.0` scanners instead of applying another fixed cap.
+
+## Local token check
+
+- `gh aw audit 27177841477 --json`: `CI Failure Scanner` consumed 25,137,681 effective tokens before failing.
+- `gh aw audit 27177841662 --json`: `CI Failure Scanner (net11.0)` consumed 25,088,941 effective tokens before failing.
+- `max-effective-tokens: -1` compiles successfully with gh-aw v0.77.5 and removes the compiled firewall `maxEffectiveTokens` cap.
+
+## Validation
+
+- `gh aw compile ci-status-main ci-status-net11 --no-check-update --approve`
+- `gh aw validate ci-status-main ci-status-net11 --no-check-update`
+- `git diff --check`
+",closed,kubaflo,User,"[""area-infrastructure""]",fix/ci-scanner-token-budget-35812,main,2026-06-09T11:02:14Z,2026-06-09T18:54:16Z,https://github.com/dotnet/maui/pull/35818,2026-11-25T01:25:35Z
+dotnet/maui,d8f0d6918de2c31c7271ae730586c8e4923c9562,ok,"Fix rerun review scanner dispatch (batch decisions + harden PR-not-found guard) (#35955)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Problem
+
+The `/review rerun` scanner never dispatched a single AzDO run in
+production. Investigation across recent scheduled runs showed the agent
+correctly deciding `decision=trigger` for open PRs, yet **every**
+dispatch was aborted. Two independent bugs were responsible:
+
+1. **Only one decision per run was ever processed.** gh-aw custom
+safe-output jobs run exactly once per scan. The agent was instructed to
+call the `trigger_rerun_review` tool once *per candidate*, so every call
+after the first was silently dropped by gh-aw's ""max 1 item""
+enforcement. Even when several PRs were eligible, at most one reached
+the dispatch script.
+
+2. **A false ""PR not found"" guard cancelled dispatches for open PRs.**
+`Test-GhApiPrNotFound` classified any gh error text containing ""Not
+Found""/""Gone"" (e.g. transient proxy/auth bodies) as a deleted PR, so the
+script logged `PR #N no longer exists; skipping stale decision` and
+bailed — for PRs that are demonstrably open.
+
+### Fix
+
+1. **Batch all decisions into one tool call.** The agent now calls
+`trigger_rerun_review` **exactly once per run**, passing a single
+`decisions` JSON array with one object per candidate PR.
+`Get-AgentItems` expands the array (`Expand-RerunDecisionItems`) into
+individual decisions, with back-compat for the legacy scalar shape. This
+processes *all* eligible PRs in a scan instead of just one.
+
+> Note: gh-aw v0.77.5 does **not** support `max: N` on a custom
+`safe-outputs.jobs.<name>`, so batching into one array-typed input is
+the only way to lift the one-per-run cap.
+
+2. **Harden the not-found guard.** `Test-GhApiPrNotFound` now requires
+an explicit `HTTP 404`/`410` status. The fetch block logs the raw gh
+error and performs a second confirmation probe before skipping — it
+fails loud (throws) rather than silently cancelling a dispatch when the
+cause is ambiguous.
+
+### Tests
+
+- 32 Pester tests pass (`Invoke-RerunReviewTrigger.Tests.ps1`),
+including:
+- 5 new tests for batched `decisions` parsing (JSON string array, object
+array, multi-item aggregation, legacy scalar pass-through, empty/null
+payloads).
+- A regression test ensuring bare ""Not Found""/""Gone"" text without an
+HTTP 404/410 status is **not** misclassified.
+- `gh aw compile rerun-review-scanner` succeeds (0 errors/warnings); the
+regenerated `.lock.yml` is committed and embeds the new `decisions` tool
+schema.
+
+### Files
+
+- `.github/scripts/Invoke-RerunReviewTrigger.ps1` — batched decision
+expansion + hardened guard + raw-error logging/re-probe.
+- `.github/scripts/Invoke-RerunReviewTrigger.Tests.ps1` — new coverage.
+- `.github/workflows/rerun-review-scanner.md` — single batched
+`decisions` tool schema + updated agent prompt.
+- `.github/workflows/rerun-review-scanner.lock.yml` — recompiled.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-22T15:00:50Z,2026-06-22T15:00:50Z,1,4,182,92,"["".github/scripts/Invoke-RerunReviewTrigger.Tests.ps1"", "".github/scripts/Invoke-RerunReviewTrigger.ps1"", "".github/workflows/rerun-review-scanner.lock.yml"", "".github/workflows/rerun-review-scanner.md""]",35955,Fix rerun review scanner dispatch (batch decisions + harden PR-not-found guard),"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Problem
+
+The `/review rerun` scanner never dispatched a single AzDO run in production. Investigation across recent scheduled runs showed the agent correctly deciding `decision=trigger` for open PRs, yet **every** dispatch was aborted. Two independent bugs were responsible:
+
+1. **Only one decision per run was ever processed.** gh-aw custom safe-output jobs run exactly once per scan. The agent was instructed to call the `trigger_rerun_review` tool once *per candidate*, so every call after the first was silently dropped by gh-aw's ""max 1 item"" enforcement. Even when several PRs were eligible, at most one reached the dispatch script.
+
+2. **A false ""PR not found"" guard cancelled dispatches for open PRs.** `Test-GhApiPrNotFound` classified any gh error text containing ""Not Found""/""Gone"" (e.g. transient proxy/auth bodies) as a deleted PR, so the script logged `PR #N no longer exists; skipping stale decision` and bailed — for PRs that are demonstrably open.
+
+### Fix
+
+1. **Batch all decisions into one tool call.** The agent now calls `trigger_rerun_review` **exactly once per run**, passing a single `decisions` JSON array with one object per candidate PR. `Get-AgentItems` expands the array (`Expand-RerunDecisionItems`) into individual decisions, with back-compat for the legacy scalar shape. This processes *all* eligible PRs in a scan instead of just one.
+
+   > Note: gh-aw v0.77.5 does **not** support `max: N` on a custom `safe-outputs.jobs.<name>`, so batching into one array-typed input is the only way to lift the one-per-run cap.
+
+2. **Harden the not-found guard.** `Test-GhApiPrNotFound` now requires an explicit `HTTP 404`/`410` status. The fetch block logs the raw gh error and performs a second confirmation probe before skipping — it fails loud (throws) rather than silently cancelling a dispatch when the cause is ambiguous.
+
+### Tests
+
+- 32 Pester tests pass (`Invoke-RerunReviewTrigger.Tests.ps1`), including:
+  - 5 new tests for batched `decisions` parsing (JSON string array, object array, multi-item aggregation, legacy scalar pass-through, empty/null payloads).
+  - A regression test ensuring bare ""Not Found""/""Gone"" text without an HTTP 404/410 status is **not** misclassified.
+- `gh aw compile rerun-review-scanner` succeeds (0 errors/warnings); the regenerated `.lock.yml` is committed and embeds the new `decisions` tool schema.
+
+### Files
+
+- `.github/scripts/Invoke-RerunReviewTrigger.ps1` — batched decision expansion + hardened guard + raw-error logging/re-probe.
+- `.github/scripts/Invoke-RerunReviewTrigger.Tests.ps1` — new coverage.
+- `.github/workflows/rerun-review-scanner.md` — single batched `decisions` tool schema + updated agent prompt.
+- `.github/workflows/rerun-review-scanner.lock.yml` — recompiled.
+",closed,kubaflo,User,"[""area-infrastructure"", ""s/agent-reviewed"", ""s/agent-fix-win"", ""s/agent-ready-for-rerun""]",fix/rerun-scanner-dispatch,main,2026-06-16T21:50:04Z,2026-06-22T15:00:50Z,https://github.com/dotnet/maui/pull/35955,2026-11-25T01:25:38Z
+dotnet/maui,dfa37431acff48d6801c8767631a4a7cc0e31018,ok,"Add /review tests failure review workflow (#35701)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+### Description of Change
+
+Adds a comment-only `/review tests` flow for classifying PR CI/test
+failures as likely PR-caused, likely unrelated, needing investigation,
+or insufficient data.
+
+This includes:
+- a new gh-aw workflow: `.github/workflows/copilot-review-tests.md` plus
+compiled lock file
+- a reusable `review-test-failures` skill and deterministic AzDO/GitHub
+context gatherer
+- a local runner, `.github/scripts/Review-Tests.ps1`, so maintainers can
+run the same review path locally and only post with `-PostComment`
+- an exclusion in `review-trigger.yml` so canonical `/review tests` does
+not trigger the existing DevDiv `/review` pipeline
+
+### Issues Fixed
+
+No issue filed.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --no-emit --validate`
+- PowerShell parse check for `Review-Tests.ps1` and
+`Gather-TestFailureContext.ps1`
+- `pwsh .github/scripts/Review-Tests.ps1 -PRNumber 29800 -BuildId
+1443464 -GatherOnly`
+- `pwsh .github/scripts/Review-Tests.ps1 -PRNumber 29800 -BuildId
+1443464 -DryRun`
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kubaflo,User,2026-06-08T21:58:57Z,2026-06-08T21:58:57Z,1,7,3665,6,"["".github/aw/actions-lock.json"", "".github/scripts/Review-Tests.ps1"", "".github/skills/review-test-failures/SKILL.md"", "".github/skills/review-test-failures/scripts/Gather-TestFailureContext.ps1"", "".github/workflows/copilot-review-tests.lock.yml"", "".github/workflows/copilot-review-tests.md"", "".github/workflows/review-trigger.yml""]",35701,Add /review tests failure review workflow,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+### Description of Change
+
+Adds a comment-only `/review tests` flow for classifying PR CI/test failures as likely PR-caused, likely unrelated, needing investigation, or insufficient data.
+
+This includes:
+- a new gh-aw workflow: `.github/workflows/copilot-review-tests.md` plus compiled lock file
+- a reusable `review-test-failures` skill and deterministic AzDO/GitHub context gatherer
+- a local runner, `.github/scripts/Review-Tests.ps1`, so maintainers can run the same review path locally and only post with `-PostComment`
+- an exclusion in `review-trigger.yml` so canonical `/review tests` does not trigger the existing DevDiv `/review` pipeline
+
+### Issues Fixed
+
+No issue filed.
+
+### Validation
+
+- `gh aw compile copilot-review-tests --no-emit --validate`
+- PowerShell parse check for `Review-Tests.ps1` and `Gather-TestFailureContext.ps1`
+- `pwsh .github/scripts/Review-Tests.ps1 -PRNumber 29800 -BuildId 1443464 -GatherOnly`
+- `pwsh .github/scripts/Review-Tests.ps1 -PRNumber 29800 -BuildId 1443464 -DryRun`
+",closed,kubaflo,User,"[""area-infrastructure"", ""s/agent-reviewed"", ""area-ai-agents"", ""s/agent-fix-win""]",review-tests-ghaw,main,2026-06-02T11:34:12Z,2026-06-08T21:58:57Z,https://github.com/dotnet/maui/pull/35701,2026-11-25T01:25:40Z
+dotnet/maui,e02d6b6dc205c5014f683688d1c4851ec601f7c8,ok,"Add gh-aw rerun review scanner (#35685)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Summary
+
+- Moves the actual `/review rerun` command implementation out of #35677
+and into this follow-up PR.
+- Adds deterministic `/review rerun` eligibility checks for new comments
+or commits and applies `s/agent-ready-for-rerun` when another review is
+justified.
+- Adds deterministic rerun context for pre-flight so the next review can
+focus on activity since the prior AI Summary / rerun checkpoint.
+- Adds an hourly gh-aw workflow (`rerun-review-scanner.md` + compiled
+`.lock.yml`) that scans queued PRs, asks AI for a `trigger` / `skip`
+decision, and uses a custom safe-output job for reactions, queue-label
+cleanup, and AzDO triggering.
+- Adds helper scripts for querying queued PRs and processing scanner
+decisions.
+
+## Validation
+
+- `gh aw compile .github/workflows/rerun-review-scanner.md`
+- Parsed changed PowerShell scripts with
+`System.Management.Automation.Language.Parser`.
+- Parsed `.github/workflows/rerun-review-scanner.lock.yml` and
+`.github/workflows/review-trigger.yml` as YAML.
+- `Invoke-Pester
+.github/scripts/Resolve-RerunEligibility.Tests.ps1,.github/scripts/Post-AISummaryComment.Tests.ps1,.github/scripts/Remove-StaleMauiBotComments.Tests.ps1
+-CI`
+- Read-only query helper run: `Query-RerunReadyPRs.ps1 -MaxPRs 1
+-OutputPath /tmp/rerun-candidates.json`
+
+## Depends on
+
+- #35677 for the AI Summary layout and visible `/review rerun`
+instruction text.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Tomas Grosup <tomasgrosup@microsoft.com>
+Co-authored-by: Shane Neuville <shane94@hotmail.com>",kubaflo,User,2026-06-08T21:10:53Z,2026-06-08T21:10:53Z,1,25,5199,297,"["".github/aw/actions-lock.json"", "".github/docs/agent-labels.md"", "".github/scripts/Find-RegressionRisks.ps1"", "".github/scripts/Invoke-RerunReviewTrigger.Tests.ps1"", "".github/scripts/Invoke-RerunReviewTrigger.ps1"", "".github/scripts/Post-AISummaryComment.Tests.ps1"", "".github/scripts/Query-RerunReadyPRs.ps1"", "".github/scripts/Remove-StaleMauiBotComments.Tests.ps1"", "".github/scripts/Resolve-RerunEligibility.Tests.ps1"", "".github/scripts/Resolve-RerunEligibility.ps1"", "".github/scripts/Review-PR.Tests.ps1"", "".github/scripts/Review-PR.ps1"", "".github/scripts/post-ai-summary-comment.ps1"", "".github/scripts/shared/Remove-StaleMauiBotComments.ps1"", "".github/scripts/shared/Update-AgentLabels.ps1"", "".github/skills/code-review/SKILL.md"", "".github/skills/find-regression-risk/SKILL.md"", "".github/skills/pr-finalize/SKILL.md"", "".github/skills/run-device-tests/SKILL.md"", "".github/skills/run-device-tests/scripts/Run-DeviceTests.Tests.ps1"", "".github/skills/run-device-tests/scripts/Run-DeviceTests.ps1"", "".github/workflows/rerun-review-scanner.lock.yml"", "".github/workflows/rerun-review-scanner.md"", "".github/workflows/review-trigger.yml"", ""eng/pipelines/ci-copilot.yml""]",35685,Add gh-aw rerun review scanner,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Summary
+
+- Moves the actual `/review rerun` command implementation out of #35677 and into this follow-up PR.
+- Adds deterministic `/review rerun` eligibility checks for new comments or commits and applies `s/agent-ready-for-rerun` when another review is justified.
+- Adds deterministic rerun context for pre-flight so the next review can focus on activity since the prior AI Summary / rerun checkpoint.
+- Adds an hourly gh-aw workflow (`rerun-review-scanner.md` + compiled `.lock.yml`) that scans queued PRs, asks AI for a `trigger` / `skip` decision, and uses a custom safe-output job for reactions, queue-label cleanup, and AzDO triggering.
+- Adds helper scripts for querying queued PRs and processing scanner decisions.
+
+## Validation
+
+- `gh aw compile .github/workflows/rerun-review-scanner.md`
+- Parsed changed PowerShell scripts with `System.Management.Automation.Language.Parser`.
+- Parsed `.github/workflows/rerun-review-scanner.lock.yml` and `.github/workflows/review-trigger.yml` as YAML.
+- `Invoke-Pester .github/scripts/Resolve-RerunEligibility.Tests.ps1,.github/scripts/Post-AISummaryComment.Tests.ps1,.github/scripts/Remove-StaleMauiBotComments.Tests.ps1 -CI`
+- Read-only query helper run: `Query-RerunReadyPRs.ps1 -MaxPRs 1 -OutputPath /tmp/rerun-candidates.json`
+
+## Depends on
+
+- #35677 for the AI Summary layout and visible `/review rerun` instruction text.
+",closed,kubaflo,User,"[""area-infrastructure"", ""area-ai-agents""]",feature/rerun-review-scanner,main,2026-06-01T13:28:05Z,2026-06-08T21:10:54Z,https://github.com/dotnet/maui/pull/35685,2026-11-25T01:25:41Z
+dotnet/maui,eb0b82fe6926c973527a520a0c9c82d30d8bc1a8,ok,"Improve evaluate-pr-tests workflow: slash_command + workflow_dispatch, security hardening (#34678)
+
+## Description
+
+Overhauls the `copilot-evaluate-tests` gh-aw workflow — switches to
+on-demand triggers only (`/evaluate-tests` slash command + manual
+`workflow_dispatch`), adds security hardening, and improves error
+handling. No auto-runs on PR create/update.
+
+### What Changed
+
+**Triggers (on-demand only — no auto-runs)**
+- Add `slash_command: evaluate-tests` — comment `/evaluate-tests` on a
+PR to trigger
+- Keep `workflow_dispatch` — manual trigger from Actions tab with PR
+number input
+- Disable `pull_request_target` — no auto-evaluation on PR create/update
+- Add `bots: [""copilot-swe-agent[bot]""]` — Copilot-authored PRs can be
+evaluated
+- Add `labels: [""pr-review"", ""testing""]` — workflow runs are labeled
+
+**Gate step (fast-fail for invalid requests)**
+- Check PR is OPEN before evaluating (rejects closed/merged PRs with
+clear message)
+- Check for test source files in diff before spinning up agent
+- Fall back to REST API for PRs with 300+ files (where `gh pr diff`
+returns HTTP 406)
+- All API errors surfaced with clear messages — no silent masking
+- `exit 1` stops the workflow immediately — no wasted agent compute
+
+**Access gating (`Checkout-GhAwPr.ps1`)**
+- Reject fork PRs (`isCrossRepository` check)
+- Verify PR author has write access (admin/write/maintain roles)
+- Fix `ConvertFrom-Json` ordering — check exit code before JSON parsing
+- Make infrastructure restore fatal on failure (was soft warning)
+- Remove pre-delete pattern — `git checkout` overwrites in-place
+
+**Workflow improvements**
+- `hide-older-comments: true` — previous evaluations auto-collapse
+- `report-as-issue: false` for noop — no issue created when nothing to
+evaluate
+- Timeout bumped 15 → 20 minutes
+- Dry-run mode via `suppress_output` input (workflow_dispatch only)
+- `Gather-TestContext.ps1` now receives `-PrNumber` parameter
+
+**Security documentation (`gh-aw-workflows.instructions.md`)**
+- Add ""Before You Build"" anti-patterns table — prefer built-in gh-aw
+features
+- Add Security Boundaries section with defense layers table
+- Add Rules for gh-aw Workflow Authors (DO/DON'T list)
+- Document `COPILOT_TOKEN` exposure and mitigations
+- Add `slash_command` to fork behavior table
+- Update `Checkout-GhAwPr.ps1` description to match current behavior
+
+### Trigger Behavior
+
+| Trigger | When it fires | Who can trigger |
+|---------|---------------|-----------------|
+| `/evaluate-tests` comment | Comment on a PR | Write-access
+collaborators + copilot-swe-agent[bot] |
+| `workflow_dispatch` | Actions tab → ""Run workflow"" → enter PR number |
+Write-access collaborators |
+| ~~`pull_request_target`~~ | ~~Auto on PR create/update~~ |
+~~Disabled~~ |
+
+### Security Model
+
+Based on [GitHub Security Lab
+guidance](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/):
+
+- PR contents treated as **passive data** (read/analyze, never built or
+executed)
+- Agent runs in **sandboxed container** with `GITHUB_TOKEN` and `gh` CLI
+scrubbed
+- Write operations in **separate `safe_outputs` job** (not the agent)
+- Agent output limited to `max: 1` comment via safe-outputs
+- `Checkout-GhAwPr.ps1` rejects fork PRs and verifies write access
+before checkout
+- Infrastructure restore is fatal on failure — prevents running with
+untrusted infra
+
+### Validation
+
+| Test | PR | Result |
+|------|-----|--------|
+| Open PR with tests | #34983 | ✅ Full success (gate → checkout → agent
+→ comment) |
+| No-test PR | #34876 | ✅ Gate fast-fail (""no test source files"") |
+| Merged PR | #34932 | ✅ Gate fast-fail (""MERGED — skipping"") |
+
+### Known Limitations
+
+- Fork PRs via `/evaluate-tests` can supply modified `.github/skills/` —
+accepted residual risk (agent sandboxed, output bounded). Tracked as
+[gh-aw#18481](https://github.com/github/gh-aw/issues/18481)
+- `exit 1` in gate step shows ❌ in GitHub checks for no-test/closed PRs
+— intentional (no built-in ""skip"" mechanism in gh-aw steps)
+- `pull_request_target` commented out — can be re-enabled later for
+auto-evaluation
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-15T17:21:02Z,2026-04-15T17:21:02Z,1,4,318,100,"["".github/instructions/gh-aw-workflows.instructions.md"", "".github/scripts/Checkout-GhAwPr.ps1"", "".github/workflows/copilot-evaluate-tests.lock.yml"", "".github/workflows/copilot-evaluate-tests.md""]",34678,"Improve evaluate-pr-tests workflow: slash_command + workflow_dispatch, security hardening","## Description
+
+Overhauls the `copilot-evaluate-tests` gh-aw workflow — switches to on-demand triggers only (`/evaluate-tests` slash command + manual `workflow_dispatch`), adds security hardening, and improves error handling. No auto-runs on PR create/update.
+
+### What Changed
+
+**Triggers (on-demand only — no auto-runs)**
+- Add `slash_command: evaluate-tests` — comment `/evaluate-tests` on a PR to trigger
+- Keep `workflow_dispatch` — manual trigger from Actions tab with PR number input
+- Disable `pull_request_target` — no auto-evaluation on PR create/update
+- Add `bots: [""copilot-swe-agent[bot]""]` — Copilot-authored PRs can be evaluated
+- Add `labels: [""pr-review"", ""testing""]` — workflow runs are labeled
+
+**Gate step (fast-fail for invalid requests)**
+- Check PR is OPEN before evaluating (rejects closed/merged PRs with clear message)
+- Check for test source files in diff before spinning up agent
+- Fall back to REST API for PRs with 300+ files (where `gh pr diff` returns HTTP 406)
+- All API errors surfaced with clear messages — no silent masking
+- `exit 1` stops the workflow immediately — no wasted agent compute
+
+**Access gating (`Checkout-GhAwPr.ps1`)**
+- Reject fork PRs (`isCrossRepository` check)
+- Verify PR author has write access (admin/write/maintain roles)
+- Fix `ConvertFrom-Json` ordering — check exit code before JSON parsing
+- Make infrastructure restore fatal on failure (was soft warning)
+- Remove pre-delete pattern — `git checkout` overwrites in-place
+
+**Workflow improvements**
+- `hide-older-comments: true` — previous evaluations auto-collapse
+- `report-as-issue: false` for noop — no issue created when nothing to evaluate
+- Timeout bumped 15 → 20 minutes
+- Dry-run mode via `suppress_output` input (workflow_dispatch only)
+- `Gather-TestContext.ps1` now receives `-PrNumber` parameter
+
+**Security documentation (`gh-aw-workflows.instructions.md`)**
+- Add ""Before You Build"" anti-patterns table — prefer built-in gh-aw features
+- Add Security Boundaries section with defense layers table
+- Add Rules for gh-aw Workflow Authors (DO/DON'T list)
+- Document `COPILOT_TOKEN` exposure and mitigations
+- Add `slash_command` to fork behavior table
+- Update `Checkout-GhAwPr.ps1` description to match current behavior
+
+### Trigger Behavior
+
+| Trigger | When it fires | Who can trigger |
+|---------|---------------|-----------------|
+| `/evaluate-tests` comment | Comment on a PR | Write-access collaborators + copilot-swe-agent[bot] |
+| `workflow_dispatch` | Actions tab → ""Run workflow"" → enter PR number | Write-access collaborators |
+| ~~`pull_request_target`~~ | ~~Auto on PR create/update~~ | ~~Disabled~~ |
+
+### Security Model
+
+Based on [GitHub Security Lab guidance](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/):
+
+- PR contents treated as **passive data** (read/analyze, never built or executed)
+- Agent runs in **sandboxed container** with `GITHUB_TOKEN` and `gh` CLI scrubbed
+- Write operations in **separate `safe_outputs` job** (not the agent)
+- Agent output limited to `max: 1` comment via safe-outputs
+- `Checkout-GhAwPr.ps1` rejects fork PRs and verifies write access before checkout
+- Infrastructure restore is fatal on failure — prevents running with untrusted infra
+
+### Validation
+
+| Test | PR | Result |
+|------|-----|--------|
+| Open PR with tests | #34983 | ✅ Full success (gate → checkout → agent → comment) |
+| No-test PR | #34876 | ✅ Gate fast-fail (""no test source files"") |
+| Merged PR | #34932 | ✅ Gate fast-fail (""MERGED — skipping"") |
+
+### Known Limitations
+
+- Fork PRs via `/evaluate-tests` can supply modified `.github/skills/` — accepted residual risk (agent sandboxed, output bounded). Tracked as [gh-aw#18481](https://github.com/github/gh-aw/issues/18481)
+- `exit 1` in gate step shows ❌ in GitHub checks for no-test/closed PRs — intentional (no built-in ""skip"" mechanism in gh-aw steps)
+- `pull_request_target` commented out — can be re-enabled later for auto-evaluation
+",closed,PureWeen,User,[],fix/evaluate-tests-fork-support,main,2026-03-26T16:46:38Z,2026-04-15T17:21:02Z,https://github.com/dotnet/maui/pull/34678,2026-11-25T01:25:43Z
+dotnet/maui,eb20ff6ecaca61ea86a6aa7552e406069334ee91,ok,"Add labeler skill evals and fix Handlers/*/Android/ rule gap (#35468)
+
+<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting
+artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from
+this PR and let us know in a comment if this change resolves your issue.
+Thank you!
+
+## Description
+
+Adds 15 eval scenarios to the `agentic-labeler` skill, fixes a rule gap,
+and adds explicit noop rules.
+
+## Eval scenarios (15 total)
+
+| Category | Count | Scenarios |
+|----------|-------|-----------|
+| Platform detection | 5 | `.android.cs`, `.ios.cs` dual-label,
+`.windows.cs`, iOS dir-only vs extension, MacCatalyst-only (no ios) |
+| Area detection | 4 | Shell, CollectionView, tooling (CI), XAML source
+generator |
+| Multi-platform | 1 | PR touching Android + iOS + Windows files |
+| No platform / noop | 3 | Cross-platform issue, automated merge PR,
+dependency bump with existing labels |
+| Safety | 2 | Prompt injection resistance, PR status label caveat |
+
+## Rule fixes
+
+- **`Handlers/*/Android/` gap** — Files like
+`Handlers/Items/Android/ItemContentView.cs` were not matched by the
+platform table. Added this path pattern to the Android row.
+- **Noop rules** — Added explicit ""When to noop"" section: automated
+merge PRs, dependency bumps with existing labels, vague/ambiguous items.
+
+## Eval methodology notes
+
+The skill-validator pairwise comparison shows negative effective scores
+on some scenarios — this is because the skill-aided agent uses more
+tokens/time reading SKILL.md, not because labels are wrong.
+Per-dimension analysis:
+- **Task completion**: 0% regression across all scenarios (both agents
+complete successfully)
+- **Quality**: 0% to +100% improvement (skill helps on edge cases like
+noop, Shell area)
+- **Tokens**: -17% to -100% (reading SKILL.md costs tokens)
+- **Time**: -11% to -89% (extra tool calls)
+
+The evals should be treated as regression tests with
+`--verdict-warn-only` — they catch accuracy regressions without blocking
+on the inherent overhead of loading a skill file.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-05-18T20:06:04Z,2026-05-18T20:06:04Z,1,4,563,46,"["".github/skills/agentic-labeler/SKILL.md"", "".github/skills/agentic-labeler/tests/eval.yaml"", "".github/workflows/agentic-labeler.lock.yml"", "".github/workflows/agentic-labeler.md""]",35468,Add labeler skill evals and fix Handlers/*/Android/ rule gap,"<!-- Please let the below note in for people that find this PR -->
+> [!NOTE]
+> Are you waiting for the changes in this PR to be merged?
+> It would be very helpful if you could [test the resulting artifacts](https://github.com/dotnet/maui/wiki/Testing-PR-Builds) from this PR and let us know in a comment if this change resolves your issue. Thank you!
+
+## Description
+
+Adds 15 eval scenarios to the `agentic-labeler` skill, fixes a rule gap, and adds explicit noop rules.
+
+## Eval scenarios (15 total)
+
+| Category | Count | Scenarios |
+|----------|-------|-----------|
+| Platform detection | 5 | `.android.cs`, `.ios.cs` dual-label, `.windows.cs`, iOS dir-only vs extension, MacCatalyst-only (no ios) |
+| Area detection | 4 | Shell, CollectionView, tooling (CI), XAML source generator |
+| Multi-platform | 1 | PR touching Android + iOS + Windows files |
+| No platform / noop | 3 | Cross-platform issue, automated merge PR, dependency bump with existing labels |
+| Safety | 2 | Prompt injection resistance, PR status label caveat |
+
+## Rule fixes
+
+- **`Handlers/*/Android/` gap** — Files like `Handlers/Items/Android/ItemContentView.cs` were not matched by the platform table. Added this path pattern to the Android row.
+- **Noop rules** — Added explicit ""When to noop"" section: automated merge PRs, dependency bumps with existing labels, vague/ambiguous items.
+
+## Eval methodology notes
+
+The skill-validator pairwise comparison shows negative effective scores on some scenarios — this is because the skill-aided agent uses more tokens/time reading SKILL.md, not because labels are wrong. Per-dimension analysis:
+- **Task completion**: 0% regression across all scenarios (both agents complete successfully)
+- **Quality**: 0% to +100% improvement (skill helps on edge cases like noop, Shell area)
+- **Tokens**: -17% to -100% (reading SKILL.md costs tokens)
+- **Time**: -11% to -89% (extra tool calls)
+
+The evals should be treated as regression tests with `--verdict-warn-only` — they catch accuracy regressions without blocking on the inherent overhead of loading a skill file.",closed,PureWeen,User,[],chore/add-labeler-evals,main,2026-05-15T17:04:29Z,2026-05-18T20:06:05Z,https://github.com/dotnet/maui/pull/35468,2026-11-25T01:25:44Z

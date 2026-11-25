@@ -1,0 +1,2580 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/physical-ai-toolchain,39dc022d748848da8bea08ade454db01b7c316e5,ok,"fix(workflows): allow dependabot[bot] to activate AW Dependabot PR Review (#586)
+
+## Description
+
+After
+[#583](https://github.com/microsoft/physical-ai-toolchain/issues/583)
+corrected the `branches:` filter on the *AW Dependabot PR Review*
+workflow, the agentic workflow finally fired on Dependabot
+`workflow_run` completions — but `pre_activation` immediately skipped
+activation with `Access denied: User 'dependabot[bot]' is not
+authorized`. gh-aw's pre-activation guard checks the triggering actor
+against `on.roles`, and `dependabot[bot]` carries role `none`, so the
+run was blocked even though the trigger filters and PR resolver were
+correct.
+
+This change allow-lists Dependabot at the trigger boundary by adding
+`on.bots: [""dependabot[bot]""]` to the workflow source and recompiling
+the lockfile via `gh aw compile`. `on.roles` is preserved at its
+existing default and written explicitly for documentation. The
+downstream `resolve-pr` step still gates on `pr.user.login ===
+'dependabot[bot]'`, so the activation surface remains scoped to
+Dependabot PRs.
+
+Closes #585
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+> Affects `.github/workflows/` (agentic workflow tooling); none of the
+listed component checkboxes apply.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> No applicable items from the template. Validation performed for this
+change:
+>
+> - `gh aw compile aw-dependabot-pr-review --strict` recompiled the
+lockfile with no errors or warnings.
+> - `npm run lint:yaml` passed locally.
+> - End-to-end activation requires the next Dependabot *PR Validation*
+completion to confirm `pre_activation` no longer reports `User
+permission 'none'`.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test:
+
+> The fix is a single declarative change to a gh-aw workflow contract;
+correctness is verified by `gh aw compile --strict` (already required by
+repo lint) and by observing the next Dependabot-triggered run reach the
+agent step. No unit-testable surface area was added.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced",katriendg,User,2026-04-28T10:05:17Z,2026-04-28T10:05:17Z,1,2,20,11,"["".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md""]",586,fix(workflows): allow dependabot[bot] to activate AW Dependabot PR Review,"## Description
+
+After [#583](https://github.com/microsoft/physical-ai-toolchain/issues/583) corrected the `branches:` filter on the *AW Dependabot PR Review* workflow, the agentic workflow finally fired on Dependabot `workflow_run` completions — but `pre_activation` immediately skipped activation with `Access denied: User 'dependabot[bot]' is not authorized`. gh-aw's pre-activation guard checks the triggering actor against `on.roles`, and `dependabot[bot]` carries role `none`, so the run was blocked even though the trigger filters and PR resolver were correct.
+
+This change allow-lists Dependabot at the trigger boundary by adding `on.bots: [""dependabot[bot]""]` to the workflow source and recompiling the lockfile via `gh aw compile`. `on.roles` is preserved at its existing default and written explicitly for documentation. The downstream `resolve-pr` step still gates on `pr.user.login === 'dependabot[bot]'`, so the activation surface remains scoped to Dependabot PRs.
+
+Closes #585
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+> Affects `.github/workflows/` (agentic workflow tooling); none of the listed component checkboxes apply.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> No applicable items from the template. Validation performed for this change:
+>
+> - `gh aw compile aw-dependabot-pr-review --strict` recompiled the lockfile with no errors or warnings.
+> - `npm run lint:yaml` passed locally.
+> - End-to-end activation requires the next Dependabot *PR Validation* completion to confirm `pre_activation` no longer reports `User permission 'none'`.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test:
+
+> The fix is a single declarative change to a gh-aw workflow contract; correctness is verified by `gh aw compile --strict` (already required by repo lint) and by observing the next Dependabot-triggered run reach the agent step. No unit-testable surface area was added.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+",closed,katriendg,User,[],fix/585-allow,main,2026-04-28T09:50:03Z,2026-04-28T10:05:17Z,https://github.com/microsoft/physical-ai-toolchain/pull/586,2026-11-25T01:51:12Z
+microsoft/physical-ai-toolchain,3f1edd1b630d1c6d98e96cee5d9c6952858e8263,ok,"fix(workflows): switch AW Dependabot PR Review to pull_request_target (#589)
+
+## Description
+
+The *AW Dependabot PR Review* agentic workflow was firing on Dependabot
+PRs but its review output was being silently dropped — every
+`create_pull_request_review_comment` and `submit_pull_request_review`
+message was skipped by the `safe_outputs` job with *""Not in pull request
+context""*, because `workflow_run` events don't carry a
+`github.event.pull_request` payload. This PR replaces the trigger with
+`pull_request_target` filtered to `dependabot/**` head branches authored
+by `dependabot[bot]`, so safe-output handlers now receive a real PR
+payload and can post inline comments and a submitted review. The
+resolver step is rewritten to read the PR from the event payload and to
+query `PR Validation` at runtime (since the two workflows now run in
+parallel), and the agent persona is updated to tolerate a pending CI
+conclusion by holding the verdict at `COMMENT` until validation
+completes.
+
+Closes #588
+
+## Type of Change
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+> Touched surface is `.github/workflows/` and `.github/agents/` —
+agentic workflow plumbing, which is not represented in the template's
+component list.
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> Verification is end-to-end on the next Dependabot PR per the
+acceptance criteria in #588: the `safe_outputs` job log should show
+*Successful: 6* (or matching message count) with zero *Not in pull
+request context* skips, and the *Advisory verdict* line should appear on
+the PR.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+> The *Trigger Posture* and *Validation Signal* prose inside the
+workflow `.md` and agent `.agent.md` files was updated alongside the
+code; no separate docs surface is affected.
+
+## Bug Fix Checklist
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test:
+
+> No automated regression test exists for agentic workflow trigger
+payloads. The acceptance criteria on #588 are observable on the next
+Dependabot PR run (presence of the *Advisory verdict* line, zero *Not in
+pull request context* skips, and `pre_activation` skipping
+non-Dependabot PRs and `push` to `main`).
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Changes
+
+### Workflow trigger
+
+The workflow now runs in base-repo context with a real PR payload,
+rather than chained off `PR Validation` completion.
+
+- Replaced the `workflow_run` trigger with **`pull_request_target`** on
+`[opened, synchronize, reopened]` against `main` in
+*.github/workflows/aw-dependabot-pr-review.md*.
+- Tightened the workflow `if:` guard to require a non-draft PR whose
+`head.ref` starts with `dependabot/` and whose author is
+`dependabot[bot]`, layered on top of the existing `bots:` and `roles:`
+activation gates.
+- Removed the `no-pr-resolved` value from the documented
+`PR_DEPENDABOT_SKIP_REASON` set since the resolver now always has a PR
+payload.
+
+### Resolver step rewrite
+
+> The resolver no longer infers the PR from `workflow_run.pull_requests`
+or a search fallback; it reads the payload directly and looks up CI
+status on demand.
+
+- Renamed the step to **Resolve Dependabot PR context and fetch PR
+Validation status** and replaced its `actions/github-script` body to
+read `context.payload.pull_request` and fail fast when missing.
+- Added an `actions.listWorkflowRunsForRepo` query keyed by `head_sha`
+with `event: 'pull_request'`, locating the most recent run named `PR
+Validation` and exporting `PR_VALIDATION_CONCLUSION` as the completed
+`conclusion`, `in_progress:<status>` while running, or `pending` when no
+run is found yet.
+- Wrapped the lookup in `try/catch` so a transient API failure emits a
+`core.warning` rather than failing the step.
+
+### Agent persona alignment
+
+The agent now expects to run before `PR Validation` finishes and
+degrades gracefully when CI is still pending.
+
+- Rewrote the *Validation Signal* section in
+*.github/agents/dependabot-pr-reviewer.agent.md* to describe parallel
+execution under `pull_request_target` and to treat the CI conclusion as
+`pending` when unavailable.
+- Extended the enumerated `PR_VALIDATION_CONCLUSION` values to include
+**`pending`**, **`in_progress:<status>`**, and **`unknown`**.
+- Reworded the unavailable-conclusion banner to *""Deterministic CI
+conclusion not yet available; verdict is advisory only.""* and broadened
+the *Verdict Adjustment* rule so `pending`, `in_progress:*`, and
+`unknown` keep the verdict at `COMMENT`.
+
+### Compiled lock file
+
+- Regenerated **.github/workflows/aw-dependabot-pr-review.lock.yml**
+from the source `.md` to mirror the new trigger, `if:` guard, and
+resolver script. No semantic changes beyond the source declaration.
+
+---------
+
+Co-authored-by: Copilot <copilot@github.com>",katriendg,User,2026-04-28T13:20:44Z,2026-04-28T13:20:44Z,1,3,104,82,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md""]",589,fix(workflows): switch AW Dependabot PR Review to pull_request_target,"## Description
+
+The *AW Dependabot PR Review* agentic workflow was firing on Dependabot PRs but its review output was being silently dropped — every `create_pull_request_review_comment` and `submit_pull_request_review` message was skipped by the `safe_outputs` job with *""Not in pull request context""*, because `workflow_run` events don't carry a `github.event.pull_request` payload. This PR replaces the trigger with `pull_request_target` filtered to `dependabot/**` head branches authored by `dependabot[bot]`, so safe-output handlers now receive a real PR payload and can post inline comments and a submitted review. The resolver step is rewritten to read the PR from the event payload and to query `PR Validation` at runtime (since the two workflows now run in parallel), and the agent persona is updated to tolerate a pending CI conclusion by holding the verdict at `COMMENT` until validation completes.
+
+Closes #588
+
+## Type of Change
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+> Touched surface is `.github/workflows/` and `.github/agents/` — agentic workflow plumbing, which is not represented in the template's component list.
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> Verification is end-to-end on the next Dependabot PR per the acceptance criteria in #588: the `safe_outputs` job log should show *Successful: 6* (or matching message count) with zero *Not in pull request context* skips, and the *Advisory verdict* line should appear on the PR.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+> The *Trigger Posture* and *Validation Signal* prose inside the workflow `.md` and agent `.agent.md` files was updated alongside the code; no separate docs surface is affected.
+
+## Bug Fix Checklist
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test:
+
+> No automated regression test exists for agentic workflow trigger payloads. The acceptance criteria on #588 are observable on the next Dependabot PR run (presence of the *Advisory verdict* line, zero *Not in pull request context* skips, and `pre_activation` skipping non-Dependabot PRs and `push` to `main`).
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Changes
+
+### Workflow trigger
+
+The workflow now runs in base-repo context with a real PR payload, rather than chained off `PR Validation` completion.
+
+- Replaced the `workflow_run` trigger with **`pull_request_target`** on `[opened, synchronize, reopened]` against `main` in *.github/workflows/aw-dependabot-pr-review.md*.
+- Tightened the workflow `if:` guard to require a non-draft PR whose `head.ref` starts with `dependabot/` and whose author is `dependabot[bot]`, layered on top of the existing `bots:` and `roles:` activation gates.
+- Removed the `no-pr-resolved` value from the documented `PR_DEPENDABOT_SKIP_REASON` set since the resolver now always has a PR payload.
+
+### Resolver step rewrite
+
+> The resolver no longer infers the PR from `workflow_run.pull_requests` or a search fallback; it reads the payload directly and looks up CI status on demand.
+
+- Renamed the step to **Resolve Dependabot PR context and fetch PR Validation status** and replaced its `actions/github-script` body to read `context.payload.pull_request` and fail fast when missing.
+- Added an `actions.listWorkflowRunsForRepo` query keyed by `head_sha` with `event: 'pull_request'`, locating the most recent run named `PR Validation` and exporting `PR_VALIDATION_CONCLUSION` as the completed `conclusion`, `in_progress:<status>` while running, or `pending` when no run is found yet.
+- Wrapped the lookup in `try/catch` so a transient API failure emits a `core.warning` rather than failing the step.
+
+### Agent persona alignment
+
+The agent now expects to run before `PR Validation` finishes and degrades gracefully when CI is still pending.
+
+- Rewrote the *Validation Signal* section in *.github/agents/dependabot-pr-reviewer.agent.md* to describe parallel execution under `pull_request_target` and to treat the CI conclusion as `pending` when unavailable.
+- Extended the enumerated `PR_VALIDATION_CONCLUSION` values to include **`pending`**, **`in_progress:<status>`**, and **`unknown`**.
+- Reworded the unavailable-conclusion banner to *""Deterministic CI conclusion not yet available; verdict is advisory only.""* and broadened the *Verdict Adjustment* rule so `pending`, `in_progress:*`, and `unknown` keep the verdict at `COMMENT`.
+
+### Compiled lock file
+
+- Regenerated **.github/workflows/aw-dependabot-pr-review.lock.yml** from the source `.md` to mirror the new trigger, `if:` guard, and resolver script. No semantic changes beyond the source declaration.
+",closed,katriendg,User,[],fix/aw-trigger,main,2026-04-28T13:09:18Z,2026-04-28T13:20:45Z,https://github.com/microsoft/physical-ai-toolchain/pull/589,2026-11-25T01:51:14Z
+microsoft/physical-ai-toolchain,6f85c95f3c9a94c68af9b387872438638fcc8e84,ok,"chore(docs): update stale Python 3.11 references to 3.12 (#575)
+
+Updated all remaining Python 3.11 references across the repository to
+reflect the Python 3.12+ minimum version requirement. The
+`pyproject.toml` files already declared `requires-python = "">=3.12""`,
+but CI workflows, documentation, issue templates, and agent/skill
+definitions still referenced 3.11. This PR brings everything into
+alignment.
+
+Closes #572
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Changes
+
+Updated **17 files** across the repository to replace stale Python 3.11
+references with Python 3.12, aligning documentation, CI/CD, and
+configuration with the already-declared `requires-python = "">=3.12""` in
+all `pyproject.toml` files.
+
+### CI/CD Workflows
+
+Three pytest workflow files and the dependabot PR review specification
+were pinned to Python 3.11 for `actions/setup-python`. All four now
+specify `python-version: '3.12'`.
+
+- Updated *pytest-data-pipeline.yml*, *pytest-dm-tools.yml*, and
+*pytest-inference.yml* to use `python-version: '3.12'`
+- Updated *aw-dependabot-pr-review.md* runtime version from `""3.11""` to
+`""3.12""`
+
+### Documentation
+
+Seven documentation files referenced Python 3.11 in prerequisites
+tables, setup instructions, or recipe descriptions.
+
+- Updated **README.md** setup script description and prerequisites list
+to reference Python 3.12
+- Updated prerequisite tables in *docs/contributing/README.md*,
+*docs/getting-started/README.md*, and *docs/recipes/README.md*
+- Updated
+*docs/recipes/data-collection/preparing-datasets-for-training.md*
+prerequisites
+- Updated *data-management/viewer/README.md* prerequisites and `uv venv`
+command from `--python 3.11` to `--python 3.12`
+- Updated
+*data-management/specifications/viewer-deployment.specification.md*
+backend base image from Python 3.11 to 3.12
+
+### Agent and Skill Definitions
+
+- Updated ruff **target-version** from `py311` to `py312` in
+*dataviewer-developer.agent.md*
+- Updated Python requirement from 3.11+ to 3.12+ in
+*dataviewer/SKILL.md* and *osmo-lerobot-training/SKILL.md*
+- Updated `uv venv` troubleshooting command in *dataviewer/SKILL.md*
+
+### Issue Templates
+
+- Added **3.12.x** to the Python version list in *00-general.md* and
+*01-bug-report.yml* (preserves 3.11.x for backward compatibility)
+- Replaced 3.11.x placeholder with **3.12.x** in *04-training-issue.yml*
+
+## Related Issues
+
+Closes #572
+Related to #512
+
+## Notes
+
+- All 6 `pyproject.toml` files already declared `requires-python =
+"">=3.12""` — no package metadata changes were needed
+- No Python source code was modified; changes are purely configuration
+and documentation
+- The general issue template preserves 3.11.x as a selectable version
+for users reporting issues from older environments, while the
+training-specific template enforces 3.12.x as the default",katriendg,User,2026-04-27T12:08:53Z,2026-04-27T12:08:53Z,1,23,128,128,"["".github/ISSUE_TEMPLATE/00-general.md"", "".github/ISSUE_TEMPLATE/01-bug-report.yml"", "".github/ISSUE_TEMPLATE/04-training-issue.yml"", "".github/agents/dataviewer-developer.agent.md"", "".github/skills/dataviewer/SKILL.md"", "".github/skills/osmo-lerobot-training/SKILL.md"", "".github/workflows/aw-dependabot-pr-review.md"", "".github/workflows/pytest-data-pipeline.yml"", "".github/workflows/pytest-dm-tools.yml"", "".github/workflows/pytest-inference.yml"", ""README.md"", ""data-management/specifications/viewer-deployment.specification.md"", ""data-management/viewer/README.md"", ""data-pipeline/arc/README.md"", ""data-pipeline/setup/README.md"", ""docs/contributing/README.md"", ""docs/data-pipeline/acsa-setup.md"", ""docs/getting-started/README.md"", ""docs/recipes/README.md"", ""docs/recipes/data-collection/preparing-datasets-for-training.md"", ""docs/security/README.md"", ""docs/security/workflow-permissions.md"", ""scripts/README.md""]",575,chore(docs): update stale Python 3.11 references to 3.12,"## Description
+
+Updated all remaining Python 3.11 references across the repository to reflect the Python 3.12+ minimum version requirement. The `pyproject.toml` files already declared `requires-python = "">=3.12""`, but CI workflows, documentation, issue templates, and agent/skill definitions still referenced 3.11. This PR brings everything into alignment.
+
+Closes #572
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Changes
+
+Updated **17 files** across the repository to replace stale Python 3.11 references with Python 3.12, aligning documentation, CI/CD, and configuration with the already-declared `requires-python = "">=3.12""` in all `pyproject.toml` files.
+
+### CI/CD Workflows
+
+Three pytest workflow files and the dependabot PR review specification were pinned to Python 3.11 for `actions/setup-python`. All four now specify `python-version: '3.12'`.
+
+- Updated *pytest-data-pipeline.yml*, *pytest-dm-tools.yml*, and *pytest-inference.yml* to use `python-version: '3.12'`
+- Updated *aw-dependabot-pr-review.md* runtime version from `""3.11""` to `""3.12""`
+
+### Documentation
+
+Seven documentation files referenced Python 3.11 in prerequisites tables, setup instructions, or recipe descriptions.
+
+- Updated **README.md** setup script description and prerequisites list to reference Python 3.12
+- Updated prerequisite tables in *docs/contributing/README.md*, *docs/getting-started/README.md*, and *docs/recipes/README.md*
+- Updated *docs/recipes/data-collection/preparing-datasets-for-training.md* prerequisites
+- Updated *data-management/viewer/README.md* prerequisites and `uv venv` command from `--python 3.11` to `--python 3.12`
+- Updated *data-management/specifications/viewer-deployment.specification.md* backend base image from Python 3.11 to 3.12
+
+### Agent and Skill Definitions
+
+- Updated ruff **target-version** from `py311` to `py312` in *dataviewer-developer.agent.md*
+- Updated Python requirement from 3.11+ to 3.12+ in *dataviewer/SKILL.md* and *osmo-lerobot-training/SKILL.md*
+- Updated `uv venv` troubleshooting command in *dataviewer/SKILL.md*
+
+### Issue Templates
+
+- Added **3.12.x** to the Python version list in *00-general.md* and *01-bug-report.yml* (preserves 3.11.x for backward compatibility)
+- Replaced 3.11.x placeholder with **3.12.x** in *04-training-issue.yml*
+
+## Related Issues
+
+Closes #572
+Related to #512
+
+## Notes
+
+- All 6 `pyproject.toml` files already declared `requires-python = "">=3.12""` — no package metadata changes were needed
+- No Python source code was modified; changes are purely configuration and documentation
+- The general issue template preserves 3.11.x as a selectable version for users reporting issues from older environments, while the training-specific template enforces 3.12.x as the default
+",closed,katriendg,User,[],chore/512-complete-py312,main,2026-04-27T11:51:03Z,2026-04-27T12:08:53Z,https://github.com/microsoft/physical-ai-toolchain/pull/575,2026-11-25T01:51:15Z
+microsoft/physical-ai-toolchain,7ab3d1675fba94e1db0d43b35d585b2e777ca426,ok,"feat(workflows): trigger AW Dependabot PR reviewer after PR Validation (#580)
+
+## Description
+
+Rewired the AW Dependabot PR Review workflow to fire *after* the `PR
+Validation` orchestrator finishes instead of racing it on `pull_request`
+events, replaced the agent persona's unreachable in-sandbox validation
+commands with a deterministic **Validation Signal** rubric, and pruned
+11 dead bash allow-list entries from the AWF firewall sandbox.
+
+> **Motivation.** PR #577 exposed a structural problem: the agent
+persona instructed execution of `uv`, `pytest`, `npm ci`, `terraform`,
+and `go` inside the AWF firewall sandbox, but those binaries live on the
+host runner and are never mounted into the container. The agent reported
+`⚠️ Validation skipped: Python/uv toolchain unavailable` — misleading
+output that obscured actual advisory value. Concurrently, the
+`pull_request` trigger meant the agent could commit to a verdict before
+slow CI surfaces (training pytest, terraform tests) finalized, producing
+approvals that disagreed with later-red merge gates.
+
+Additional note:
+
+> This change is an experimental phase to learn optimal solutions with
+the current AWF capabilities. The long-term solution may involve
+re-enabling in-agent validation if AWF supports additional host mounts,
+or it may involve a more complex multi-agent choreography with a
+dedicated validation agent. This is the reason for why we related the
+Issue ID to #579 instead of closing it as a direct fix.
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [x] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+---
+
+## Changes
+
+### Trigger migration: `pull_request` → `workflow_run`
+
+The workflow previously fired on `pull_request` events with path filters
+for dependency manifests. This meant the agent ran in parallel with CI
+and could finalize its verdict before slow check suites completed —
+producing approvals that later contradicted red merge gates.
+
+- Switched the trigger to `workflow_run` after the **`PR Validation`**
+orchestrator completes, so the agent has final per-job pass/fail
+conclusions before reasoning about the PR.
+- Added a **`resolve-pr`** step using `actions/github-script@v9` that
+extracts the Dependabot PR context from the `workflow_run` payload. The
+step implements two-tier PR resolution (direct from
+`workflow_run.pull_requests` → search API fallback for forks) and
+exports `PR_VALIDATION_CONCLUSION`, `PR_NUMBER`, `PR_HEAD_SHA`, and
+other context as environment variables.
+- Removed `bots:`, `reaction:`, and `status-comment:` frontmatter keys
+(not applicable under `workflow_run` context).
+- Simplified concurrency from per-PR grouping to per-workflow singleton
+— consistent with `workflow_run` semantics where `pull_request.number`
+is not in the event payload.
+- Updated activation and pre-activation `if:` conditions to validate
+`workflow_run.event == 'pull_request'` with fork guards via
+`repository.id` and `!(repository.fork)`.
+- Added `# zizmor: ignore[dangerous-triggers]` annotations at the
+trigger and activation condition with justification that the trigger is
+secured with role and fork validation.
+
+### Persona rewrite: Validation Execution → Validation Signal
+
+The old ""Validation Execution"" section instructed the agent to run `uv
+sync`, `pytest`, `ruff check`, `npm ci`, `terraform validate`, and `go
+vet` inside the AWF firewall sandbox. Those binaries are installed on
+the host runner but never mounted into the sandbox container — every
+invocation failed, producing the misleading `⚠️ Validation skipped`
+banner observed in PR #577.
+
+- Replaced the entire section with **Validation Signal** anchored on
+three sources: deterministic CI check-run conclusions, static manifest
+reasoning, and advisory enrichment.
+- Added a **Surface to Check Run Map** table mapping 10 surfaces
+(dataviewer-frontend, python-runtime variants, terraform, gomod, docker,
+github-actions) to their authoritative CI check run names.
+- Added **Static Impact Reasoning** with five manifest-level checks the
+sandbox *can* do safely: Isaac Sim ABI guard (`numpy>=1.26.0,<2.0.0`),
+torch/tensordict/onnxruntime-gpu flagging, dataviewer peer-dep conflict
+detection via `npm view`, terraform provider changelog scraping via
+`web-fetch`, and go module direct major quoting.
+- Rewrote **Verdict Adjustment** to key off `PR_VALIDATION_CONCLUSION` —
+green CI with clean static reasoning may upgrade to `APPROVE`; red CI
+forces `COMMENT` with failing check-run names and URLs. The Isaac Sim
+ABI guard is ""sticky"": a `numpy` 2.x bump keeps the verdict at `COMMENT`
+regardless of CI.
+- Added a `## Trigger Posture` section to the workflow prompt
+documenting the `workflow_run` model, exported env vars, and sandbox
+constraints.
+- Expanded **Step-by-Step** from 4 to 6 steps — added context resolution
+and CI signal reading as steps 1–2. Explicit instruction to never skip
+enrichment on red CI so maintainers can triage grouped PRs.
+
+### Bash allow-list cleanup
+
+- Removed **11 dead entries** from the `tools.bash:` allow-list that
+invoked `uv`, `pytest`, `npm ci`, `terraform`, and `go` — all
+unreachable inside the AWF firewall container.
+- Added **2 targeted entries**: `cat training/rl/requirements.txt` and
+`cat training/rl/scripts/train.sh` to support the Isaac Sim ABI guard
+static check.
+
+### Permissions and lifecycle cleanup
+
+- Dropped `discussions: write`, `issues: write`, and `pull-requests:
+write` from the activation job (no longer needed without the
+reaction/comment steps).
+- Added `actions: read` to both activation and copilot jobs (required
+for check-run queries).
+- Removed the eyes-reaction, body-computation, workflow-run-comment, and
+conclusion-notification steps — the `workflow_run` trigger has no direct
+PR event to react to.
+
+## Related Issues
+
+Related to #579
+
+## Notes
+
+- The lock file (`.github/workflows/aw-dependabot-pr-review.lock.yml`)
+was recompiled via `gh aw compile`, which changes metadata hashes and
+heredoc delimiters throughout — these are mechanical changes, not
+hand-edits.
+- The review will now appear 5–15 minutes later than the old
+`pull_request` trigger (after CI completes), but the trade-off is
+accurate CI signal in every review.
+- The agent retains its advisory-only posture (`APPROVE` or `COMMENT`,
+never `REQUEST_CHANGES`) and its safe-output caps (5 inline comments, 1
+review, 2 add-comments).
+
+## Follow-up Tasks
+
+- Observe the workflow for one full Dependabot cycle to confirm the
+`resolve-pr` step correctly resolves PRs from the `workflow_run`
+payload.
+- Consider adding the `docker` ecosystem to `.github/dependabot.yml` —
+the persona's docker surface row currently never fires because no
+Dockerfile entries are configured.
+- Investigate whether future AWF releases support mounting additional
+host directories into the sandbox, which would re-enable in-agent
+validation as a complementary signal.",katriendg,User,2026-04-28T07:49:19Z,2026-04-28T07:49:19Z,1,3,210,186,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md""]",580,feat(workflows): trigger AW Dependabot PR reviewer after PR Validation,"## Description
+
+Rewired the AW Dependabot PR Review workflow to fire *after* the `PR Validation` orchestrator finishes instead of racing it on `pull_request` events, replaced the agent persona's unreachable in-sandbox validation commands with a deterministic **Validation Signal** rubric, and pruned 11 dead bash allow-list entries from the AWF firewall sandbox.
+
+> **Motivation.** PR #577 exposed a structural problem: the agent persona instructed execution of `uv`, `pytest`, `npm ci`, `terraform`, and `go` inside the AWF firewall sandbox, but those binaries live on the host runner and are never mounted into the container. The agent reported `⚠️ Validation skipped: Python/uv toolchain unavailable` — misleading output that obscured actual advisory value. Concurrently, the `pull_request` trigger meant the agent could commit to a verdict before slow CI surfaces (training pytest, terraform tests) finalized, producing approvals that disagreed with later-red merge gates.
+
+Additional note:
+
+> This change is an experimental phase to learn optimal solutions with the current AWF capabilities. The long-term solution may involve re-enabling in-agent validation if AWF supports additional host mounts, or it may involve a more complex multi-agent choreography with a dedicated validation agent. This is the reason for why we related the Issue ID to #579 instead of closing it as a direct fix.
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [x] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+---
+
+## Changes
+
+### Trigger migration: `pull_request` → `workflow_run`
+
+The workflow previously fired on `pull_request` events with path filters for dependency manifests. This meant the agent ran in parallel with CI and could finalize its verdict before slow check suites completed — producing approvals that later contradicted red merge gates.
+
+- Switched the trigger to `workflow_run` after the **`PR Validation`** orchestrator completes, so the agent has final per-job pass/fail conclusions before reasoning about the PR.
+- Added a **`resolve-pr`** step using `actions/github-script@v9` that extracts the Dependabot PR context from the `workflow_run` payload. The step implements two-tier PR resolution (direct from `workflow_run.pull_requests` → search API fallback for forks) and exports `PR_VALIDATION_CONCLUSION`, `PR_NUMBER`, `PR_HEAD_SHA`, and other context as environment variables.
+- Removed `bots:`, `reaction:`, and `status-comment:` frontmatter keys (not applicable under `workflow_run` context).
+- Simplified concurrency from per-PR grouping to per-workflow singleton — consistent with `workflow_run` semantics where `pull_request.number` is not in the event payload.
+- Updated activation and pre-activation `if:` conditions to validate `workflow_run.event == 'pull_request'` with fork guards via `repository.id` and `!(repository.fork)`.
+- Added `# zizmor: ignore[dangerous-triggers]` annotations at the trigger and activation condition with justification that the trigger is secured with role and fork validation.
+
+### Persona rewrite: Validation Execution → Validation Signal
+
+The old ""Validation Execution"" section instructed the agent to run `uv sync`, `pytest`, `ruff check`, `npm ci`, `terraform validate`, and `go vet` inside the AWF firewall sandbox. Those binaries are installed on the host runner but never mounted into the sandbox container — every invocation failed, producing the misleading `⚠️ Validation skipped` banner observed in PR #577.
+
+- Replaced the entire section with **Validation Signal** anchored on three sources: deterministic CI check-run conclusions, static manifest reasoning, and advisory enrichment.
+- Added a **Surface to Check Run Map** table mapping 10 surfaces (dataviewer-frontend, python-runtime variants, terraform, gomod, docker, github-actions) to their authoritative CI check run names.
+- Added **Static Impact Reasoning** with five manifest-level checks the sandbox *can* do safely: Isaac Sim ABI guard (`numpy>=1.26.0,<2.0.0`), torch/tensordict/onnxruntime-gpu flagging, dataviewer peer-dep conflict detection via `npm view`, terraform provider changelog scraping via `web-fetch`, and go module direct major quoting.
+- Rewrote **Verdict Adjustment** to key off `PR_VALIDATION_CONCLUSION` — green CI with clean static reasoning may upgrade to `APPROVE`; red CI forces `COMMENT` with failing check-run names and URLs. The Isaac Sim ABI guard is ""sticky"": a `numpy` 2.x bump keeps the verdict at `COMMENT` regardless of CI.
+- Added a `## Trigger Posture` section to the workflow prompt documenting the `workflow_run` model, exported env vars, and sandbox constraints.
+- Expanded **Step-by-Step** from 4 to 6 steps — added context resolution and CI signal reading as steps 1–2. Explicit instruction to never skip enrichment on red CI so maintainers can triage grouped PRs.
+
+### Bash allow-list cleanup
+
+- Removed **11 dead entries** from the `tools.bash:` allow-list that invoked `uv`, `pytest`, `npm ci`, `terraform`, and `go` — all unreachable inside the AWF firewall container.
+- Added **2 targeted entries**: `cat training/rl/requirements.txt` and `cat training/rl/scripts/train.sh` to support the Isaac Sim ABI guard static check.
+
+### Permissions and lifecycle cleanup
+
+- Dropped `discussions: write`, `issues: write`, and `pull-requests: write` from the activation job (no longer needed without the reaction/comment steps).
+- Added `actions: read` to both activation and copilot jobs (required for check-run queries).
+- Removed the eyes-reaction, body-computation, workflow-run-comment, and conclusion-notification steps — the `workflow_run` trigger has no direct PR event to react to.
+
+## Related Issues
+
+Related to #579
+
+## Notes
+
+- The lock file (`.github/workflows/aw-dependabot-pr-review.lock.yml`) was recompiled via `gh aw compile`, which changes metadata hashes and heredoc delimiters throughout — these are mechanical changes, not hand-edits.
+- The review will now appear 5–15 minutes later than the old `pull_request` trigger (after CI completes), but the trade-off is accurate CI signal in every review.
+- The agent retains its advisory-only posture (`APPROVE` or `COMMENT`, never `REQUEST_CHANGES`) and its safe-output caps (5 inline comments, 1 review, 2 add-comments).
+
+## Follow-up Tasks
+
+- Observe the workflow for one full Dependabot cycle to confirm the `resolve-pr` step correctly resolves PRs from the `workflow_run` payload.
+- Consider adding the `docker` ecosystem to `.github/dependabot.yml` — the persona's docker surface row currently never fires because no Dockerfile entries are configured.
+- Investigate whether future AWF releases support mounting additional host directories into the sandbox, which would re-enable in-agent validation as a complementary signal.
+",closed,katriendg,User,[],feat/aw-improvements,main,2026-04-28T06:25:11Z,2026-04-28T07:49:20Z,https://github.com/microsoft/physical-ai-toolchain/pull/580,2026-11-25T01:51:17Z
+microsoft/physical-ai-toolchain,8c3686a355a2ebe1ef573160d9051814e298af8d,ok,"feat(agents): add automated validation for high-risk Dependabot bumps (#574)
+
+Enhanced the Dependabot PR reviewer agentic workflow to execute lint and
+test suites when a high-risk dependency bump is detected (e.g.,
+`pyarrow` major version crossing an ABI boundary). Previously, the agent
+could only *advise* maintainers to run checks manually — it now executes
+them directly and reports concrete pass/fail results in the review body.
+
+> Motivated by PR #565 where a `pyarrow 23.0.1 → 24.0.0` bump was
+flagged as high-risk but required manual `ruff check` + `pytest` to
+confirm compatibility. The workflow had all runtimes pre-configured and
+bash tool access — it should have done this itself.
+
+## Description
+
+### Agent Validation Logic
+
+Added a **Validation Execution** section to the
+*dependabot-pr-reviewer.agent.md* with structured rules for when and how
+to run checks:
+
+- Per-surface command table mapping trigger conditions to exact
+validation commands across 6 surfaces (python-runtime
+dataviewer/evaluation/training, dataviewer-frontend,
+terraform-providers, gomod)
+- **Reporting format** requiring a `### Validation Results` block with
+commands executed, pass/fail counts, and a clear ✅/⚠️ status line
+- **Verdict adjustment** rules allowing upgrade from `COMMENT` →
+`APPROVE` when all checks pass, keeping `COMMENT` when they fail or are
+skipped
+- Execution rules capping validation at 5 minutes and skipping low-risk
+patches entirely
+
+### Workflow Configuration
+
+- Fixed invalid `pre-agent-steps:` field → `steps:` to match the current
+gh-aw schema (resolved a compilation error, this was likely due to a
+gh-aw version pinned to a Pre-release, since the workflow was originally
+authored. Pinned back to latest Release v0.68.3 to ensure stability.)
+- Expanded the `bash:` tool allowlist with 10 validation commands: `uv
+run ruff check`, `uv run pytest`, `npm ci && npm run validate`,
+`terraform init -backend=false && terraform validate`, `go vet ./...`,
+`go build ./...`, `go mod verify`
+
+### Lock File Regeneration
+
+- Recompiled *aw-dependabot-pr-review.lock.yml* with gh-aw v0.68.3
+(latest stable release)
+- Added *actions-lock.json* tracking action SHA pins for
+`actions/github-script@v9` and `github/gh-aw-actions/setup@v0.68.3`
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Related Issues
+
+Closes #573",katriendg,User,2026-04-27T12:42:52Z,2026-04-27T12:42:52Z,1,4,169,121,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md""]",574,feat(agents): add automated validation for high-risk Dependabot bumps,"Enhanced the Dependabot PR reviewer agentic workflow to execute lint and test suites when a high-risk dependency bump is detected (e.g., `pyarrow` major version crossing an ABI boundary). Previously, the agent could only *advise* maintainers to run checks manually — it now executes them directly and reports concrete pass/fail results in the review body.
+
+> Motivated by PR #565 where a `pyarrow 23.0.1 → 24.0.0` bump was flagged as high-risk but required manual `ruff check` + `pytest` to confirm compatibility. The workflow had all runtimes pre-configured and bash tool access — it should have done this itself.
+
+## Description
+
+### Agent Validation Logic
+
+Added a **Validation Execution** section to the *dependabot-pr-reviewer.agent.md* with structured rules for when and how to run checks:
+
+- Per-surface command table mapping trigger conditions to exact validation commands across 6 surfaces (python-runtime dataviewer/evaluation/training, dataviewer-frontend, terraform-providers, gomod)
+- **Reporting format** requiring a `### Validation Results` block with commands executed, pass/fail counts, and a clear ✅/⚠️ status line
+- **Verdict adjustment** rules allowing upgrade from `COMMENT` → `APPROVE` when all checks pass, keeping `COMMENT` when they fail or are skipped
+- Execution rules capping validation at 5 minutes and skipping low-risk patches entirely
+
+### Workflow Configuration
+
+- Fixed invalid `pre-agent-steps:` field → `steps:` to match the current gh-aw schema (resolved a compilation error, this was likely due to a gh-aw version pinned to a Pre-release, since the workflow was originally authored. Pinned back to latest Release v0.68.3 to ensure stability.)
+- Expanded the `bash:` tool allowlist with 10 validation commands: `uv run ruff check`, `uv run pytest`, `npm ci && npm run validate`, `terraform init -backend=false && terraform validate`, `go vet ./...`, `go build ./...`, `go mod verify`
+
+### Lock File Regeneration
+
+- Recompiled *aw-dependabot-pr-review.lock.yml* with gh-aw v0.68.3 (latest stable release)
+- Added *actions-lock.json* tracking action SHA pins for `actions/github-script@v9` and `github/gh-aw-actions/setup@v0.68.3`
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Related Issues
+
+Closes #573
+",closed,katriendg,User,[],feat/573-aw-enhance,main,2026-04-27T09:21:57Z,2026-04-27T12:42:52Z,https://github.com/microsoft/physical-ai-toolchain/pull/574,2026-11-25T01:51:18Z
+microsoft/physical-ai-toolchain,9dfe22a4dbb55ee64b495fbe535096a9fa47e1e6,ok,"feat(ci): Standardize uv.lock as the single dependency resolution source of truth (#995)
+
+This branch makes the committed `uv.lock` the single dependency
+resolution source of truth for every Python subproject and stops
+committing runtime-flat `requirements.txt` files. Each subproject now
+keeps a `uv.lock` next to its `pyproject.toml`, and every runtime
+install path — shell scripts, the SIL Dockerfile, and the OSMO/AzureML
+workflow YAML — derives its requirement set at build or submit time with
+`uv export --frozen --no-hashes --no-emit-project` rather than reading a
+checked-in flat file. A new PowerShell linter and reusable workflow
+enforce lock/manifest consistency in CI, and several security-driven
+dependency pins are added through `override-dependencies` and
+`constraint-dependencies` with the locks regenerated to match.
+
+> The lock is the resolution contract. Removing the committed flat files
+eliminates the drift surface between a hand-maintained
+`requirements.txt` and the manifest it was compiled from, and lets
+Dependabot regenerate locks natively while a read-only `uv lock --check`
+gate blocks any PR whose lock drifts from its `pyproject.toml`.
+
+## Description
+
+### Runtime install paths now derive from the lock
+
+The four runtime entrypoints and two OSMO workflows were rewritten to
+export from the committed lock instead of reading a flat file:
+
+- **evaluation/sil/evaluation.sh** and **evaluation/sil/infer.sh**
+export from *training/il/lerobot/uv.lock* into a `mktemp` file and
+install with `--project` context (full resolution, no `--no-deps`), with
+the lockfile-presence guard and `trap` cleanup replacing the old
+requirements checks.
+- **training/rl/scripts/train.sh** and
+**training/il/scripts/lerobot/azureml-train-entry.sh** pipe `uv export
+--frozen ... | uv pip install --no-deps`.
+- **training/il/workflows/osmo/lerobot-train.yaml** and
+**evaluation/sil/workflows/osmo/lerobot-eval.yaml** replaced their
+flat-file install steps with the same piped export, guarding on
+`uv.lock` presence.
+- **evaluation/sil/docker/Dockerfile.lerobot-eval** now copies
+*pyproject.toml* and *uv.lock* and installs via `uv export --frozen | uv
+pip install --system --no-deps`.
+- **training/utils/replay-azureml.sh** adds `uv` to `require_tools` and
+base64-encodes a submit-time export from *workflows/osmo/uv.lock*
+instead of a committed *requirements-aml-mirror.txt*.
+
+The committed flat files were removed:
+*training/il/lerobot/requirements.txt* (651 lines),
+*training/rl/requirements.txt* (519 lines),
+*workflows/osmo/requirements-aml-mirror.txt* (511 lines), and
+*evaluation/sil/docker/requirements-lerobot-eval.txt* (9 lines).
+
+### New manifests and lock-target constraints
+
+Two new manifests back previously flat-only runtimes:
+*evaluation/sil/docker/pyproject.toml* (SIL LeRobot eval image) and
+*workflows/osmo/pyproject.toml* (AzureML replay mirror), both with
+`package = false` and a `[tool.uv] environments` marker constraining the
+universal lock to the deployment target so `uv export` yields a
+single-marker, runtime-flat set. The existing
+*training/il/lerobot/pyproject.toml* and *training/rl/pyproject.toml*
+gained the same `environments` constraint; the IL manifest also moved
+`prerelease = ""allow""` from `[tool.uv.pip]` to `[tool.uv]` so `uv lock`
+honors it. The IL cuda-bindings comments were corrected from torch
+2.11.0 to **torch 2.10.0**, matching lerobot's `torch<2.11` cap.
+
+### Security-driven pins
+
+`override-dependencies` and `constraint-dependencies` were extended with
+security-patched versions, documented inline with GHSA identifiers:
+**cryptography 48.0.1** (GHSA-537c-gmf6-5ccf) across the root, RL, IL,
+SIL, OSMO, and viewer projects; **starlette 1.3.1** in the viewer
+backend (SSRF, form DoS); and **diffusers 0.38.0** in the SIL image
+(GHSA-98h9-4798-4q5v). The affected `uv.lock` files were regenerated,
+including cryptography 46.0.7 → 48.0.1.
+
+### CI enforcement
+
+A new **scripts/linting/Invoke-UvLockConsistencyCheck.ps1** discovers
+every directory containing a `uv.lock` (excluding *.venv/*, *external/*,
+*node_modules/*, *.git/*, *.copilot-tracking/*, *docs/docusaurus/*),
+runs `uv lock --check` per project, writes JSON results plus a step
+summary, and exits non-zero on drift. It is covered by
+*Invoke-UvLockConsistencyCheck.Tests.ps1* (Pester), exposed as
+`lint:uvlock` in *package.json* (also appended to `lint:all`), and
+wrapped by the reusable **.github/workflows/uv-lock-consistency.yml**.
+The *pr-validation.yml* orchestrator runs it with `changed-files-only:
+true`, and *main.yml* expanded its SBOM file list to cover the new
+manifest/lock pairs and pinned `syft-version: v1.20.0`.
+
+### Dependabot and documentation alignment
+
+*.github/dependabot.yml* switched the evaluation entry to the `uv`
+ecosystem, added an `av >= 16.0.0` ignore and a `torch` floor change,
+and added a new `uv` entry for */workflows/osmo*. The Dependabot
+reviewer agent and the `aw-dependabot-pr-review` workflow now reference
+*training/rl/uv.lock* instead of *requirements.txt*. Documentation
+across *copilot-instructions.md*, *CONTRIBUTING.md*,
+*component-updates.md*, *pull-request-process.md*,
+*lerobot-training.md*, *scripts-examples.md*, and
+*infrastructure/setup/README.md* was updated to describe the
+lock-as-source-of-truth flow, the `uv lock` regen command, and the new
+CI gate.
+
+Closes #994
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [x] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [x] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [x] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> Lock consistency is enforced by the new `npm run lint:uvlock` gate and
+Pester tests in *Invoke-UvLockConsistencyCheck.Tests.ps1*. Runtime
+install paths were rewritten but require Isaac Sim / OSMO / AzureML
+execution environments to validate end-to-end.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [ ] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+## Related Issues
+
+- Closes #994
+- Related to #873 (this PR addresses part of that issue)",katriendg,User,2026-06-23T07:26:13Z,2026-06-23T07:26:13Z,1,47,11147,1943,"["".cspell.json"", "".github/agents/dependabot-pr-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/dependabot.yml"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md"", "".github/workflows/main.yml"", "".github/workflows/pr-validation.yml"", "".github/workflows/pytest-training.yml"", "".github/workflows/uv-lock-consistency.yml"", ""CONTRIBUTING.md"", ""data-management/viewer/backend/pyproject.toml"", ""data-management/viewer/backend/uv.lock"", ""data-management/viewer/pyproject.toml"", ""data-management/viewer/uv.lock"", ""docs/contributing/component-updates.md"", ""docs/contributing/pull-request-process.md"", ""docs/reference/scripts-examples.md"", ""docs/training/lerobot-training.md"", ""evaluation/sil/docker/Dockerfile.lerobot-eval"", ""evaluation/sil/docker/pyproject.toml"", ""evaluation/sil/docker/requirements-lerobot-eval.txt"", ""evaluation/sil/docker/uv.lock"", ""evaluation/sil/evaluation.sh"", ""evaluation/sil/infer.sh"", ""evaluation/sil/workflows/osmo/lerobot-eval.yaml"", ""osv-scanner.toml"", ""package.json"", ""pyproject.toml"", ""scripts/linting/Invoke-UvLockConsistencyCheck.ps1"", ""scripts/tests/linting/Invoke-UvLockConsistencyCheck.Tests.ps1"", ""training/il/lerobot/pyproject.toml"", ""training/il/lerobot/requirements.txt"", ""training/il/lerobot/uv.lock"", ""training/il/scripts/lerobot/azureml-train-entry.sh"", ""training/il/workflows/azureml/components/train.yaml"", ""training/il/workflows/osmo/lerobot-train.yaml"", ""training/rl/pyproject.toml"", ""training/rl/requirements.txt"", ""training/rl/scripts/train.sh"", ""training/rl/uv.lock"", ""training/utils/replay-azureml.sh"", ""uv.lock"", ""workflows/osmo/pyproject.toml"", ""workflows/osmo/requirements-aml-mirror.txt"", ""workflows/osmo/uv.lock""]",995,feat(ci): Standardize uv.lock as the single dependency resolution source of truth,"This branch makes the committed `uv.lock` the single dependency resolution source of truth for every Python subproject and stops committing runtime-flat `requirements.txt` files. Each subproject now keeps a `uv.lock` next to its `pyproject.toml`, and every runtime install path — shell scripts, the SIL Dockerfile, and the OSMO/AzureML workflow YAML — derives its requirement set at build or submit time with `uv export --frozen --no-hashes --no-emit-project` rather than reading a checked-in flat file. A new PowerShell linter and reusable workflow enforce lock/manifest consistency in CI, and several security-driven dependency pins are added through `override-dependencies` and `constraint-dependencies` with the locks regenerated to match.
+
+> The lock is the resolution contract. Removing the committed flat files eliminates the drift surface between a hand-maintained `requirements.txt` and the manifest it was compiled from, and lets Dependabot regenerate locks natively while a read-only `uv lock --check` gate blocks any PR whose lock drifts from its `pyproject.toml`.
+
+## Description
+
+### Runtime install paths now derive from the lock
+
+The four runtime entrypoints and two OSMO workflows were rewritten to export from the committed lock instead of reading a flat file:
+
+- **evaluation/sil/evaluation.sh** and **evaluation/sil/infer.sh** export from *training/il/lerobot/uv.lock* into a `mktemp` file and install with `--project` context (full resolution, no `--no-deps`), with the lockfile-presence guard and `trap` cleanup replacing the old requirements checks.
+- **training/rl/scripts/train.sh** and **training/il/scripts/lerobot/azureml-train-entry.sh** pipe `uv export --frozen ... | uv pip install --no-deps`.
+- **training/il/workflows/osmo/lerobot-train.yaml** and **evaluation/sil/workflows/osmo/lerobot-eval.yaml** replaced their flat-file install steps with the same piped export, guarding on `uv.lock` presence.
+- **evaluation/sil/docker/Dockerfile.lerobot-eval** now copies *pyproject.toml* and *uv.lock* and installs via `uv export --frozen | uv pip install --system --no-deps`.
+- **training/utils/replay-azureml.sh** adds `uv` to `require_tools` and base64-encodes a submit-time export from *workflows/osmo/uv.lock* instead of a committed *requirements-aml-mirror.txt*.
+
+The committed flat files were removed: *training/il/lerobot/requirements.txt* (651 lines), *training/rl/requirements.txt* (519 lines), *workflows/osmo/requirements-aml-mirror.txt* (511 lines), and *evaluation/sil/docker/requirements-lerobot-eval.txt* (9 lines).
+
+### New manifests and lock-target constraints
+
+Two new manifests back previously flat-only runtimes: *evaluation/sil/docker/pyproject.toml* (SIL LeRobot eval image) and *workflows/osmo/pyproject.toml* (AzureML replay mirror), both with `package = false` and a `[tool.uv] environments` marker constraining the universal lock to the deployment target so `uv export` yields a single-marker, runtime-flat set. The existing *training/il/lerobot/pyproject.toml* and *training/rl/pyproject.toml* gained the same `environments` constraint; the IL manifest also moved `prerelease = ""allow""` from `[tool.uv.pip]` to `[tool.uv]` so `uv lock` honors it. The IL cuda-bindings comments were corrected from torch 2.11.0 to **torch 2.10.0**, matching lerobot's `torch<2.11` cap.
+
+### Security-driven pins
+
+`override-dependencies` and `constraint-dependencies` were extended with security-patched versions, documented inline with GHSA identifiers: **cryptography 48.0.1** (GHSA-537c-gmf6-5ccf) across the root, RL, IL, SIL, OSMO, and viewer projects; **starlette 1.3.1** in the viewer backend (SSRF, form DoS); and **diffusers 0.38.0** in the SIL image (GHSA-98h9-4798-4q5v). The affected `uv.lock` files were regenerated, including cryptography 46.0.7 → 48.0.1.
+
+### CI enforcement
+
+A new **scripts/linting/Invoke-UvLockConsistencyCheck.ps1** discovers every directory containing a `uv.lock` (excluding *.venv/*, *external/*, *node_modules/*, *.git/*, *.copilot-tracking/*, *docs/docusaurus/*), runs `uv lock --check` per project, writes JSON results plus a step summary, and exits non-zero on drift. It is covered by *Invoke-UvLockConsistencyCheck.Tests.ps1* (Pester), exposed as `lint:uvlock` in *package.json* (also appended to `lint:all`), and wrapped by the reusable **.github/workflows/uv-lock-consistency.yml**. The *pr-validation.yml* orchestrator runs it with `changed-files-only: true`, and *main.yml* expanded its SBOM file list to cover the new manifest/lock pairs and pinned `syft-version: v1.20.0`.
+
+### Dependabot and documentation alignment
+
+*.github/dependabot.yml* switched the evaluation entry to the `uv` ecosystem, added an `av >= 16.0.0` ignore and a `torch` floor change, and added a new `uv` entry for */workflows/osmo*. The Dependabot reviewer agent and the `aw-dependabot-pr-review` workflow now reference *training/rl/uv.lock* instead of *requirements.txt*. Documentation across *copilot-instructions.md*, *CONTRIBUTING.md*, *component-updates.md*, *pull-request-process.md*, *lerobot-training.md*, *scripts-examples.md*, and *infrastructure/setup/README.md* was updated to describe the lock-as-source-of-truth flow, the `uv lock` regen command, and the new CI gate.
+
+Closes #994
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [x] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [x] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [x] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> Lock consistency is enforced by the new `npm run lint:uvlock` gate and Pester tests in *Invoke-UvLockConsistencyCheck.Tests.ps1*. Runtime install paths were rewritten but require Isaac Sim / OSMO / AzureML execution environments to validate end-to-end.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [ ] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+## Related Issues
+
+- Closes #994
+- Related to #873 (this PR addresses part of that issue)
+",closed,katriendg,User,[],feat/uv-lock-standardization,main,2026-06-17T09:46:46Z,2026-06-23T07:26:14Z,https://github.com/microsoft/physical-ai-toolchain/pull/995,2026-11-25T01:51:20Z
+microsoft/physical-ai-toolchain,a9c41af9d562716fb70ab8b7bf61f326b3f60d69,ok,"fix(agents): make Dependabot reviewer COMMENT-only (#976)
+
+## Description
+
+The *AW Dependabot PR Review* agentic workflow failed in its
+`safe_outputs` job whenever the agent decided a PR looked safe. It
+emitted a `submit-pull-request-review` with `event: APPROVE`, and GitHub
+rejected it with *""GitHub Actions is not permitted to approve pull
+requests.""* This is a hard platform restriction on the
+**`GITHUB_TOKEN`** identity, not a missing permission scope.
+
+This change makes the reviewer **`COMMENT`-only**. The `APPROVE` review
+event was removed everywhere it appeared in the agent persona and the
+workflow spec, and `REQUEST_CHANGES` stays forbidden so the agent never
+gates a merge. The ""safe to merge"" signal is preserved as an **advisory
+recommendation** rendered in the review body, decoupled from the GitHub
+review event so a human reviewer still provides the actual approval. The
+compiled *lock* file was regenerated from the edited source.
+
+Closes #975
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+<!-- Changes are scoped to .github/agents/ and .github/workflows/
+(agentic-workflow prompt and compiled lock); none of the template
+component options apply. -->
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+<!-- Not applicable: prompt/config-only change. Verified by recompiling
+the workflow with `gh aw compile` (0 errors, 0 warnings) and linting
+both edited markdown files with markdownlint-cli2 (0 errors). -->
+
+## Documentation Impact
+<!-- Select one -->
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: The agentic-workflow prompt
+and persona are declarative markdown with no executable test harness.
+The fix is enforced at the prompt level (the only permitted
+`submit-pull-request-review` event is `COMMENT`) and validated by
+recompiling the lock with `gh aw compile`.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [ ] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+---------
+
+Co-authored-by: Marcel Bindseil <marcelbindseil@gmail.com>",katriendg,User,2026-06-17T17:54:13Z,2026-06-17T17:54:13Z,1,5,64,64,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md"", ""training/il/workflows/azureml/README.md""]",976,fix(agents): make Dependabot reviewer COMMENT-only,"## Description
+
+The *AW Dependabot PR Review* agentic workflow failed in its `safe_outputs` job whenever the agent decided a PR looked safe. It emitted a `submit-pull-request-review` with `event: APPROVE`, and GitHub rejected it with *""GitHub Actions is not permitted to approve pull requests.""* This is a hard platform restriction on the **`GITHUB_TOKEN`** identity, not a missing permission scope.
+
+This change makes the reviewer **`COMMENT`-only**. The `APPROVE` review event was removed everywhere it appeared in the agent persona and the workflow spec, and `REQUEST_CHANGES` stays forbidden so the agent never gates a merge. The ""safe to merge"" signal is preserved as an **advisory recommendation** rendered in the review body, decoupled from the GitHub review event so a human reviewer still provides the actual approval. The compiled *lock* file was regenerated from the edited source.
+
+Closes #975
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+<!-- Changes are scoped to .github/agents/ and .github/workflows/ (agentic-workflow prompt and compiled lock); none of the template component options apply. -->
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+<!-- Not applicable: prompt/config-only change. Verified by recompiling the workflow with `gh aw compile` (0 errors, 0 warnings) and linting both edited markdown files with markdownlint-cli2 (0 errors). -->
+
+## Documentation Impact
+<!-- Select one -->
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: The agentic-workflow prompt and persona are declarative markdown with no executable test harness. The fix is enforced at the prompt level (the only permitted `submit-pull-request-review` event is `COMMENT`) and validated by recompiling the lock with `gh aw compile`.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [ ] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+",closed,katriendg,User,[],fix/aw-review-commentonly,main,2026-06-15T08:18:29Z,2026-06-17T17:54:14Z,https://github.com/microsoft/physical-ai-toolchain/pull/976,2026-11-25T01:51:22Z
+microsoft/physical-ai-toolchain,d4bb1408c86fbd2d930a162e39ece88af537ec85,ok,"feat(workflows): add advisory Dependabot PR reviewer agentic workflow (#498)
+
+## Description
+
+Adds an advisory-only agentic review workflow that runs on every
+Dependabot pull request in this repository. The workflow enriches each
+dependency bump with GHSA, OSV, and NVD advisory intel plus ecosystem
+release notes, classifies risk against this repo's dependency surfaces,
+and posts exactly one review with an **APPROVE** or **COMMENT** verdict.
+It never emits `REQUEST_CHANGES` and never blocks a merge.
+
+The feature lands as three coordinated artifacts under `.github/`: the
+*gh-aw* source workflow at
+**`.github/workflows/aw-dependabot-pr-review.md`**, the reviewer persona
+at **`.github/agents/dependabot-pr-reviewer.agent.md`**, and the
+compiled **`.github/workflows/aw-dependabot-pr-review.lock.yml`**
+emitted by `gh aw compile` (v0.68.7). Supporting changes register the
+new gh-aw config variables with *actionlint*, extend the cspell
+allowlist, document the flow in the contributor guide, and fix an
+unrelated filename mismatch that was blocking the *lerobot-eval* image
+build.
+
+Closes #496
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+Additional components touched by this PR:
+
+- **`.github/workflows/`** — new agentic workflow source plus compiled
+lock file.
+- **`.github/agents/`** — new dispatcher and reviewer agent personas.
+- **`evaluation/sil/docker/`** — filename fix in
+*Dockerfile.lerobot-eval*.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+The lock file is generated by `gh aw compile` (v0.68.7) from the source
+markdown and is not hand-edited. End-to-end validation requires the
+workflow to execute on a live Dependabot PR against this repository; a
+synthetic smoke run is not included in this change.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+Updated *docs/contributing/component-updates.md* with a new **Advisory
+Reviewer Agent** subsection describing the verdict rules, enrichment
+sources (GHSA / OSV / NVD), surface-specific risk flags (Isaac Sim
+*numpy* ABI pin, `azurerm` majors, CUDA-adjacent Docker bases, unpinned
+Actions tags), and the maintainer-authority disclaimer.
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+This PR is primarily a feature addition. The included
+**`evaluation/sil/docker/Dockerfile.lerobot-eval`** change is a trivial
+filename correction — `requirements-lerobot-infer.txt` →
+`requirements-lerobot-eval.txt` — that aligns the `COPY` and `uv pip
+install` lines with the file that actually exists in the repository,
+unblocking the SIL *lerobot* evaluation image build.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+### Changes at a Glance
+
+#### Advisory reviewer workflow
+
+The new *gh-aw* workflow triggers on `pull_request` (opened,
+synchronize, reopened) filtered by dependency manifests —
+*package.json*, *pnpm-lock.yaml*, *pyproject.toml*, *uv.lock*,
+*requirements*.txt*, *go.mod*, *go.sum*, *\*.tf*, *\*.tfvars*, and
+*Dockerfile\**, with an explicit `!.github/workflows/**` exclusion — and
+gates on `bots: [""dependabot[bot]""]`. Permissions are least-privilege
+(`contents: read`, `pull-requests: read`) and the network allowlist
+enumerates ecosystems (`github`, `python`, `node`, `go`, `terraform`,
+`containers`) plus **api.osv.dev** and **services.nvd.nist.gov**.
+`pre-agent-steps` install *jq*, *Terraform 1.9.8* via SHA-pinned
+`hashicorp/setup-terraform`, and *TFLint* via SHA-pinned
+`terraform-linters/setup-tflint`.
+
+The `safe-outputs` block caps output at five inline review comments, one
+review submission, two PR comments, and one `noop` — preventing runaway
+commentary even on grouped PRs.
+
+#### Reviewer persona
+
+The persona in **`.github/agents/dependabot-pr-reviewer.agent.md`**
+defines the review contract: parse the Dependabot *Updates* table
+row-by-row, extract `GHSA-*` and `CVE-*` identifiers, walk the
+enrichment chain (*GitHub Advisory API* → *OSV.dev* → *NVD*), pull
+release notes from the ecosystem registry (*PyPI*, *npm*, *Go proxy*,
+*Terraform registry*, *Docker Hub*), and apply an ecosystem surface
+rubric that calls out this repo's specific sensitivities — most notably
+the Isaac Sim *numpy* pin `>=1.26.0,<2.0.0` under `training/rl/`,
+`azurerm` major bumps across `infrastructure/terraform/**`,
+CUDA-adjacent base images, and action-tag (non-SHA) replacements.
+High-risk triggers prepend a `⚠️ Maintainer review recommended` banner
+and force the verdict to **COMMENT**. `REQUEST_CHANGES` is forbidden in
+every condition, as are fabricated CVE/GHSA IDs and opinions on merge
+timing.
+
+#### Compiled lock file
+
+The 1448-line **`.github/workflows/aw-dependabot-pr-review.lock.yml`**
+is auto-generated by *gh-aw v0.68.7* and implements a six-job pipeline:
+`pre_activation` → `activation` → `agent` + `detection` + `safe_outputs`
+→ `conclusion`. Every third-party action is SHA-pinned; the MCP gateway
+pins to digest `v0.2.22`; the GitHub MCP server runs in read-only mode;
+and the *AWF* firewall (v0.25.23) enforces the domain allowlist. The
+`detection` job re-runs Copilot over agent outputs as a second-pass
+threat review after clearing MCP configs. Treat the lock file as
+generated output — regenerate via `gh aw compile` rather than
+hand-editing.
+
+#### Dispatcher agent and tooling config
+
+Added **`.github/agents/agentic-workflows.agent.md`** as a dispatcher
+persona that routes *gh-aw* work (create, update, debug, upgrade,
+report, shared components, Dependabot fix, test-coverage) to the
+appropriate specialized prompts. Registered the two new *gh-aw* config
+variables `gh_aw_model_agent_copilot` and
+`gh_aw_model_detection_copilot` in **`.github/actionlint.yaml`** so
+actionlint accepts the compiled workflow, and added `cves` and `vulns`
+to **`.cspell/industry-acronyms.txt`** for the new agent prose.
+
+#### Contributor documentation
+
+Revised the *Dependabot PR flow* sentence in
+**`docs/contributing/component-updates.md`** to insert the advisory
+reviewer between CI and maintainer review, and added a new **Advisory
+Reviewer Agent** subsection summarizing enrichment sources,
+surface-specific risk flags, inline-comment caps, the
+drafts-and-workflows skip rule, and the advisory posture.
+
+#### Dockerfile filename fix
+
+Corrected the `COPY` and `uv pip install` filename references in
+**`evaluation/sil/docker/Dockerfile.lerobot-eval`** from the
+non-existent `requirements-lerobot-infer.txt` to the real
+`requirements-lerobot-eval.txt`, unblocking the SIL *lerobot* evaluation
+image build.
+
+### Related Issues
+
+Closes #496
+
+### Follow-up
+
+- Configure the **`COPILOT_GITHUB_TOKEN`** repository (or org) secret
+before merge — the lock file validates this secret at job start and will
+fail the run if it is missing.
+- The `vars.GH_AW_MODEL_AGENT_COPILOT` /
+`vars.GH_AW_MODEL_DETECTION_COPILOT` Actions variables are **optional**
+(they fall back to the engine default model); set them only to pin a
+specific Copilot model. > NOTE the **`COPILOT_GITHUB_TOKEN`** has been
+set, the optional ones have not.
+
+- Dependabot coverage gaps called out in
+*docs/contributing/component-updates.md* persist: *Helm charts*,
+*container images*, and *infrastructure/terraform/vpn/* +
+*infrastructure/terraform/automation/* still need manual updates.
+- The persona references *training/il/lerobot/pyproject.toml* as an
+uncovered-manifest example; a follow-up PR could add it to
+**.github/dependabot.yml**.
+
+---------
+
+Co-authored-by: Bill Berry <WilliamBerryiii@users.noreply.github.com>",katriendg,User,2026-04-20T16:15:27Z,2026-04-20T16:15:27Z,1,8,1908,3,"["".cspell/industry-acronyms.txt"", "".github/actionlint.yaml"", "".github/agents/agentic-workflows.agent.md"", "".github/agents/dependabot-pr-reviewer.agent.md"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md"", ""docs/contributing/component-updates.md"", ""evaluation/sil/docker/Dockerfile.lerobot-eval""]",498,feat(workflows): add advisory Dependabot PR reviewer agentic workflow,"## Description
+
+Adds an advisory-only agentic review workflow that runs on every Dependabot pull request in this repository. The workflow enriches each dependency bump with GHSA, OSV, and NVD advisory intel plus ecosystem release notes, classifies risk against this repo's dependency surfaces, and posts exactly one review with an **APPROVE** or **COMMENT** verdict. It never emits `REQUEST_CHANGES` and never blocks a merge.
+
+The feature lands as three coordinated artifacts under `.github/`: the *gh-aw* source workflow at **`.github/workflows/aw-dependabot-pr-review.md`**, the reviewer persona at **`.github/agents/dependabot-pr-reviewer.agent.md`**, and the compiled **`.github/workflows/aw-dependabot-pr-review.lock.yml`** emitted by `gh aw compile` (v0.68.7). Supporting changes register the new gh-aw config variables with *actionlint*, extend the cspell allowlist, document the flow in the contributor guide, and fix an unrelated filename mismatch that was blocking the *lerobot-eval* image build.
+
+Closes #496
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [x] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+Additional components touched by this PR:
+
+- **`.github/workflows/`** — new agentic workflow source plus compiled lock file.
+- **`.github/agents/`** — new dispatcher and reviewer agent personas.
+- **`evaluation/sil/docker/`** — filename fix in *Dockerfile.lerobot-eval*.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+The lock file is generated by `gh aw compile` (v0.68.7) from the source markdown and is not hand-edited. End-to-end validation requires the workflow to execute on a live Dependabot PR against this repository; a synthetic smoke run is not included in this change.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+Updated *docs/contributing/component-updates.md* with a new **Advisory Reviewer Agent** subsection describing the verdict rules, enrichment sources (GHSA / OSV / NVD), surface-specific risk flags (Isaac Sim *numpy* ABI pin, `azurerm` majors, CUDA-adjacent Docker bases, unpinned Actions tags), and the maintainer-authority disclaimer.
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+This PR is primarily a feature addition. The included **`evaluation/sil/docker/Dockerfile.lerobot-eval`** change is a trivial filename correction — `requirements-lerobot-infer.txt` → `requirements-lerobot-eval.txt` — that aligns the `COPY` and `uv pip install` lines with the file that actually exists in the repository, unblocking the SIL *lerobot* evaluation image build.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+### Changes at a Glance
+
+#### Advisory reviewer workflow
+
+The new *gh-aw* workflow triggers on `pull_request` (opened, synchronize, reopened) filtered by dependency manifests — *package.json*, *pnpm-lock.yaml*, *pyproject.toml*, *uv.lock*, *requirements*.txt*, *go.mod*, *go.sum*, *\*.tf*, *\*.tfvars*, and *Dockerfile\**, with an explicit `!.github/workflows/**` exclusion — and gates on `bots: [""dependabot[bot]""]`. Permissions are least-privilege (`contents: read`, `pull-requests: read`) and the network allowlist enumerates ecosystems (`github`, `python`, `node`, `go`, `terraform`, `containers`) plus **api.osv.dev** and **services.nvd.nist.gov**. `pre-agent-steps` install *jq*, *Terraform 1.9.8* via SHA-pinned `hashicorp/setup-terraform`, and *TFLint* via SHA-pinned `terraform-linters/setup-tflint`.
+
+The `safe-outputs` block caps output at five inline review comments, one review submission, two PR comments, and one `noop` — preventing runaway commentary even on grouped PRs.
+
+#### Reviewer persona
+
+The persona in **`.github/agents/dependabot-pr-reviewer.agent.md`** defines the review contract: parse the Dependabot *Updates* table row-by-row, extract `GHSA-*` and `CVE-*` identifiers, walk the enrichment chain (*GitHub Advisory API* → *OSV.dev* → *NVD*), pull release notes from the ecosystem registry (*PyPI*, *npm*, *Go proxy*, *Terraform registry*, *Docker Hub*), and apply an ecosystem surface rubric that calls out this repo's specific sensitivities — most notably the Isaac Sim *numpy* pin `>=1.26.0,<2.0.0` under `training/rl/`, `azurerm` major bumps across `infrastructure/terraform/**`, CUDA-adjacent base images, and action-tag (non-SHA) replacements. High-risk triggers prepend a `⚠️ Maintainer review recommended` banner and force the verdict to **COMMENT**. `REQUEST_CHANGES` is forbidden in every condition, as are fabricated CVE/GHSA IDs and opinions on merge timing.
+
+#### Compiled lock file
+
+The 1448-line **`.github/workflows/aw-dependabot-pr-review.lock.yml`** is auto-generated by *gh-aw v0.68.7* and implements a six-job pipeline: `pre_activation` → `activation` → `agent` + `detection` + `safe_outputs` → `conclusion`. Every third-party action is SHA-pinned; the MCP gateway pins to digest `v0.2.22`; the GitHub MCP server runs in read-only mode; and the *AWF* firewall (v0.25.23) enforces the domain allowlist. The `detection` job re-runs Copilot over agent outputs as a second-pass threat review after clearing MCP configs. Treat the lock file as generated output — regenerate via `gh aw compile` rather than hand-editing.
+
+#### Dispatcher agent and tooling config
+
+Added **`.github/agents/agentic-workflows.agent.md`** as a dispatcher persona that routes *gh-aw* work (create, update, debug, upgrade, report, shared components, Dependabot fix, test-coverage) to the appropriate specialized prompts. Registered the two new *gh-aw* config variables `gh_aw_model_agent_copilot` and `gh_aw_model_detection_copilot` in **`.github/actionlint.yaml`** so actionlint accepts the compiled workflow, and added `cves` and `vulns` to **`.cspell/industry-acronyms.txt`** for the new agent prose.
+
+#### Contributor documentation
+
+Revised the *Dependabot PR flow* sentence in **`docs/contributing/component-updates.md`** to insert the advisory reviewer between CI and maintainer review, and added a new **Advisory Reviewer Agent** subsection summarizing enrichment sources, surface-specific risk flags, inline-comment caps, the drafts-and-workflows skip rule, and the advisory posture.
+
+#### Dockerfile filename fix
+
+Corrected the `COPY` and `uv pip install` filename references in **`evaluation/sil/docker/Dockerfile.lerobot-eval`** from the non-existent `requirements-lerobot-infer.txt` to the real `requirements-lerobot-eval.txt`, unblocking the SIL *lerobot* evaluation image build.
+
+### Related Issues
+
+Closes #496
+
+### Follow-up
+
+- Configure the **`COPILOT_GITHUB_TOKEN`** repository (or org) secret before merge — the lock file validates this secret at job start and will fail the run if it is missing. 
+- The `vars.GH_AW_MODEL_AGENT_COPILOT` / `vars.GH_AW_MODEL_DETECTION_COPILOT` Actions variables are **optional** (they fall back to the engine default model); set them only to pin a specific Copilot model. > NOTE the **`COPILOT_GITHUB_TOKEN`** has been set, the optional ones have not.
+
+- Dependabot coverage gaps called out in *docs/contributing/component-updates.md* persist: *Helm charts*, *container images*, and *infrastructure/terraform/vpn/* + *infrastructure/terraform/automation/* still need manual updates.
+- The persona references *training/il/lerobot/pyproject.toml* as an uncovered-manifest example; a follow-up PR could add it to **.github/dependabot.yml**.
+",closed,katriendg,User,[],feat/496-agent-dependreview,main,2026-04-17T14:20:03Z,2026-04-20T16:15:27Z,https://github.com/microsoft/physical-ai-toolchain/pull/498,2026-11-25T01:51:23Z
+microsoft/physical-ai-toolchain,eb53059ca3b7a460c32dab5305ce37a7e3b74664,ok,"refactor(agents): migrate dependabot AW review to workflow_run trigger (#612)
+
+## Description
+
+The `aw-dependabot-pr-review` agentic workflow used to fire on
+`pull_request_target`, which meant the resolver step captured a snapshot
+of `PR Validation` while it was still `pending` or `in_progress:*`, and
+the advisory review was posted before the orchestrator ever finished. PR
+#608 was the canonical example: the review correctly applied the Isaac
+Sim *numpy 2.x* ABI guard, but its CI banner quoted a stale
+`in_progress:in_progress` conclusion.
+
+This PR migrates the workflow to `workflow_run` keyed on `PR Validation`
+*completed*, reads the orchestrator's terminal conclusion straight from
+`context.payload.workflow_run.conclusion`, and pre-resolves failing
+per-surface check-runs once in the resolver step. The persona rubric is
+rewritten to consume those env vars and to map every terminal conclusion
+explicitly - `pending` and `in_progress:*` branches are gone because
+they are now unreachable.
+
+Related to #579.
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [x] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Changes
+
+### Workflow trigger and resolver
+
+> Switching to `workflow_run` runs the agent step against the trusted,
+default-branch copy of the workflow, so the gh-aw compiler can
+auto-inject fork-PR exclusion and the `repository.id` guard.
+
+- Replaced `pull_request_target` with `workflow_run` on **`workflows:
+[""PR Validation""]`**, `types: [completed]`, `branches:
+[""dependabot/**""]`. The `branches:` filter on `workflow_run` matches the
+*triggering run's `head_branch`* (not the base), so `dependabot/**` is
+the only value that fires for Dependabot PRs — using `main` here was the
+[#583](https://github.com/microsoft/physical-ai-toolchain/issues/583)
+regression fixed in
+[#584](https://github.com/microsoft/physical-ai-toolchain/pull/584). The
+workflow-level `if:` filters on `workflow_run.event == 'pull_request'`,
+`workflow_run.actor.login == 'dependabot[bot]'`, and a whitelist of
+seven terminal conclusions.
+- Kept `on.bots: [""dependabot[bot]""]` and `on.roles: [admin, maintainer,
+write]` at the top level — gh-aw's `pre_activation` guard checks the
+triggering actor against `on.bots` / `on.roles` independently of the
+workflow `if:`, so dropping these would resurrect the
+[#585](https://github.com/microsoft/physical-ai-toolchain/issues/585) /
+[#586](https://github.com/microsoft/physical-ai-toolchain/pull/586)
+`User permission 'none'` activation block.
+- Added `checks: read` to `permissions:` for server-side check-run
+enumeration; existing `contents`, `pull-requests`, and `actions` scopes
+are unchanged.
+- Rewrote the *resolve-pr* step. It reads
+`context.payload.workflow_run`, prefers `workflow_run.pull_requests[0]`,
+and falls back to `search.issuesAndPullRequests` keyed on `head_sha` for
+the fork case. Both paths re-hydrate via `pulls.get` so `body` and
+`draft` are reliable.
+- Dropped the previous `listWorkflowRunsForRepo` lookup.
+**`PR_VALIDATION_CONCLUSION`** now reads directly from `run.conclusion`,
+which under `types: [completed]` is always one of `success`, `failure`,
+`cancelled`, `timed_out`, `neutral`, `skipped`, or `action_required`.
+- Added two new env vars exported by the resolver:
+- **`PR_VALIDATION_FAILING_CHECKS`** — JSON array of `{name, html_url,
+conclusion}` from `checks.listForRef(ref=pr.head.sha)` filtered to
+completed non-success/non-neutral/non-skipped runs.
+- **`PR_BODY`** — PR body hydrated server-side so the agent does not
+depend on the integrity-filtered MCP read of the PR.
+- New skip reasons in `PR_DEPENDABOT_SKIP_REASON`: `not-a-pr-run` and
+`pr-resolution-failed`, alongside the existing `not-dependabot` /
+`draft`.
+- Retargeted `safe-outputs`:
+  - `submit-pull-request-review.target` → `${{ env.PR_NUMBER }}`
+- `add-comment.target` → `${{ env.PR_NUMBER }}` (was `triggering`, which
+is undefined under `workflow_run`)
+  - `create-pull-request-review-comment.target` → `""*""`
+
+### Persona verdict rubric
+
+> The agent now reasons over a *final* CI signal, so the rubric
+collapses to a clean terminal-conclusion map.
+
+- Rewrote the *Validation Signal* section in
+`.github/agents/dependabot-pr-reviewer.agent.md`. The persona is told
+the workflow runs after `PR Validation` reaches a terminal conclusion,
+and is explicitly forbidden from calling `checks.listForRef` or
+`commits/{sha}/check-runs` — it reads `PR_VALIDATION_FAILING_CHECKS`
+from the environment instead.
+- Reframed the *Surface to Check Run Map* as an informational lookup for
+mapping a failing check name back to its dependency surface. The persona
+no longer walks it via the API.
+- Rewrote the *Verdict Adjustment* block as an explicit
+terminal-conclusion map:
+- `success` + no static concern + no sticky high-risk trigger →
+`APPROVE`-eligible, citing the orchestrator conclusion plus an empty
+`PR_VALIDATION_FAILING_CHECKS`.
+- `failure | cancelled | timed_out | action_required` → `COMMENT`; body
+MUST quote every entry from `PR_VALIDATION_FAILING_CHECKS` (`name` plus
+`html_url`).
+- `neutral | skipped | unknown` or `PR_DEPENDABOT_SKIP_REASON ==
+'pr-resolution-failed'` → `COMMENT` with a `> [!CAUTION]` banner:
+*Deterministic CI signal unavailable (`{conclusion}`); review is
+advisory only.*
+- Preserved the sticky Isaac Sim ABI guard verbatim — a `numpy` 2.x bump
+still keeps the verdict at `COMMENT` and forces the `⚠️ Maintainer
+review recommended` banner regardless of CI conclusion.
+
+### Workflow documentation and lock files
+
+- Rewrote the *Trigger Posture* and step-by-step prose in
+`aw-dependabot-pr-review.md` to describe the `workflow_run` execution
+model, the gh-aw compiler's auto-injected fork-PR exclusion and
+`repository.id` guard, and the new env-var contract.
+- Bumped `github/gh-aw-actions/setup` `v0.68.3` → `v0.71.1` in
+`.github/aw/actions-lock.json` (SHA `ba90f21…` → `239aec4…`), picked up
+by recompilation.
+- Regenerated `.github/workflows/aw-dependabot-pr-review.lock.yml` via
+the gh-aw compiler — diff reflects the trigger swap, the new env vars,
+and the setup-action SHA bump. No hand edits.
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> None of the templated test surfaces apply — this PR only touches
+`.github/agents/` and `.github/workflows/`. Validation evidence: `npm
+run lint:md` and `npm run lint:yaml` pass on the changed files; the
+`aw-dependabot-pr-review.lock.yml` artifact is regenerated rather than
+hand-edited and matches the gh-aw compiler output for the new source.
+The behavioural change is observable on the next Dependabot PR — the
+advisory review will fire after `PR Validation` completes and quote the
+orchestrator's terminal conclusion plus any failing per-surface checks.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Not a bug fix — this is a refactor of an agentic-workflow trigger
+surface.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Related Issues
+
+Related to #579
+
+## Notes
+
+> The `min-integrity: approved` setting on `tools.github` is
+intentionally preserved. The agent's MCP PR-body read is therefore
+filtered, which is why the resolver hydrates `PR_BODY` from the REST API
+server-side — the persona consumes the env var rather than relying on
+the filtered MCP payload.
+
+- Lowering `min-integrity` to `unapproved` was rejected on
+prompt-injection grounds; the resolver-side hydration is the chosen
+mitigation.
+- `workflow_run` runs in default-branch context, which means changes to
+the AW workflow itself cannot be exercised by a Dependabot PR — this is
+the secure-by-design tradeoff documented in the GitHub Security Lab
+""preventing pwn requests"" guide and aligns with the gh-aw `workflow_run`
+recommendation.
+
+## Follow-up Tasks
+
+- Validate behaviour on a grouped Dependabot update that produces
+multiple `PR Validation` runs against the same head SHA — confirm that
+only the latest completed run drives the advisory review.
+- After the first live Dependabot PR runs through the new trigger,
+compare the posted review's CI banner against the orchestrator's final
+conclusion and the failing-check list to confirm the staleness
+regression observed in PR #608 is gone.
+- Confirm that `safe-outputs.submit-pull-request-review` and
+`add-comment` post successfully under `workflow_run` — the `target: ${{
+env.PR_NUMBER }}` overrides are the
+[#588](https://github.com/microsoft/physical-ai-toolchain/issues/588) /
+[#589](https://github.com/microsoft/physical-ai-toolchain/pull/589)
+mitigation; a *Not in pull request context* skip in `safe_outputs` would
+mean the env var did not resolve.
+
+---------
+
+Co-authored-by: Copilot <copilot@github.com>
+Co-authored-by: Bill Berry <WilliamBerryiii@users.noreply.github.com>
+Co-authored-by: Chris Montazer <17170709+rezatnoMsirhC@users.noreply.github.com>",katriendg,User,2026-05-13T05:03:39Z,2026-05-13T05:03:39Z,1,4,201,138,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md"", ""scripts/linting/Invoke-YamlLint.ps1""]",612,refactor(agents): migrate dependabot AW review to workflow_run trigger,"## Description
+
+The `aw-dependabot-pr-review` agentic workflow used to fire on `pull_request_target`, which meant the resolver step captured a snapshot of `PR Validation` while it was still `pending` or `in_progress:*`,  and the advisory review was posted before the orchestrator ever finished. PR #608 was the canonical example: the review correctly applied the Isaac Sim *numpy 2.x* ABI guard, but its CI banner quoted a stale `in_progress:in_progress` conclusion.
+
+This PR migrates the workflow to `workflow_run` keyed on `PR Validation` *completed*, reads the orchestrator's terminal conclusion straight from `context.payload.workflow_run.conclusion`, and pre-resolves failing per-surface check-runs once in the resolver step. The persona rubric is rewritten to consume those env vars and to map every terminal conclusion explicitly - `pending` and `in_progress:*` branches are gone because they are now unreachable.
+
+Related to #579.
+
+## Type of Change
+
+- [ ] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [x] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Changes
+
+### Workflow trigger and resolver
+
+> Switching to `workflow_run` runs the agent step against the trusted, default-branch copy of the workflow, so the gh-aw compiler can auto-inject fork-PR exclusion and the `repository.id` guard.
+
+- Replaced `pull_request_target` with `workflow_run` on **`workflows: [""PR Validation""]`**, `types: [completed]`, `branches: [""dependabot/**""]`. The `branches:` filter on `workflow_run` matches the *triggering run's `head_branch`* (not the base), so `dependabot/**` is the only value that fires for Dependabot PRs — using `main` here was the [#583](https://github.com/microsoft/physical-ai-toolchain/issues/583) regression fixed in [#584](https://github.com/microsoft/physical-ai-toolchain/pull/584). The workflow-level `if:` filters on `workflow_run.event == 'pull_request'`, `workflow_run.actor.login == 'dependabot[bot]'`, and a whitelist of seven terminal conclusions.
+- Kept `on.bots: [""dependabot[bot]""]` and `on.roles: [admin, maintainer, write]` at the top level — gh-aw's `pre_activation` guard checks the triggering actor against `on.bots` / `on.roles` independently of the workflow `if:`, so dropping these would resurrect the [#585](https://github.com/microsoft/physical-ai-toolchain/issues/585) / [#586](https://github.com/microsoft/physical-ai-toolchain/pull/586) `User permission 'none'` activation block.
+- Added `checks: read` to `permissions:` for server-side check-run enumeration; existing `contents`, `pull-requests`, and `actions` scopes are unchanged.
+- Rewrote the *resolve-pr* step. It reads `context.payload.workflow_run`, prefers `workflow_run.pull_requests[0]`, and falls back to `search.issuesAndPullRequests` keyed on `head_sha` for the fork case. Both paths re-hydrate via `pulls.get` so `body` and `draft` are reliable.
+- Dropped the previous `listWorkflowRunsForRepo` lookup. **`PR_VALIDATION_CONCLUSION`** now reads directly from `run.conclusion`, which under `types: [completed]` is always one of `success`, `failure`, `cancelled`, `timed_out`, `neutral`, `skipped`, or `action_required`.
+- Added two new env vars exported by the resolver:
+  - **`PR_VALIDATION_FAILING_CHECKS`** — JSON array of `{name, html_url, conclusion}` from `checks.listForRef(ref=pr.head.sha)` filtered to completed non-success/non-neutral/non-skipped runs.
+  - **`PR_BODY`** — PR body hydrated server-side so the agent does not depend on the integrity-filtered MCP read of the PR.
+- New skip reasons in `PR_DEPENDABOT_SKIP_REASON`: `not-a-pr-run` and `pr-resolution-failed`, alongside the existing `not-dependabot` / `draft`.
+- Retargeted `safe-outputs`:
+  - `submit-pull-request-review.target` → `${{ env.PR_NUMBER }}`
+  - `add-comment.target` → `${{ env.PR_NUMBER }}` (was `triggering`, which is undefined under `workflow_run`)
+  - `create-pull-request-review-comment.target` → `""*""`
+
+### Persona verdict rubric
+
+> The agent now reasons over a *final* CI signal, so the rubric collapses to a clean terminal-conclusion map.
+
+- Rewrote the *Validation Signal* section in `.github/agents/dependabot-pr-reviewer.agent.md`. The persona is told the workflow runs after `PR Validation` reaches a terminal conclusion, and is explicitly forbidden from calling `checks.listForRef` or `commits/{sha}/check-runs` — it reads `PR_VALIDATION_FAILING_CHECKS` from the environment instead.
+- Reframed the *Surface to Check Run Map* as an informational lookup for mapping a failing check name back to its dependency surface. The persona no longer walks it via the API.
+- Rewrote the *Verdict Adjustment* block as an explicit terminal-conclusion map:
+  - `success` + no static concern + no sticky high-risk trigger → `APPROVE`-eligible, citing the orchestrator conclusion plus an empty `PR_VALIDATION_FAILING_CHECKS`.
+  - `failure | cancelled | timed_out | action_required` → `COMMENT`; body MUST quote every entry from `PR_VALIDATION_FAILING_CHECKS` (`name` plus `html_url`).
+  - `neutral | skipped | unknown` or `PR_DEPENDABOT_SKIP_REASON == 'pr-resolution-failed'` → `COMMENT` with a `> [!CAUTION]` banner: *Deterministic CI signal unavailable (`{conclusion}`); review is advisory only.*
+- Preserved the sticky Isaac Sim ABI guard verbatim — a `numpy` 2.x bump still keeps the verdict at `COMMENT` and forces the `⚠️ Maintainer review recommended` banner regardless of CI conclusion.
+
+### Workflow documentation and lock files
+
+- Rewrote the *Trigger Posture* and step-by-step prose in `aw-dependabot-pr-review.md` to describe the `workflow_run` execution model, the gh-aw compiler's auto-injected fork-PR exclusion and `repository.id` guard, and the new env-var contract.
+- Bumped `github/gh-aw-actions/setup` `v0.68.3` → `v0.71.1` in `.github/aw/actions-lock.json` (SHA `ba90f21…` → `239aec4…`), picked up by recompilation.
+- Regenerated `.github/workflows/aw-dependabot-pr-review.lock.yml` via the gh-aw compiler — diff reflects the trigger swap, the new env vars, and the setup-action SHA bump. No hand edits.
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+> None of the templated test surfaces apply — this PR only touches `.github/agents/` and `.github/workflows/`. Validation evidence: `npm run lint:md` and `npm run lint:yaml` pass on the changed files; the `aw-dependabot-pr-review.lock.yml` artifact is regenerated rather than hand-edited and matches the gh-aw compiler output for the new source. The behavioural change is observable on the next Dependabot PR — the advisory review will fire after `PR Validation` completes and quote the orchestrator's terminal conclusion plus any failing per-surface checks.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+*Not a bug fix — this is a refactor of an agentic-workflow trigger surface.*
+
+- [ ] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [ ] Justification for no regression test:
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Related Issues
+
+Related to #579
+
+## Notes
+
+> The `min-integrity: approved` setting on `tools.github` is intentionally preserved. The agent's MCP PR-body read is therefore filtered, which is why the resolver hydrates `PR_BODY` from the REST API server-side — the persona consumes the env var rather than relying on the filtered MCP payload.
+
+- Lowering `min-integrity` to `unapproved` was rejected on prompt-injection grounds; the resolver-side hydration is the chosen mitigation.
+- `workflow_run` runs in default-branch context, which means changes to the AW workflow itself cannot be exercised by a Dependabot PR — this is the secure-by-design tradeoff documented in the GitHub Security Lab ""preventing pwn requests"" guide and aligns with the gh-aw `workflow_run` recommendation.
+
+## Follow-up Tasks
+
+- Validate behaviour on a grouped Dependabot update that produces multiple `PR Validation` runs against the same head SHA — confirm that only the latest completed run drives the advisory review.
+- After the first live Dependabot PR runs through the new trigger, compare the posted review's CI banner against the orchestrator's final conclusion and the failing-check list to confirm the staleness regression observed in PR #608 is gone.
+- Confirm that `safe-outputs.submit-pull-request-review` and `add-comment` post successfully under `workflow_run` — the `target: ${{ env.PR_NUMBER }}` overrides are the [#588](https://github.com/microsoft/physical-ai-toolchain/issues/588) / [#589](https://github.com/microsoft/physical-ai-toolchain/pull/589) mitigation; a *Not in pull request context* skip in `safe_outputs` would mean the env var did not resolve.
+",closed,katriendg,User,[],chore/aw-stale-ci,main,2026-05-05T06:19:30Z,2026-05-13T05:03:40Z,https://github.com/microsoft/physical-ai-toolchain/pull/612,2026-11-25T01:51:25Z
+microsoft/physical-ai-toolchain,f4c296a2fe6af9996cdba890478aa24dc3c3b18c,ok,"fix(workflows): migrate AW Dependabot PR review to /aw-dependabot-review slash command (#944)
+
+## Description
+
+The **AW Dependabot PR Review** agentic workflow silently skipped on
+every run and never posted a review. It was triggered by `workflow_run`
+after *PR Validation* completed on a `dependabot/**` branch, so the
+triggering actor was `dependabot[bot]` (permission `none`). gh-aw's
+`pre_activation` role gate evaluated that actor against the required
+`admin`/`maintainer`/`write` roles, found none, set `activated=false`,
+and skipped all downstream jobs without failing — a green run that
+produced no advisory.
+
+This PR migrates the trigger to a maintainer-invoked
+`/aw-dependabot-review` **slash command**. A maintainer comments
+`/aw-dependabot-review` on a Dependabot PR, and gh-aw's role gate now
+evaluates the *commenter* (a maintainer with `write`+) rather than
+`dependabot[bot]`, so activation passes and the review runs. The
+slash-command posture also sidesteps the gh-aw compiler bug that blocked
+a `bots:`/`roles:` allowlist alongside `workflow_run`.
+
+The change touches the workflow source
+(`.github/workflows/aw-dependabot-pr-review.md`), its recompiled lock
+file, the reviewer persona
+(`.github/agents/dependabot-pr-reviewer.agent.md`), and the contributor
+docs (`docs/contributing/component-updates.md`).
+
+Closes #943
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+> The *workflows* checkbox covers the agentic workflow definition, lock
+file, and reviewer persona under `.github/`; *docs* covers the
+contributor guide update.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+Validation is GitHub-runtime behavior. The acceptance path — a
+maintainer commenting `/aw-dependabot-review` on a Dependabot PR
+activates the workflow and posts exactly one advisory review — requires
+a live run on a Dependabot PR to verify end to end.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+Updated the Dependabot PR flow and Advisory Reviewer Agent description
+in *component-updates.md* to reflect the on-demand slash-command trigger
+and the role-gate rationale.
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution
+types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: The fix is a GitHub Actions
+trigger and resolver change for an agentic workflow with no
+unit-testable surface in this repo; correctness is verified by a live
+`/aw-dependabot-review` invocation against a Dependabot PR.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+## Notes
+
+### Resolver rewrite
+
+The resolver step (`resolve-pr`) was rewritten for the `issue_comment`
+context: it reads the PR from `context.payload.issue.number`, hydrates
+the full PR via `pulls.get`, and short-circuits with a skip reason for
+non-Dependabot or draft PRs. Because the slash command carries no
+`workflow_run` payload, it looks up the latest *PR Validation* run for
+the PR head SHA via paginated `actions.listWorkflowRunsForRepo` to
+populate `PR_VALIDATION_CONCLUSION` / `PR_VALIDATION_RUN_URL`,
+defaulting to `unknown` on miss or error. The fork-PR search fallback
+and ambiguous-match handling required by `workflow_run` were removed,
+and the skip-reason set was simplified to `not-a-pull-request` /
+`not-dependabot` / `draft`.
+
+### Persona handling of in-progress CI
+
+The reviewer persona no longer assumes `PR_VALIDATION_CONCLUSION` is
+always terminal. Since a maintainer can invoke the review before *PR
+Validation* finishes, `unknown` is now a reachable state handled as ""no
+terminal CI signal yet"" — the persona notes it and recommends re-running
+once validation completes, keeping the verdict at `COMMENT`.
+Advisory-only behavior (`APPROVE`/`COMMENT`, never `REQUEST_CHANGES`) is
+preserved.
+
+### Lock file recompilation
+
+`aw-dependabot-pr-review.lock.yml` was recompiled with the latest gh-aw
+release, bumping the embedded tool versions (`gh-aw-actions/setup` to
+v0.77.5, firewall containers to 0.25.58, `github-mcp-server` to v1.1.0,
+`gh-aw-mcpg` to v0.3.22, `go-version` to 1.26, among others) and
+refreshing the `node:lts-alpine` digest. The stale
+`github/gh-aw-actions/setup@v0.71.5` entry was dropped from
+`.github/aw/actions-lock.json`. No `dependabot.yml` reformat is
+included.",katriendg,User,2026-06-15T07:05:41Z,2026-06-15T07:05:41Z,1,21,1257,996,"["".github/agents/dependabot-pr-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md"", ""docs/contributing/prerequisites.md"", ""docs/design/tiered-architecture-proposal.md"", ""docs/evaluation/azureml-evaluation-job-debugging.md"", ""docs/infrastructure/cluster-setup-advanced.md"", ""docs/reference/copilot-artifacts.md"", ""docs/reference/scripts.md"", ""docs/reference/workflow-templates-azureml.md"", ""docs/reference/workflow-templates-osmo.md"", ""docs/security/threat-model.md"", ""docs/training/README.md"", ""docs/training/azureml-training.md"", ""docs/training/osmo-training.md"", ""fleet-deployment/README.md"", ""fleet-deployment/setup/README.md"", ""training/specifications/il-training.specification.md"", ""training/specifications/rl-training.specification.md""]",944,fix(workflows): migrate AW Dependabot PR review to /aw-dependabot-review slash command,"## Description
+
+The **AW Dependabot PR Review** agentic workflow silently skipped on every run and never posted a review. It was triggered by `workflow_run` after *PR Validation* completed on a `dependabot/**` branch, so the triggering actor was `dependabot[bot]` (permission `none`). gh-aw's `pre_activation` role gate evaluated that actor against the required `admin`/`maintainer`/`write` roles, found none, set `activated=false`, and skipped all downstream jobs without failing — a green run that produced no advisory.
+
+This PR migrates the trigger to a maintainer-invoked `/aw-dependabot-review` **slash command**. A maintainer comments `/aw-dependabot-review` on a Dependabot PR, and gh-aw's role gate now evaluates the *commenter* (a maintainer with `write`+) rather than `dependabot[bot]`, so activation passes and the review runs. The slash-command posture also sidesteps the gh-aw compiler bug that blocked a `bots:`/`roles:` allowlist alongside `workflow_run`.
+
+The change touches the workflow source (`.github/workflows/aw-dependabot-pr-review.md`), its recompiled lock file, the reviewer persona (`.github/agents/dependabot-pr-reviewer.agent.md`), and the contributor docs (`docs/contributing/component-updates.md`).
+
+Closes #943
+
+## Type of Change
+<!-- Mark relevant options with [x] -->
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [x] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+<!-- Mark all that apply -->
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [x] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [x] `docs/` - Documentation
+
+> The *workflows* checkbox covers the agentic workflow definition, lock file, and reviewer persona under `.github/`; *docs* covers the contributor guide update.
+
+## Testing Performed
+<!-- Describe testing. Check applicable items -->
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+Validation is GitHub-runtime behavior. The acceptance path — a maintainer commenting `/aw-dependabot-review` on a Dependabot PR activates the workflow and posts exactly one advisory review — requires a live run on a Dependabot PR to verify end to end.
+
+## Documentation Impact
+<!-- Select one -->
+
+- [ ] No documentation changes needed
+- [x] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+Updated the Dependabot PR flow and Advisory Reviewer Agent description in *component-updates.md* to reflect the on-demand slash-command trigger and the role-gate rationale.
+
+## Bug Fix Checklist
+
+*Complete this section for bug fix PRs. Skip for other contribution types.*
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: The fix is a GitHub Actions trigger and resolver change for an agentic workflow with no unit-testable surface in this repo; correctness is verified by a live `/aw-dependabot-review` invocation against a Dependabot PR.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [ ] No new linting warnings introduced
+
+## Notes
+
+### Resolver rewrite
+
+The resolver step (`resolve-pr`) was rewritten for the `issue_comment` context: it reads the PR from `context.payload.issue.number`, hydrates the full PR via `pulls.get`, and short-circuits with a skip reason for non-Dependabot or draft PRs. Because the slash command carries no `workflow_run` payload, it looks up the latest *PR Validation* run for the PR head SHA via paginated `actions.listWorkflowRunsForRepo` to populate `PR_VALIDATION_CONCLUSION` / `PR_VALIDATION_RUN_URL`, defaulting to `unknown` on miss or error. The fork-PR search fallback and ambiguous-match handling required by `workflow_run` were removed, and the skip-reason set was simplified to `not-a-pull-request` / `not-dependabot` / `draft`.
+
+### Persona handling of in-progress CI
+
+The reviewer persona no longer assumes `PR_VALIDATION_CONCLUSION` is always terminal. Since a maintainer can invoke the review before *PR Validation* finishes, `unknown` is now a reachable state handled as ""no terminal CI signal yet"" — the persona notes it and recommends re-running once validation completes, keeping the verdict at `COMMENT`. Advisory-only behavior (`APPROVE`/`COMMENT`, never `REQUEST_CHANGES`) is preserved.
+
+### Lock file recompilation
+
+`aw-dependabot-pr-review.lock.yml` was recompiled with the latest gh-aw release, bumping the embedded tool versions (`gh-aw-actions/setup` to v0.77.5, firewall containers to 0.25.58, `github-mcp-server` to v1.1.0, `gh-aw-mcpg` to v0.3.22, `go-version` to 1.26, among others) and refreshing the `node:lts-alpine` digest. The stale `github/gh-aw-actions/setup@v0.71.5` entry was dropped from `.github/aw/actions-lock.json`. No `dependabot.yml` reformat is included.
+",closed,katriendg,User,[],fix/dependabot-aw-slash-command,main,2026-06-10T14:48:59Z,2026-06-15T07:05:42Z,https://github.com/microsoft/physical-ai-toolchain/pull/944,2026-11-25T01:51:26Z
+microsoft/physical-ai-toolchain,fe06b52b4c3adbcb494f2cb17ea7d62f6c4607b4,ok,"fix(workflows): correct branches filter on AW Dependabot PR Review workflow_run trigger (#584)
+
+## Description
+
+The **AW Dependabot PR Review** workflow stopped firing for every
+Dependabot PR after PR #580 introduced the `pull_request` →
+`workflow_run` trigger migration. The `branches:` filter was set to
+`main`, but for `workflow_run` events GitHub matches that filter against
+the *triggering run's `head_branch`*, not its base. *PR Validation*
+always runs on the PR's head branch (for example
+`dependabot/docker/data-management/viewer/frontend/node-e49fd70`), so
+`main` never matched and the reviewer never triggered.
+
+This PR scopes the trigger to all Dependabot head branches by replacing
+the filter with a `dependabot/**` glob. The existing `resolve-pr` step
+still gates downstream on `pr.user.login === 'dependabot[bot]'`, so the
+broader trigger surface stays gated.
+
+Fixes #583
+
+## Type of Change
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality
+to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription
+setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Changes
+
+- Replaced **`branches: [main]`** with **`branches: [""dependabot/**""]`**
+on the `workflow_run` trigger in
+*.github/workflows/aw-dependabot-pr-review.md*.
+- Recompiled *.github/workflows/aw-dependabot-pr-review.lock.yml* via
+`gh aw compile` (frontmatter hash and prompt heredoc markers updated; no
+semantic changes outside the trigger filter).
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+Validated locally:
+
+- `gh aw compile aw-dependabot-pr-review` → 0 errors, 0 warnings.
+- `npm run lint:yaml` → actionlint found 0 issues.
+
+End-to-end verification requires merging and observing the next
+Dependabot PR's *PR Validation* completion trigger an
+`aw-dependabot-pr-review` `workflow_run` event.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: trigger semantics live in
+workflow YAML and are not exercisable from repo-local test harnesses;
+verification is observational against the next Dependabot PR.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit
+format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Follow-up Tasks
+
+- After merge, push an empty commit (or rebase) on existing open
+Dependabot PRs such as #560 to re-run *PR Validation* and trigger the
+reviewer for backlog coverage.",katriendg,User,2026-04-28T09:12:09Z,2026-04-28T09:12:09Z,1,2,13,13,"["".github/workflows/aw-dependabot-pr-review.lock.yml"", "".github/workflows/aw-dependabot-pr-review.md""]",584,fix(workflows): correct branches filter on AW Dependabot PR Review workflow_run trigger,"## Description
+
+The **AW Dependabot PR Review** workflow stopped firing for every Dependabot PR after PR #580 introduced the `pull_request` → `workflow_run` trigger migration. The `branches:` filter was set to `main`, but for `workflow_run` events GitHub matches that filter against the *triggering run's `head_branch`*, not its base. *PR Validation* always runs on the PR's head branch (for example `dependabot/docker/data-management/viewer/frontend/node-e49fd70`), so `main` never matched and the reviewer never triggered.
+
+This PR scopes the trigger to all Dependabot head branches by replacing the filter with a `dependabot/**` glob. The existing `resolve-pr` step still gates downstream on `pr.user.login === 'dependabot[bot]'`, so the broader trigger surface stays gated.
+
+Fixes #583
+
+## Type of Change
+
+- [x] 🐛 Bug fix (non-breaking change fixing an issue)
+- [ ] ✨ New feature (non-breaking change adding functionality)
+- [ ] 💥 Breaking change (fix or feature causing existing functionality to change)
+- [ ] 📚 Documentation update
+- [ ] 🏗️ Infrastructure change (Terraform/IaC)
+- [ ] ♻️ Refactoring (no functional changes)
+
+## Component(s) Affected
+
+- [ ] `infrastructure/terraform/prerequisites/` - Azure subscription setup
+- [ ] `infrastructure/terraform/` - Terraform infrastructure
+- [ ] `infrastructure/setup/` - OSMO control plane / Helm
+- [ ] `workflows/` - Training and evaluation workflows
+- [ ] `training/` - Training pipelines and scripts
+- [ ] `docs/` - Documentation
+
+## Changes
+
+- Replaced **`branches: [main]`** with **`branches: [""dependabot/**""]`** on the `workflow_run` trigger in *.github/workflows/aw-dependabot-pr-review.md*.
+- Recompiled *.github/workflows/aw-dependabot-pr-review.lock.yml* via `gh aw compile` (frontmatter hash and prompt heredoc markers updated; no semantic changes outside the trigger filter).
+
+## Testing Performed
+
+- [ ] Terraform `plan` reviewed (no unexpected changes)
+- [ ] Terraform `apply` tested in dev environment
+- [ ] Training scripts tested locally with Isaac Sim
+- [ ] OSMO workflow submitted successfully
+- [ ] Smoke tests passed (`smoke_test_azure.py`)
+
+Validated locally:
+
+- `gh aw compile aw-dependabot-pr-review` → 0 errors, 0 warnings.
+- `npm run lint:yaml` → actionlint found 0 issues.
+
+End-to-end verification requires merging and observing the next Dependabot PR's *PR Validation* completion trigger an `aw-dependabot-pr-review` `workflow_run` event.
+
+## Documentation Impact
+
+- [x] No documentation changes needed
+- [ ] Documentation updated in this PR
+- [ ] Documentation issue filed
+
+## Bug Fix Checklist
+
+- [x] Linked to issue being fixed
+- [ ] Regression test included, OR
+- [x] Justification for no regression test: trigger semantics live in workflow YAML and are not exercisable from repo-local test harnesses; verification is observational against the next Dependabot PR.
+
+## Checklist
+
+- [x] My code follows the [project conventions](copilot-instructions.md)
+- [x] Commit messages follow [conventional commit format](instructions/commit-message.instructions.md)
+- [x] I have performed a self-review
+- [x] Documentation impact assessed above
+- [x] No new linting warnings introduced
+
+## Follow-up Tasks
+
+- After merge, push an empty commit (or rebase) on existing open Dependabot PRs such as #560 to re-run *PR Validation* and trigger the reviewer for backlog coverage.
+",closed,katriendg,User,[],fix/583-aw-branch,main,2026-04-28T08:34:51Z,2026-04-28T09:12:09Z,https://github.com/microsoft/physical-ai-toolchain/pull/584,2026-11-25T01:51:28Z

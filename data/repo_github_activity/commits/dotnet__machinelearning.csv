@@ -1,0 +1,207 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/machinelearning,0d91f7f4b41ff6c7f15d842701337ed8d1309ed3,ok,"[ci-scan-feedback] Fix push to existing feedback PR on scheduled runs (#7620)
+
+* [ci-scan-feedback] Fix push to existing feedback PR on scheduled runs
+
+The feedback workflow runs on a schedule, so there is no triggering pull
+request. push-to-pull-request-branch and update-pull-request defaulted to
+target: triggering, which fails with ""requires pull request context"" and
+cancels the remaining safe outputs, so the agent can never add commits to
+the existing [ci-scan-feedback] PR.
+
+Set target: ""*"" on both so they operate on the PR discovered in Step 6,
+and constrain push-to-pull-request-branch with title-prefix
+""[ci-scan-feedback] "" so it can only push to the feedback PR.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Disable title updates on update-pull-request safe-output
+
+Set title: false so the update-pull-request safe-output can only append
+to the feedback PR body, not rename it. Reduces blast radius if the agent
+selects the wrong PR under target: ""*"".
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-09T09:31:33Z,2026-06-09T09:31:33Z,1,2,23,19,"["".github/workflows/ci-scan-feedback.agent.lock.yml"", "".github/workflows/ci-scan-feedback.agent.md""]",7620,[ci-scan-feedback] Fix push to existing feedback PR on scheduled runs,"## Problem
+
+The `CI Failure Scanner - Feedback (machinelearning)` workflow runs on a daily `schedule`, so there is no triggering pull request. Its `push-to-pull-request-branch` and `update-pull-request` safe-outputs defaulted to `target: triggering`, which fails at runtime with `push-to-pull-request-branch with target ""triggering"" requires pull request context` and cancels the remaining safe outputs.
+
+Step 6 of the prompt instructs the agent to push new edits onto the existing `[ci-scan-feedback]` PR when one is open. That push can never succeed on a scheduled run. (This is the same defect being fixed in dotnet/runtime#129132.)
+
+## Fix
+
+- Set `target: ""*""` on `push-to-pull-request-branch` and `update-pull-request` so they operate on the PR the agent discovers in Step 6 rather than a (nonexistent) triggering PR. This mirrors `update-issue`, which already uses `target: ""*""`.
+- Constrain `push-to-pull-request-branch` with `title-prefix: ""[ci-scan-feedback] ""` so it can only push to the feedback PR.
+
+`.lock.yml` regenerated with `gh aw compile` (v0.71.5, matching the committed compiler version).
+",closed,kotlarmilos,User,[],kotlarmilos/ci-scan-feedback-push-target,main,2026-06-08T14:53:43Z,2026-06-09T09:31:34Z,https://github.com/dotnet/machinelearning/pull/7620,2026-11-25T01:24:19Z
+dotnet/machinelearning,1a6739e03735b50382ac4dca5ea122f0a0584acd,ok,Add targets for repo health aw (#7588),JanKrivanek,User,2026-03-10T11:24:47Z,2026-03-10T11:24:47Z,1,6,10,6,"["".github/workflows/repo-health-check.lock.yml"", "".github/workflows/repo-health-check.md"", "".github/workflows/repo-health-groom.lock.yml"", "".github/workflows/repo-health-groom.md"", "".github/workflows/repo-health-investigate.lock.yml"", "".github/workflows/repo-health-investigate.md""]",7588,Add targets for repo health aw,"### Motivation
+
+Ensuring the health workflow can properly post results to the pinned issue
+
+",closed,JanKrivanek,User,[],repo-health-check-fix,main,2026-03-10T11:23:47Z,2026-03-10T11:24:48Z,https://github.com/dotnet/machinelearning/pull/7588,2026-11-25T01:24:21Z
+dotnet/machinelearning,2a965af815dd14765bdc1e5afd0589af91052f9a,ok,"Add ci-scan and ci-scan-feedback agentic workflows (#7614)
+
+* Add agentic workflows for code review, CI scan, and stale issue cleanup
+
+Adds three gh-aw workflows. ci-scan runs every 6 hours, walks AzDO
+definition 167 (MachineLearning-CI) on main, classifies failures
+(build break, test failure, Helix-routed), dedups against open Known
+Build Error issues, applies the follow-up-build presence gate to filter
+transient regressions, and files structured KBEs with literal substrings
+that Build Analysis can match against PR CI. code-review runs on every
+non-draft PR with idempotent sha-keyed markers; scope is IDataView
+contract, trainer numerical correctness, tokenizer round-trips, ONNX
+opset compatibility, AutoML correctness, and public API baseline.
+needs-info-sweeper sweeps need-info-labeled issues every 2 days: removes
+the label on reply, nudges at 14 days, closes as not planned at 30 days,
+capped at 30 nudges and 15 closes per run with fixed wording and
+idempotent markers. All agent runs read-only; writes go through capped,
+allowlisted safe-outputs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address code review feedback
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Drop ci-scan workflow
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Revert noise changes to pre-existing lock files
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address code-review feedback on needs-info-sweeper
+
+- Align description with every-2-day cadence.
+- Tighten reply-check rule with explicit non-bot, non-labeler logic.
+- Update nudge wording so the 14-day close window is consistent with the 30-day age gate.
+- Note that close_issue safe-output sets state=closed (reason 'completed'); 'not planned' is not exposed by the schema.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Restore ci-scan workflow
+
+Scans MachineLearning-CI definition 167 every 6 hours and converges
+actionable failures on a 'Known Build Error' issue.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add gh to bash allowlist for workflows that invoke gh
+
+The ci-scan, code-review, and needs-info-sweeper prompts instruct the
+agent to run 'gh issue list', 'gh pr view', and 'gh api'; gh-aw's bash
+tool would refuse those because gh was not in the explicit allowlist.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix contradictory close-reason instruction in needs-info-sweeper
+
+The process step instructed closing as 'not planned', but the close_issue
+safe-output schema does not accept a state/reason field. Align the step with
+the existing note that the close-reason cannot be set.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Drop needs-info-sweeper workflow
+
+Per review feedback, the sweeper logic is fully deterministic (timeline
+queries, date math, fixed-string comments) and does not benefit from an
+agentic workflow. Remove it from this PR; code-review and ci-scan remain
+as they require LLM judgment.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add ci-scan-feedback companion workflow; drop code-review
+
+Model the CI scanning on dotnet/runtime's two-workflow pattern: ci-scan files
+Known Build Error issues, and the new ci-scan-feedback workflow reviews recent
+runs plus maintainer feedback, scores artifacts against a rubric, proposes
+targeted edits to ci-scan.agent.md as a single draft PR, and maintains one KPI
+tracker issue.
+
+Drop code-review for now. Pin github/gh-aw-actions/setup by SHA in the
+regenerated locks and actions-lock.json.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix ci-scan-feedback: gh issue list for stateReason, GitHub-only log cross-check
+
+- Use 'gh issue list --search' (supports stateReason) instead of 'gh search
+  issues' for the KPI universe, and request createdAt for activity/burst metrics.
+- Cross-check the signature against the issue body's own embedded raw failing
+  line rather than fetching AzDO/Helix logs, which the GitHub-only network
+  allowlist cannot reach.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Make ci-scan comprehensive and uniform via shared instructions file
+
+Extract the scanner methodology into .github/workflows/shared/ci-scan.instructions.md
+(progressive disclosure per the skill-creator pattern): data sources, source/follow-up
+selection, classification, occurrence widening, existing-issue + same-run dedup,
+signature specificity, sanitization, the issue template, the skip-reason vocabulary,
+the rubric, and output discipline. ci-scan.agent.md and ci-scan-feedback.agent.md now
+reference those sections by anchor while keeping critical invariants inline, bringing
+both to runtime-scan comprehensiveness with a structure that mirrors the TorchSharp copy.
+
+Also: dedup on the signature alone (not leg|signature), fix follow-up array ordering,
+allow ci-scan-feedback to edit the shared instructions file, and drop em dashes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@github.com>",kotlarmilos,User,2026-06-08T07:52:26Z,2026-06-08T07:52:26Z,1,6,3686,3,"["".github/aw/actions-lock.json"", "".github/workflows/ci-scan-feedback.agent.lock.yml"", "".github/workflows/ci-scan-feedback.agent.md"", "".github/workflows/ci-scan.agent.lock.yml"", "".github/workflows/ci-scan.agent.md"", "".github/workflows/shared/ci-scan.instructions.md""]",7614,Add ci-scan and ci-scan-feedback agentic workflows,"Adds two paired agentic workflows (gh-aw) for CI failure triage, modeled on `dotnet/runtime`'s `ci-failure-scan` + `ci-failure-scan-feedback` pattern.
+
+`ci-scan` runs every 6 hours against `dnceng-public` definition 167 (`MachineLearning-CI`) on `main`. For each failed build, it walks the AzDO timeline plus Helix work items, extracts a failure signature, and converges every actionable failure on a single `Known Build Error` issue (open or recently matched by signature). Read-only otherwise; all writes go through gh-aw safe-outputs. Caps at 3 issue creates per run.
+
+`ci-scan-feedback` runs daily. It reviews the latest `ci-scan` runs and the maintainer feedback on the `[ci-scan]` issues they filed, scores each artifact against a quality rubric (title scoped to one failure shape, classification correct, Build Analysis match substring specific, occurrence count honest, follow-up gate respected), and proposes targeted edits to `ci-scan.agent.md` as a single draft `[ci-scan-feedback]` PR. It also maintains one `[ci-scan-feedback] KPI Tracker` issue with a rolling window of activity, quality, and CI-outage signals. Read-only except for that PR and the tracker body.
+
+Dropped from an earlier revision of this PR: `code-review` and `needs-info-sweeper` (the latter was fully deterministic and did not benefit from an agentic workflow).
+",closed,kotlarmilos,User,[],ai/agentic-workflows,main,2026-06-01T13:55:16Z,2026-06-08T07:52:27Z,https://github.com/dotnet/machinelearning/pull/7614,2026-11-25T01:24:22Z
+dotnet/machinelearning,9d809f16570f61198a1ab633ab97f849bf3333ba,ok,"PoC of repository ai bootstrap (#7585)
+
+* initiate ai
+
+* Update .github/workflows/inclusive-heat-sensor.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Add issue triage workflow for labeling and commenting on new issues (#7592)
+
+This workflow automates the process of analyzing newly opened issues, applying appropriate labels, and providing comments based on the issue content. It includes definitions for various labels, instructions for triaging, and hints for relevant project areas.
+
+---------
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@gmail.com>",JanKrivanek,User,2026-03-20T19:22:44Z,2026-03-20T19:22:44Z,1,8,1557,3,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/prompts/release-notes.prompt.md"", "".github/workflows/find-similar-issues.yml"", "".github/workflows/inclusive-heat-sensor.yml"", "".github/workflows/issue-triage.agent.lock.yml"", "".github/workflows/issue-triage.agent.md""]",7585,PoC of repository ai bootstrap,"### Motivation
+
+Experimentation with improving the repository ai readiness through generated ai bootstrap (https://github.com/kotlarmilos/ai-dotnet-bootstrap)
+
+
+==============================================
+
+We are excited to review your PR.
+
+So we can do the best job, please check:
+
+- [ ] There's a descriptive title that will make sense to other developers some time from now. 
+- [ ] There's associated issues. All PR's should have issue(s) associated - unless a trivial self-evident change such as fixing a typo. You can use the format `Fixes #nnnn` in your description to cause GitHub to automatically close the issue(s) when your PR is merged.
+- [ ] Your change description explains what the change does, why you chose your approach, and anything else that reviewers should know.
+- [ ] You have included any necessary tests in the same PR.
+
+",closed,JanKrivanek,User,[],dev/jankrivanek/ai-bootstrap,main,2026-03-07T06:46:34Z,2026-03-20T19:22:45Z,https://github.com/dotnet/machinelearning/pull/7585,2026-11-25T01:24:24Z
+dotnet/machinelearning,df690c26a479169d7c02d4b212961932aaa2341e,ok,"Add repo health check workflows (orchestrator, investigator, groomer) and known baseline (#7583)",JanKrivanek,User,2026-03-06T19:18:46Z,2026-03-06T19:18:46Z,1,8,4420,0,"["".github/aw/actions-lock.json"", "".github/health-baseline.md"", "".github/workflows/repo-health-check.lock.yml"", "".github/workflows/repo-health-check.md"", "".github/workflows/repo-health-groom.lock.yml"", "".github/workflows/repo-health-groom.md"", "".github/workflows/repo-health-investigate.lock.yml"", "".github/workflows/repo-health-investigate.md""]",7583,Add repo health check agentic workflows,"Adds the 3-tier repo health monitoring system:
+
+- **Orchestrator** (\epo-health-check\) — daily at 6:00 UTC, collects issues/PRs/CI data, maintains dashboard issue
+- **Investigator** (\epo-health-investigate\) — dispatched for critical findings, deep-dive analysis
+- **Groomer** (\epo-health-groom\) — daily at 9:00 UTC, links results, hides stale comments
+
+Also includes \.github/health-baseline.md\ with 24 known P0/P1 issues and 6 long-running PRs.",closed,JanKrivanek,User,[],repo-health-check,main,2026-03-06T19:18:39Z,2026-03-06T19:18:47Z,https://github.com/dotnet/machinelearning/pull/7583,2026-11-25T01:24:26Z

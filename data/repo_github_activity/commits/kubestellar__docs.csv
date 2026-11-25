@@ -1,0 +1,382 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+kubestellar/docs,0b9fc3122d71513d7e4fbe6a674523004942d460,ok,"[scanner] fix: correct typos and broken link in docs (#5933)
+
+Signed-off-by: Copilot Scanner <scanner@kubestellar.io>
+Co-authored-by: Copilot Scanner <scanner@kubestellar.io>",hivecommons-hive[bot],Bot,2026-06-16T15:51:04Z,2026-06-16T15:51:04Z,1,3,4,3,"["".github/workflows/daily-team-status.md"", "".github/workflows/devstats.md"", ""docs/content/hive/readme.md""]",5933,[scanner] fix: correct typos and broken link,"Fixes #5914
+Fixes #5916
+
+- Fix grammatical error in workflow descriptions (created → creates a)
+- Fix broken link to hive install script",closed,hivecommons-hive[bot],Bot,"[""documentation"", ""ci-cd"", ""dco-signoff: yes"", ""needs-ok-to-test"", ""size/XS"", ""copilot""]",scanner/fix-docs-5914,main,2026-06-16T15:33:57Z,2026-06-16T15:51:04Z,https://github.com/kubestellar/docs/pull/5933,2026-11-25T01:46:10Z
+kubestellar/docs,17bca1d368934dc949e035bb4c4983e2ed116686,ok,"🐛 Require noop for typo checker (#3269)
+
+Ensure the typo checker explicitly emits noop when a scan finds no actionable typos so agentic runs do not fail with 'No Safe Outputs Generated'.
+
+Signed-off-by: kubestellar-hive <hive-bot@kubestellar.io>
+Co-authored-by: kubestellar-hive <hive-bot@kubestellar.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",hivecommons-hive[bot],Bot,2026-05-21T07:58:44Z,2026-05-21T07:58:44Z,1,3,245,107,"["".github/aw/actions-lock.json"", "".github/workflows/typo-checker.lock.yml"", "".github/workflows/typo-checker.md""]",3269,🐛 Require noop for typo checker,"Fixes #3267
+
+Ensures the typo checker explicitly calls noop when it finds no actionable typos, preventing agentic runs from failing with ""No Safe Outputs Generated"". Also recompiles the workflow lock file.",closed,hivecommons-hive[bot],Bot,"[""ci-cd"", ""dco-signoff: yes"", ""copilot""]",fix/3267,main,2026-05-21T07:40:19Z,2026-05-21T07:58:44Z,https://github.com/kubestellar/docs/pull/3269,2026-11-25T01:46:12Z
+kubestellar/docs,1a4cf63eccf5388bbfe413e616e4331365bae6c5,ok,"🌱 Remove inactive maintainers from metrics workflow (#1152)
+
+Remove the following users who are no longer in good standing:
+- nupurshivani
+- kunal-511
+- gaurab-khanal
+- naman9271
+- rxinui
+- vedansh-5
+- sagar2366
+- rupam-it
+
+Updated in:
+- maintainer-metrics.md (options dropdown, email mapping, docs)
+- run-all-maintainer-audits.yml (MAINTAINERS array)
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+Co-authored-by: Claude Opus 4.5 <noreply@anthropic.com>",clubanderson,User,2026-02-09T18:34:31Z,2026-02-09T18:34:31Z,1,2,0,32,"["".github/workflows/maintainer-metrics.md"", "".github/workflows/run-all-maintainer-audits.yml""]",1152,🌱 Remove inactive maintainers from metrics workflow,"## Summary
+- Remove 8 inactive maintainers from the weekly metrics email workflow
+- These users were removed from kubestellar org teams due to not meeting maintainer standing requirements
+
+## Users removed
+- nupurshivani
+- kunal-511
+- gaurab-khanal
+- naman9271
+- rxinui
+- vedansh-5
+- sagar2366
+- rupam-it
+
+## Files updated
+- `.github/workflows/maintainer-metrics.md` - options dropdown, email mapping, docs
+- `.github/workflows/run-all-maintainer-audits.yml` - MAINTAINERS array
+
+## Test plan
+- [ ] Verify workflow still compiles with `gh aw compile`
+- [ ] Verify weekly email only goes to active maintainers
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes"", ""size/M""]",remove-inactive-maintainers,main,2026-02-09T18:34:24Z,2026-02-09T18:34:31Z,https://github.com/kubestellar/docs/pull/1152,2026-11-25T01:46:13Z
+kubestellar/docs,2c6c74b4bd2173817025e45883143d3fe66f7fca,ok,"📖 Fix broken links in documentation
+
+Wrap placeholder and template URLs so link checkers no longer treat them as broken links, while keeping the examples usable in the docs.
+
+Signed-off-by: Copilot <copilot@github.com>
+Co-authored-by: Copilot <copilot@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",hivecommons-hive[bot],Bot,2026-05-28T07:53:27Z,2026-05-28T07:53:27Z,1,7,14,10,"["".github/workflows/maintainer-metrics.md"", ""CONTRIBUTING.md"", ""docs/content/contributing/documentation/contributing-inc.md"", ""docs/content/contributing/documentation/docs-styleguide.md"", ""docs/content/multi-plugin/readme.md"", ""src/app/docs/getting-started/aws-eks/page.mdx"", ""src/app/docs/getting-started/gcp-deployment/page.mdx""]",4239,📖 Fix broken links in documentation,"Fixes #4235
+
+Wraps placeholder/example URLs in code blocks to prevent link checkers from flagging them as broken. Fixes formatting issues where template URLs were rendered as clickable links.",closed,hivecommons-hive[bot],Bot,"[""documentation"", ""frontend"", ""ci-cd"", ""contributing"", ""pages"", ""dco-signoff: yes"", ""agent/scanner"", ""hive/hive""]",fix/4235,main,2026-05-28T07:38:49Z,2026-05-28T07:53:27Z,https://github.com/kubestellar/docs/pull/4239,2026-11-25T01:46:15Z
+kubestellar/docs,2e7bdb5d65f4b87affa364079cdd53aa9307bccf,no_pr,"feat: Add workflow_dispatch to PR scanner and doc writer workflows
+
+Allows manual triggering of both workflows from GitHub Actions UI",clubanderson,User,2025-12-16T19:46:22Z,2025-12-16T19:46:22Z,1,4,6,0,"["".github/workflows/scan-merged-prs.lock.yml"", "".github/workflows/scan-merged-prs.md"", "".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:16Z
+kubestellar/docs,2ed7b802d8a3b11ad7530a5571d0ffb53bb80da5,ok,"🌱 Add AI-powered link checker and typo checker workflows (#1252)
+
+Port gh-aw workflows from llm-d/llm-d-infra, adapted for KubeStellar:
+
+- link-checker: checks changed markdown files on PRs, distinguishes
+  real broken links from transient failures, posts actionable comments
+- typo-checker: finds typos in changed files, understands KubeStellar
+  domain terms (KubeFlex, OCM, BindingPolicy, WDS, ITS, etc.)
+- _typos.toml: false-positive suppression for KubeStellar terminology
+
+Both run on PRs only, never fail CI, and post comments with fixes.
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-03-10T01:54:58Z,2026-03-10T01:54:58Z,1,5,2605,0,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md"", "".github/workflows/typo-checker.lock.yml"", "".github/workflows/typo-checker.md"", ""_typos.toml""]",1252,🌱 Add AI-powered link checker and typo checker workflows,"## Summary
+
+- Port `gh-aw` (GitHub Agentic Workflows) from `llm-d/llm-d-infra`, adapted for KubeStellar
+- **Link Checker**: runs on PRs that change `.md`/`.mdx` files, checks internal + external links, posts actionable PR comments (doesn't fail CI)
+- **Typo Checker**: runs on all PRs, checks added lines for typos while understanding KubeStellar domain terms (KubeFlex, OCM, BindingPolicy, WDS, ITS, WEC, etc.)
+- **`_typos.toml`**: false-positive suppression config for KubeStellar-specific terminology
+
+Both workflows:
+- Only check changed files (not the entire repo)
+- Post at most one comment per PR
+- Never block CI — comments and labels only
+- Understand domain terms to avoid false positives
+
+## Test plan
+
+- [ ] Create a test PR with a broken link in a `.md` file — verify link checker comments
+- [ ] Create a test PR with a typo — verify typo checker comments
+- [ ] Verify neither workflow fails CI on valid content",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes""]",add-link-typo-checkers,main,2026-03-10T01:53:54Z,2026-03-10T01:54:59Z,https://github.com/kubestellar/docs/pull/1252,2026-11-25T01:46:18Z
+kubestellar/docs,4b188b7cc684ada4fc8286e552c7193ca9a28307,no_pr,Update daily-team-status.md,clubanderson,User,2025-12-03T21:38:16Z,2025-12-03T21:38:16Z,1,1,3,1,"["".github/workflows/daily-team-status.md""]",,,,,,,,,,,,,2026-11-25T01:46:19Z
+kubestellar/docs,4f5890b2e942d4b02c16a300347b4bb74918d0ac,no_pr,"feat: Add issue_number input to technical-doc-writer dispatch
+
+Allows manually triggering the workflow on a specific issue",clubanderson,User,2025-12-16T20:34:00Z,2025-12-16T20:34:00Z,1,2,41,8,"["".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:21Z
+kubestellar/docs,5407bb871db42f06a9692073b6abd74d7b24e8ab,ok,Add agentic workflow daily-team-status,clubanderson,User,2025-12-03T19:22:35Z,2025-12-03T19:22:35Z,1,3,5883,0,"["".gitattributes"", "".github/workflows/daily-team-status.lock.yml"", "".github/workflows/daily-team-status.md""]",343,Add agentic workflow daily-team-status,Add agentic workflow daily-team-status,closed,clubanderson,User,"[""ci-cd""]",add-workflow-workflows-daily-team-status.md-2965,main,2025-12-03T19:22:37Z,2025-12-03T19:27:25Z,https://github.com/kubestellar/docs/pull/343,2026-11-25T01:46:22Z
+kubestellar/docs,5de657cadf7acc8ab835ed733a5f76a37a9624b1,ok,improve name and pritter (#437),oksaumya,User,2025-12-20T17:47:19Z,2025-12-20T17:47:19Z,1,22,719,452,"["".github/agents/technical-doc-writer.agent.md"", "".github/workflows/daily-team-status.lock.yml"", "".github/workflows/devstats.lock.yml"", "".github/workflows/maintainer-metrics.lock.yml"", "".github/workflows/maintainer-metrics.md"", "".github/workflows/run-all-maintainer-audits.yml"", "".github/workflows/scan-merged-prs.lock.yml"", "".github/workflows/scan-merged-prs.md"", "".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md"", ""CONTRIBUTING.md"", ""messages/en.json"", ""src/app/[locale]/coming-soon-marketplace/page.tsx"", ""src/app/[locale]/contribute-handbook/page.tsx"", ""src/app/[locale]/products/page.tsx"", ""src/app/[locale]/quick-installation/page.tsx"", ""src/app/globals.css"", ""src/components/Footer.tsx"", ""src/components/Navbar.tsx"", ""src/components/master-page/GetStartedSection.tsx"", ""src/components/master-page/HeroSection.tsx"", ""src/lib/url.ts""]",437,Fix inaccurate terminology in “What is KubeStellar” section,"### 📌 Fixes
+
+Fixes #436 
+
+---
+
+### 📝 Summary of Changes
+
+This PR updates the “What is KubeStellar” section by correcting inaccurate terminology in the description. The changes improve clarity, technical accuracy, and consistency
+
+---
+
+### Changes Made
+
+<!-- Provide a detailed list of changes made in this PR. -->
+
+- [ ] Updated ...
+- [ ] Refactored ...
+- [ ] Fixed ...
+- [ ] Added tests for ...
+
+---
+
+### Checklist
+
+Please ensure the following before submitting your PR:
+
+- [ ] I have reviewed the project's contribution guidelines.
+- [ ] I have written unit tests for the changes (if applicable).
+- [ ] I have updated the documentation (if applicable).
+- [ ] I have tested the changes locally and ensured they work as expected.
+- [ ] My code follows the project's coding standards.
+
+---
+
+### Screenshots or Logs (if applicable)
+
+<!-- Add any relevant screenshots or logs to help visualize/test the changes. -->
+
+---
+
+### 👀 Reviewer Notes
+
+_Add any special notes for the reviewer here_
+",closed,oksaumya,User,"[""documentation"", ""frontend"", ""typescript"", ""ci-cd"", ""contributing"", ""pages"", ""styles"", ""json""]",about,main,2025-12-20T14:20:00Z,2025-12-20T17:47:19Z,https://github.com/kubestellar/docs/pull/437,2026-11-25T01:46:24Z
+kubestellar/docs,6f0b61fc7f1ba079c64065d80245c85e4519b45b,ok,"🌱 Switch link/typo checkers to nightly schedule (#1256)
+
+* 🌱 Test: add markdown with broken links and typos to trigger checkers
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+
+* 🌱 Switch link checker and typo checker to nightly schedule
+
+Change both AI-powered workflows from per-PR triggers to nightly
+schedule (6am UTC daily) + manual workflow_dispatch. Nightly mode
+scans all files (not just PR diffs) and reports via GitHub issues
+instead of PR comments. Remove test file from previous commit.
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+
+---------
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-03-10T02:01:43Z,2026-03-10T02:01:43Z,1,5,175,183,"["".github/aw/actions-lock.json"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md"", "".github/workflows/typo-checker.lock.yml"", "".github/workflows/typo-checker.md""]",1256,🌱 Switch link/typo checkers to nightly schedule,"## Summary
+- Switch both AI-powered checker workflows from per-PR triggers to nightly schedule (6am UTC daily)
+- Add `workflow_dispatch` for manual triggering
+- Nightly mode scans all files in the repo (not just PR diffs)
+- Reports via GitHub issues (create/update with `broken-links` or `typos` label) instead of PR comments
+- Auto-closes issues when all problems are resolved
+
+## Changes
+- `link-checker.md` — schedule trigger, full-repo scan, issue-based reporting
+- `typo-checker.md` — schedule trigger, full-repo scan, issue-based reporting
+- Both `.lock.yml` files recompiled via `gh aw compile`
+- Removed test file from previous PR
+
+## Test plan
+- [ ] Manually trigger both workflows via `workflow_dispatch` after merge
+- [ ] Verify link checker creates issue with `broken-links` label
+- [ ] Verify typo checker creates issue with `typos` label",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes"", ""size/L""]",test-link-typo-checkers,main,2026-03-10T02:01:17Z,2026-03-10T02:01:43Z,https://github.com/kubestellar/docs/pull/1256,2026-11-25T01:46:26Z
+kubestellar/docs,7abfc78d42e177deea6a68ebcc39d2bae56b1500,no_pr,"feat: Add automated PR scanning and doc update workflows
+
+- Add scan-merged-prs workflow to hourly scan kubestellar org for merged PRs
+- Add technical-doc-writer workflow to handle doc updates from PR changes
+- Add technical-doc-writer agent profile customized for KubeStellar
+- Workflows create issues with 'doc update' label and open doc PRs automatically",clubanderson,User,2025-12-16T19:44:32Z,2025-12-16T19:44:32Z,1,7,20618,0,"["".github/agents/technical-doc-writer.agent.md"", "".github/workflows/devstats.lock.yml"", "".github/workflows/devstats.md"", "".github/workflows/scan-merged-prs.lock.yml"", "".github/workflows/scan-merged-prs.md"", "".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:28Z
+kubestellar/docs,97e0de26174d4fbde184994edb0a6296d22c661f,no_pr,"fix: Add label filter to technical-doc-writer workflow
+
+Only run when issue has 'doc update' label to avoid unnecessary executions",clubanderson,User,2025-12-16T20:10:27Z,2025-12-16T20:10:27Z,1,2,4,1,"["".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:29Z
+kubestellar/docs,a288b37be7fa21060a7015a162ab6f6dad9df68e,ok,"- Fix ellipsis PR links in outreach-antispam.md (#2265)
+
+- Wrap placeholder URLs in code formatting in CONTRIBUTING.md
+- Wrap example URL in maintainer-metrics.md
+- Mark placeholder paths as code examples
+
+Fixes #2262
+
+Signed-off-by: Andy Anderson <clubanderson@users.noreply.github.com>
+Co-authored-by: Andy Anderson <clubanderson@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",hivecommons-hive[bot],Bot,2026-05-11T07:29:34Z,2026-05-11T07:29:34Z,1,5,14,13,"["".github/workflows/link-checker.md"", "".github/workflows/maintainer-metrics.md"", ""CONTRIBUTING.md"", ""docs/content/contributing/documentation/contributing-inc.md"", ""docs/content/hive/outreach-antispam.md""]",2265,📖 Fix broken links in documentation,"Fixes #2262
+
+## Changes
+- Fixed/removed broken PR links with literal ellipsis characters
+- Wrapped placeholder URLs in code formatting so they're not parsed as links
+- Left intentional shell-interpolation URLs (for user download commands) unchanged",closed,hivecommons-hive[bot],Bot,"[""documentation"", ""ci-cd"", ""contributing"", ""dco-signoff: yes"", ""size/S""]",fix/2262,main,2026-05-11T07:25:35Z,2026-05-11T07:29:34Z,https://github.com/kubestellar/docs/pull/2265,2026-11-25T01:46:30Z
+kubestellar/docs,af0ef6dec8e51f207618d27c67acf207cdb50195,ok,"🌱 Remove oksaumya from OWNERS and maintainer workflows (#1331)
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-04-01T00:54:20Z,2026-04-01T00:54:20Z,1,3,0,6,"["".github/workflows/maintainer-metrics.md"", "".github/workflows/run-all-maintainer-audits.yml"", ""OWNERS""]",1331,🌱 Remove oksaumya from OWNERS and maintainer workflows,"## Summary
+- Remove `oksaumya` from OWNERS (approvers + reviewers)
+- Remove from maintainer-metrics workflow and run-all-maintainer-audits
+
+## Test plan
+- [ ] Verify OWNERS file updated
+- [ ] Verify workflow files updated",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes""]",remove-oksaumya,main,2026-04-01T00:54:14Z,2026-04-01T00:54:21Z,https://github.com/kubestellar/docs/pull/1331,2026-11-25T01:46:32Z
+kubestellar/docs,c280667c4a14af9d2aef9c0f79e1b9ff6c1da4df,ok,"Fix Contact sections with netlify (#349)
+
+* fixing contacts
+
+* fomatting
+
+* fix netlify
+
+* update node version
+
+* Add Netlify Forms static detection file and configuration",naman9271,User,2025-12-05T09:21:52Z,2025-12-05T09:21:52Z,1,5,77,64,"["".github/workflows/daily-team-status.lock.yml"", "".github/workflows/daily-team-status.md"", ""netlify.toml"", ""public/contact-form.html"", ""src/components/master-page/ContactSection.tsx""]",349,Fix Contact sections with netlify,,closed,naman9271,User,"[""frontend"", ""typescript"", ""ci-cd"", ""html""]",contact,main,2025-12-05T09:00:58Z,2025-12-05T09:21:52Z,https://github.com/kubestellar/docs/pull/349,2026-11-25T01:46:33Z
+kubestellar/docs,cd6c00a7e5878233f307b2d47ecbdfc560ae7930,ok,"🌱 Remove mahimonga and onkar717 from OWNERS and maintainer workflows (#1330)
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-04-01T00:52:10Z,2026-04-01T00:52:10Z,1,3,0,6,"["".github/workflows/maintainer-metrics.md"", "".github/workflows/run-all-maintainer-audits.yml"", ""OWNERS""]",1330,🌱 Remove mahimonga and onkar717 from OWNERS and maintainer workflows,"## Summary
+- Remove `mahimonga` from OWNERS (approvers + reviewers)
+- Remove `onkar717` from maintainer-metrics workflow and run-all-maintainer-audits
+
+## Test plan
+- [ ] Verify OWNERS file updated
+- [ ] Verify workflow files updated",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes"", ""size/XS""]",remove-mahimonga,main,2026-04-01T00:51:50Z,2026-04-01T00:52:10Z,https://github.com/kubestellar/docs/pull/1330,2026-11-25T01:46:35Z
+kubestellar/docs,d467a291a03f9f976998a26f41eb475e7b7518b1,ok,"🌱 Increase link checker timeout to 30 minutes (#1257)
+
+* 🌱 Test: add markdown with broken links and typos to trigger checkers
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+
+* 🌱 Switch link checker and typo checker to nightly schedule
+
+Change both AI-powered workflows from per-PR triggers to nightly
+schedule (6am UTC daily) + manual workflow_dispatch. Nightly mode
+scans all files (not just PR diffs) and reports via GitHub issues
+instead of PR comments. Remove test file from previous commit.
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+
+* 🌱 Increase link checker timeout to 30 minutes
+
+The docs repo has many external URLs to check; 15 minutes wasn't
+enough for the agent to complete the full scan.
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>
+
+---------
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-03-10T02:54:15Z,2026-03-10T02:54:15Z,1,2,4,4,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",1257,🌱 Increase link checker timeout to 30 minutes,"## Summary
+- Link checker timed out at 15 minutes scanning all external URLs in the docs repo
+- Increase timeout to 30 minutes to allow full scan completion
+- Typo checker succeeded at 6.5 minutes — no change needed
+
+## Test plan
+- [ ] Manually trigger Link Checker after merge to verify it completes",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes"", ""size/XS""]",test-link-typo-checkers,main,2026-03-10T02:53:46Z,2026-03-10T02:54:15Z,https://github.com/kubestellar/docs/pull/1257,2026-11-25T01:46:36Z
+kubestellar/docs,ecc3367662f072862fce56e66a5e4ae3ea094bff,no_pr,"fix: Enable status updates in technical-doc-writer update-issue
+
+Agent was trying to close issues but update-issue didn't have status: enabled",clubanderson,User,2025-12-16T20:24:11Z,2025-12-16T20:24:11Z,1,2,3,1,"["".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:38Z
+kubestellar/docs,f2de3b465fc1a5b90ce11354faed9aa497a69ef8,ok,"fix: address no-op runs in agentic workflows (#1609)
+
+Adds noop.report-as-issue: false to all agentic workflow safe-outputs
+to prevent workflows from posting no-op reports to the tracking issue.
+
+Fixes kubestellar/docs#1607
+
+Signed-off-by: Andy Anderson <clubanderson@users.noreply.github.com>
+Co-authored-by: Andy Anderson <clubanderson@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",hivecommons-hive[bot],Bot,2026-05-04T15:11:48Z,2026-05-04T15:11:48Z,1,5,10,0,"["".github/workflows/daily-team-status.md"", "".github/workflows/devstats.md"", "".github/workflows/link-checker.md"", "".github/workflows/technical-doc-writer.md"", "".github/workflows/typo-checker.md""]",1609,fix: address no-op runs in agentic workflows,"Adds `noop.report-as-issue: false` to all agentic workflow safe-outputs to prevent workflows from posting no-op reports to the tracking issue.
+
+Fixes #1607",closed,hivecommons-hive[bot],Bot,"[""ci-cd"", ""dco-signoff: yes"", ""size/S"", ""needs-ok-to-test""]",fix/1607,main,2026-05-04T13:15:29Z,2026-05-04T15:11:49Z,https://github.com/kubestellar/docs/pull/1609,2026-11-25T01:46:39Z
+kubestellar/docs,f4ce0675150e8a3e5f1cf1ab3717b3e3d000ae6e,no_pr,Rename clubanderson-metrics to maintainer-metrics,clubanderson,User,2025-12-10T01:16:31Z,2025-12-10T01:16:31Z,1,2,7111,0,"["".github/workflows/maintainer-metrics.lock.yml"", "".github/workflows/maintainer-metrics.md""]",,,,,,,,,,,,,2026-11-25T01:46:41Z
+kubestellar/docs,f59298f83359daf57dcf425e1a4b9fae5d81ab8e,ok,"🌱 Remove btwshivam and MAVRICK-1 from OWNERS and maintainer workflows (#1329)
+
+These contributors are being removed from docs maintainer lists.
+They remain as owners in kubestellar/ui and kubestellar/a2a.
+
+Note: maintainer-metrics.lock.yml is auto-generated from the .md
+file and will update on next `gh aw compile`.
+
+Signed-off-by: Andrew Anderson <andy@clubanderson.com>",clubanderson,User,2026-04-01T00:47:52Z,2026-04-01T00:47:52Z,1,3,0,12,"["".github/workflows/maintainer-metrics.md"", "".github/workflows/run-all-maintainer-audits.yml"", ""OWNERS""]",1329,🌱 Remove btwshivam and MAVRICK-1 from OWNERS and maintainer workflows,"## Summary
+- Remove `btwshivam` (Shivam Kumar) and `MAVRICK-1` (Rishi Mondal) from OWNERS (approvers + reviewers)
+- Remove from maintainer-metrics workflow dispatch options and email mapping
+- Remove from run-all-maintainer-audits workflow list
+
+> **Note:** `maintainer-metrics.lock.yml` is auto-generated from the `.md` file and will update on next `gh aw compile`.
+
+## Test plan
+- [ ] Verify OWNERS file no longer lists removed users
+- [ ] Verify maintainer-metrics workflow dropdown no longer shows removed users
+- [ ] Verify run-all-maintainer-audits no longer triggers for removed users",closed,clubanderson,User,"[""ci-cd"", ""dco-signoff: yes"", ""size/S""]",remove-inactive-owners,main,2026-04-01T00:47:33Z,2026-04-01T00:47:52Z,https://github.com/kubestellar/docs/pull/1329,2026-11-25T01:46:42Z
+kubestellar/docs,f648b4b3e34be14e9108606af4b6e708c7265f19,ok,"🌱 Fix no-op runs in agentic workflows (#1569)
+
+Add create-issue and close-issue safe-outputs to link-checker and
+typo-checker workflows. Without these permissions, the workflows could
+not create or close issues and instead reported to the no-op tracking
+issue (#1551).
+
+Signed-off-by: Copilot <copilot@github.com>
+Co-authored-by: Copilot <copilot@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",hivecommons-hive[bot],Bot,2026-05-03T01:55:27Z,2026-05-03T01:55:27Z,1,4,1430,1084,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md"", "".github/workflows/typo-checker.lock.yml"", "".github/workflows/typo-checker.md""]",1569,🌱 Fix no-op runs in agentic workflows,"Fixes #1551
+
+Add `create-issue` and `close-issue` safe-outputs to the link-checker and typo-checker agentic workflows. Without these permissions, the workflows could not create or close GitHub issues when they found broken links or typos, causing them to report as no-ops instead of taking action.",closed,hivecommons-hive[bot],Bot,"[""ci-cd"", ""dco-signoff: yes"", ""size/XS""]",fix/1551,main,2026-05-03T01:28:00Z,2026-05-03T01:55:28Z,https://github.com/kubestellar/docs/pull/1569,2026-11-25T01:46:44Z
+kubestellar/docs,fd93cf8887160e241eb73639463bab2da427ead6,no_pr,"feat: Add command trigger and reaction comment to technical-doc-writer
+
+- Add /technical-doc-writer command support in issue comments
+- Add 👀 reaction when workflow starts
+- Workflow now triggers on: issues (opened/labeled), issue_comment (/command), manual dispatch
+- Enables real-time interaction with the agent via comments",clubanderson,User,2025-12-16T20:33:17Z,2025-12-16T20:33:17Z,1,2,441,6,"["".github/workflows/technical-doc-writer.lock.yml"", "".github/workflows/technical-doc-writer.md""]",,,,,,,,,,,,,2026-11-25T01:46:45Z
+kubestellar/docs,ff1bdf6f5deda538cabc50d0e88275c5465ced34,ok,"fix: link checker workflow report generation (#5935)
+
+* Initial plan
+
+* 🐛 fix: link checker workflow report generation
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",Copilot,Bot,2026-06-17T13:28:07Z,2026-06-17T13:28:07Z,1,1,35,15,"["".github/workflows/link-checker.md""]",5935,fix: link checker workflow report generation,"The link-checker agentic workflow was terminating unexpectedly during issue creation because the agent was constructing raw JSON payloads via `printf` + `python3 json.dumps` — a pattern that breaks on special characters (emoji, percent-encoded URLs, markdown tables).
+
+### Root Cause
+
+The agent spent ~30 min scanning links, then at the report step attempted:
+```bash
+printf '{""title"":""..."",""body"":""%s"",""labels"":[""broken-links""]}' \
+  ""$(echo ""$BODY"" | python3 -c ""import sys,json; print(json.dumps(sys.stdin.read())[1:-1])"")"" \
+  | curl -X POST ...
+```
+This is fragile — `printf %s` doesn't escape `%` characters in URLs, and the shell substitution pipeline fails under timeout pressure.
+
+### Changes to `.github/workflows/link-checker.md`
+
+The `.lock.yml` uses `{{#runtime-import .github/workflows/link-checker.md}}` so no recompilation is needed.
+
+- **Write report to file first**, then use `gh issue create --body-file` / `gh issue edit --body-file` — eliminates all JSON escaping concerns
+- **Explicit `ISSUE_NUMBER` handling** — documents that the variable is empty when no issue exists, with conditional branching for create vs. edit
+- **Rule #6** — explicitly prohibits `printf`/`python3` JSON construction with rationale
+- **Rule #7** — requires finishing with a safe-output tool call (`create_issue`, `close_issue`, or `noop`), matching the proven pattern in `typo-checker.md`
+- **Updated Exit Conditions** — explicit `noop` call when all links are valid and no issue exists
+
+---
+
+### Changes Made
+
+- [x] Updated `.github/workflows/link-checker.md` Step 4 with `--body-file` issue creation pattern
+- [x] Added `ISSUE_NUMBER` empty-check documentation
+- [x] Added rules prohibiting manual JSON construction and requiring safe-output tool completion
+
+---
+
+### Checklist
+
+- [x] I have reviewed the project's contribution guidelines.
+- [x] I have performed a self-review of my changes.
+- [ ] I have written unit tests for the changes (if applicable).
+- [ ] I have updated the documentation (if applicable).
+- [x] I have tested the changes locally and ensured they work as expected.
+- [ ] All CI checks are passing.
+
+### Security Considerations
+
+- [x] **CI/CD workflows** — inspected for command injection or credential exposure
+
+_No credential exposure. The `--body-file` approach reads from a local temp file only._
+
+---
+
+### 👀 Reviewer Notes
+
+The only file changed is the agent prompt (`.md`). The compiled `.lock.yml` is unchanged — it imports the `.md` at runtime via `{{#runtime-import}}`. If the `gh aw compile` step is ever triggered, the lock file hash in line 1 will need updating.",closed,Copilot,Bot,"[""dco-signoff: yes"", ""needs-ok-to-test"", ""size/M"", ""copilot""]",copilot/aw-link-checker-failure-fix,main,2026-06-16T19:19:40Z,2026-06-17T13:28:07Z,https://github.com/kubestellar/docs/pull/5935,2026-11-25T01:46:47Z

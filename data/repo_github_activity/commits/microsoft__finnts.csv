@@ -1,0 +1,100 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/finnts,4036317bdc0d85eddc8e25b0fc39c7189ec5d6e1,ok,"Add daily repo improvement agentic workflow
+
+Agent-Logs-Url: https://github.com/microsoft/finnts/sessions/8eaf5bd0-99fc-435e-905e-34966af972e0
+
+Co-authored-by: mitokic <16709433+mitokic@users.noreply.github.com>",Copilot,Bot,2026-04-29T21:00:24Z,2026-04-29T21:00:24Z,1,3,1548,0,"["".gitattributes"", "".github/workflows/repo-improver.lock.yml"", "".github/workflows/repo-improver.md""]",243,Add daily repo-improver agentic workflow,"Adds a `gh-aw` agentic workflow that runs daily to systematically improve the package, cycling through six categories via round-robin with cache-memory persistence.
+
+### Workflow design
+
+- **Schedule**: daily at `0 12 * * *` UTC + `workflow_dispatch`
+- **Categories** (one per run): `code-quality`, `security`, `performance`, `documentation`, `test-coverage`, `ml-forecasting`
+- **Branch naming**: `agent/{YYYY-MM-DD}/{category}-improvements`
+- **Dedup**: `skip-if-match` prevents stacking open PRs
+- **State**: `cache-memory` persists last category across runs
+
+### Per-run behavior
+
+Read repo → select next category → analyze → implement 1–3 focused improvements → `devtools::test()` → submit PR (or `noop` if nothing meaningful found).
+
+### Security posture
+
+Read-only permissions (`contents`, `pull-requests`, `issues`, `actions`). All mutations go through `safe-outputs` (`create-pull-request` max 1, `noop` max 1). Network restricted to `defaults` + `r`.
+
+### Files
+
+- `.github/workflows/repo-improver.md` — workflow definition
+- `.github/workflows/repo-improver.lock.yml` — compiled lock file (gh-aw v0.71.1)
+- `.gitattributes` — marks `*.lock.yml` as linguist-generated with `merge=ours`
+
+### Key guidelines baked into the prompt
+
+- `ml-forecasting` category explicitly includes adding new model algorithms
+- Dependency minimization: only add new packages when truly required, prefer base R / existing deps
+- Conservative: revert changes that break tests rather than weakening tests",closed,Copilot,Bot,[],copilot/agentreviewcode-quality-improvements,main,2026-04-29T21:11:22Z,2026-04-29T21:26:12Z,https://github.com/microsoft/finnts/pull/243,2026-11-25T01:50:56Z
+microsoft/finnts,b85be9d127b22295b100548b44cebc37d0d9a911,ok,"Update branch naming to include date: agent/{date}/{category}-improvements
+
+Agent-Logs-Url: https://github.com/microsoft/finnts/sessions/bf897c4d-de44-4ad6-b863-9572bec4852b
+
+Co-authored-by: mitokic <16709433+mitokic@users.noreply.github.com>",Copilot,Bot,2026-04-29T21:04:07Z,2026-04-29T21:04:07Z,1,1,4,2,"["".github/workflows/repo-improver.md""]",243,Add daily repo-improver agentic workflow,"Adds a `gh-aw` agentic workflow that runs daily to systematically improve the package, cycling through six categories via round-robin with cache-memory persistence.
+
+### Workflow design
+
+- **Schedule**: daily at `0 12 * * *` UTC + `workflow_dispatch`
+- **Categories** (one per run): `code-quality`, `security`, `performance`, `documentation`, `test-coverage`, `ml-forecasting`
+- **Branch naming**: `agent/{YYYY-MM-DD}/{category}-improvements`
+- **Dedup**: `skip-if-match` prevents stacking open PRs
+- **State**: `cache-memory` persists last category across runs
+
+### Per-run behavior
+
+Read repo → select next category → analyze → implement 1–3 focused improvements → `devtools::test()` → submit PR (or `noop` if nothing meaningful found).
+
+### Security posture
+
+Read-only permissions (`contents`, `pull-requests`, `issues`, `actions`). All mutations go through `safe-outputs` (`create-pull-request` max 1, `noop` max 1). Network restricted to `defaults` + `r`.
+
+### Files
+
+- `.github/workflows/repo-improver.md` — workflow definition
+- `.github/workflows/repo-improver.lock.yml` — compiled lock file (gh-aw v0.71.1)
+- `.gitattributes` — marks `*.lock.yml` as linguist-generated with `merge=ours`
+
+### Key guidelines baked into the prompt
+
+- `ml-forecasting` category explicitly includes adding new model algorithms
+- Dependency minimization: only add new packages when truly required, prefer base R / existing deps
+- Conservative: revert changes that break tests rather than weakening tests",closed,Copilot,Bot,[],copilot/agentreviewcode-quality-improvements,main,2026-04-29T21:11:22Z,2026-04-29T21:26:12Z,https://github.com/microsoft/finnts/pull/243,2026-11-25T01:50:58Z
+microsoft/finnts,ba304986845ade0234cba00317c6e553d34bc7f7,ok,"Expand ml-forecasting to include new model algorithms; add dependency minimization guidance
+
+Agent-Logs-Url: https://github.com/microsoft/finnts/sessions/72846ce7-a2f6-4eeb-8df0-78bf824ffc16
+
+Co-authored-by: mitokic <16709433+mitokic@users.noreply.github.com>",Copilot,Bot,2026-04-29T21:08:06Z,2026-04-29T21:08:06Z,1,1,3,2,"["".github/workflows/repo-improver.md""]",243,Add daily repo-improver agentic workflow,"Adds a `gh-aw` agentic workflow that runs daily to systematically improve the package, cycling through six categories via round-robin with cache-memory persistence.
+
+### Workflow design
+
+- **Schedule**: daily at `0 12 * * *` UTC + `workflow_dispatch`
+- **Categories** (one per run): `code-quality`, `security`, `performance`, `documentation`, `test-coverage`, `ml-forecasting`
+- **Branch naming**: `agent/{YYYY-MM-DD}/{category}-improvements`
+- **Dedup**: `skip-if-match` prevents stacking open PRs
+- **State**: `cache-memory` persists last category across runs
+
+### Per-run behavior
+
+Read repo → select next category → analyze → implement 1–3 focused improvements → `devtools::test()` → submit PR (or `noop` if nothing meaningful found).
+
+### Security posture
+
+Read-only permissions (`contents`, `pull-requests`, `issues`, `actions`). All mutations go through `safe-outputs` (`create-pull-request` max 1, `noop` max 1). Network restricted to `defaults` + `r`.
+
+### Files
+
+- `.github/workflows/repo-improver.md` — workflow definition
+- `.github/workflows/repo-improver.lock.yml` — compiled lock file (gh-aw v0.71.1)
+- `.gitattributes` — marks `*.lock.yml` as linguist-generated with `merge=ours`
+
+### Key guidelines baked into the prompt
+
+- `ml-forecasting` category explicitly includes adding new model algorithms
+- Dependency minimization: only add new packages when truly required, prefer base R / existing deps
+- Conservative: revert changes that break tests rather than weakening tests",closed,Copilot,Bot,[],copilot/agentreviewcode-quality-improvements,main,2026-04-29T21:11:22Z,2026-04-29T21:26:12Z,https://github.com/microsoft/finnts/pull/243,2026-11-25T01:51:00Z

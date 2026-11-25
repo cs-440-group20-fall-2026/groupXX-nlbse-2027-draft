@@ -1,0 +1,36 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dorlugasigal/TermBeam,7f4175316040ac27729322cad9a1d28b008d500f,ok,"feat(security): improve OpenSSF scorecard score (#163)
+
+Improve the OpenSSF Scorecard score from 6.4/10 by addressing several
+checks:
+
+- Add ClusterFuzzLite fuzzing integration with two fuzz targets
+(WebSocket message parsing, auth validation)
+- Fix known vulnerabilities by upgrading picomatch, requests, and
+landing/demo-video deps
+- Harden branch protection: enforce_admins, strict status checks,
+dismiss_stale_reviews, require_last_push_approval
+- Add a gh-aw agentic workflow that monitors the scorecard weekly and
+creates issues for low-scoring checks
+- Recompile docs/requirements.txt to pick up latest pip dependency
+versions
+
+Closes #162
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",dorlugasigal,User,2026-03-27T09:13:19Z,2026-03-27T09:13:19Z,1,16,1628,41,"["".clusterfuzzlite/Dockerfile"", "".clusterfuzzlite/build.sh"", "".clusterfuzzlite/project.yaml"", "".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/cflite_batch.yml"", "".github/workflows/cflite_pr.yml"", "".github/workflows/scorecard-monitor.lock.yml"", "".github/workflows/scorecard-monitor.md"", ""docs/requirements.txt"", ""fuzz/fuzz_auth.js"", ""fuzz/fuzz_ws_message.js"", ""packages/demo-video/package-lock.json"", ""packages/landing/package-lock.json"", ""src/frontend/package-lock.json""]",163,feat(security): improve OpenSSF scorecard score,"Improve the OpenSSF Scorecard score from 6.4/10 by addressing several checks:
+
+- Add ClusterFuzzLite fuzzing integration with two fuzz targets (WebSocket message parsing, auth validation)
+- Fix known vulnerabilities by upgrading picomatch, requests, and landing/demo-video deps
+- Harden branch protection: enforce_admins, strict status checks, dismiss_stale_reviews, require_last_push_approval
+- Add a gh-aw agentic workflow that monitors the scorecard weekly and creates issues for low-scoring checks
+- Recompile docs/requirements.txt to pick up latest pip dependency versions
+
+Closes #162",closed,dorlugasigal,User,[],dorlugasigal/feat/162/improve-scorecard,main,2026-03-27T08:46:31Z,2026-03-27T09:13:19Z,https://github.com/dorlugasigal/TermBeam/pull/163,2026-11-25T01:22:19Z
+dorlugasigal/TermBeam,8fe0fa66571ea22c2ef74440c9f50a215a859fe7,no_pr,"fix(ci): exclude solo-dev checks from scorecard monitor
+
+Code-Review and Branch-Protection checks are not actionable for a
+solo developer project. Skip them to avoid noisy issues.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",dorlugasigal,User,2026-03-27T10:06:46Z,2026-03-27T10:06:46Z,1,2,20,18,"["".github/workflows/scorecard-monitor.lock.yml"", "".github/workflows/scorecard-monitor.md""]",,,,,,,,,,,,,2026-11-25T01:22:20Z

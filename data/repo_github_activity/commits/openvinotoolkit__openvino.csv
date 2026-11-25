@@ -1,0 +1,211 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+openvinotoolkit/openvino,0b706cf8e40a9294b04f09bc09b6a52b1f76d8bf,ok,"[CI] [GHA] Increase CI Doctor MQ memory retention period (#36262)
+
+### Details:
+- By default, the cache memory used to store CI Doctor's findings is
+persisted for 7 days. We decided to increase this period to 90 days.
+ - This PR also updates the `gh aw` package to the newest version.
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-06-05T12:00:44Z,2026-06-05T12:00:44Z,1,4,2023,1321,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml""]",36262,[CI] [GHA] Increase CI Doctor MQ memory retention period,"### Details:
+ - By default, the cache memory used to store CI Doctor's findings is persisted for 7 days. We decided to increase this period to 90 days.
+ - This PR also updates the `gh aw` package to the newest version.
+
+### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/ci-doctor-retention-days,master,2026-06-04T10:20:01Z,2026-06-05T13:46:06Z,https://github.com/openvinotoolkit/openvino/pull/36262,2026-11-25T01:56:39Z
+openvinotoolkit/openvino,18ebd097698e46d217eb69632a7164370bfd254f,ok,"[CI] [GHA] Use `repo-memory` to store CI Doctor MQ investigations (#36297)
+
+### Details:
+- We found the cache-memory used in CI Doctor to be unreliable: it is
+constantly overwritten, and the updates are not traceable; it is hard to
+keep track of issues and make an analysis. We decided to switch to the
+repo-memory which is stored consistently in the repository under a
+certain branch. It will enable us to keep track, analyse, and easily
+categorise issues and investigations.,
+
+### Tickets:
+ - *188349*
+
+### AI Assistance:
+- *AI assistance used: yes*. Mass migration from cache-memory to
+repo-memory.",akashchi,User,2026-06-10T12:48:55Z,2026-06-10T12:48:55Z,1,2,179,157,"["".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md""]",36297,[CI] [GHA] Use `repo-memory` to store CI Doctor MQ investigations,"### Details:
+ - We found the cache-memory used in CI Doctor to be unreliable: it is constantly overwritten, and the updates are not traceable; it is hard to keep track of issues and make an analysis. We decided to switch to the repo-memory which is stored consistently in the repository under a certain branch. It will enable us to keep track, analyse, and easily categorise issues and investigations.,
+
+### Tickets:
+ - *188349*
+
+### AI Assistance:
+ - *AI assistance used: yes*. Mass migration from cache-memory to repo-memory.
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/ci-doctor-mq-repo-memory,master,2026-06-08T09:13:36Z,2026-06-10T16:34:49Z,https://github.com/openvinotoolkit/openvino/pull/36297,2026-11-25T01:56:41Z
+openvinotoolkit/openvino,22ba9ae866111e7b8a96869a24f3777a10c430b0,ok,"[CI] [GHA] Remove workflow trigger from CI Doctor (#35599)
+
+### Details:
+- The experiment was successful. Several issues were created. We decided
+to use another way of storing the CI Doctor's analyses instead of
+overwhelming GitHub Issues - it will be done in a separate PR, for now,
+just disable the workflow trigger.
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-04-29T07:14:43Z,2026-04-29T07:14:43Z,1,2,9,32,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",35599,[CI] [GHA] Remove workflow trigger from CI Doctor,"### Details:
+ - The experiment was successful. Several issues were created. We decided to use another way of storing the CI Doctor's analyses instead of overwhelming GitHub Issues - it will be done in a separate PR, for now, just disable the workflow trigger.
+
+### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/disable-ci-doctor-trigger,master,2026-04-29T06:46:36Z,2026-04-29T09:10:40Z,https://github.com/openvinotoolkit/openvino/pull/35599,2026-11-25T01:56:43Z
+openvinotoolkit/openvino,2b6cdd82b181eeffcbddc48d790f921d1d132838,ok,"[CI] [GHA] Add check for agentic workflows being compiled against their latest .md version   (#36352)
+
+This PR introduces a workflow that checks if the agentic workflows
+(`.lock.yml`) are compiled based on the corresponding latest `.md`
+version.
+
+Also, this PR updates the `gh aw` package to the latest version.
+
+### Tickets:
+ - *188485*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - Backbone of the aw verification workflow",akashchi,User,2026-06-22T10:15:39Z,2026-06-22T10:15:39Z,1,6,96,20,"["".github/aw/actions-lock.json"", "".github/workflows/agentic_workflows_check.yml"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",36352,[CI] [GHA] Add check for agentic workflows being compiled against their latest .md version  ,"This PR introduces a workflow that checks if the agentic workflows (`.lock.yml`) are compiled based on the corresponding latest `.md` version.
+
+Also, this PR updates the `gh aw` package to the latest version.
+
+### Tickets:
+ - *188485*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - Backbone of the aw verification workflow
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/aw-verifier,master,2026-06-11T08:26:39Z,2026-06-22T12:29:16Z,https://github.com/openvinotoolkit/openvino/pull/36352,2026-11-25T01:56:44Z
+openvinotoolkit/openvino,3de65e5da058eadd5153d77231b6b27cf6ceb8d2,ok,"[CI] [GHA] Make the CI Doctor check output before sending notification; fix `repo-memory` file types (#36443)
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - *Draft for the self-output check*",akashchi,User,2026-06-17T10:39:19Z,2026-06-17T10:39:19Z,1,4,146,83,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml""]",36443,[CI] [GHA] Make the CI Doctor check output before sending notification; fix `repo-memory` file types,"### AI Assistance:
+ - *AI assistance used: yes*
+   - *Draft for the self-output check*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/repo-memory-bug,master,2026-06-17T08:48:34Z,2026-06-17T12:19:43Z,https://github.com/openvinotoolkit/openvino/pull/36443,2026-11-25T01:56:46Z
+openvinotoolkit/openvino,5ce32cf451cb05d62327df0f3cdd25075ba44fe2,ok,"[CI] [GHA] Use sonnet for CI Doctor MQ (#36478)
+
+### Details:
+- Based on the usage calculation, we can employ a better model for MQ
+failure analysis.
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-06-19T10:43:34Z,2026-06-19T10:43:34Z,1,4,80,84,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml""]",36478,[CI] [GHA] Use sonnet for CI Doctor MQ,"### Details:
+ - Based on the usage calculation, we can employ a better model for MQ failure analysis.
+
+### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/use-bigger-model-ci-doctor-mq,master,2026-06-19T08:42:19Z,2026-06-19T13:26:44Z,https://github.com/openvinotoolkit/openvino/pull/36478,2026-11-25T01:56:47Z
+openvinotoolkit/openvino,64cdd252a8d9528470ca8fc7bf588db7dceadbd0,ok,"[CI] [GHA] Use smaller model for CI Doctor (#36325)
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-06-09T14:17:12Z,2026-06-09T14:17:12Z,1,2,21,17,"["".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md""]",36325,[CI] [GHA] Use smaller model for CI Doctor,"### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/use-smaller-model-ci-doctor,master,2026-06-09T12:30:16Z,2026-06-09T16:00:58Z,https://github.com/openvinotoolkit/openvino/pull/36325,2026-11-25T01:56:49Z
+openvinotoolkit/openvino,6cf863eec0508a1a17c43aaa566c50f263f40b0c,ok,"[CI] [GHA] Enable CI Doctor MQ for more workflows (#36548)
+
+This PR also:
+* Updates the list of existing workflows in the workflow rerunner
+* Updates the `gh aw` tool to the latest version
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-06-24T09:30:54Z,2026-06-24T09:30:54Z,1,5,449,319,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/workflow_rerunner.yml""]",36548,[CI] [GHA] Enable CI Doctor MQ for more workflows,"This PR also:
+* Updates the list of existing workflows in the workflow rerunner
+* Updates the `gh aw` tool to the latest version
+
+### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/enable-ci-doctor-for-more-wwfs,master,2026-06-24T07:17:45Z,2026-06-24T14:04:15Z,https://github.com/openvinotoolkit/openvino/pull/36548,2026-11-25T01:56:50Z
+openvinotoolkit/openvino,a0390c4faea171a704b601adecd89f60e06a720b,ok,"[CI] [GHA] Specify which file types are allowed as artefacts in CI Doctor  (#36356)
+
+The CI Doctor workflow created files with extensions which are not
+specified as allowed. This PR specifies which file types should be used
+to store and upload artefacts.
+
+Also, this PR updates the `gh aw` package to the latest version.
+
+### AI Assistance:
+ - *AI assistance used: no*",akashchi,User,2026-06-12T06:38:02Z,2026-06-12T06:38:02Z,1,5,443,235,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",36356,[CI] [GHA] Specify which file types are allowed as artefacts in CI Doctor ,"The CI Doctor workflow created files with extensions which are not specified as allowed. This PR specifies which file types should be used to store and upload artefacts.
+
+Also, this PR updates the `gh aw` package to the latest version.
+
+### AI Assistance:
+ - *AI assistance used: no*
+",closed,akashchi,User,"[""bug"", ""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/allowed-files-ci-doctor-mq,master,2026-06-11T13:18:49Z,2026-06-12T08:24:27Z,https://github.com/openvinotoolkit/openvino/pull/36356,2026-11-25T01:56:52Z
+openvinotoolkit/openvino,b3b12419915e445d39e63278c3b9938580b1e2a1,ok,"[CI] [GHA] Add an Agentic Workflow `CI Doctor` (#34850)
+
+### Details:
+- Introduces an Agentic Workflow called `CI Doctor`. It was created from
+a template from
+[githubnext/agentics](https://github.com/githubnext/agentics/blob/4957663821dbb3260348084fa2f1659701950fef/workflows/ci-doctor.md).
+It monitors, analyses, stores, and reports CI failures.
+
+### Tickets:
+ - *182247*
+
+### AI Assistance:
+ - *AI assistance used: no*
+- *If yes, summarize how AI was used and what human validation was
+performed (build/tests/manual checks).*",akashchi,User,2026-04-20T10:39:52Z,2026-04-20T10:39:52Z,1,4,1644,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",34850,[CI] [GHA] Add an Agentic Workflow `CI Doctor`,"### Details:
+ - Introduces an Agentic Workflow called `CI Doctor`. It was created from a template from [githubnext/agentics](https://github.com/githubnext/agentics/blob/4957663821dbb3260348084fa2f1659701950fef/workflows/ci-doctor.md). It monitors, analyses, stores, and reports CI failures.
+
+### Tickets:
+ - *182247*
+
+### AI Assistance:
+ - *AI assistance used: no*
+ - *If yes, summarize how AI was used and what human validation was performed (build/tests/manual checks).*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions"", ""no-match-files""]",add-workflow-ci-doctor-2316,master,2026-03-23T09:56:21Z,2026-04-20T12:07:07Z,https://github.com/openvinotoolkit/openvino/pull/34850,2026-11-25T01:56:53Z
+openvinotoolkit/openvino,b8a1c7e88f4beb8621102ec2662556c88ad9a79a,ok,"[CI] [GHA] Post a PR comment based on CI Doctor analysis (#36566)
+
+### Tickets:
+ - *188250*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - *Foundation of the `add_comment` section*",akashchi,User,2026-06-25T14:46:46Z,2026-06-25T14:46:46Z,1,2,94,24,"["".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md""]",36566,[CI] [GHA] Post a PR comment based on CI Doctor analysis,"### Tickets:
+ - *188250*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - *Foundation of the `add_comment` section*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/pr-comment-ci-doctor-mq,master,2026-06-25T11:56:14Z,2026-06-25T16:26:53Z,https://github.com/openvinotoolkit/openvino/pull/36566,2026-11-25T01:56:55Z
+openvinotoolkit/openvino,dc0fe9c0f66408f8e18f2731c10cd728575f14d5,ok,"[CI] [GHA] Add analysis restrictions for CI Doctor; skip CI for its compiled file; employ CI Doctor for analysis of `Debian 10 ARM` failures (#35548)
+
+### Tickets:
+ - *182215*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+- Proofreading and suggesting boundaries for the CI Doctor agentic
+workflow.",akashchi,User,2026-04-27T13:20:07Z,2026-04-27T13:20:07Z,1,23,101,31,"["".github/workflows/android.yml"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/clang_tidy.yml"", "".github/workflows/code_style.yml"", "".github/workflows/coverity.yml"", "".github/workflows/debian_10_arm.yml"", "".github/workflows/dev_cpu_linux_snippets_libxsmm.yml"", "".github/workflows/linux_arm64.yml"", "".github/workflows/linux_conditional_compilation.yml"", "".github/workflows/linux_riscv.yml"", "".github/workflows/linux_riscv_conan.yml"", "".github/workflows/linux_sanitizers.yml"", "".github/workflows/mac_arm64.yml"", "".github/workflows/manylinux_2_28.yml"", "".github/workflows/ubuntu_22.yml"", "".github/workflows/ubuntu_22_arm64_cross_compilation.yml"", "".github/workflows/ubuntu_22_dpcpp.yml"", "".github/workflows/ubuntu_24.yml"", "".github/workflows/webassembly.yml"", "".github/workflows/windows_conditional_compilation.yml"", "".github/workflows/windows_vs2022_debug.yml"", "".github/workflows/windows_vs2022_release.yml""]",35548,[CI] [GHA] Add analysis restrictions for CI Doctor; skip CI for its compiled file; employ CI Doctor for analysis of `Debian 10 ARM` failures,"### Tickets:
+ - *182215*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+   - Proofreading and suggesting boundaries for the CI Doctor agentic workflow.
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/constraints-ci-doctor,master,2026-04-27T11:48:55Z,2026-04-27T14:53:34Z,https://github.com/openvinotoolkit/openvino/pull/35548,2026-11-25T01:56:56Z
+openvinotoolkit/openvino,e923f6b4bdff519ab08a951fc939179e1272c7e0,ok,"[CI] [GHA] Add CI Doctor for Merge Queue (#35979)
+
+### Details:
+- This is a CI Doctor agentic workflow adapted to analyse the Merge
+Queue.
+
+### Tickets:
+ - *186937*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+- *Used to write the backbone of the CI Doctor algorithm. It was
+validated in a personal repository.*",akashchi,User,2026-05-19T13:49:39Z,2026-05-19T13:49:39Z,1,2,2238,0,"["".github/workflows/ci-doctor-mq.lock.yml"", "".github/workflows/ci-doctor-mq.md""]",35979,[CI] [GHA] Add CI Doctor for Merge Queue,"### Details:
+ - This is a CI Doctor agentic workflow adapted to analyse the Merge Queue.
+
+### Tickets:
+ - *186937*
+
+### AI Assistance:
+ - *AI assistance used: yes*
+ - *Used to write the backbone of the CI Doctor algorithm. It was validated in a personal repository.*
+",closed,akashchi,User,"[""category: CI"", ""category: docs"", ""github_actions""]",ci/gha/ci-doctor-mq,master,2026-05-19T08:47:42Z,2026-05-19T15:37:31Z,https://github.com/openvinotoolkit/openvino/pull/35979,2026-11-25T01:56:58Z

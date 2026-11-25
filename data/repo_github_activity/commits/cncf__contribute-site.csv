@@ -1,0 +1,459 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+cncf/contribute-site,03fa2fa5749c08ef9e038f1a0232ed5bdacf6861,ok,"feat: create techdocs broken-link issues in cncf/techdocs (#241)
+
+The link checker syncs and scans techdocs content, but broken links
+found there need to be fixed in cncf/techdocs, not contribute-site.
+
+- Add allowed-repos: [""cncf/techdocs""] to create-issue and update-issue
+- Add github-token for cross-repo safe-output authentication
+- Update prompt to direct techdocs issues to cncf/techdocs repo
+- Update issue search, creation, and closing logic per repo
+
+Requires COPILOT_CROSS_REPO_TOKEN secret with issues:write on both
+cncf/contribute-site and cncf/techdocs.
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T16:58:42Z,2026-03-16T16:58:42Z,1,2,29,15,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",241,feat: create techdocs broken-link issues in cncf/techdocs,"## Summary
+
+Broken links found in `docs/techdocs/` (synced from `cncf/techdocs`) were previously filed as issues in `cncf/contribute-site`, but fixes need to happen upstream. This PR configures the link checker to create those issues directly in `cncf/techdocs`.
+
+## Changes
+
+- **`safe-outputs` config**: Added `github-token` for cross-repo auth and `allowed-repos: [""cncf/techdocs""]` on `create-issue` and `update-issue`
+- **Prompt**: Updated issue search, creation, and closing logic to route `docs/techdocs/` issues to `cncf/techdocs` and all other sections to `cncf/contribute-site`
+
+## Setup (completed)
+
+- [x] `COPILOT_CROSS_REPO_TOKEN` secret created in `cncf/contribute-site` (fine-grained PAT with `issues:write` on both repos)
+- [x] `broken-link` label exists in `cncf/techdocs`
+
+## References
+
+- [Cross-Repository Operations docs](https://github.github.com/gh-aw/reference/cross-repository/)
+- [Safe Outputs docs](https://github.github.com/gh-aw/reference/safe-outputs/)
+- Related: #237 (techdocs broken links currently filed in contribute-site)",closed,nate-double-u,User,[],feat/cross-repo-techdocs-issues,main,2026-03-16T16:56:26Z,2026-03-16T16:58:42Z,https://github.com/cncf/contribute-site/pull/241,2026-11-25T01:21:26Z
+cncf/contribute-site,078004bf3699f17e7ba7d254cd12d19c924b480a,ok,"fix: add rule to prevent closing keywords in fixer PRs (#300)
+
+The agent was adding '- Fixes #NNN' to PR bodies, which would auto-close
+the parent issue on merge even though each PR only fixes one file.
+
+Adds rule 8: use only 'Contributes to' — never Fixes/Closes/Resolves.
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-17T00:45:00Z,2026-03-17T00:45:00Z,1,1,1,0,"["".github/workflows/link-fixer.md""]",300,fix: add rule to prevent closing keywords in fixer PRs,"## Summary
+
+Adds rule 8 to the link fixer prompt: never use `Fixes`, `Closes`, or `Resolves` in PR bodies.
+
+## Problem
+
+The fixer agent was adding `- Fixes #NNN` to PR bodies alongside the correct `Contributes to #NNN`. Since each PR only fixes one file out of potentially dozens of broken links in an issue, merging any single PR would auto-close the entire parent issue.
+
+## Fix
+
+- Added explicit rule: use only `Contributes to` — never closing keywords
+- Cleaned up all 15 existing fixer PR bodies to remove the `- Fixes` lines",closed,nate-double-u,User,[],fix/fixer-no-closing-keywords,main,2026-03-17T00:44:24Z,2026-03-17T00:45:01Z,https://github.com/cncf/contribute-site/pull/300,2026-11-25T01:21:28Z
+cncf/contribute-site,1104dbb1e731ec3953137b395d2d61557f83bbc5,ok,"fix: add cncf.io to fixer network and check off fixed links in checker (#279)
+
+- Add bare cncf.io to link fixer network allowlist (*.cncf.io doesn't
+  match the apex domain)
+- Update link checker to check off fixed links (- [ ] → - [x] ✅ Fixed)
+  instead of replacing the entire issue body, preserving fix history
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T22:21:41Z,2026-03-16T22:21:41Z,1,3,13,6,"["".github/workflows/link-checker.md"", "".github/workflows/link-fixer.lock.yml"", "".github/workflows/link-fixer.md""]",279,fix: add cncf.io to fixer network and check off fixed links in checker,"## Changes
+
+- **`link-fixer.md`**: Added bare `cncf.io` to network allowlist — `*.cncf.io` doesn't match the apex domain, so URLs like `https://cncf.io/contributor-strategy` couldn't be verified.
+- **`link-checker.md`**: When updating existing section issues, the checker now checks off fixed links (`- [ ]` → `- [x] ✅ Fixed`) instead of replacing the entire body. New broken links are added as unchecked items. Checked-off items are cleaned up after one cycle.
+
+Follows up on #249 and #276.",closed,nate-double-u,User,[],fix/fixer-network-and-checker-checkoff,main,2026-03-16T22:20:16Z,2026-03-16T22:21:42Z,https://github.com/cncf/contribute-site/pull/279,2026-11-25T01:21:30Z
+cncf/contribute-site,1308e0ffa337b313941f04ceab07d502f694d2c3,ok,"Fix/link checker per section issues (#229)
+
+* fix: allow per-section issues and ignore email addresses
+
+- Increase create-issue and update-issue max from 1 to 10 so the agent
+  can create separate issues per content section instead of one giant
+  combined issue.
+- Add email addresses (mailto: and bare emails) to ignored URL patterns
+  to eliminate false positives like projects@cncf.io being reported as
+  broken internal links.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Signed-off-by: Nate W <natew@cncf.io>
+
+* chore: recompile link-checker workflow lock file
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Signed-off-by: Nate W <natew@cncf.io>
+
+---------
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-13T21:49:26Z,2026-03-13T21:49:26Z,1,2,8,5,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",229,Fix/link checker per section issues,"<!-- MAINTAINER NOTE: each list item should be on a single line. -->
+
+- [ ] I have read and followed the [Contributing](https://github.com/cncf/contribute-site/blob/main/CONTRIBUTING.md) page.
+- [ ] This PR has content that I did not fully write myself.
+  - [ ] I used AI and I have read and followed the [Generative AI Contribution Policy](https://www.linuxfoundation.org/legal/generative-ai).
+- [ ] I have the experience and knowledge necessary to understand, review, and validate all content in this PR.[^I-know-my-stuff]
+
+[^I-know-my-stuff]:
+    Yes, I can answer maintainer questions about the content of this PR, without using AI.
+
+---
+",closed,nate-double-u,User,[],fix/link-checker-per-section-issues,main,2026-03-13T21:44:15Z,2026-03-13T21:49:27Z,https://github.com/cncf/contribute-site/pull/229,2026-11-25T01:21:31Z
+cncf/contribute-site,27a697adff824dbbc1c97aaab9a813c647a9176f,ok,"feat: add link fixer workflow that creates one draft PR per page (#249)
+
+- New link-fixer.md agentic workflow triggered on broken-link issues
+  or manually via workflow_dispatch with an issue number input
+- Reads the section issue, fixes links in each page, verifies
+  replacements with curl, and creates one draft PR per file
+- allowed-files restricts changes to docs/**, blog/**, README.md
+- Remove assignees: [copilot] from link-checker.md (fixer handles fixes)
+- Remove Broken Link Fixes section from copilot-instructions.md (rules
+  now live in the fixer workflow prompt)
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T19:23:45Z,2026-03-16T19:23:45Z,1,5,1452,28,"["".github/copilot-instructions.md"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md"", "".github/workflows/link-fixer.lock.yml"", "".github/workflows/link-fixer.md""]",249,feat: add link fixer workflow that creates one draft PR per page,"## Changes
+
+### New: `link-fixer.md` agentic workflow
+Triggered on `broken-link` issues (opened/edited) or manually via **workflow_dispatch** with an issue number input. The fixer:
+
+1. Reads the section issue created by the link checker
+2. Parses broken links, groups by file
+3. Skips `docs/techdocs/` (upstream), `node_modules/`, `vendor/`, `.docusaurus/`
+4. For each page: reads the file, finds replacement URLs, verifies with curl, edits the file
+5. Creates one **draft PR per file** — `allowed-files` restricts to `docs/**`, `blog/**`, `README.md`
+6. Comments on the parent issue with a summary of PRs created and links it couldn't resolve
+
+### Updated: `link-checker.md`
+Removed `assignees: [copilot]` from `create-issue` — the fixer workflow handles fixes directly.
+
+### Updated: `copilot-instructions.md`
+Removed ""Broken Link Fixes"" section — rules now live in the fixer workflow prompt where they're enforced directly.
+
+### Why
+The Copilot coding agent ignored the one-PR-per-page rule (PR #246), modified template files it shouldn't have (PR #244), and didn't verify its fixes (broken deploy preview on PR #244). This workflow takes over the fixing directly with structural enforcement:
+- One PR per file is guaranteed by the workflow design
+- `allowed-files` prevents touching workflows, configs, etc.
+- URL verification is built into the prompt
+- Template file caution is in the rules",closed,nate-double-u,User,[],feat/link-fixer-workflow,main,2026-03-16T19:22:56Z,2026-03-16T19:23:45Z,https://github.com/cncf/contribute-site/pull/249,2026-11-25T01:21:32Z
+cncf/contribute-site,3ed57abf625820eda1b9ce8aab1047ccaecc1709,ok,"chore: remove techdocs-upstream from allowed labels (#242)
+
+This label was used when techdocs issues were filed in contribute-site
+to mark them as upstream content. Now that techdocs issues go directly
+to cncf/techdocs (#241), the label is redundant.
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T17:40:18Z,2026-03-16T17:40:18Z,1,2,5,5,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",242,chore: remove techdocs-upstream from allowed labels,"The `techdocs-upstream` label was used to mark broken-link issues in contribute-site as needing fixes upstream in `cncf/techdocs`. Now that the link checker files techdocs issues directly in `cncf/techdocs` (#241), this label is redundant.
+
+Removes `techdocs-upstream` from the `add-labels.allowed` list in the link checker workflow.",closed,nate-double-u,User,[],chore/remove-techdocs-upstream-label,main,2026-03-16T17:38:22Z,2026-03-16T17:40:19Z,https://github.com/cncf/contribute-site/pull/242,2026-11-25T01:21:34Z
+cncf/contribute-site,4d76428742fc233da94b8dee736cf064a9492079,ok,"Add agentic link checker workflow (#223)
+
+Replaces PR #83 with an AI-powered link checker based on
+KubeStellar's agentic workflow approach.
+
+Based on: https://github.com/kubestellar/docs/blob/main/.github/workflows/link-checker.md
+
+- Nightly scan of all markdown files (including techdocs when synced)
+- Per-section issue creation with task list format
+- Social media domains treated as transient
+- techdocs-upstream label for cncf/techdocs content
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Andrew Anderson <andy@clubanderson.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-12T21:23:41Z,2026-03-12T21:23:41Z,1,4,1368,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",223,Add agentic link checker workflow,"Replaces PR #83 with an AI-powered link checker based on KubeStellar's agentic workflow approach.
+
+- Nightly scan of all markdown files (including techdocs when synced)
+- Per-section issue creation with task list format
+- Social media domains treated as transient
+- techdocs-upstream label for cncf/techdocs content
+
+<!-- MAINTAINER NOTE: each list item should be on a single line. -->
+
+- [x] I have read and followed the [Contributing](https://github.com/cncf/contribute-site/blob/main/CONTRIBUTING.md) page.
+- [x] This PR has content that I did not fully write myself.
+  - [x] I used AI and I have read and followed the [Generative AI Contribution Policy](https://www.linuxfoundation.org/legal/generative-ai).
+- [x] I have the experience and knowledge necessary to understand, review, and validate all content in this PR.[^I-know-my-stuff]
+
+[^I-know-my-stuff]:
+    Yes, I can answer maintainer questions about the content of this PR, without using AI.
+
+---
+",closed,nate-double-u,User,[],add-agentic-link-checker,main,2026-03-11T23:31:33Z,2026-03-12T21:23:41Z,https://github.com/cncf/contribute-site/pull/223,2026-11-25T01:21:36Z
+cncf/contribute-site,6b5d07bca6c4dbdd0cda1107da931e01f3643477,ok,"revert: remove [skip netlify] from fixer PR titles (#282)
+
+[skip netlify] prevents the required netlify/contribute-cncf-io/deploy-preview
+status check from posting, which blocks merging. Deploy previews must run.
+
+- Remove [skip netlify] from PR title template
+- Remove 'No deploy preview' note from PR body template
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T23:20:49Z,2026-03-16T23:20:49Z,1,1,2,4,"["".github/workflows/link-fixer.md""]",282,revert: remove [skip netlify] from fixer PR titles,"## Summary
+
+Reverts the `[skip netlify]` addition from PR #281. The deploy preview (`netlify/contribute-cncf-io/deploy-preview`) is a **required status check** — skipping it prevents the check from ever posting, which blocks merging.
+
+## Changes
+
+- Removed `[skip netlify]` from the PR title template in `link-fixer.md`
+- Removed the ""No deploy preview"" note from the PR body template
+
+Deploy previews will continue to run on fixer PRs. This is the cost of the branch protection policy, and it's the right tradeoff.
+
+## Note
+
+The `ignore` command removal from `netlify.toml` (also in #281) is fine to keep — it was non-functional for deploy previews.",closed,nate-double-u,User,[],revert/skip-netlify-title,main,2026-03-16T23:20:21Z,2026-03-16T23:20:49Z,https://github.com/cncf/contribute-site/pull/282,2026-11-25T01:21:37Z
+cncf/contribute-site,9115f12f706133151efc681669f8f6530a7c7da2,ok,"fix: skip files with existing PRs and label fixer PRs (#276)
+
+- Add Step 3 to link fixer: check for existing open PRs before fixing
+  a file, skip duplicates and report in summary comment
+- Add fixed-link label to all PRs created by the fixer workflow
+- Renumber steps (Fix → Step 4, Comment → Step 5)
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T20:02:33Z,2026-03-16T20:02:33Z,1,2,21,5,"["".github/workflows/link-fixer.lock.yml"", "".github/workflows/link-fixer.md""]",276,fix: skip files with existing PRs and label fixer PRs,"## Changes
+
+- **New Step 3: Skip files with existing PRs** — before fixing a file, the fixer checks for open PRs with `correct broken links in <filename>` in the title. If one exists, it skips the file and reports it in the summary comment. Prevents duplicate PRs on re-runs.
+- **`fixed-link` label** added to all PRs created by the fixer workflow (label already created in the repo).
+- Steps renumbered: Fix → Step 4, Comment → Step 5.
+
+Follows up on #249.",closed,nate-double-u,User,[],fix/fixer-skip-existing-prs,main,2026-03-16T19:58:34Z,2026-03-16T20:02:33Z,https://github.com/cncf/contribute-site/pull/276,2026-11-25T01:21:39Z
+cncf/contribute-site,aad5ecb8e419491a2277c5ac1b87b9813d00ece4,ok,"Fix/link checker issues (#226)
+
+* fix: link checker network allowlist and issue creation
+
+Three fixes for the link checker gh-aw workflow:
+
+1. Expand network allowlist with CNCF ecosystem domains (*.cncf.io,
+   *.linuxfoundation.org, *.kubernetes.io, OWASP, NIST, OpenSSF, etc.)
+   so curl can reach commonly linked external sites instead of getting
+   firewall-blocked 400/000 responses.
+
+2. Add create-issue and update-issue to safe-outputs so the agent can
+   create proper per-section issues instead of dumping everything as a
+   comment on an unrelated existing issue.
+
+3. Update instructions to use MCP tools for issue operations (gh CLI
+   is not authenticated in the sandbox) and skip firewall-blocked
+   domains silently.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: recompile link-checker workflow lock file
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-13T21:10:11Z,2026-03-13T21:10:11Z,1,2,252,23,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",226,Fix/link checker issues,"<!-- MAINTAINER NOTE: each list item should be on a single line. -->
+
+- [x] I have read and followed the [Contributing](https://github.com/cncf/contribute-site/blob/main/CONTRIBUTING.md) page.
+- [x] This PR has content that I did not fully write myself.
+  - [x] I used AI and I have read and followed the [Generative AI Contribution Policy](https://www.linuxfoundation.org/legal/generative-ai).
+- [x] I have the experience and knowledge necessary to understand, review, and validate all content in this PR.[^I-know-my-stuff]
+
+[^I-know-my-stuff]:
+    Yes, I can answer maintainer questions about the content of this PR, without using AI.
+
+---
+",closed,nate-double-u,User,[],fix/link-checker-issues,main,2026-03-13T21:07:21Z,2026-03-13T21:10:12Z,https://github.com/cncf/contribute-site/pull/226,2026-11-25T01:21:40Z
+cncf/contribute-site,acdee8ce353dc523fd9d2a6cbcd9d92e0b5bd122,ok,"fix: repair broken link in README.md caused by trailing backtick in URL (#238)
+
+* Initial plan
+
+* fix: replace backtick-wrapped URL with proper markdown link in README.md
+
+Co-authored-by: nate-double-u <4453979+nate-double-u@users.noreply.github.com>
+
+* fix: skip backtick-wrapped URLs in link checker
+
+Addresses review feedback from @thisisobate on PR #238: backtick-wrapped
+URLs are inline code references, not clickable links. The link checker
+was extracting these and flagging them as broken (e.g., trailing backtick
+absorbed into URL).
+
+- Revert README.md to original backtick-wrapped URL
+- Add step 2 to link checker prompt to skip URLs inside backticks
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Signed-off-by: Nate W <natew@cncf.io>
+
+---------
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: nate-double-u <4453979+nate-double-u@users.noreply.github.com>
+Co-authored-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Copilot,Bot,2026-03-16T16:18:11Z,2026-03-16T16:18:11Z,1,1,4,3,"["".github/workflows/link-checker.md""]",238,fix: repair broken link in README.md caused by trailing backtick in URL,"The link checker flagged a bare URL wrapped in backticks on README.md line 55. The closing backtick was being absorbed into the URL, producing `https://github.com/cncf/techdocs.git`` → HTTP 404.
+
+### Change
+
+- Replaced backtick-wrapped bare URL with a proper markdown hyperlink, also dropping the redundant `.git` suffix:
+
+```diff
+-because it clones `https://github.com/cncf/techdocs.git`.
++because it clones [https://github.com/cncf/techdocs](https://github.com/cncf/techdocs).
+```
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>Broken links: Root / Other</issue_title>
+> <issue_description>## Link Check Results — Root / Other
+> 
+> Last run: [Workflow Run](https://github.com/cncf/contribute-site/actions/runs/23071911096)
+> 
+> ### Broken Links (action required)
+> 
+> - [ ] `./README.md` line 55 — [https://github.com/cncf/techdocs.git`](https://github.com/cncf/techdocs.git`) → HTTP 404 (trailing backtick in URL)
+> 
+> ### Summary
+> - 1 broken links found (action required)
+> - 0 possibly transient links found (may resolve on retry)
+> 
+> 
+> 
+> 
+> > Generated by [Link Checker](https://github.com/cncf/contribute-site/actions/runs/23071911096) · [◷](https://github.com/search?q=repo%3Acncf%2Fcontribute-site+is%3Aissue+%22gh-aw-workflow-call-id%3A+cncf%2Fcontribute-site%2Flink-checker%22&type=issues)
+> 
+> <!-- gh-aw-agentic-workflow: Link Checker, engine: copilot, id: 23071911096, workflow_id: link-checker, run: https://github.com/cncf/contribute-site/actions/runs/23071911096 -->
+> 
+> <!-- gh-aw-workflow-id: link-checker -->
+> <!-- gh-aw-workflow-call-id: cncf/contribute-site/link-checker --></issue_description>
+> 
+> <agent_instructions>Have a go at fixing this, please.</agent_instructions>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes cncf/contribute-site#234
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/cncf/contribute-site/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/fix-broken-links-root-other,main,2026-03-13T22:19:44Z,2026-03-16T16:18:11Z,https://github.com/cncf/contribute-site/pull/238,2026-11-25T01:21:42Z
+cncf/contribute-site,ad0f7e631967ddbcf7e35f94d0de971b63504c8a,ok,"fix: use [skip netlify] in PR titles instead of ignore command (#281)
+
+- Remove non-functional ignore command from netlify.toml (it doesn't
+  apply to deploy previews, only branch deploys)
+- Add [skip netlify] to fixer PR title template in link-fixer.md
+- Netlify natively skips deploy previews when PR title contains this tag
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T22:59:14Z,2026-03-16T22:59:14Z,1,2,2,3,"["".github/workflows/link-fixer.md"", ""netlify.toml""]",281,fix: use [skip netlify] in PR titles instead of ignore command,"## Summary
+
+Replaces the non-functional `ignore` command in `netlify.toml` with Netlify's native `[skip netlify]` PR title tag.
+
+## Changes
+
+- **`netlify.toml`**: Removed `ignore` command — it only applies to branch deploys, not deploy previews
+- **`link-fixer.md`**: Added `[skip netlify]` to the PR title template so future fixer PRs skip deploy previews entirely
+
+## Context
+
+PR #280 added an `ignore` command to `netlify.toml` to skip deploy previews for `fix/broken-links-*` branches. Testing showed this doesn't work for deploy previews — Netlify's `ignore` only applies to branch deploys.
+
+Per [Netlify docs](https://docs.netlify.com/site-deploys/manage-deploys/#skip-builds), adding `[skip netlify]` to the PR title is the supported way to skip deploy previews.
+
+> **Note:** Existing fixer PRs can be updated by appending `[skip netlify]` to their titles.",closed,nate-double-u,User,[],fix/skip-netlify-in-title,main,2026-03-16T22:57:16Z,2026-03-16T22:59:14Z,https://github.com/cncf/contribute-site/pull/281,2026-11-25T01:21:43Z
+cncf/contribute-site,e73e4c900bb2000cae72f984a0690da374c25903,ok,"feat: auto-assign Copilot to broken-link issues with fix guidelines (#243)
+
+- Add assignees: [copilot] to create-issue safe-output config so the
+  Copilot coding agent is automatically assigned to new broken-link issues
+- Add 'Broken Link Fixes' section to copilot-instructions.md with rules:
+  one PR per page, skip backtick URLs, surgical diffs only, verify
+  replacements, comment instead of guessing, reference without closing
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T18:03:53Z,2026-03-16T18:03:53Z,1,3,27,3,"["".github/copilot-instructions.md"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",243,feat: auto-assign Copilot to broken-link issues with fix guidelines,"## Changes
+
+- **`link-checker.md`**: Added `assignees: [copilot]` to `create-issue` safe-output config — Copilot coding agent is now automatically assigned to new broken-link issues
+- **`copilot-instructions.md`**: New ""Broken Link Fixes"" section with rules for the coding agent:
+  - One PR per page (all broken links on a file grouped together)
+  - Skip URLs inside backticks (code references, not navigable links)
+  - Surgical diffs only — fix the URL, don't rewrite surrounding content
+  - Verify replacement URLs return 200 before submitting
+  - Comment on the issue instead of guessing when no valid replacement exists
+  - Use `Contributes to #N` (not `Fixes`) since a single-page PR won't resolve the whole issue
+- **`link-checker.lock.yml`**: Recompiled from updated frontmatter",closed,nate-double-u,User,[],feat/auto-assign-copilot-broken-links,main,2026-03-16T18:01:03Z,2026-03-16T18:03:54Z,https://github.com/cncf/contribute-site/pull/243,2026-11-25T01:21:45Z
+cncf/contribute-site,e9d15fe7813c26b903fc11ce0c6505e2091fcc33,ok,"fix: skip deploy previews for link fixer PRs (#280)
+
+- Add ignore command to netlify.toml to skip deploy previews for
+  branches matching fix/broken-links-* (link-only markdown changes)
+- Add note to fixer PR body template explaining no deploy preview
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T22:42:30Z,2026-03-16T22:42:30Z,1,2,3,0,"["".github/workflows/link-fixer.md"", ""netlify.toml""]",280,fix: skip deploy previews for link fixer PRs,"## Changes
+
+- **`netlify.toml`**: Added `ignore` command that skips deploy previews for branches matching `fix/broken-links-*`. Production builds on `main` are unaffected. This removes the Netlify status check entirely for fixer PRs, so they won't be blocked waiting for a deploy preview on link-only markdown changes.
+- **`link-fixer.md`**: PR body template now includes a note explaining why there's no deploy preview.
+
+## Why
+
+The fixer creates 10+ single-file PRs per run. Each one triggers a Netlify deploy preview that takes a few minutes, and they must be merged sequentially (each merge updates main, making the next PR behind). Skipping the preview eliminates the bottleneck.",closed,nate-double-u,User,[],fix/skip-deploy-preview-link-fixes,main,2026-03-16T22:41:58Z,2026-03-16T22:42:31Z,https://github.com/cncf/contribute-site/pull/280,2026-11-25T01:21:46Z
+cncf/contribute-site,ed2c043b133a6f78463521bebaa9d1bf9582b87f,ok,"fix: create fixer PRs as ready for review instead of draft (#299)
+
+Draft PRs require an extra click to mark ready, increasing maintenance
+burden with no benefit — the fixes are verified by curl before PR creation.
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-17T00:36:56Z,2026-03-17T00:36:56Z,1,2,9,9,"["".github/workflows/link-fixer.lock.yml"", "".github/workflows/link-fixer.md""]",299,fix: create fixer PRs as ready for review instead of draft,"## Summary
+
+Changes fixer PRs from draft to ready-for-review on creation.
+
+## Rationale
+
+Draft PRs require someone to manually mark them ready before they can be merged. Since the fixer already verifies all replacement URLs with `curl` before creating the PR, the draft step adds friction without adding safety. Removing it streamlines the approve-and-merge workflow.
+
+## Changes
+
+- `link-fixer.md`: Set `draft: false` in frontmatter, updated prompt references
+- `link-fixer.lock.yml`: Recompiled",closed,nate-double-u,User,[],fix/fixer-prs-not-draft,main,2026-03-17T00:28:20Z,2026-03-17T00:36:56Z,https://github.com/cncf/contribute-site/pull/299,2026-11-25T01:21:48Z
+cncf/contribute-site,f84a204a41b86af2c2fb0c897a2a97f1c7f1bfa3,ok,"fix: set update-issue target to ""*"" for scheduled runs (#240)
+
+The link checker workflow runs on schedule (no triggering issue).
+The update-issue safe-output defaulted to target: ""triggering"", causing
+all 8 update_issue calls to fail with ""not running in issue context"".
+
+Setting target: ""*"" allows the agent to update issues by number, which
+is required for schedule and workflow_dispatch triggers.
+
+Signed-off-by: Nate W <natew@cncf.io>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",nate-double-u,User,2026-03-16T15:33:34Z,2026-03-16T15:33:34Z,1,2,4,3,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",240,fix: allow link checker to update issues on scheduled runs,"## Problem
+
+The link checker workflow ([run #23080168198](https://github.com/cncf/contribute-site/actions/runs/23080168198)) fails on every scheduled run because the `update-issue` safe-output defaults to `target: ""triggering""`. Since scheduled runs have no triggering issue, all `update_issue` calls are rejected:
+
+```
+Target is ""triggering"" but not running in issue context, skipping update_issue
+```
+
+All 8 broken-link issue updates failed with this error.
+
+## Fix
+
+Set `target: ""*""` on the `update-issue` safe-output config, which allows the agent to update issues by explicitly providing an `issue_number`. This is the correct mode for `schedule` and `workflow_dispatch` triggers where there is no triggering issue.
+
+## Changes
+
+- **`link-checker.md`**: Added `target: ""*""` to `update-issue` config
+- **`link-checker.lock.yml`**: Recompiled via `gh aw compile`",closed,nate-double-u,User,[],fix/link-checker-update-issue-target,main,2026-03-16T15:28:54Z,2026-03-16T15:33:35Z,https://github.com/cncf/contribute-site/pull/240,2026-11-25T01:21:49Z

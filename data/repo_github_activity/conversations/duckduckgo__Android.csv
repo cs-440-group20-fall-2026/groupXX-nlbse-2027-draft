@@ -1,0 +1,1246 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+duckduckgo/Android,7857,review,3887858445,cursor[bot],Bot,2026-03-04T08:19:43Z,COMMENTED,,"<!-- BUGBOT_REVIEW -->
+Cursor Bugbot has reviewed your changes and found 1 potential issue.
+
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_BEGIN -->
+<!-- BUGBOT_AUTOFIX_COMPLETION -->
+[Bugbot Autofix](https://cursor.com/docs/bugbot#autofix) prepared a fix for the issue found in the latest run.
+
+- ✅ Fixed: **Unknown runner label `ubuntu-slim` prevents job execution**
+  - Replaced all three occurrences of the invalid `ubuntu-slim` runner label with `ubuntu-latest` in daily-repo-status.lock.yml to match the rest of the repository.
+
+
+<p><a href=""https://github.com/duckduckgo/Android/compare/add-workflow-daily-repo-status-8547...cursor/daily-repo-status-runner-label-09a4?expand=1&title=Daily%20repo%20status%20runner%20label&body=Task%2FIssue%20URL%3A%0A%0A%23%23%23%20Description%0AReplaced%20the%20unrecognized%20%60ubuntu-slim%60%20runner%20label%20with%20%60ubuntu-latest%60%20in%20the%20%60daily-repo-status.lock.yml%60%20workflow.%20The%20%60ubuntu-slim%60%20label%20would%20prevent%20the%20%60activation%60%2C%20%60conclusion%60%2C%20and%20%60safe_outputs%60%20jobs%20from%20executing%2C%20effectively%20breaking%20the%20workflow.%0A%0A%23%23%23%20Steps%20to%20test%20this%20PR%0A_Daily%20Repo%20Status%20Workflow_%0A-%20%5B%20%5D%20Trigger%20the%20%60daily-repo-status%60%20workflow.%0A-%20%5B%20%5D%20Verify%20that%20the%20%60activation%60%2C%20%60conclusion%60%2C%20and%20%60safe_outputs%60%20jobs%20complete%20successfully.%0A%0A%23%23%23%20UI%20changes%0A%7C%20Before%20%20%7C%20After%20%7C%0A%7C%20------%20%7C%20-----%20%7C%0A%7C%20N%2FA%20%7C%20N%2FA%20%7C%0A%0A---""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/create-pr-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/create-pr-light.png""><img alt=""Create PR"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/create-pr-light.png""></picture></a></p>
+
+Or push these changes by commenting:
+```
+@cursor push 07f80aca30
+```
+
+<details><summary>Preview (duckduckgo/Android@07f80aca30)</summary>
+
+```diff
+diff --git a/.github/workflows/daily-repo-status.lock.yml b/.github/workflows/daily-repo-status.lock.yml
+--- a/.github/workflows/daily-repo-status.lock.yml
++++ b/.github/workflows/daily-repo-status.lock.yml
+@@ -46,7 +46,7 @@
+ 
+ jobs:
+   activation:
+-    runs-on: ubuntu-slim
++    runs-on: ubuntu-latest
+     permissions:
+       contents: read
+     outputs:
+@@ -954,7 +954,7 @@
+       - agent
+       - safe_outputs
+     if: (always()) && (needs.agent.result != 'skipped')
+-    runs-on: ubuntu-slim
++    runs-on: ubuntu-latest
+     permissions:
+       contents: read
+       issues: write
+@@ -1054,7 +1054,7 @@
+   safe_outputs:
+     needs: agent
+     if: ((!cancelled()) && (needs.agent.result != 'skipped')) && (needs.agent.outputs.detection_success == 'true')
+-    runs-on: ubuntu-slim
++    runs-on: ubuntu-latest
+     permissions:
+       contents: read
+       issues: write
+```
+
+</details>
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_END -->",2026-11-25T02:29:32Z
+duckduckgo/Android,7857,review_comment,2882429894,cursor[bot],Bot,2026-03-04T08:19:44Z,,.github/workflows/daily-repo-status.lock.yml,"### Unknown runner label `ubuntu-slim` prevents job execution
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+Three of the four jobs (`activation`, `conclusion`, `safe_outputs`) use `runs-on: ubuntu-slim`, which is not a recognized GitHub-hosted runner label and is not listed in `.github/actionlint.yaml` as a self-hosted runner. Every other workflow in this repository uses `ubuntu-latest`. This will cause these jobs to queue indefinitely or fail, effectively breaking the entire workflow since `agent` depends on `activation`.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 4efd875c-93d8-44c3-98c8-78e2f0d8cfaf -->
+
+<!-- LOCATIONS START
+.github/workflows/daily-repo-status.lock.yml#L48-L49
+.github/workflows/daily-repo-status.lock.yml#L956-L957
+.github/workflows/daily-repo-status.lock.yml#L1056-L1057
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (2)</summary>
+
+- [`.github/workflows/daily-repo-status.lock.yml#L956-L957`](https://github.com/duckduckgo/Android/blob/971cff74d9ff6bea44209ec8de3660ae3b6bb11e/.github/workflows/daily-repo-status.lock.yml#L956-L957)
+- [`.github/workflows/daily-repo-status.lock.yml#L1056-L1057`](https://github.com/duckduckgo/Android/blob/971cff74d9ff6bea44209ec8de3660ae3b6bb11e/.github/workflows/daily-repo-status.lock.yml#L1056-L1057)
+
+</details>
+
+<p><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmU1ZGIxOWYwLWFkNmEtNDZkOS05MjMxLWMyMzhlM2YzNGIwNSIsImVuY3J5cHRpb25LZXkiOiJSalhUcUtFd3dMSy11MFk5dHVjM09GbkR1S2FIc05vWHA1UG5pYS1TNHh3IiwiYnJhbmNoIjoiYWRkLXdvcmtmbG93LWRhaWx5LXJlcG8tc3RhdHVzLTg1NDciLCJyZXBvT3duZXIiOiJkdWNrZHVja2dvIiwicmVwb05hbWUiOiJBbmRyb2lkIn0sImlhdCI6MTc3MjYxMjM4MywiZXhwIjoxNzc1MjA0MzgzfQ.RyMKLPgonHn9KtWDF0ep19XYVEqwX_YjGdOo4m0AmTtOnDcrXKcm_8jTTu74TkiRtxMjH6N0jdvhfWJZLQdyLwzynFEtM1jS06a9W1yzT89erfM5zAqCKGJgc3NMXBQM3SV-jrC_sgUlhCa4GAFk7c5ZLsqj42RgYhgN4oVCM1eaN4-RPLsTN6JLCWt1ur9ttUad-hwA60WEhIGj_cHKiAmioaBWhMNPHVk-y7S-RNAAx99-FzhelxIX-DUOIBuVwfPzTQjSv_5LfAeAJT6Ttm34ynww6ESWS2OBYmpX07_jqZhbJVHlpN7Yu3LZ2j6bJXaqY4aYrdHueCmoO2I77g"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmU1ZGIxOWYwLWFkNmEtNDZkOS05MjMxLWMyMzhlM2YzNGIwNSIsImVuY3J5cHRpb25LZXkiOiJSalhUcUtFd3dMSy11MFk5dHVjM09GbkR1S2FIc05vWHA1UG5pYS1TNHh3IiwiYnJhbmNoIjoiYWRkLXdvcmtmbG93LWRhaWx5LXJlcG8tc3RhdHVzLTg1NDciLCJyZXBvT3duZXIiOiJkdWNrZHVja2dvIiwicmVwb05hbWUiOiJBbmRyb2lkIiwicHJOdW1iZXIiOjc4NTcsImNvbW1pdFNoYSI6Ijk3MWNmZjc0ZDlmZjZiZWE0NDIwOWVjOGRlMzY2MGFlM2I2YmIxMWUiLCJwcm92aWRlciI6ImdpdGh1YiJ9LCJpYXQiOjE3NzI2MTIzODMsImV4cCI6MTc3NTIwNDM4M30.lLi1Bgl8iU2logFd9VRT-6YQ34-LTLHhHyktnR1h18l9CWF-Co_EuEkgnFP5eSIwXdfQdYSc64B43qS8qIyiCTLixMxIzCap4jn9sAWaLOSHWmLhDWC5nzaPA63-31kVMSqpooP3lsWk9UIfZfY9LsXxgpGvOyfgc5xMDFtEviFLLrNbq_yYpavaO9R1oM_E2p3NjKMnvCNwJhuOOYa8_waovAZaTLKbcV-WpeBI058ioWHIO-iO9GIDfguwWoSTG-fEQYCkMVcWLR1TuzODqDuw0Bl8qhCjk-syVKDGyCEc_zwW3pnJWlvkXEhxOhT7J4h-Df4tqxNcoVJgNkNPvQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></p>
+
+",2026-11-25T02:29:32Z
+duckduckgo/Android,8152,issue_comment,4155637310,malmstein,User,2026-03-30T14:47:54Z,,,"* **#8152** <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8152?utm_source=stack-comment-icon"" target=""_blank""><img src=""https://static.graphite.dev/graphite-32x32-black.png"" alt=""Graphite"" width=""10px"" height=""10px""/></a> 👈 <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8152?utm_source=stack-comment-view-in-graphite"" target=""_blank"">(View in Graphite)</a>
+* `develop`
+
+
+<h2></h2>
+
+This stack of pull requests is managed by <a href=""https://graphite.dev?utm-source=stack-comment""><b>Graphite</b></a>. Learn more about <a href=""https://stacking.dev/?utm_source=stack-comment"">stacking</a>.
+<!-- Current dependencies on/for this PR: -->",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4031205676,daxmobile,User,2026-03-30T14:53:37Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4031240389,cursor[bot],Bot,2026-03-30T14:58:03Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4031904285,daxmobile,User,2026-03-30T16:44:04Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L478
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L498
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L564
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L683
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L702
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L937
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/daily-repo-status.lock.yml#L996
+
+</details>
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4031913771,cursor[bot],Bot,2026-03-30T16:45:55Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4032856233,cursor[bot],Bot,2026-03-30T19:32:34Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036450401,malmstein,User,2026-03-31T10:46:37Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036453684,daxmobile,User,2026-03-31T10:47:18Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036458587,malmstein,User,2026-03-31T10:48:22Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036458725,daxmobile,User,2026-03-31T10:48:23Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/40726630ab360d03dc8fab6b6207efb176f0145b/.github/workflows/daily-repo-status.lock.yml#L700
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/40726630ab360d03dc8fab6b6207efb176f0145b/.github/workflows/daily-repo-status.lock.yml#L935
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/40726630ab360d03dc8fab6b6207efb176f0145b/.github/workflows/daily-repo-status.lock.yml#L994
+
+</details>
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036477468,cursor[bot],Bot,2026-03-31T10:52:25Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036483302,daxmobile,User,2026-03-31T10:53:38Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/da1e56b26b47dbc57ac520d1cc3a3b57074959df/.github/workflows/daily-repo-status.lock.yml#L996
+
+</details>
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4036511339,daxmobile,User,2026-03-31T10:58:31Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4037777871,daxmobile,User,2026-03-31T14:20:14Z,COMMENTED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4037809483,cursor[bot],Bot,2026-03-31T14:24:51Z,COMMENTED,,"<!-- BUGBOT_REVIEW -->
+Cursor Bugbot has reviewed your changes and found 2 potential issues.
+
+
+
+There are 3 total unresolved issues (including 1 from previous review).
+
+<!-- BUGBOT_FIX_ALL -->
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9BTExfSU5fQ1VSU09SIiwiZGF0YSI6eyJyZWRpc0tleSI6ImJ1Z2JvdC1tdWx0aTo3MTY5NzRlNS02ZDQ2LTRmOGYtODA1YS1kNzdmZjdjMmJiYzQiLCJlbmNyeXB0aW9uS2V5IjoiWXZSVzFzMS01SXNDcXZEZ3VwLUlXblVWajJ4RUJvMzQ2V3czS0hPNEM1RSIsImJyYW5jaCI6ImZlYXR1cmUvZGF2aWQvMDMtMzAtYWdlbnRpY19tYWludGVuYW5jZV93b3JrZXIiLCJyZXBvT3duZXIiOiJkdWNrZHVja2dvIiwicmVwb05hbWUiOiJBbmRyb2lkIn0sImlhdCI6MTc3NDk2NzA5MCwiZXhwIjoxNzc3NTU5MDkwfQ.f0sWPnHld3m-K54p_4OsdfhE-3UHUZBcQZcsTEebSd2ubj9xRM4hAt2m-YO3SJkd2rc_4Vons7yoKA2hGmR2xDgGPL1A1ZBdcYj3PX60yoE8ID0r3phcmu-waDtNWE-rm_HxUjE9sL4ralz01Valnrf1EGZkWfoyxD2ngTpBBr_ZRWrRYKEshQ4wvrGG3T2DmHJPHS9zK_LqGI9Q36koy4Lw7juqIwLpGndvxrTDJqYBWvU-LvT1hzA2R0W8ZSW-_QVR6KBmJwxD4lkBxu8-5NdtUJpztsRROzM8lqewJOzT0XEhqawhmZ2rHEtpVV2oX1KsL7bKpYpwS0kq4SDbtA"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix All in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>
+<!-- /BUGBOT_FIX_ALL -->
+
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_BEGIN -->
+<sup>Bugbot Autofix is OFF. To automatically fix reported issues with cloud agents, have a team admin enable autofix in the [Cursor dashboard](https://www.cursor.com/dashboard?tab=bugbot).</sup>
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_END -->",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review,4037946531,GerardPaligot,User,2026-03-31T14:43:47Z,APPROVED,,,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010350494,daxmobile,User,2026-03-30T14:53:37Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:1: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA0YzY1Y2NmZTRiYTQ5ZGI0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010350503,daxmobile,User,2026-03-30T14:53:37Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4ODhjM2ViZjc5MmE4NWRhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010350509,daxmobile,User,2026-03-30T14:53:37Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBjNjUzNTY1ZTI1OGQzZDk4EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010350512,daxmobile,User,2026-03-30T14:53:37Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA5ODUzYjIwM2EzNDk5YTQ1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010350527,daxmobile,User,2026-03-30T14:53:37Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4ZDhhOWYwYjMwNzk4YjZiEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010380897,cursor[bot],Bot,2026-03-30T14:58:04Z,,.github/workflows/android-maintenance-worker.md,"### Missing ""In Review"" section GID for Asana moves
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+Step 6 tells the agent to move the Asana task to ""In Review"" but never provides the section GID, unlike ""Ready"" and ""In Progress"" which have explicit GIDs in Step 2. The PR's own test checklist requires verifying that Step 6 and Step 7 reference the correct section GIDs, confirming they were intended to be included. Without the GID, the agent may fail to move tasks or move them to the wrong section.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 315646c8-d8ac-4185-a44c-2b91ae91b290 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.md#L143-L144
+LOCATIONS END -->
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmE0MGNiNzNhLWM1OTYtNDU2Yy1iOTgxLWYyNTg3YTVmZTNkNCIsImVuY3J5cHRpb25LZXkiOiJpZ2RweTBCMzJ3NW1UczUwV3prNDA5Q2hzc2M5R3h1cER5N0V4WVVrVHhvIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0ODgyNjgzLCJleHAiOjE3Nzc0NzQ2ODN9.eC6RVC_CPvmnaTNDHD03JvqJA6LT4S151UAnmuUs7EB7ErKINPRwmusTLAZIPtHNyU2_gvynS2sAMupZ7TJJda8mkz0NA3wPQwIrrlRKj3uy3RiFlSo4_xOm1xh29pgIQWq0bVkQARFS0xS_BJ9_KEQlITa2cbpPBpo-a5yJJh93OQdGAcI1BorlfQp4lQpO3u8EYLxSyl06FncwB-UDHR80jAJNN6BhIwG5wTHOu9vtLSkbfM0TYne18K7qp_GAKLEjcOKk8rKhEQJH4tf-vor3XwHCZFUaaeus1nWpzqWWo9C1HLueiQeQw3P4crFi3BcxQyA4IMfh_-rlbqwm-A"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmE0MGNiNzNhLWM1OTYtNDU2Yy1iOTgxLWYyNTg3YTVmZTNkNCIsImVuY3J5cHRpb25LZXkiOiJpZ2RweTBCMzJ3NW1UczUwV3prNDA5Q2hzc2M5R3h1cER5N0V4WVVrVHhvIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiYzEzNjg2YjFkYWYxZTRjN2VhMjIwY2M0YjI5NjE5ZjhlMmUwODU2NCIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDg4MjY4MywiZXhwIjoxNzc3NDc0NjgzfQ.EGOV-94CxN2DJ3u8pRWEYMD16Yt3uhAfGIJhl6J81MjThl5E49K7hKdws90-l70MKIz-aPfUDMhmJI2JYfoLurP3nibHPeGkF8kKzyhgp3EEzGFaH0yhatGTDkkKZ4_snWRrBQzZ-rQ4SvldM-VAfIs66Qn15uSruRaAF3Lj_XO1mRcbGSWKrCCX3wVdlfLF0PQX4estUzJdmG42P0IT9NU_IUxt4sUC8mvfUNnSIZEEsG8k7O8d9b_Gd-9HjaRSjrVFHJppG8enC8VBDNpb2TwLmatbHYkq2_faNkY9-rzCFrllJG9DOREXx3HPUQHK82sU7Nb6ZyjGoB-nP31mfg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010960194,daxmobile,User,2026-03-30T16:44:05Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4ZDhhOWYwYjMwNzk4YjZiEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3010968797,cursor[bot],Bot,2026-03-30T16:45:55Z,,.github/workflows/android-maintenance-worker.md,"### Missing ASANA_PAT secret breaks all Asana integration
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+The prompt instructs the agent to ""use bash with curl and the `ASANA_PAT` secret for all Asana operations,"" but this secret is never provided as an environment variable in the agent execution step of the lock.yml. Other workflows in this repo pass it via `secrets.ASANA_ACCESS_TOKEN`. Additionally, the firewall's `--allow-domains` list doesn't include `app.asana.com` or `api.asana.com`, so outbound Asana API calls would also be blocked by the network sandbox. This effectively breaks the workflow's entire purpose — fetching tasks, moving them between sections, and commenting on Asana.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 4dd6110a-6843-462c-ab94-db6c1936f06c -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.md#L167-L168
+.github/workflows/android-maintenance-worker.lock.yml#L638-L660
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.lock.yml#L638-L660`](https://github.com/duckduckgo/Android/blob/b698cb62c92936c59f2cdb42d791529c9e86e185/.github/workflows/android-maintenance-worker.lock.yml#L638-L660)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjI4NTUzMTRiLTgwMzktNGE0OC05NDk5LTIwOWEyMjNhNjExOCIsImVuY3J5cHRpb25LZXkiOiJOSHlXa1hsY3dUeXlZVEFxamZJV3ZsZFZ1RVMwTnNPV0tUY1RNT2xUenFFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0ODg5MTU0LCJleHAiOjE3Nzc0ODExNTR9.VciZo40ilDKeEk-tnOF_zYeN2HET1oN9DNuGmlVWdADrwDL0UoVawObEFYWpQLvtd-XtbEdSid6-Qz9KWIp9Y-aMq6780oTZfyRWo4hQdOFjzZTXUiDNEkXk8xVe-mkhh2KYgZAg6HFjmiv-7UOArEArcQ3ChXoYyNXkyhXhDS8vLcdBzXYJomUXY0l5hQvdA8643eTzcUPeEQT70FxNxfx7sjP7BMHP_7O5Zs57bmjesk3rhvxRuRqVaYZgj0BRu3eCYEO87xgclNxSQ8ep5GyZ31fqqe3HnisnBTejf_WN6k8c2cmci5J2XG6Wv2d0v5--p3uSTibRUFTEM5L6Jg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjI4NTUzMTRiLTgwMzktNGE0OC05NDk5LTIwOWEyMjNhNjExOCIsImVuY3J5cHRpb25LZXkiOiJOSHlXa1hsY3dUeXlZVEFxamZJV3ZsZFZ1RVMwTnNPV0tUY1RNT2xUenFFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiYjY5OGNiNjJjOTI5MzZjNTlmMmNkYjQyZDc5MTUyOWM5ZTg2ZTE4NSIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDg4OTE1NCwiZXhwIjoxNzc3NDgxMTU0fQ.p4h8sJuFIjxm0pWuez1nrbN5YXOWvtZwi7aceyTgwtpQ6WPnpLvXHpORBb_LGoBYQqYKkNwFny6EfIJEAXO4iGpnWtal5T1Yb3Y4qAIjXJss1wYuMZdMuzL0JVfnirD4St5P7k_j7nofKZc0AimbBbLEkaFA58Jfw4TZm1RmIkfnB-DxlO9BbSpsdFOfg0JQpD8ecl29PtRIuX7wP86gYTvTh93KRMb8nJsh81dZXO171TPcLMtR9FcR2XQretl4QjTTUc-qXhpIgaJx5TfRDLxwXN8fJrziha6odBK80FdgyiRIUz3m4HzhxC3pUYdvUcthHq8aw7vUlbcoD-WKiQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3011785767,cursor[bot],Bot,2026-03-30T19:32:35Z,,.github/workflows/android-maintenance-worker.lock.yml,"### Missing ASANA_PAT secret in agent execution environment
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+The prompt instructs the agent to ""use bash with curl and the `ASANA_PAT` secret for all Asana operations,"" but `ASANA_PAT` is never injected into the `Execute Claude Code CLI` step's `env:` block. Other workflows in this repo map it as `ASANA_PAT: ${{ secrets.ASANA_ACCESS_TOKEN }}`. Without this secret, the agent cannot fetch tasks, move them between sections, or leave comments on Asana — effectively breaking the entire workflow's core functionality.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: b66ddcbe-191e-4dd9-9444-b863d413f739 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L638-L659
+.github/workflows/android-maintenance-worker.md#L167-L168
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.md#L167-L168`](https://github.com/duckduckgo/Android/blob/f4daa7cc6083c9884cbd6b1edffb583d0c88f3e2/.github/workflows/android-maintenance-worker.md#L167-L168)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmE3OGY4MGU0LWI4OTYtNGIyZi1iYTIyLWUwMTE1NDVhMjQ3NCIsImVuY3J5cHRpb25LZXkiOiJJZGg0eW1QMnpuZzE5dFhVRzlDMHdLSXFuLWxzQ1Q4MDRvaUgwRndFVlRvIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0ODk5MTUzLCJleHAiOjE3Nzc0OTExNTN9.cdJsx3Tefxk-jf6rUmXLPLt0okd6DtrA0kE4zpXlEnxe6JvhWnJlBF09yu93E6nfxFtJiKsXjxSCpCkepAQGpQH2gNbDFxQfHMB-QDarrSseB4O5BU_z3AjjW_ZsGnFo8DP9UqxJ8r0zcSUoYuvf6W-DAu2Zyj9sr66G3HSnV0KsP0FTMmXG-vrpXxO5E_1Vge9-J-tKm58FGJlI1VMGXEkxK1Emo9L2hoSy02lHvoLWrxqHgRguN9E0u4lLsOw58jHqP5_5wgUv9calFkLZzkyPKrSbGKzZLO9k_GP05KA_m-FLKXj-lu3ol6_YYTyBegzsyR3JflFgyyqHrsfc1g"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmE3OGY4MGU0LWI4OTYtNGIyZi1iYTIyLWUwMTE1NDVhMjQ3NCIsImVuY3J5cHRpb25LZXkiOiJJZGg0eW1QMnpuZzE5dFhVRzlDMHdLSXFuLWxzQ1Q4MDRvaUgwRndFVlRvIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiZjRkYWE3Y2M2MDgzYzk4ODRjYmQ2YjFlZGZmYjU4M2QwYzg4ZjNlMiIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDg5OTE1MywiZXhwIjoxNzc3NDkxMTUzfQ.oIUQko52ghi0lmLUp_YNk9Q-Vwxrb-bgLnw2yee1BNrGk2uF99nWIcZNSYhQTJRQvzShxbpBxBeTO_SkWSchTlmscSsnesLD8HZM7QPXvwuQqJPVjaHwgyBXTMWt-V9dRq4GEDu7DIDdDnyvHByL4HJjcgEGJrYmaFUvoGebQETEnXx7dm7ghGdzI28EiHrXOT-yhprRI4lFkQeUDR6GYxRe_CA8LMINTfyCMQ6ca2kMsMjWE-ibJQDjAxyuGvBBoNjTdsT8k7W8nUqFR2PVC-hDVOsTbpI9e9aVYRduct-0gUR6xhyGRAq6BrgQUemdZ4YJ_u77EHowEK01kmpQvw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3011785772,cursor[bot],Bot,2026-03-30T19:32:35Z,,.github/workflows/android-maintenance-worker.lock.yml,"### Asana API domain missing from network firewall allowlist
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+The AWF firewall `--allow-domains` list does not include `app.asana.com` (the Asana API base URL). Even if the `ASANA_PAT` secret were provided, any `curl` requests to the Asana API would be blocked by the network firewall. The `network: defaults` configuration in the `.md` frontmatter only includes standard development domains, not Asana.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 749db1b3-a1fa-430f-a3cf-f20fe9bf2834 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L636-L638
+LOCATIONS END -->
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRiODg0ZTJkLTRjMjMtNDM4My04OWU5LWQyNjY3ODRmNjUzYiIsImVuY3J5cHRpb25LZXkiOiJnVFhiMmRLc2Vyb1VoeEtkR1NnSUNaNWRSd1l6SDAyOHNPOWxOMjdza2tnIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0ODk5MTUzLCJleHAiOjE3Nzc0OTExNTN9.z00ezB8NZGh8vBFYH_danB7KXCZahqxdWBeXjodc9EkTSVGI0B9BdaITxtLPwyk_ORfjs6tuG7QN2QCaqAanA1cYelHnquvlCi_7NPtFOWpdRwY5CogRXb5XRKWghNZnXo05jCwZuNxtL1GlP2pxWWTGaQjcfcGYp9VkBTNDrZC2Z5LkxxVM84nt7nj2piNHuSQGapYzXG5GckEovpJ5rgciOpqD3DPZGc1SSXMJHohHseiEsj4n_KnDZ3mQF2q3IYpC-jRcVZUAxmz1ey6dnNe3T_gVKbslH4PH05ZSOMkxEZymgjB06-dr1y6dNLea1K2r2xO8ejb6Ipy_VWlqwg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRiODg0ZTJkLTRjMjMtNDM4My04OWU5LWQyNjY3ODRmNjUzYiIsImVuY3J5cHRpb25LZXkiOiJnVFhiMmRLc2Vyb1VoeEtkR1NnSUNaNWRSd1l6SDAyOHNPOWxOMjdza2tnIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiZjRkYWE3Y2M2MDgzYzk4ODRjYmQ2YjFlZGZmYjU4M2QwYzg4ZjNlMiIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDg5OTE1MywiZXhwIjoxNzc3NDkxMTUzfQ.c0Qnnny7mQu5p2NMpGY91TzAdAz2kPqkNueh15B_LBvuYX1EIbzP7r-50_sXWqwENYS6JSjehLEbkCOhfCsYIrp8CWCjbmAXzdnDzBq7pNTxKiS9YTzgoH9lA-LdGKqHzOCvrw7J1bIiOyf8CkO3ldp4QI9uYPf_8e2K4B8guYPc_rWMN8f7lVvvOxxqfkXkg-QEFxtKdUYAGuq-aQUdY3Ev8djT5Mt-9HyiKdgwCFtqXWxLYzpDyptc8MkY5rQX7Zrvrqlbz1wUYtDaCan6nFGeRa2Qa49nnHwxKbbopp6egQvcFnoPjw8FXlRi9EezoCgSWpMFio-i_liaJaiLHw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3011785775,cursor[bot],Bot,2026-03-30T19:32:35Z,,.github/workflows/android-maintenance-worker.md,"### Wrong workflow description copied from daily-repo-status template
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+The `description` field says ""This workflow creates daily repo status reports…"" — copy-pasted from the `daily-repo-status.md` template. This wrong description propagates into the compiled lock file's `WORKFLOW_DESCRIPTION` env var used by the threat detection step, potentially misleading threat analysis about the workflow's actual purpose (picking Asana tasks and opening PRs with code changes).
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: a631dc92-f92e-46d8-ba2f-8fde4e455be8 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.md#L1-L6
+.github/workflows/android-maintenance-worker.lock.yml#L982-L984
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.lock.yml#L982-L984`](https://github.com/duckduckgo/Android/blob/f4daa7cc6083c9884cbd6b1edffb583d0c88f3e2/.github/workflows/android-maintenance-worker.lock.yml#L982-L984)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjM0YmUwZWI0LWJjNTktNGVlNi05ODI4LTIxNzIyMWQwMThkOCIsImVuY3J5cHRpb25LZXkiOiJOTk5aY0lqYmtZc2dFVF9fak9xVUduMFF3SkEzQ2RZaHRBZi1CRGJPSHBFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0ODk5MTUzLCJleHAiOjE3Nzc0OTExNTN9.grEbSaYu77PqRXLbXGSuD6NXZPESgfT1EUUOhLE5Kc1--epCaggAePKOMbLV4M1QV8dWIxc5Qm1JsgZfvcc3-47qKjy30rnKDFjPOslTsdk_oF9s0njzlo4Y8ATKd0HH8kp6aav_mSQlkJvyhoTptFezuEaJzudhcw7inpm_4BXu33et7L6zBs_bDwZkvx8xJj36dpscuwyLntqRKAuTFbanjFrmId52K7jrbQ-H2ZDenCxm5VEDKYLX4fiyDPAdgwrWnUiqdJ9Rz6cB29fTO1IAnfG6AE8sEFOfD8Wdq3fDZ3nh3jZGLaO-bkPk_bnoBRqbOrjaL-f2vsHt5YQRpw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjM0YmUwZWI0LWJjNTktNGVlNi05ODI4LTIxNzIyMWQwMThkOCIsImVuY3J5cHRpb25LZXkiOiJOTk5aY0lqYmtZc2dFVF9fak9xVUduMFF3SkEzQ2RZaHRBZi1CRGJPSHBFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiZjRkYWE3Y2M2MDgzYzk4ODRjYmQ2YjFlZGZmYjU4M2QwYzg4ZjNlMiIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDg5OTE1MywiZXhwIjoxNzc3NDkxMTUzfQ.EauJa7OIYLRAjAmhldR1vXUZbzYFkPvuxJmCr_3kLm98cm0olsUO-P-j-sBpM7Qee_528A72vEffCNymIOgdlykEsheoBBNRLYPCpv9-4-L3KAvQfNeK9JxI_5btzyRL1CmD2Fw6o2dFZd9MzBaS38bZxtnIzScFFqRnfWn_a-8MpvZCOSkzozqgL1z8H_SKSZU-y1TC4pKLEIHtNVHAP-QoqNRhQIUK0pTgZy9KB3CsQX6eQcRmc5pZGGZJuZJa02KWQULk2oNMRtRfbmW0LQrM3xmS21vScfyribOhJbi1SqQ3pQ1gACw3RyPGvB4bRdM3ypWccu6ZMLSOC35Pgg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015068559,malmstein,User,2026-03-31T10:46:37Z,,.github/workflows/android-maintenance-worker.md,solved,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015071924,daxmobile,User,2026-03-31T10:47:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:1: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBjNmJmMTIzZTFiNTc3MjU1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015071927,daxmobile,User,2026-03-31T10:47:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBkOWFjZGUzNjNjNDBjZTljEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015071928,daxmobile,User,2026-03-31T10:47:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBhMzdlMWFhMWMwOTllZTAxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015071936,daxmobile,User,2026-03-31T10:47:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA5NTg3NWM2N2IzMDM3MjBlEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015076833,malmstein,User,2026-03-31T10:48:22Z,,.github/workflows/android-maintenance-worker.md,fixed,2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015095852,cursor[bot],Bot,2026-03-31T10:52:25Z,,app/src/main/java/com/duckduckgo/app/cta/ui/CtaViewModel.kt,"### Missing onboarding completion check after CTA OK action
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+The old code called `ctaViewModel.onUserDismissedCta(cta)` from the OK handler for `SubscriptionPromoModalCta`, which internally called `completeStageIfDaxOnboardingCompleted()`. The new code in `onUserClickCtaOkButton` inserts the dismiss record via `dismissedCtaDao` but never calls `completeStageIfDaxOnboardingCompleted()`. Since this CTA has `ctaId = DAX_INTRO_PRIVACY_PRO`, the DAX onboarding stage may never be marked as completed when the user accepts the promo, potentially causing the onboarding flow to get stuck or re-show.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: ff5ffbb2-1c04-49a1-aa91-bb897b6518c8 -->
+
+<!-- LOCATIONS START
+app/src/main/java/com/duckduckgo/app/cta/ui/CtaViewModel.kt#L190-L195
+app/src/main/java/com/duckduckgo/app/browser/BrowserTabViewModel.kt#L3275-L3282
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`app/src/main/java/com/duckduckgo/app/browser/BrowserTabViewModel.kt#L3275-L3282`](https://github.com/duckduckgo/Android/blob/40726630ab360d03dc8fab6b6207efb176f0145b/app/src/main/java/com/duckduckgo/app/browser/BrowserTabViewModel.kt#L3275-L3282)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjE5MTQwMzhmLTU0MmItNGRjZC04NTU5LTUyYjczODU0ODU0NiIsImVuY3J5cHRpb25LZXkiOiI4R25LMmRfc3hMUmJkUzFNY05IdmVEMkhxZUpyQVlOWVpGclVfYlhCcEN3IiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0OTU0MzQ1LCJleHAiOjE3Nzc1NDYzNDV9.yiM-ezgo2ewaQ5a4qq2TH_ijNqgCMELoE2gVaYXGfaRgBLs_W9Aa59QFoFr9ncL_r0ceyBLTm71vguCu_5wVtpKQnPkFDuaV66aXMPJyKzU9XIl_1uv9R2pDQ2pj4GQVNmmJmsocSh4mcUWxVRUUwwrozAdSV0UYsy_sFfDehzB046L_z1PvwA6OR__spyufRYrp_QoZUyzpNm6NvdW_q7DgrxGiGe9XlFKBrcuNOximJaSJ6bbXtGOl_DnwIfc1Pe7a1snPliwzctHxmnmNQ0pN5nZ2uy6tUTI88e-2igPjj7HkIvLyXp3-ukUlZsEydKmfv4EK8VkZ18xeNF8omQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjE5MTQwMzhmLTU0MmItNGRjZC04NTU5LTUyYjczODU0ODU0NiIsImVuY3J5cHRpb25LZXkiOiI4R25LMmRfc3hMUmJkUzFNY05IdmVEMkhxZUpyQVlOWVpGclVfYlhCcEN3IiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiNDA3MjY2MzBhYjM2MGQwM2RjOGZhYjZiNjIwN2VmYjE3NmYwMTQ1YiIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDk1NDM0NSwiZXhwIjoxNzc3NTQ2MzQ1fQ.Vya2nCDeq3NQbzSVDil8qXHebUY9WDRNThGz0yaasagUDSnK2b8a_WhtszPiSzMr3TX5-e9N1EUZRDs7VZLOQ6rKnjpRD7P_5voXSvufArB_UauGl4-E40ZEBOE5Jy62NFmcCl_6WDpV06BTLRu59l1i_njh1jEelHYOhabndTn69AEHeyWyvncx9cyMK6YaJAXbEVI3lFpbWIBIqQ8x7atwYPKs3HhQawfOnbySViyeXKzXxzFsJUZ6FzLHhNip82oNpTYaI1Hl13wyJDlYgtn9LP3a7-3Jx1JuJYrg9NBvpOlm0l1etbEjCbEy7D5kSVPTbULt9cZfWeCyshArNw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015095857,cursor[bot],Bot,2026-03-31T10:52:25Z,,app/src/main/java/com/duckduckgo/app/browser/BrowserTabViewModel.kt,"### Navigation state update skipped by moved guard
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+Moving `if (!currentBrowserViewState().browserShowing) return` before the `navigationStateChanged` call changes behavior. Previously, `navigationStateChanged` was always called from `progressChanged`, which updated `webNavigationState` and invoked `showOnAppLaunchOptionHandler.handleResolvedUrlStorage()` even when `browserShowing` was false (the method has its own internal `browserShowing` guard for the rest of its logic). Now those operations are skipped entirely, which could cause stale `webNavigationState` leading to incorrect state-change comparisons on subsequent calls.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: d86d04c1-5323-4931-aebc-97d2cfdf4de4 -->
+
+<!-- LOCATIONS START
+app/src/main/java/com/duckduckgo/app/browser/BrowserTabViewModel.kt#L2145-L2154
+LOCATIONS END -->
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjU4NjQxMGE0LThhMzgtNGViOC1iZGIyLTNhMzdmNDRiMGZlYSIsImVuY3J5cHRpb25LZXkiOiJWaGFnbThmRS1Qc3NqZFBYZnFEWS1rWmhKdGVqcndsd3FITmtrUVZMa29NIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0OTU0MzQ1LCJleHAiOjE3Nzc1NDYzNDV9.FjEhtzIbCOnmyUlI47o8vThp4SnxYhs3C8oDV-rrctJALlNUSA8FQBOgn4oEsi6c3blIWmpzIz2x8yFU5ZKoSspEOGKouhS0mRhPxZ7shqOJ3ddNGgz3X5HHXpJcuZngrC7524Tgbim-WhE5teVqx8M6uKFKK3eliXHOvNTs17cMqvET3Pw8zQ_cDfQXE1WtYdAYyq7XaUTvxSkzGi3AI0eHypin8jrOal-DmwBWmDTkpkTw3MAs2bmQB5Iy2X1Kf62IR6KoCn_VGjpxrxMBYi9umeJe8YbG7mxKsr9BbNO2bW-SR-dhbYiEeHBmh83Fb0Ho0n7BPSvkae1Wjrzfeg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjU4NjQxMGE0LThhMzgtNGViOC1iZGIyLTNhMzdmNDRiMGZlYSIsImVuY3J5cHRpb25LZXkiOiJWaGFnbThmRS1Qc3NqZFBYZnFEWS1rWmhKdGVqcndsd3FITmtrUVZMa29NIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiNDA3MjY2MzBhYjM2MGQwM2RjOGZhYjZiNjIwN2VmYjE3NmYwMTQ1YiIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDk1NDM0NSwiZXhwIjoxNzc3NTQ2MzQ1fQ.Zi3B-96WzprjG6Yd4QEHqQM9bhYpUul44fAicEzrEVEJ3gVqqAZb2FMDPdzmm82wn8HOn5SeWsQ_bn-2KBObBb5mp7zCOCSJ7Z7hzS30gFGQNbyNdu2glD5BGTU_xJ3rvho58ksUmmcJ93IiHCsOGmia2owHx1J64Ya-ZOYCkyLdvH927znRm6ukhpzBOK2ds2w-FTjSl_rJlmfgJvocxx2tJGt0yoaXwJ7EyS7Y9KV5xircA2JBY7DPp6rn_5kr490lp4DIebP1TlTVFKcRXb7kS5NfN9kFOezYfrpSbK_NI2e2NOxeTDwxlh27JbutDMATdqeSpBtQMCDrCielHg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101732,daxmobile,User,2026-03-31T10:53:38Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzM2RiNDY5YzUxMzc2NDgwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101738,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA3ZGRmOTFiOTQyNDk5ZThjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101742,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmZDJjZGQ2ZTMyNmQwNGZlEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101748,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAxMTc3ZjE5MTZiYmUzNGZjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101749,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBjNDkzNTEyODhiNTY1MGMyEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101756,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:4:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA2MWVlMzYwMTNjYjY1ZmU0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101760,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:107:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBlYWMxYmQ2M2ZlZWY4ZGY1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101765,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:10:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAxYTVlOTE0YjI4ODM1NGViEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101772,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzZjA1YzdkMGRmMjJiMjgxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101773,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA1YjY3NDBkZGZhMGExODA4EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101774,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA5M2QzZjdlYjJkMzI0MTkyEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101783,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBlZjVmZDEwZDA0MTIzOWVmEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101799,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmNmM3NzBmZjVkZTZjZjViEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101805,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmMTIwMjZmY2E1NzQzOGNjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101811,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:Cg9jNGFiMDgwNjEzMWE0MjkSCmFjdGlvbmxpbnQ= -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101815,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBjYmQwYTE1NjBjODkwMzM5EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101821,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:4:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4NGVmZDhlMDI5Mzg1NjYxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101823,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:104:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA3NjEzMWJlMzAwZjVjOTUyEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101828,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:10:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA3MjE2MGQ2NjlhOWUwODE0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101833,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA0MGYzNTUxZDc1M2YyNzk0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101837,daxmobile,User,2026-03-31T10:53:39Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzMWM2ZmE0ZTQ2ZWYzNmE1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101842,daxmobile,User,2026-03-31T10:53:40Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4MGNhZjU1NGQ3ZjI1YjUzEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101847,daxmobile,User,2026-03-31T10:53:40Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBiOWY3NDk1MGU2MGEwMGVjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101854,daxmobile,User,2026-03-31T10:53:40Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:Cg9lNjUxZGY1NmZlYmJhMTYSCmFjdGlvbmxpbnQ= -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101859,daxmobile,User,2026-03-31T10:53:40Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA2NWIxYjZhZmZiNGI2ZGJmEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015101865,daxmobile,User,2026-03-31T10:53:40Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA4MGYzOWNmYWE5N2Q1MjgwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3015126308,daxmobile,User,2026-03-31T10:58:31Z,,.github/workflows/daily-repo-status.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA0YmMxNmM2ZTViMzE2YmZhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016247002,daxmobile,User,2026-03-31T14:20:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA1YmE3YmVjMDcwZDZlNTliEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016247006,daxmobile,User,2026-03-31T14:20:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBjODJhN2Y3MGQ2OWE3MGZhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016247009,daxmobile,User,2026-03-31T14:20:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBhMTUxNWQzNzJhMWZhN2U2EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016247028,daxmobile,User,2026-03-31T14:20:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAyNmU0NGQ5MDJjYjY1MWViEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016275963,cursor[bot],Bot,2026-03-31T14:24:51Z,,.github/workflows/android-maintenance-worker.lock.yml,"### ASANA_ACCESS_TOKEN missing from secret log redaction
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+The `ASANA_ACCESS_TOKEN` secret is passed to the agent execution step but is not included in the `Redact secrets in logs` step. The `GH_AW_SECRET_NAMES` list and the `SECRET_*` env vars cover `ANTHROPIC_API_KEY`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`, `GH_AW_GITHUB_TOKEN`, `GITHUB_TOKEN`, and `GT_DAXMOBILE` — but omit `ASANA_ACCESS_TOKEN`. The additional redaction layer provided by `redact_secrets.cjs` won't cover this secret in workflow logs and artifacts.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: eb37270f-0a2d-45fb-b645-148424841a66 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L693-L699
+.github/workflows/android-maintenance-worker.lock.yml#L661-L662
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.lock.yml#L661-L662`](https://github.com/duckduckgo/Android/blob/6276e2b2db7bdcb8134e530ff91bd9d731749f80/.github/workflows/android-maintenance-worker.lock.yml#L661-L662)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjY3ZmQ5NDBjLTZhOTMtNGQ5OS1iNzk5LTBiODhiM2RjZTVmZCIsImVuY3J5cHRpb25LZXkiOiJISzVCQU5WQTNlV3ZXSkVvQ2ZhUF9mUUFtejA5T1lNcVdnUENsNmo0WG1BIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0OTY3MDkwLCJleHAiOjE3Nzc1NTkwOTB9.B3Y6myCxo4cuT_x6tQz5Z4z7qtd3NqLcuEqBJJogyWaQXGCQj-67ipWcdEQ9ekBkjTVBAt_iGTm7dBrtyq9hRwCMM1qA7a0aXtS4LPU_pn4GRMqIkPt9qysNNyzoB1wRaZz8XZiKl_k3yh4xO88cCNxZrq69aJjJkjGql3taony3Jhap0IGTENuT_2xsEcoppZdDgMQA5Li5oEdF1KY1exY3c5sqMZK2tKSy7CuH3nu7UxIFE22nGtHV8JljYNdzxEI5_5_gO0Ufrx5-3CRlQ0j6JslPhD9mjxsEA1IVIEF2V2nyIoTNzvPKDkN-Fra7F98c_n4stLuKQ6ktsJlLYw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjY3ZmQ5NDBjLTZhOTMtNGQ5OS1iNzk5LTBiODhiM2RjZTVmZCIsImVuY3J5cHRpb25LZXkiOiJISzVCQU5WQTNlV3ZXSkVvQ2ZhUF9mUUFtejA5T1lNcVdnUENsNmo0WG1BIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiNjI3NmUyYjJkYjdiZGNiODEzNGU1MzBmZjkxYmQ5ZDczMTc0OWY4MCIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDk2NzA5MCwiZXhwIjoxNzc3NTU5MDkwfQ.MhRZI49P4IlZupPF3q0YUIUuN8Tsd4ilFjuAba-_vBhnEegodBH1SWANAvUMXHoWrb9_630NNBEhostaEhKd29pzNN3bGYfPkDOy58SDBa_00kk4oHyvol00H5Zpek2kyL3T1tjbE29uC0xB6IKn8FFsfv9QR4PTChqWjIv3jYmoI3Zkytrln5Zf9fYAqg6h-6ZaMumCqitFk7RRCehB4MeZUS6FYPVNBqK_2-2_48qdraQZJGTM22z-l3mq7UMWjhCeiVmRyrMaZrrtl5XTy24OIE3pq2tPv3rE780mEP-TWAgVH_92TLH0yaKb-bUmjTLHXb9gXWAacrzWSC8HmQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+
+<sup>Triggered by team rule: <a href=""https://cursor.com/dashboard/bugbot/rules/team/3a9d0369-c855-4163-beaf-faf358c16c36"">Detect Secrets</a></sup>
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8152,review_comment,3016275969,cursor[bot],Bot,2026-03-31T14:24:51Z,,.github/workflows/android-maintenance-worker.lock.yml,"### Protected files config inconsistent between runtime and handler
+
+**Low Severity**
+
+<!-- DESCRIPTION START -->
+The MCP server runtime config at `config.json` and the post-processing `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` have different protection lists. The runtime config's `protected_files` omits `CLAUDE.md` and `protected_path_prefixes` omits `.claude/`, while the handler config includes both. This means the agent won't be warned at tool-call time that these files are off-limits, only to have its changes silently stripped by the handler — potentially producing an incomplete or broken PR.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: be41cdb1-c2ac-44b1-b775-6f6f1f5da4d9 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L337-L338
+.github/workflows/android-maintenance-worker.lock.yml#L1161-L1162
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.lock.yml#L1161-L1162`](https://github.com/duckduckgo/Android/blob/6276e2b2db7bdcb8134e530ff91bd9d731749f80/.github/workflows/android-maintenance-worker.lock.yml#L1161-L1162)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjNmZTU3ZTFmLTM5OTAtNDQ0Mi05N2Q2LTBjOGExZWI4YzU4MSIsImVuY3J5cHRpb25LZXkiOiJYSXQxXzZVNmNlYW1wU3Y5NDNOTzdxLTBmWFFYSUQxMGhrQ2RLdGZzak9BIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc0OTY3MDkwLCJleHAiOjE3Nzc1NTkwOTB9.FyFxsH-f5NDf6YGpuygqio5IG1xKKyk57qZI7536RxzkKt2gYH9y5VPqa7H3fBKjEhhZq8jpArRBjPiym9fxmqAxCaSKaXhkMBbEL4-ovh9RHAlzi_NEhYp8sPJBf3mNmoZoieyP-DOTb3yPKTCnjnvSs5JMxMa011kDDkpQgNa0xVdJxEURaTolI_T--NwYC8aEMVHRBAT-AjHTJIRzhqANQB5Isrcww4nTBNEh7ikVAJMztKY8nC5xyLmqVo-Bf_yKHIbq5NEBTlSCei4WfQTjyrkeNYeyi8JIk5-et8zc6ZWu8kSqJLk6tlNEHOyIuxfc7RrpnBsje3CCH8JJ2Q"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjNmZTU3ZTFmLTM5OTAtNDQ0Mi05N2Q2LTBjOGExZWI4YzU4MSIsImVuY3J5cHRpb25LZXkiOiJYSXQxXzZVNmNlYW1wU3Y5NDNOTzdxLTBmWFFYSUQxMGhrQ2RLdGZzak9BIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMC1hZ2VudGljX21haW50ZW5hbmNlX3dvcmtlciIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQiLCJwck51bWJlciI6ODE1MiwiY29tbWl0U2hhIjoiNjI3NmUyYjJkYjdiZGNiODEzNGU1MzBmZjkxYmQ5ZDczMTc0OWY4MCIsInByb3ZpZGVyIjoiZ2l0aHViIn0sImlhdCI6MTc3NDk2NzA5MCwiZXhwIjoxNzc3NTU5MDkwfQ.FpdlGHesFzag1IvmHu_9EGXbVcL2HvodOphIfjIY4IqBbsjNlCMA7tP5lOfFyeCNcXMvK3-DdZ8Lie5ibullXm5Fm6ceh_t9YngnPWwyNvzJ5us8q2bvjpz6LFqtMOR89anRy-neueyLZtEnXNl-5tslpOvwmel1xMGSyW4fpmQLgPVyEOjq9G-bI8bmRS9hEGdXQIO2QBxuHhy-W29wdA0UQofKnLisdkGR7nO-GhdBfPIWnqZmC_KNfLbGz53QeSQpeHhhyzbiXAzXMQ-AFPcXFoemhPA0zjUM93l8KsSQMIwFo_pFUbE7IgHLsTA80uYkJLAcnqJyKwZLbN-9vg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:34Z
+duckduckgo/Android,8170,issue_comment,4165522608,malmstein,User,2026-03-31T20:59:31Z,,,"* **#8170** <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8170?utm_source=stack-comment-icon"" target=""_blank""><img src=""https://static.graphite.dev/graphite-32x32-black.png"" alt=""Graphite"" width=""10px"" height=""10px""/></a> 👈 <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8170?utm_source=stack-comment-view-in-graphite"" target=""_blank"">(View in Graphite)</a>
+* `develop`
+
+
+<h2></h2>
+
+This stack of pull requests is managed by <a href=""https://graphite.dev?utm-source=stack-comment""><b>Graphite</b></a>. Learn more about <a href=""https://stacking.dev/?utm_source=stack-comment"">stacking</a>.
+<!-- Current dependencies on/for this PR: -->",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,issue_comment,4291600296,malmstein,User,2026-04-21T20:35:09Z,,,Thanks @joshliebe !,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4040145188,daxmobile,User,2026-03-31T20:59:43Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L494
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L560
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L679
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L699
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L943
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/b3e65df1f34de1868e2ab260eda779a86de91acb/.github/workflows/android-maintenance-worker.lock.yml#L1002
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042382290,daxmobile,User,2026-04-01T07:54:24Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/133e077534270cda4a64d0d9b3ec8538221f3c55/.github/workflows/android-maintenance-worker.lock.yml#L724
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/133e077534270cda4a64d0d9b3ec8538221f3c55/.github/workflows/android-maintenance-worker.lock.yml#L745
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/133e077534270cda4a64d0d9b3ec8538221f3c55/.github/workflows/android-maintenance-worker.lock.yml#L1019
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/133e077534270cda4a64d0d9b3ec8538221f3c55/.github/workflows/android-maintenance-worker.lock.yml#L1078
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042450270,daxmobile,User,2026-04-01T08:08:24Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L586
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L705
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L726
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L970
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L1029
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042450409,daxmobile,User,2026-04-01T08:08:26Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042450476,daxmobile,User,2026-04-01T08:08:27Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042450531,daxmobile,User,2026-04-01T08:08:27Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042539775,daxmobile,User,2026-04-01T08:25:32Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6621d33db3cbd649d3c0b534814f3b813b8b7fa0/.github/workflows/android-maintenance-worker.lock.yml#L857
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6621d33db3cbd649d3c0b534814f3b813b8b7fa0/.github/workflows/android-maintenance-worker.lock.yml#L1111
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6621d33db3cbd649d3c0b534814f3b813b8b7fa0/.github/workflows/android-maintenance-worker.lock.yml#L1170
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042540108,daxmobile,User,2026-04-01T08:25:36Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042907517,cursor[bot],Bot,2026-04-01T09:30:54Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4042997283,daxmobile,User,2026-04-01T09:47:21Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L334
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L336
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:4:7: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L336
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:104:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L344
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:10:7: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L344
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L344
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L476
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L496
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L562
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L681
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L700
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L935
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/74925485bb9b7b97ca42e3641a3549d01d42369f/.github/workflows/daily-repo-status.lock.yml#L994
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4043086172,daxmobile,User,2026-04-01T10:04:38Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6a093dd6856b51b81d32d652eb019ee97946775b/.github/workflows/daily-repo-status.lock.yml#L700
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6a093dd6856b51b81d32d652eb019ee97946775b/.github/workflows/daily-repo-status.lock.yml#L935
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6a093dd6856b51b81d32d652eb019ee97946775b/.github/workflows/daily-repo-status.lock.yml#L994
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4043836338,cursor[bot],Bot,2026-04-01T12:25:27Z,COMMENTED,,"<!-- BUGBOT_REVIEW -->
+Cursor Bugbot has reviewed your changes and found 1 potential issue.
+
+
+
+There are 2 total unresolved issues (including 1 from previous review).
+
+<!-- BUGBOT_FIX_ALL -->
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9BTExfSU5fQ1VSU09SIiwiZGF0YSI6eyJyZWRpc0tleSI6ImJ1Z2JvdC1tdWx0aTo3ODg1M2Q3Zi04MmNkLTRlMzItYjFiNy0xM2ZmODMyODQ4NzciLCJlbmNyeXB0aW9uS2V5IjoiS2Vqa1Y5UEJIVEFwcVJHOVB3M255VERTaTh0amxmN2t5b3pnbmlHeEFnTSIsImJyYW5jaCI6ImZlYXR1cmUvZGF2aWQvMDMtMzEtYWRkX2FsbG93X2xpc3RfdG9fYWdlbnRpY193b3JrZmxvdyIsInJlcG9Pd25lciI6ImR1Y2tkdWNrZ28iLCJyZXBvTmFtZSI6IkFuZHJvaWQifSwiaWF0IjoxNzc1MDQ2MzI2LCJleHAiOjE3Nzc2MzgzMjZ9.CVXNrn5u2ncbWLEZEjPUdbnvQuU5yJoUhI5uMeGqh-fetkUAVcSWs_EtZ7v42vO7YcuOtAIGt1HmUMLUxsLud9QLkVH7GAvE8vZAzXGFptJTB_g1Ra0wpfgFzU2QW5hnBzzbKPeqfSYbf7fXkWajKtMoS5jnzR2J7VBqNaDPGsPr861xVQYzCgoiuv6CleIEFd4yk9goMi2COBtq_dXqQZejLDafICd0YqGfLqBiW-eoAKGSjhqXFTm2Q1MH78OlVHaHRSHBh-AwV9bpNYnXDxc2_zoRkqRaidAXmRX5cu0AYw6-903ZKKx7hQ_0CscPInHp8AzXbAlezsX9jgGFJw"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix All in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>
+<!-- /BUGBOT_FIX_ALL -->
+
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_BEGIN -->
+<sup>Bugbot Autofix is OFF. To automatically fix reported issues with cloud agents, have a team admin enable autofix in the [Cursor dashboard](https://www.cursor.com/dashboard?tab=bugbot).</sup>
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_END -->",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044389961,daxmobile,User,2026-04-01T13:55:15Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L1113
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L1172
+
+</details>
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390266,daxmobile,User,2026-04-01T13:55:18Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390379,daxmobile,User,2026-04-01T13:55:19Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390515,daxmobile,User,2026-04-01T13:55:20Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390608,daxmobile,User,2026-04-01T13:55:22Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390675,daxmobile,User,2026-04-01T13:55:22Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390774,daxmobile,User,2026-04-01T13:55:23Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390885,daxmobile,User,2026-04-01T13:55:24Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044390960,daxmobile,User,2026-04-01T13:55:25Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044391031,daxmobile,User,2026-04-01T13:55:26Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4044391109,daxmobile,User,2026-04-01T13:55:27Z,COMMENTED,,,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review,4150377733,joshliebe,User,2026-04-21T19:45:18Z,APPROVED,,LGTM,2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020494178,daxmobile,User,2026-04-01T08:08:24Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBkOWFjZGUzNjNjNDBjZTljEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020494307,daxmobile,User,2026-04-01T08:08:26Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:1: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L90
+<!-- __reviewdog__:ChBjNmJmMTIzZTFiNTc3MjU1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020494367,daxmobile,User,2026-04-01T08:08:27Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L226
+<!-- __reviewdog__:ChBhMzdlMWFhMWMwOTllZTAxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020494424,daxmobile,User,2026-04-01T08:08:27Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/ad7253750d5ff2f53404779d6062a5cbb12eec44/.github/workflows/android-maintenance-worker.lock.yml#L231
+<!-- __reviewdog__:ChA5NTg3NWM2N2IzMDM3MjBlEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020576798,daxmobile,User,2026-04-01T08:25:36Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/6621d33db3cbd649d3c0b534814f3b813b8b7fa0/.github/workflows/android-maintenance-worker.lock.yml#L280
+<!-- __reviewdog__:ChAzM2RiNDY5YzUxMzc2NDgwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3020910964,cursor[bot],Bot,2026-04-01T09:30:54Z,,.github/workflows/android-maintenance-worker.lock.yml,"### API key read but never passed to server
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+In the generated `mcp-server.cjs`, the `apiKey` variable is read from `process.env.GH_AW_MCP_SCRIPTS_API_KEY` but never passed to `startHttpServer()`. The options object only includes `port`, `stateless`, and `logDir` — missing the `apiKey`. This means the MCP scripts HTTP server likely won't validate the `Authorization` header on incoming requests, even though the MCP Gateway is configured to send one. Depending on the `startHttpServer` implementation, this could mean the server accepts unauthenticated requests from any process on the host network.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 5ff7c6da-02eb-44d3-a702-0f7f440b6404 -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L543-L548
+LOCATIONS END -->
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjkzOWU2NTQ0LTY2NDEtNDk1Mi04ODgzLTRiZTVjMGZkMGQxOCIsImVuY3J5cHRpb25LZXkiOiJuNGZIcUR4ZWRULW5hd2lWdDA0azdsY01BWHh4WHJRWlYteVJPRERmaWtZIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMS1hZGRfYWxsb3dfbGlzdF90b19hZ2VudGljX3dvcmtmbG93IiwicmVwb093bmVyIjoiZHVja2R1Y2tnbyIsInJlcG9OYW1lIjoiQW5kcm9pZCJ9LCJpYXQiOjE3NzUwMzU4NTMsImV4cCI6MTc3NzYyNzg1M30.cydH1oCdVkLwGjQhQWuQ_83ZHS3kZMRt7Njc0Rw3NjfF5j-bS9kNJ1N35jvbXk2_Nc3TSovR-tIQC45WJgifw_JuqDL4ytV0pCd_qTlS8Qqqshb8nuuaTUSKLlFk-Woa6lAsr-sLc2dH-GemDkOvctVgQSakI6C1Sd8YUuACwUnWXHRd1q5Ic63oAvqkmynIWa9r4Dt3gVdcpGrVBrcav-7Yve9UmPGyjh0Nn8_edXxRonsf_1AERnCvlYKdOArKxFtH2O52m0xSIDqCcJZ9aN0KjDtG1JJk7AL8cUmFjJPo0OhHnxWb10vtCxy8olNbNrXmnTCCPwWhn2E7aLZsXQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjkzOWU2NTQ0LTY2NDEtNDk1Mi04ODgzLTRiZTVjMGZkMGQxOCIsImVuY3J5cHRpb25LZXkiOiJuNGZIcUR4ZWRULW5hd2lWdDA0azdsY01BWHh4WHJRWlYteVJPRERmaWtZIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMS1hZGRfYWxsb3dfbGlzdF90b19hZ2VudGljX3dvcmtmbG93IiwicmVwb093bmVyIjoiZHVja2R1Y2tnbyIsInJlcG9OYW1lIjoiQW5kcm9pZCIsInByTnVtYmVyIjo4MTcwLCJjb21taXRTaGEiOiI2NjIxZDMzZGIzY2JkNjQ5ZDNjMGI1MzQ4MTRmM2I4MTNiOGI3ZmEwIiwicHJvdmlkZXIiOiJnaXRodWIifSwiaWF0IjoxNzc1MDM1ODUzLCJleHAiOjE3Nzc2Mjc4NTN9.aUUawfjSNV2E6gNWfpLxQVlcweX1moMb0Ad2m4G-R9lYat9f4aAaGbu0NJV9viXdx761pPd9vYkvEW2ZzP7TovgBbkT0biYIvlk8ye2LjtFXn2NijBj4iWJCElmdTT8QxQUp0KKBW5c8c7msK-9m38OCYzZGT82QtDSQ6lGa5_-fME_XHIpPT05E5BXHs4QdcRve-66PSIvXhIRIclPNxKjvtMFw2_u8_fo23cMXATsv8q0DEOo3JiUEBajFQa8Giuc_Qs71yGSIeUn38i81-Md-cvBaMNKHwCsDPoHQlA9QefHmie3fBoY9joLDuE8E0M9d1t_6AN1kEKXt0ZTOng"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3021762751,cursor[bot],Bot,2026-04-01T12:25:27Z,,.github/workflows/android-maintenance-worker.lock.yml,"### Shell variable not expanded in single-quoted heredoc
+
+**Medium Severity**
+
+<!-- DESCRIPTION START -->
+The `logDir` value `""${RUNNER_TEMP}/gh-aw/mcp-scripts/logs""` appears inside heredocs that use single-quoted delimiters (e.g., `'GH_AW_MCP_SCRIPTS_TOOLS_..._EOF'`), which suppresses shell variable expansion. The resulting `tools.json` and `mcp-server.cjs` files will contain the literal string `${RUNNER_TEMP}` instead of the actual path. This contrasts with the safe outputs pattern, which correctly uses a hardcoded absolute path like `/tmp/gh-aw/mcp-logs/safeoutputs`. The MCP scripts server will attempt to log to a nonexistent directory, causing log loss and potential startup errors.
+
+---
+<sub>Please tell me if this was useful or not with a 👍 or 👎.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 293f2167-64fd-4f89-9653-6f2800f7d61a -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.lock.yml#L491-L492
+.github/workflows/android-maintenance-worker.lock.yml#L547-L548
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.lock.yml#L547-L548`](https://github.com/duckduckgo/Android/blob/ff2a10056e9ba1d01ebebd1bb1d967149fd1be66/.github/workflows/android-maintenance-worker.lock.yml#L547-L548)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjI1ZTZlNTQ2LTJjOTItNDRiMS1iZDE3LThhMjk5YzY2MWE5ZSIsImVuY3J5cHRpb25LZXkiOiJZZmwzNE9DRHhmSUpHTy1fcHk5N19oMXZ2SEtPdkNzVXZ3dTFtd20yTzZ3IiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMS1hZGRfYWxsb3dfbGlzdF90b19hZ2VudGljX3dvcmtmbG93IiwicmVwb093bmVyIjoiZHVja2R1Y2tnbyIsInJlcG9OYW1lIjoiQW5kcm9pZCJ9LCJpYXQiOjE3NzUwNDYzMjYsImV4cCI6MTc3NzYzODMyNn0.MohS05MsrfCmqLNC-_1AaNZ6UofkKGKExtOAMvRYLGg5V7E7170uBOqnSkDv7zn4vN7w8HkfF720tDhuGyfAzxsIUfpwwMW8nzKmJThGpANfuWZLz8SLEDCXzAkInGODl50qvVJ6Fr0naqHQdzkU5_z4vUU4lHuF_e5YHA6kOBO_Aq3Nwj9YdUZHjaGtQ2KLLCG2WJCtj_dqvJ8bdM5GcpR_3KR1dqHgBw3bRmwg7NFzpZE8_rsTO3kps5t0EkvyfL2tp-6MbpOP2AV-jjSlRlJ2gaY-2YEyNYAnQysYdKPNqrbPPsYr1nJXDRh_xgbYg3RwaPptb695m1g_sz6bKg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjI1ZTZlNTQ2LTJjOTItNDRiMS1iZDE3LThhMjk5YzY2MWE5ZSIsImVuY3J5cHRpb25LZXkiOiJZZmwzNE9DRHhmSUpHTy1fcHk5N19oMXZ2SEtPdkNzVXZ3dTFtd20yTzZ3IiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wMy0zMS1hZGRfYWxsb3dfbGlzdF90b19hZ2VudGljX3dvcmtmbG93IiwicmVwb093bmVyIjoiZHVja2R1Y2tnbyIsInJlcG9OYW1lIjoiQW5kcm9pZCIsInByTnVtYmVyIjo4MTcwLCJjb21taXRTaGEiOiJmZjJhMTAwNTZlOWJhMWQwMWViZWJkMWJiMWQ5NjcxNDlmZDFiZTY2IiwicHJvdmlkZXIiOiJnaXRodWIifSwiaWF0IjoxNzc1MDQ2MzI2LCJleHAiOjE3Nzc2MzgzMjZ9.NJeKqf_WLpbYE4QxUx4TGVUsmIKeBpNRU1IIREwPalfDM7VIKmwHBNlq1XpqOEXDHqumk2rM_RePmKyNmqNzqXALae_wEoeFDx_uGYr2PcQWFT8T_Y9uRXXsq4ytL_0dQVO-CeQP8pokIs6HbbTVFluAUrM0-wnlWqBFdyvNoxbUeGkmOjZiz-PRRPwnbjhay69BtuzXmz4pho93vseI6SxpSPYX8UvFXt0m23xxZBLWQXI7edhih8hjDNPXAhZiqK5uSJWcmz2icd9JP64Z3IQEIqSJaukOMmTfBtE49FHU3mh3-lP2n9ZPzjgGIQPiI0-G5KwzJ1AbE38toOvPKg"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272426,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:107:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBlYWMxYmQ2M2ZlZWY4ZGY1EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272431,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:10:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAxYTVlOTE0YjI4ODM1NGViEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272433,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzZjA1YzdkMGRmMjJiMjgxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272438,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA1ZDM1NTA1ZWE0N2IwMThiEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272446,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:2:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA2NDBlZDUyNzYyZjc4ZjQzEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272451,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:53:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA5Yzk3MDhkMzRiNTU3N2NiEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272457,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:68:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBlYWNhNGRlYWJiOWE0ZTkzEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272463,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:17:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBiMWVhNWY5MzQ2N2IzYjNjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272467,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA2ODgwNDJhZDkwMDQ2YzMwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272478,daxmobile,User,2026-04-01T13:55:16Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:6:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:Cg9kMDc4MDAxNmM3N2JjYTESCmFjdGlvbmxpbnQ= -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272755,daxmobile,User,2026-04-01T13:55:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L282
+<!-- __reviewdog__:ChA3ZGRmOTFiOTQyNDk5ZThjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272866,daxmobile,User,2026-04-01T13:55:20Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L317
+<!-- __reviewdog__:ChBmZDJjZGQ2ZTMyNmQwNGZlEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022272988,daxmobile,User,2026-04-01T13:55:21Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L331
+<!-- __reviewdog__:ChAxMTc3ZjE5MTZiYmUzNGZjEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273053,daxmobile,User,2026-04-01T13:55:22Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L333
+<!-- __reviewdog__:ChBjNDkzNTEyODhiNTY1MGMyEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273119,daxmobile,User,2026-04-01T13:55:22Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:4:7: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L333
+<!-- __reviewdog__:ChA2MWVlMzYwMTNjYjY1ZmU0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273208,daxmobile,User,2026-04-01T13:55:23Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L476
+<!-- __reviewdog__:ChA1YjY3NDBkZGZhMGExODA4EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273324,daxmobile,User,2026-04-01T13:55:24Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L638
+<!-- __reviewdog__:ChBmNzI4YjViZjNiYmI0NjZkEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273418,daxmobile,User,2026-04-01T13:55:25Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L718
+<!-- __reviewdog__:ChA1YTRiNDdlZDBjM2JmNDQzEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273480,daxmobile,User,2026-04-01T13:55:26Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L838
+<!-- __reviewdog__:ChBjMjMxZTcyOTYzZjY1MWExEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8170,review_comment,3022273547,daxmobile,User,2026-04-01T13:55:27Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/cd997914f25ec5b8b69200dc43fcead1cd26ee8c/.github/workflows/android-maintenance-worker.lock.yml#L859
+<!-- __reviewdog__:ChBmOGRkMzcyOTI4NmU4Y2ZkEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:37Z
+duckduckgo/Android,8356,issue_comment,4328636553,malmstein,User,2026-04-27T16:20:27Z,,,"* **#8356** <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8356?utm_source=stack-comment-icon"" target=""_blank""><img src=""https://static.graphite.dev/graphite-32x32-black.png"" alt=""Graphite"" width=""10px"" height=""10px""/></a> 👈 <a href=""https://app.graphite.com/github/pr/duckduckgo/Android/8356?utm_source=stack-comment-view-in-graphite"" target=""_blank"">(View in Graphite)</a>
+* `develop`
+
+
+<h2></h2>
+
+This stack of pull requests is managed by <a href=""https://graphite.dev?utm-source=stack-comment""><b>Graphite</b></a>. Learn more about <a href=""https://stacking.dev/?utm_source=stack-comment"">stacking</a>.
+<!-- Current dependencies on/for this PR: -->",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4182632217,cursor[bot],Bot,2026-04-27T16:34:48Z,COMMENTED,,"<!-- BUGBOT_REVIEW -->
+Cursor Bugbot has reviewed your changes and found 1 potential issue.
+
+
+
+<!-- BUGBOT_FIX_ALL -->
+<a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9BTExfSU5fQ1VSU09SIiwiZGF0YSI6eyJyZWRpc0tleSI6ImJ1Z2JvdC1tdWx0aTpiOWEyYjQ4My1kYTdlLTQwOWYtYWQ0My1mYTY2ZDAxZTliMDQiLCJlbmNyeXB0aW9uS2V5IjoiMF9KSGZKd2JhdHgxR0dLQ2xETWF4WjlhRGtCSHkxZ0RpWmp1dTQyVUU2QSIsImJyYW5jaCI6ImZlYXR1cmUvZGF2aWQvMDQtMjctZW5hYmxlX2RhaWx5X2FnZW50aWNfbWFpbnRlbmFuY2Vfd29ya2VyIiwicmVwb093bmVyIjoiZHVja2R1Y2tnbyIsInJlcG9OYW1lIjoiQW5kcm9pZCJ9LCJpYXQiOjE3NzczMDc2ODgsImV4cCI6MTc3OTg5OTY4OH0.N9gQnWgo34t4FUuYJDsTSG0im2RMgMt1DkQCewLBYtwnAcJOK2bVcaNBYvJIEkDZNz50bYiWDtDksrDSb39Ugke0qYIXrP0paETHuiekYiWGYwOk2QX-w7Gdl8CQl3zcQ3YLuw5E-SkJMWDiP6FTNOLPNAQ-zRku_KWXjd0Ph84XnWwqqS319N-x_CB8rHJpuMF71RZpBqGVVwPuF6ZrD2mPy0F8-KoBjtK-KNWoFV1y0-Ftgkh2UGnhBDhaRgprmb-0x6pe_ewXlBcYPFG6EsPHtThTpWU8mSknXGJnxYXbg_29h8b8-fGEXD3V3AQbxPtc1Q3LAN5i0m-1WbfvTQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix All in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>
+<!-- /BUGBOT_FIX_ALL -->
+
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_BEGIN -->
+<sup>❌ Bugbot Autofix is OFF. To automatically fix reported issues with cloud agents, have a team admin enable autofix in the [Cursor dashboard](https://www.cursor.com/dashboard/bugbot).</sup>
+<!-- BUGBOT_AUTOFIX_REVIEW_FOOTNOTE_END -->
+
+<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit f6f5a017bfac6532b7c01fa7f7f1678a3bd09c8f. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197339102,mikescamell,User,2026-04-29T13:25:11Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197408353,mikescamell,User,2026-04-29T13:33:47Z,APPROVED,,🚢🇮🇹 ,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197563603,daxmobile,User,2026-04-29T13:50:40Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:6:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L621
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L641
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L721
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L841
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L862
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L1116
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L1175
+
+</details>
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197564151,daxmobile,User,2026-04-29T13:50:44Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197564261,daxmobile,User,2026-04-29T13:50:45Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197564387,daxmobile,User,2026-04-29T13:50:46Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197564648,daxmobile,User,2026-04-29T13:50:48Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197624420,daxmobile,User,2026-04-29T13:58:15Z,COMMENTED,,"Remaining comments which cannot be posted as a review comment to avoid GitHub Rate Limit
+
+<details>
+<summary>actionlint</summary>
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L864
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L1118
+
+<hr>
+
+📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L1177
+
+</details>
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197624860,daxmobile,User,2026-04-29T13:58:18Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197624992,daxmobile,User,2026-04-29T13:58:19Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625109,daxmobile,User,2026-04-29T13:58:20Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625214,daxmobile,User,2026-04-29T13:58:21Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625320,daxmobile,User,2026-04-29T13:58:22Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625436,daxmobile,User,2026-04-29T13:58:23Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625541,daxmobile,User,2026-04-29T13:58:24Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625649,daxmobile,User,2026-04-29T13:58:25Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625747,daxmobile,User,2026-04-29T13:58:26Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review,4197625860,daxmobile,User,2026-04-29T13:58:27Z,COMMENTED,,,2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3148815250,cursor[bot],Bot,2026-04-27T16:34:49Z,,.github/workflows/android-maintenance-worker.md,"### Schedule trigger missing from compiled lock file
+
+**High Severity**
+
+<!-- DESCRIPTION START -->
+The `schedule` trigger and `concurrency` guard are added to the `.md` source file but the compiled `android-maintenance-worker.lock.yml` — the file GitHub Actions actually executes — was not regenerated via `gh aw compile`. The lock file still has only `workflow_dispatch`, no `cron` entry, and a different concurrency group. The daily 05:00 UTC run, which is the primary goal of this PR, will not fire. Comparing with `daily-repo-status.md`/`.lock.yml` confirms the expected pattern: the compiled lock file must include the cron entry for scheduling to work.
+<!-- DESCRIPTION END -->
+
+<!-- BUGBOT_BUG_ID: 4b60192b-b1f9-4424-bc2e-e5ed31d5775e -->
+
+<!-- LOCATIONS START
+.github/workflows/android-maintenance-worker.md#L8-L10
+.github/workflows/android-maintenance-worker.md#L11-L14
+LOCATIONS END -->
+<details>
+<summary>Additional Locations (1)</summary>
+
+- [`.github/workflows/android-maintenance-worker.md#L11-L14`](https://github.com/duckduckgo/Android/blob/f6f5a017bfac6532b7c01fa7f7f1678a3bd09c8f/.github/workflows/android-maintenance-worker.md#L11-L14)
+
+</details>
+
+<div><a href=""https://cursor.com/open?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjBiOTk0ZGUyLWZiMjgtNGQyYS04YmM1LWZlNjJlYmRkY2FhMSIsImVuY3J5cHRpb25LZXkiOiJGeWtPYjlGcW9NRU83WUhBUTdOWDBDaEN0aHdocTMyNDRUeHFlNXJVT1RFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wNC0yNy1lbmFibGVfZGFpbHlfYWdlbnRpY19tYWludGVuYW5jZV93b3JrZXIiLCJyZXBvT3duZXIiOiJkdWNrZHVja2dvIiwicmVwb05hbWUiOiJBbmRyb2lkIn0sImlhdCI6MTc3NzMwNzY4OCwiZXhwIjoxNzc5ODk5Njg4fQ.WffWJdiCLkMQcc2uwqb43zsaD6KawH43VTHR66F_BUitB0rAKXda1BryVlZJlL3Lk6IMiMostvof9eHykrL9RibhRxCR8dAgHbatxXkDnk6MZfmQhpIcc93Fzp_RlLLLnl0ZgWy9RgJr0mifgrWncTe6XgbGNCQaCYJRbPgbjg8Rext17lQ2LnSUo8KOvucw2fimhUY1E5gm_sx5s2uhVrRsKcY83ax2f3s9fA98CYr3RbnjyvhprE0xotROehJNGLG8D99pMRMvdeqKzxCFolqxpkMCjYUG01M0FOHRaGdWCjbrhqpst8i_0ee_amefjzF2ya841NqofC_UT2bqAQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-cursor-light.png""><img alt=""Fix in Cursor"" width=""115"" height=""28"" src=""https://cursor.com/assets/images/fix-in-cursor-dark.png""></picture></a>&nbsp;<a href=""https://cursor.com/agents?data=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImJ1Z2JvdC12MiJ9.eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjBiOTk0ZGUyLWZiMjgtNGQyYS04YmM1LWZlNjJlYmRkY2FhMSIsImVuY3J5cHRpb25LZXkiOiJGeWtPYjlGcW9NRU83WUhBUTdOWDBDaEN0aHdocTMyNDRUeHFlNXJVT1RFIiwiYnJhbmNoIjoiZmVhdHVyZS9kYXZpZC8wNC0yNy1lbmFibGVfZGFpbHlfYWdlbnRpY19tYWludGVuYW5jZV93b3JrZXIiLCJyZXBvT3duZXIiOiJkdWNrZHVja2dvIiwicmVwb05hbWUiOiJBbmRyb2lkIiwicHJOdW1iZXIiOjgzNTYsImNvbW1pdFNoYSI6ImY2ZjVhMDE3YmZhYzY1MzJiN2MwMWZhN2Y3ZjE2NzhhM2JkMDljOGYiLCJwcm92aWRlciI6ImdpdGh1YiJ9LCJpYXQiOjE3NzczMDc2ODgsImV4cCI6MTc3OTg5OTY4OH0.c2hDuWV91bJXBFwL8_S8D4apdDPfxS0Aj34xy0ktx2Klk6F6Jcb5y8s1UxBQRBl-57Eoqfyb1DAxNBb49B-Ltw6sr_CysCpfSDWqx7XqWrITEpp6p66jJ-Kqq3yKFhxEBORQh1YZ_g_Hlh3gkVDRHYM_jrEtJyATeD4XZ42KuS5--KNH1FkNlpL3Sg4vtSXHM08qM6Oo0WrC1qkZYinXWxB8U9MO2Hd1c0nsHKj5WI493gfoXBdAtTRZyVKP8UqGj8DL-dp8A0DMcXLuNnyl-CKGD2FHsuX-drYBIk27_z5OlP8m50WtO202tVXczhJzSJ4xb-8WyXFYo9wN-xnNsQ"" target=""_blank"" rel=""noopener noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cursor.com/assets/images/fix-in-web-dark.png""><source media=""(prefers-color-scheme: light)"" srcset=""https://cursor.com/assets/images/fix-in-web-light.png""><img alt=""Fix in Web"" width=""99"" height=""28"" src=""https://cursor.com/assets/images/fix-in-web-dark.png""></picture></a></div>
+
+
+<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit f6f5a017bfac6532b7c01fa7f7f1678a3bd09c8f. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161323485,mikescamell,User,2026-04-29T13:25:11Z,,.github/workflows/android-maintenance-worker.md,"🔍  I would leave this comment out ""Do not maintain any persistent state file"" unless you've seen the worker do otherwise. ",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161508735,daxmobile,User,2026-04-29T13:50:41Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzOTZmZDI3ZTUzNjdhN2RhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161509210,daxmobile,User,2026-04-29T13:50:44Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:1: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L93
+<!-- __reviewdog__:ChBmZmE5NWExNTEzZmM3ZjNmEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161509348,daxmobile,User,2026-04-29T13:50:45Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L229
+<!-- __reviewdog__:ChBjZTRiMjQ2MjAzZmNhMWM3EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161509481,daxmobile,User,2026-04-29T13:50:47Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L234
+<!-- __reviewdog__:ChBlNzY4MjI1ZmE4NmVhN2M4EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161509693,daxmobile,User,2026-04-29T13:50:48Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/2ba4aa89fa77ed281d44f9834d2d893f9c77ce08/.github/workflows/android-maintenance-worker.lock.yml#L285
+<!-- __reviewdog__:Cg85MTQxYzI2OGNlMzdiY2USCmFjdGlvbmxpbnQ= -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559056,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:107:6: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAxYWRjNWU5OGU3NGFlMzIzEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559062,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:10:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBlMmE5ZTI4MTgxZWQxNDhkEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559068,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA3OTQ0NGI0OTBkY2FjNTU3EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559079,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAxNjNjNTNhMDE0ZTkxMGFlEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559089,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:2:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmYzc0ZTJlZWE0OWViNjI0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559098,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:53:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmNzg4N2UzMmFmNDRiNTVhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559106,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:68:10: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChA1NTg5YWE3MzJiMjAyZDUwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559111,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:17:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChAzMDY3NjQ0MmMzYzg3MGVmEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559120,daxmobile,User,2026-04-29T13:58:15Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:7: Double quote to prevent globbing and word splitting [shellcheck]
+<!-- __reviewdog__:ChBmZGY4OTkzOWUyODA0MDUxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559496,daxmobile,User,2026-04-29T13:58:19Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L287
+<!-- __reviewdog__:ChBkMWM5ZWEwY2JlOTVjYjI2EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559624,daxmobile,User,2026-04-29T13:58:20Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L322
+<!-- __reviewdog__:ChA5MjJlYWIxODM1NGRjMGZmEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559731,daxmobile,User,2026-04-29T13:58:21Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L336
+<!-- __reviewdog__:Cg85NmNiNTZmODYwZTM1NjYSCmFjdGlvbmxpbnQ= -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559811,daxmobile,User,2026-04-29T13:58:21Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:10: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L338
+<!-- __reviewdog__:ChBiNDk4YTUxMDVhNjU0MDIwEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161559893,daxmobile,User,2026-04-29T13:58:22Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:4:7: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L338
+<!-- __reviewdog__:ChAzMWEyMGExNGY2Y2EwMmJhEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161560015,daxmobile,User,2026-04-29T13:58:23Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:9:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L481
+<!-- __reviewdog__:ChA5OGYyMGJiYjc0ZTE3OWMxEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161560130,daxmobile,User,2026-04-29T13:58:24Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:6:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L623
+<!-- __reviewdog__:ChAxNTk0NDNlMzAxN2ZlNWQ0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161560224,daxmobile,User,2026-04-29T13:58:25Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:18:53: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L643
+<!-- __reviewdog__:ChBmYTNmYzg0NTQyN2ExMWZkEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161560302,daxmobile,User,2026-04-29T13:58:26Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L723
+<!-- __reviewdog__:ChAxZGUyMTBhYTNjY2NiNGYyEgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8356,review_comment,3161560398,daxmobile,User,2026-04-29T13:58:27Z,,.github/workflows/android-maintenance-worker.lock.yml,"📝 **[actionlint]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>shellcheck reported issue in this script: SC2086:info:1:6: Double quote to prevent globbing and word splitting [shellcheck]
+
+https://github.com/duckduckgo/Android/blob/c7181ac0616a2b458c941952ffec17aaa81b7dd6/.github/workflows/android-maintenance-worker.lock.yml#L843
+<!-- __reviewdog__:ChBkMzE4N2M4YWQ0Yzk2ZGY0EgphY3Rpb25saW50 -->
+",2026-11-25T02:29:39Z
+duckduckgo/Android,8891,issue_comment,4723469014,malmstein,User,2026-06-16T20:42:56Z,,,Thanks @catalinradoiu ! I’ll leave it as is for now and see if we can get it improved in the next round,2026-11-25T02:29:41Z
+duckduckgo/Android,8891,review,4510108744,catalinradoiu,User,2026-06-16T20:30:23Z,COMMENTED,,,2026-11-25T02:29:41Z
+duckduckgo/Android,8891,review,4510110473,catalinradoiu,User,2026-06-16T20:30:36Z,APPROVED,,Tested and works as expected. Left a minor comment. 👍 ,2026-11-25T02:29:41Z
+duckduckgo/Android,8891,review,4510194507,malmstein,User,2026-06-16T20:42:35Z,COMMENTED,,,2026-11-25T02:29:41Z
+duckduckgo/Android,8891,review_comment,3423837484,catalinradoiu,User,2026-06-16T20:30:23Z,,buildSrc/src/main/java/com/duckduckgo/gradle/AiConfigChecker.kt,"Do we want to introduce other libraries that we check as well? For example Dagger, Metro etc? ",2026-11-25T02:29:41Z
+duckduckgo/Android,8891,review_comment,3423910737,malmstein,User,2026-06-16T20:42:35Z,,buildSrc/src/main/java/com/duckduckgo/gradle/AiConfigChecker.kt,"we can start with these and see how it goes, I don’t want to make this read through a lot of them from hardcoded values. maybe it can read the proper values from a file in the future?",2026-11-25T02:29:41Z

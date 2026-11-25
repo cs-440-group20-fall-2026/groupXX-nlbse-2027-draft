@@ -1,0 +1,17 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+pockebot/openpocket,3c388f1b2ed57f3fba9439b8fe2700ff0766da2e,ok,Change /fix workflow to analysis-only comments without PR creation (#28),tsubasakong,User,2026-02-23T01:53:40Z,2026-02-23T01:53:40Z,1,2,23,160,"["".github/workflows/issue-fix.lock.yml"", "".github/workflows/issue-fix.md""]",28,Adjust /fix workflow to analysis-only recommendations,"## Summary
+- change `/fix` workflow to analyze issues and post recommendations only
+- remove draft PR creation safe output from `issue-fix`
+- keep permissions/tools scoped for issue analysis
+
+## Validation
+- `make ci`
+- all tests passed (`143/143`)
+",closed,tsubasakong,User,[],vk/b71c-add-issue-auto-r,main,2026-02-23T01:51:18Z,2026-02-23T01:53:40Z,https://github.com/pockebot/openpocket/pull/28,2026-11-25T01:58:01Z
+pockebot/openpocket,b533d15ab5b2cfe6798912b4d75765c16d188d56,ok,"Add issue auto resolver workflows (#26)
+
+* Add GitHub issue auto-resolver workflows with CI entrypoint
+
+* Compile gh-aw workflows and add required Codex permissions
+
+* Refresh gh-aw action lock metadata",tsubasakong,User,2026-02-23T01:29:41Z,2026-02-23T01:29:41Z,1,8,2592,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue-fix.lock.yml"", "".github/workflows/issue-fix.md"", "".github/workflows/issue-plan.lock.yml"", "".github/workflows/issue-plan.md"", ""Makefile"", ""scripts/ci.sh""]",26,Add issue auto resolver workflows,## Summary\n- add gh-aw issue planning and /fix workflows\n- add canonical make ci entrypoint\n- compile gh-aw lock workflows and action lock metadata\n\n## Verification\n- make ci\n- gh aw compile --validate\n- gh aw secrets bootstrap --non-interactive --engine codex,closed,tsubasakong,User,[],vk/b71c-add-issue-auto-r,main,2026-02-23T01:28:04Z,2026-02-23T01:29:41Z,https://github.com/pockebot/openpocket/pull/26,2026-11-25T01:58:03Z

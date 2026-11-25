@@ -1,0 +1,31 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+SonarSource/sonarqube-cli,596ae691a2ce79413c449eacf99f57701ed9bc30,ok,"CLI-612 Use the shared workflow for CI failure triage agent (#402)
+
+Use the shared workflow for CI failure triage agent",damien-urruty-sonarsource,User,2026-06-08T08:30:19Z,2026-06-08T08:30:19Z,1,4,494,251,"["".github/aw/imports/.gitattributes"", "".github/aw/imports/SonarSource/awesome-ai/9c9874f0e5dbeb7509319f68ddeb461d6065e9a2/workflows_ci-failure-triage-agent.md"", "".github/workflows/ci-failure-triage-agent.lock.yml"", "".github/workflows/ci-failure-triage-agent.md""]",402,CLI-612 Use the shared workflow for CI failure triage agent,"----
+## Summary by Gitar
+
+- **Workflow migration:**
+  - Replaced local `ci-failure-triage-agent.md` implementation with a shared workflow from `SonarSource/awesome-ai`.
+  - Added `.gitattributes` to manage cached import files and updated the lock file for the triage agent.
+- **CI configuration:**
+  - Added `workflow_run` trigger to automatically monitor all workflows for failures on `master` and `ci-triage-test/**` branches.
+  - Configured `concurrency` and added a `no-op` tool to the agent framework to handle duplicate executions.
+- **CI triage improvements:**
+  - Added a guard step to skip Slack notifications for successful workflows.
+  - Updated Slack channel to `squad-devex-flow-interrupts`.
+
+
+<sub>This will update automatically on new commits.</sub>",closed,damien-urruty-sonarsource,User,[],task/dam/use-shared-ci-failure-triage-agent-workflow,master,2026-06-05T12:11:23Z,2026-06-08T08:30:20Z,https://github.com/SonarSource/sonarqube-cli/pull/402,2026-11-25T01:17:19Z
+SonarSource/sonarqube-cli,c4a4f8c7ea14ab2b284f7ed940fdbe9a53ae05a0,ok,"CLI-535 Try Agentic Workflows (#325)
+
+Try Agentic Workflows",damien-urruty-sonarsource,User,2026-05-27T17:47:51Z,2026-05-27T17:47:51Z,1,4,1802,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/ci-failure-triage-agent.lock.yml"", "".github/workflows/ci-failure-triage-agent.md""]",325,CLI-535 Try Agentic Workflows,"----
+## Summary by Gitar
+
+- **New Agentic Workflow:**
+  - Added `CI Failure Triage Agent` workflow configuration to automate investigation of CI failures and facilitate automated PR remediation.
+  - Included associated logic for automated triage, Slack notification, and pull request creation via `gh-aw` tooling.
+- **Configuration & Security:**
+  - Added `ci-failure-triage-agent.lock.yml` to define workflow jobs, tool permissions, and container images.
+  - Added `.gitattributes` to mark generated lock files as `linguist-generated` and prevent merge conflicts.
+
+<sub>This will update automatically on new commits.</sub>",closed,damien-urruty-sonarsource,User,[],task/dam/enable-ci-failure-triager,master,2026-05-27T16:30:28Z,2026-05-27T17:47:52Z,https://github.com/SonarSource/sonarqube-cli/pull/325,2026-11-25T01:17:20Z

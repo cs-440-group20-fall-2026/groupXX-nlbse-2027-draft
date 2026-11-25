@@ -1,0 +1,338 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+CommunityToolkit/Aspire,14caeb2b80bfa70cd0b48d8aa7c6b051c5a043e3,no_pr,deleting mistaken stuff,aaronpowell,User,2026-03-18T05:57:28Z,2026-03-18T05:57:28Z,1,1,0,27,"["".github/workflows/aspire-upgrade.md""]",,,,,,,,,,,,,2026-11-25T01:12:34Z
+CommunityToolkit/Aspire,3a5972ff7c411f3b313a311f1da77f56e4b9bc65,ok,"fix: use .csproj project references in TypeScript apphost aspire.config.json (#1261)
+
+* fix: use .csproj project references in TypeScript apphost aspire.config.json
+
+Replace empty/version string package references with relative .csproj paths
+so the Aspire CLI builds integrations from local source instead of trying
+to pull from NuGet. This follows the local development with project
+references pattern documented at aspire.dev.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fixing mcp inspector not having a default server
+
+* updating ignores
+
+* feat: add secrets support to TypeScript apphost validation
+
+Add a -Secrets parameter to validate-typescript-apphost.ps1 that accepts
+key=value pairs. The script calls 'aspire secret set' for each pair
+before starting the apphost, and cleans them up via 'aspire secret delete'
+in the finally block.
+
+Update TypeScriptAppHostTest.Run() with an optional secrets dictionary
+parameter that forwards to the PowerShell script.
+
+Update the McpInspector TypeScript test to pass the required proxy-token
+secret parameter.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat: auto-detect and pack local project dependencies in TS apphost validation
+
+The validate-typescript-apphost.ps1 script now uses dotnet msbuild
+-getItem:ProjectReference to discover CommunityToolkit.* project
+references from the integration being tested. Each discovered dependency
+is packed into the temp NuGet source and added to aspire.config.json
+alongside the main package.
+
+This fixes TypeScript apphost validation for integrations like
+MongoDB.Extensions, MySql.Extensions, PostgreSQL.Extensions,
+Redis.Extensions, and SqlServer.Extensions which depend on local
+packages like DbGate, Adminer, and Flyway.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Disabling ngrok TS apphost test on CIThis requires an authenticated ngrok account to be setup, which can be done locally but not for CI
+
+* Simplfying the TS apphostThe routing stuff isn't meant to work the way it was defined and would cause the apphost to fail
+
+* Fixing path to the rust API
+
+* ignoring solr data folder
+
+* Fixing solr ts apphost by forcing permissions
+
+* ignore the possible failure due to solr data folder ownership
+
+* Fixing typescript validation script
+
+On Windows, it would try to run the npm.ps1 script, which then freaks out about arguments, so have to do some hacky stuff
+
+* Bumping package due to CVE
+
+* Ignoring the lscache files
+
+* run bun, bump bun
+
+* still dealing with CVE packages. Why isn't OTEL verioning consistent
+
+* Aspire commands get debug flags
+
+* Copilot/update aspire 13 3 from pr1261 (#1314)
+
+* Update Aspire version references to 13.3
+
+Co-authored-by: aaronpowell <434140+aaronpowell@users.noreply.github.com>
+
+* Align dependency versions for Aspire 13.3
+
+Co-authored-by: aaronpowell <434140+aaronpowell@users.noreply.github.com>
+
+* Overriding more packages with CVE's
+
+* Debugging the TypeScript app host bootstrapper
+
+* Making the nuget.config more explicit in where to find stuff
+* Adding a VS Code launch command
+* Verbose debugging
+
+Tests still won't pass though
+
+* Fixing a mistake in launching the debugger
+
+* No idea why the API usage was the way that was, but making it correct now
+
+* The API for getting endpoints was wrong for how 13.3 works - updated to the correct API
+
+* Fixing a bit more surface area in activemq
+
+* Fixing API usage in flagd apphost.ts
+
+* Fixing API usage in goff apphost.ts
+
+* Fixing API usage in java apphost.ts
+
+* Fixing API usage in KurrentDB apphost.ts
+
+* Fixing API usage in LavinMQ apphost.ts
+
+* Fixing API usage in MailPit apphost.ts
+
+* Fixing API usage in MeilieSearch apphost.ts
+
+* Fixing API usage in MinIO apphost.ts
+
+* Fixing API usage in mysql apphost.ts
+
+* Fixing API usage in otelcollector apphost.ts
+
+* Fixing API usage in papercut apphost.ts
+
+* Fixing API usage in pgext apphost.ts
+
+* Fixing API usage in sftp apphost.ts
+
+* Fixing API usage in solr apphost.ts
+
+* Fixing API usage in dbprojects apphost.ts
+
+* Fixing API usage in sqlite apphost.ts
+
+* Fixing API usage in surrealdb apphost.ts
+
+* Fixing API usage in umami apphost.ts
+
+* adding sqlserver to the dab ts apphost demo
+
+* Forgot that the tests didn't wait on resources
+
+* Updating all the aspire.config.json to include sdk version
+
+* Moving mcp config for cli
+
+* aspire agent skills
+
+* Adding some fixes to the apphost.ts usage
+
+* Removing some stuff that isn't needed, we have them in examples
+
+* Fixing the api usage for adding params with values
+
+* Fixing minio api usage
+
+* Fixing api usage on otel collection
+
+* Fixing typescript apphost for papercutsmtp
+
+* Fixing sftp typescript apphost
+
+* Fixing sqlite ts apphost, which was super weirdly written
+
+* Fix TypeScript AppHost cleanup ordering
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Fix remaining TypeScript AppHost CI failures
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Disabling DAB on TS apphost test due to known issue
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: aaronpowell <434140+aaronpowell@users.noreply.github.com>
+Co-authored-by: David Fowler <davidfowl@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: restore playground files to resolve PR merge conflicts
+
+Co-authored-by: aaronpowell <434140+aaronpowell@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: aaronpowell <434140+aaronpowell@users.noreply.github.com>
+Co-authored-by: David Fowler <davidfowl@gmail.com>",aaronpowell,User,2026-05-14T05:14:06Z,2026-05-14T05:14:06Z,1,175,5616,620,"["".agents/skills/aspire/SKILL.md"", "".agents/skills/aspire/references/agent-workflows.md"", "".agents/skills/aspire/references/app-commands.md"", "".agents/skills/aspire/references/csharp-apphosts.md"", "".agents/skills/aspire/references/deployment.md"", "".agents/skills/aspire/references/monitoring.md"", "".agents/skills/aspire/references/playwright-handoff.md"", "".agents/skills/aspire/references/resource-management.md"", "".agents/skills/aspire/references/tools-and-configuration.md"", "".agents/skills/aspire/references/typescript-apphosts.md"", "".agents/skills/aspireify/SKILL.md"", "".agents/skills/aspireify/references/apphost-wiring.md"", "".agents/skills/aspireify/references/docker-compose.md"", "".agents/skills/aspireify/references/full-solution-apphosts.md"", "".agents/skills/aspireify/references/javascript-apps.md"", "".agents/skills/aspireify/references/opentelemetry.md"", "".agents/skills/dotnet-inspect/SKILL.md"", "".agents/skills/playwright-cli/SKILL.md"", "".agents/skills/playwright-cli/references/element-attributes.md"", "".agents/skills/playwright-cli/references/playwright-tests.md"", "".agents/skills/playwright-cli/references/request-mocking.md"", "".agents/skills/playwright-cli/references/running-code.md"", "".agents/skills/playwright-cli/references/session-management.md"", "".agents/skills/playwright-cli/references/spec-driven-testing.md"", "".agents/skills/playwright-cli/references/storage-state.md"", "".agents/skills/playwright-cli/references/test-generation.md"", "".agents/skills/playwright-cli/references/tracing.md"", "".agents/skills/playwright-cli/references/video-recording.md"", "".github/workflows/aspire-upgrade.md"", "".github/workflows/tests.yaml"", "".gitignore"", "".mcp.json"", "".vscode/launch.json"", ""Directory.Build.props"", ""Directory.Packages.props"", ""eng/testing/validate-typescript-apphost.ps1"", ""examples/activemq/CommunityToolkit.Aspire.Hosting.ActiveMQ.AppHost.TypeScript/apphost.ts"", ""examples/activemq/CommunityToolkit.Aspire.Hosting.ActiveMQ.AppHost.TypeScript/aspire.config.json"", ""examples/activemq/CommunityToolkit.Aspire.Hosting.ActiveMQ.AppHost/CommunityToolkit.Aspire.Hosting.ActiveMQ.AppHost.csproj"", ""examples/adminer/CommunityToolkit.Aspire.Hosting.Adminer.AppHost.TypeScript/aspire.config.json"", ""examples/adminer/CommunityToolkit.Aspire.Hosting.Adminer.AppHost/CommunityToolkit.Aspire.Hosting.Adminer.AppHost.csproj"", ""examples/azure-ext/CommunityToolkit.Aspire.Azure.Extensions.AppHost/CommunityToolkit.Aspire.Azure.Extensions.AppHost.csproj"", ""examples/bun/CommunityToolkit.Aspire.Hosting.Bun.AppHost.TypeScript/aspire.config.json"", ""examples/bun/CommunityToolkit.Aspire.Hosting.Bun.AppHost/CommunityToolkit.Aspire.Hosting.Bun.AppHost.csproj"", ""examples/bun/api/bun.lockb"", ""examples/dapr/CommunityToolkit.Aspire.Hosting.Azure.Dapr.AppHost/CommunityToolkit.Aspire.Hosting.Azure.Dapr.AppHost.csproj"", ""examples/dapr/CommunityToolkit.Aspire.Hosting.Dapr.AppHost/CommunityToolkit.Aspire.Hosting.Dapr.AppHost.csproj"", ""examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.TypeScript/apphost.ts"", ""examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.TypeScript/aspire.config.json"", ""examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.TypeScript/sql-server/configure-db.sh"", ""examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.TypeScript/sql-server/entrypoint.sh"", ""examples/data-api-builder/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.AppHost.csproj"", ""examples/dbgate/CommunityToolkit.Aspire.Hosting.DbGate.AppHost.TypeScript/apphost.ts"", ""examples/dbgate/CommunityToolkit.Aspire.Hosting.DbGate.AppHost.TypeScript/aspire.config.json"", ""examples/dbgate/CommunityToolkit.Aspire.Hosting.DbGate.AppHost/CommunityToolkit.Aspire.Hosting.DbGate.AppHost.csproj"", ""examples/deno/CommunityToolkit.Aspire.Hosting.Deno.AppHost.TypeScript/aspire.config.json"", ""examples/deno/CommunityToolkit.Aspire.Hosting.Deno.AppHost/CommunityToolkit.Aspire.Hosting.Deno.AppHost.csproj"", ""examples/elasticsearch-ext/CommunityToolkit.Aspire.Hosting.Elasticsearch.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/elasticsearch-ext/CommunityToolkit.Aspire.Hosting.Elasticsearch.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.Elasticsearch.Extensions.AppHost.csproj"", ""examples/flagd/CommunityToolkit.Aspire.Hosting.Flagd.AppHost.TypeScript/apphost.ts"", ""examples/flagd/CommunityToolkit.Aspire.Hosting.Flagd.AppHost.TypeScript/aspire.config.json"", ""examples/flagd/CommunityToolkit.Aspire.Hosting.Flagd.AppHost/CommunityToolkit.Aspire.Hosting.Flagd.AppHost.csproj"", ""examples/flyway/01.Basic/01.Basic.csproj"", ""examples/flyway/02.ContainerConfiguration/02.ContainerConfiguration.csproj"", ""examples/flyway/03.Repair/03.Repair.csproj"", ""examples/flyway/CommunityToolkit.Aspire.Hosting.Flyway.AppHost.TypeScript/aspire.config.json"", ""examples/goff/CommunityToolkit.Aspire.Hosting.GoFeatureFlag.AppHost.TypeScript/apphost.ts"", ""examples/goff/CommunityToolkit.Aspire.Hosting.GoFeatureFlag.AppHost.TypeScript/aspire.config.json"", ""examples/goff/CommunityToolkit.Aspire.Hosting.GoFeatureFlag.AppHost/CommunityToolkit.Aspire.Hosting.GoFeatureFlag.AppHost.csproj"", ""examples/golang/CommunityToolkit.Aspire.Hosting.Golang.AppHost.TypeScript/aspire.config.json"", ""examples/golang/CommunityToolkit.Aspire.Hosting.Golang.AppHost/CommunityToolkit.Aspire.Hosting.Golang.AppHost.csproj"", ""examples/java/CommunityToolkit.Aspire.Hosting.Java.AppHost.TypeScript/apphost.ts"", ""examples/java/CommunityToolkit.Aspire.Hosting.Java.AppHost.TypeScript/aspire.config.json"", ""examples/java/CommunityToolkit.Aspire.Hosting.Java.AppHost/CommunityToolkit.Aspire.Hosting.Java.AppHost.csproj"", ""examples/javascript-ext/CommunityToolkit.Aspire.Hosting.JavaScript.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/javascript-ext/CommunityToolkit.Aspire.Hosting.JavaScript.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.JavaScript.Extensions.AppHost.csproj"", ""examples/k6/CommunityToolkit.Aspire.Hosting.k6.AppHost.TypeScript/apphost.ts"", ""examples/k6/CommunityToolkit.Aspire.Hosting.k6.AppHost.TypeScript/aspire.config.json"", ""examples/k6/CommunityToolkit.Aspire.Hosting.k6.AppHost/CommunityToolkit.Aspire.Hosting.k6.AppHost.csproj"", ""examples/keycloak-postgres/CommunityToolkit.Aspire.Hosting.Keycloak.Extensions.AppHost.TypeScript/apphost.ts"", ""examples/keycloak-postgres/CommunityToolkit.Aspire.Hosting.Keycloak.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/keycloak-postgres/CommunityToolkit.Aspire.Hosting.Keycloak.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.Keycloak.Extensions.AppHost.csproj"", ""examples/kurrentdb/CommunityToolkit.Aspire.Hosting.KurrentDB.AppHost.TypeScript/apphost.ts"", ""examples/kurrentdb/CommunityToolkit.Aspire.Hosting.KurrentDB.AppHost.TypeScript/aspire.config.json"", ""examples/kurrentdb/CommunityToolkit.Aspire.Hosting.KurrentDB.AppHost/CommunityToolkit.Aspire.Hosting.KurrentDB.AppHost.csproj"", ""examples/lavinmq/CommunityToolkit.Aspire.Hosting.LavinMQ.AppHost.TypeScript/apphost.ts"", ""examples/lavinmq/CommunityToolkit.Aspire.Hosting.LavinMQ.AppHost.TypeScript/aspire.config.json"", ""examples/lavinmq/CommunityToolkit.Aspire.Hosting.LavinMQ.AppHost/CommunityToolkit.Aspire.Hosting.LavinMQ.AppHost.csproj"", ""examples/mailpit/CommunityToolkit.Aspire.Hosting.MailPit.AppHost.TypeScript/apphost.ts"", ""examples/mailpit/CommunityToolkit.Aspire.Hosting.MailPit.AppHost.TypeScript/aspire.config.json"", ""examples/mailpit/CommunityToolkit.Aspire.Hosting.MailPit.AppHost/CommunityToolkit.Aspire.Hosting.MailPit.AppHost.csproj"", ""examples/masstransit-rabbitmq/CommunityToolkit.Aspire.Hosting.MassTransit.RabbitMQ.AppHost/CommunityToolkit.Aspire.Hosting.MassTransit.RabbitMQ.AppHost.csproj"", ""examples/mcp-inspector/CommunityToolkit.Aspire.Hosting.McpInspector.AppHost.TypeScript/apphost.ts"", ""examples/mcp-inspector/CommunityToolkit.Aspire.Hosting.McpInspector.AppHost.TypeScript/aspire.config.json"", ""examples/mcp-inspector/CommunityToolkit.Aspire.Hosting.McpInspector.AppHost/CommunityToolkit.Aspire.Hosting.McpInspector.AppHost.csproj"", ""examples/meilisearch/CommunityToolkit.Aspire.Hosting.Meilisearch.AppHost.TypeScript/apphost.ts"", ""examples/meilisearch/CommunityToolkit.Aspire.Hosting.Meilisearch.AppHost.TypeScript/aspire.config.json"", ""examples/meilisearch/CommunityToolkit.Aspire.Hosting.Meilisearch.AppHost/CommunityToolkit.Aspire.Hosting.Meilisearch.AppHost.csproj"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/apphost.ts"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/aspire.config.json"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/runtime-data/minio-bind/.minio.sys/buckets/.heal/mrf/list.bin"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/runtime-data/minio-bind/.minio.sys/config/config.json/xl.meta"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/runtime-data/minio-bind/.minio.sys/config/iam/format.json/xl.meta"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/runtime-data/minio-bind/.minio.sys/format.json"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost.TypeScript/runtime-data/minio-bind/.minio.sys/pool.bin/xl.meta"", ""examples/minio/CommunityToolkit.Aspire.Hosting.Minio.AppHost/CommunityToolkit.Aspire.Hosting.Minio.AppHost.csproj"", ""examples/mongodb-ext/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/mongodb-ext/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions.AppHost.csproj"", ""examples/mysql-ext/CommunityToolkit.Aspire.Hosting.MySql.Extensions.AppHost.TypeScript/apphost.ts"", ""examples/mysql-ext/CommunityToolkit.Aspire.Hosting.MySql.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/mysql-ext/CommunityToolkit.Aspire.Hosting.MySql.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.MySql.Extensions.AppHost.csproj"", ""examples/ngrok/CommunityToolkit.Aspire.Hosting.Ngrok.AppHost.TypeScript/apphost.ts"", ""examples/ngrok/CommunityToolkit.Aspire.Hosting.Ngrok.AppHost.TypeScript/aspire.config.json"", ""examples/ngrok/CommunityToolkit.Aspire.Hosting.Ngrok.AppHost/CommunityToolkit.Aspire.Hosting.Ngrok.AppHost.csproj"", ""examples/ollama/CommunityToolkit.Aspire.Hosting.Ollama.AppHost/CommunityToolkit.Aspire.Hosting.Ollama.AppHost.csproj"", ""examples/opentelemetry-collector/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.AppHost.TypeScript/apphost.ts"", ""examples/opentelemetry-collector/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.AppHost.TypeScript/aspire.config.json"", ""examples/opentelemetry-collector/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.AppHost/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.AppHost.csproj"", ""examples/papercut/CommunityToolkit.Aspire.Hosting.PapercutSmtp.AppHost.TypeScript/apphost.ts"", ""examples/papercut/CommunityToolkit.Aspire.Hosting.PapercutSmtp.AppHost.TypeScript/aspire.config.json"", ""examples/papercut/CommunityToolkit.Aspire.Hosting.PapercutSmtp.AppHost/CommunityToolkit.Aspire.Hosting.PapercutSmtp.AppHost.csproj"", ""examples/postgres-ext/CommunityToolkit.Aspire.Hosting.PostgreSQL.Extensions.AppHost.TypeScript/apphost.ts"", ""examples/postgres-ext/CommunityToolkit.Aspire.Hosting.PostgreSQL.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/postgres-ext/CommunityToolkit.Aspire.Hosting.PostgreSQL.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.PostgreSQL.Extensions.AppHost.csproj"", ""examples/powershell/CommunityToolkit.Aspire.PowerShell.AppHost/CommunityToolkit.Aspire.PowerShell.AppHost.csproj"", ""examples/python/CommunityToolkit.Aspire.Hosting.Python.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/python/CommunityToolkit.Aspire.Hosting.Python.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.Python.Extensions.AppHost.csproj"", ""examples/ravendb/RavenDB.AppHost/CommunityToolkit.Aspire.Hosting.RavenDB.AppHost.csproj"", ""examples/redis-ext/CommunityToolkit.Aspire.Hosting.Redis.Extensions.AppHost.TypeScript/apphost.ts"", ""examples/redis-ext/CommunityToolkit.Aspire.Hosting.Redis.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/redis-ext/CommunityToolkit.Aspire.Hosting.Redis.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.Redis.Extensions.AppHost.csproj"", ""examples/rust/CommunityToolkit.Aspire.Hosting.Rust.AppHost.TypeScript/apphost.ts"", ""examples/rust/CommunityToolkit.Aspire.Hosting.Rust.AppHost.TypeScript/aspire.config.json"", ""examples/rust/CommunityToolkit.Aspire.Hosting.Rust.AppHost/CommunityToolkit.Aspire.Hosting.Rust.AppHost.csproj"", ""examples/sftp/CommunityToolkit.Aspire.Hosting.Sftp.AppHost.TypeScript/apphost.ts"", ""examples/sftp/CommunityToolkit.Aspire.Hosting.Sftp.AppHost.TypeScript/aspire.config.json"", ""examples/sftp/CommunityToolkit.Aspire.Hosting.Sftp.AppHost/CommunityToolkit.Aspire.Hosting.Sftp.AppHost.csproj"", ""examples/solr/CommunityToolkit.Aspire.Hosting.Solr.AppHost.TypeScript/apphost.ts"", ""examples/solr/CommunityToolkit.Aspire.Hosting.Solr.AppHost.TypeScript/aspire.config.json"", ""examples/solr/CommunityToolkit.Aspire.Hosting.Solr.AppHost.csproj"", ""examples/sql-database-projects/CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects.AppHost.TypeScript/apphost.ts"", ""examples/sql-database-projects/CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects.AppHost.TypeScript/aspire.config.json"", ""examples/sql-database-projects/CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects.AppHost/CommunityToolkit.Aspire.Hosting.SqlDatabaseProjects.AppHost.csproj"", ""examples/sqlite/CommunityToolkit.Aspire.Hosting.Sqlite.AppHost.TypeScript/.data/sqlite/app.db"", ""examples/sqlite/CommunityToolkit.Aspire.Hosting.Sqlite.AppHost.TypeScript/apphost.ts"", ""examples/sqlite/CommunityToolkit.Aspire.Hosting.Sqlite.AppHost.TypeScript/aspire.config.json"", ""examples/sqlite/CommunityToolkit.Aspire.Sqlite.AppHost/CommunityToolkit.Aspire.Sqlite.AppHost.csproj"", ""examples/sqlserver-ext/CommunityToolkit.Aspire.Hosting.SqlServer.Extensions.AppHost.TypeScript/apphost.ts"", ""examples/sqlserver-ext/CommunityToolkit.Aspire.Hosting.SqlServer.Extensions.AppHost.TypeScript/aspire.config.json"", ""examples/sqlserver-ext/CommunityToolkit.Aspire.Hosting.SqlServer.Extensions.AppHost/CommunityToolkit.Aspire.Hosting.SqlServer.Extensions.AppHost.csproj"", ""examples/stripe/CommunityToolkit.Aspire.Hosting.Stripe.AppHost.TypeScript/apphost.ts"", ""examples/stripe/CommunityToolkit.Aspire.Hosting.Stripe.AppHost.TypeScript/aspire.config.json"", ""examples/stripe/CommunityToolkit.Aspire.Hosting.Stripe.AppHost/CommunityToolkit.Aspire.Hosting.Stripe.AppHost.csproj"", ""examples/surrealdb/CommunityToolkit.Aspire.Hosting.SurrealDb.AppHost.TypeScript/apphost.ts"", ""examples/surrealdb/CommunityToolkit.Aspire.Hosting.SurrealDb.AppHost.TypeScript/aspire.config.json"", ""examples/surrealdb/CommunityToolkit.Aspire.Hosting.SurrealDb.AppHost/CommunityToolkit.Aspire.Hosting.SurrealDb.AppHost.csproj"", ""examples/umami/CommunityToolkit.Aspire.Hosting.Umami.AppHost.TypeScript/apphost.ts"", ""examples/umami/CommunityToolkit.Aspire.Hosting.Umami.AppHost.TypeScript/aspire.config.json"", ""examples/umami/CommunityToolkit.Aspire.Hosting.Umami.AppHost/CommunityToolkit.Aspire.Hosting.Umami.AppHost.csproj"", ""examples/zitadel/CommunityToolkit.Aspire.Hosting.Zitadel.AppHost.TypeScript/apphost.ts"", ""examples/zitadel/CommunityToolkit.Aspire.Hosting.Zitadel.AppHost.TypeScript/aspire.config.json"", ""examples/zitadel/CommunityToolkit.Aspire.Hosting.Zitadel.AppHost/CommunityToolkit.Aspire.Hosting.Zitadel.AppHost.csproj"", ""src/CommunityToolkit.Aspire.Hosting.KurrentDB/CommunityToolkit.Aspire.Hosting.KurrentDB.csproj"", ""src/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions/CommunityToolkit.Aspire.Hosting.MongoDB.Extensions.csproj"", ""src/CommunityToolkit.Aspire.Hosting.Ollama/OllamaResourceBuilderExtensions.Model.cs"", ""src/CommunityToolkit.Aspire.Hosting.Ollama/OllamaResourceBuilderExtensions.cs"", ""src/CommunityToolkit.Aspire.Hosting.PowerShell/CommunityToolkit.Aspire.Hosting.PowerShell.csproj"", ""src/CommunityToolkit.Aspire.Hosting.Sftp/SftpContainerResource.cs"", ""tests-app-hosts/Ollama.AppHost/Ollama.AppHost.csproj"", ""tests/CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder.Tests/TypeScriptAppHostTests.cs"", ""tests/CommunityToolkit.Aspire.Hosting.McpInspector.Tests/TypeScriptAppHostTests.cs"", ""tests/CommunityToolkit.Aspire.Hosting.Ngrok.Tests/TypeScriptAppHostTests.cs"", ""tests/CommunityToolkit.Aspire.Hosting.OpenTelemetryCollector.Tests/TypeScriptAppHostTests.cs"", ""tests/CommunityToolkit.Aspire.Testing/CommunityToolkit.Aspire.Testing.csproj"", ""tests/CommunityToolkit.Aspire.Testing/TypeScriptAppHostTest.cs""]",1261,fix: use .csproj project references in TypeScript apphost aspire.config.json,"Replace empty/version string package references with relative .csproj paths so the Aspire CLI builds integrations from local source instead of trying to pull from NuGet. This follows the local development with project references pattern documented at aspire.dev.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+<!-- 🚨 Please Do Not skip any instructions and information mentioned below as they are all required and essential to evaluate and test the PR. By fulfilling all the required information you will be able to reduce the volume of questions and most likely help merge the PR faster 🚨 -->
+
+<!-- ⚠️ We will not merge the PR to the main repo if your changes are not in a *feature branch* of your forked repository. Create a new branch in your repo, **do not use the `main` branch in your repo**! -->
+
+<!-- ⚠️ **Every PR** needs to have a linked issue and have previously been approved. PRs that don't follow this will be rejected. >
+
+<!-- 👉 It is imperative to resolve ONE ISSUE PER PR and avoid making multiple changes unless the changes interrelate with each other -->
+
+<!-- 📝 Please always keep the ""☑️ Allow edits by maintainers"" button checked in the Pull Request Template as it increases collaboration with the Toolkit maintainers by permitting commits to your PR branch (only) created from your fork. This can let us quickly make fixes for minor typos or forgotten StyleCop issues during review without needing to wait on you doing extra work. Let us help you help us! 🎉 -->
+
+**Closes #<ISSUE_NUMBER>**
+
+<!-- Add an overview of the changes here -->
+
+<!-- All details should be in the linked issue. Feel free to call out any outstanding differences here. -->
+
+## PR Checklist
+
+<!-- Please check if your PR fulfills the following requirements, and remove the ones that are not applicable to the current PR -->
+
+- [ ] Created a feature/dev branch in your fork (vs. submitting directly from a commit on main)
+- [ ] Based off latest main branch of toolkit
+- [ ] PR doesn't include merge commits (always rebase on top of our main, if needed)
+- [ ] New integration
+  - [ ] Docs are written
+  - [ ] Added description of major feature to project description for NuGet package (4000 total character limit, so don't push entire description over that)
+- [ ] Tests for the changes have been added (for bug fixes / features) (if applicable)
+- [ ] Contains **NO** breaking changes
+- [ ] Every new API (including internal ones) has full XML docs
+- [ ] Code follows all style conventions
+
+<!-- If this PR contains a breaking change, please describe the impact and migration path for existing applications below.
+Please note that breaking changes are likely to be rejected within minor release cycles or held until major versions. -->
+
+## Other information
+
+<!-- Please add any other information that might be helpful to reviewers. -->",closed,aaronpowell,User,[],fixing-typescript-apphost-support,main,2026-04-02T06:39:50Z,2026-05-14T05:14:07Z,https://github.com/CommunityToolkit/Aspire/pull/1261,2026-11-25T01:12:35Z
+CommunityToolkit/Aspire,7dac9abe1ff87e52439a0c4506e63706e9d5bb44,ok,"skill to upgrade aspire (#1358)
+
+* Adding a skill version of the agentic workflow and supporting aspire.config.json updates
+
+* ensuring latest aw used",aaronpowell,User,2026-05-26T00:56:19Z,2026-05-26T00:56:19Z,1,6,179,23,"["".agents/skills/aspire-upgrade/SKILL.md"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aspire-upgrade.lock.yml"", "".github/workflows/aspire-upgrade.md"", "".github/workflows/copilot-setup-steps.yml""]",1358,skill to upgrade aspire,"- **Adding a skill version of the agentic workflow and supporting aspire.config.json updates**
+- **ensuring latest aw used**
+
+<!-- 🚨 Please Do Not skip any instructions and information mentioned below as they are all required and essential to evaluate and test the PR. By fulfilling all the required information you will be able to reduce the volume of questions and most likely help merge the PR faster 🚨 -->
+
+<!-- ⚠️ We will not merge the PR to the main repo if your changes are not in a *feature branch* of your forked repository. Create a new branch in your repo, **do not use the `main` branch in your repo**! -->
+
+<!-- ⚠️ **Every PR** needs to have a linked issue and have previously been approved. PRs that don't follow this will be rejected. >
+
+<!-- 👉 It is imperative to resolve ONE ISSUE PER PR and avoid making multiple changes unless the changes interrelate with each other -->
+
+<!-- 📝 Please always keep the ""☑️ Allow edits by maintainers"" button checked in the Pull Request Template as it increases collaboration with the Toolkit maintainers by permitting commits to your PR branch (only) created from your fork. This can let us quickly make fixes for minor typos or forgotten StyleCop issues during review without needing to wait on you doing extra work. Let us help you help us! 🎉 -->
+
+**Closes #<ISSUE_NUMBER>**
+
+<!-- Add an overview of the changes here -->
+
+<!-- All details should be in the linked issue. Feel free to call out any outstanding differences here. -->
+
+## PR Checklist
+
+<!-- Please check if your PR fulfills the following requirements, and remove the ones that are not applicable to the current PR -->
+
+- [ ] Created a feature/dev branch in your fork (vs. submitting directly from a commit on main)
+- [ ] Based off latest main branch of toolkit
+- [ ] PR doesn't include merge commits (always rebase on top of our main, if needed)
+- [ ] New integration
+  - [ ] Docs are written
+  - [ ] Added description of major feature to project description for NuGet package (4000 total character limit, so don't push entire description over that)
+- [ ] Tests for the changes have been added (for bug fixes / features) (if applicable)
+- [ ] Contains **NO** breaking changes
+- [ ] Every new API (including internal ones) has full XML docs
+- [ ] Code follows all style conventions
+
+<!-- If this PR contains a breaking change, please describe the impact and migration path for existing applications below.
+Please note that breaking changes are likely to be rejected within minor release cycles or held until major versions. -->
+
+## Other information
+
+<!-- Please add any other information that might be helpful to reviewers. -->",closed,aaronpowell,User,[],skill-to-upgrade-aspire,main,2026-05-25T23:54:03Z,2026-05-26T00:56:19Z,https://github.com/CommunityToolkit/Aspire/pull/1358,2026-11-25T01:12:38Z
+CommunityToolkit/Aspire,cafe91da67e6970eeabdada69119258948a63225,ok,"Improve aspire-upgrade agentic workflow
+
+- Add description field for discoverability
+- Add concurrency control to prevent conflicting PRs
+- Remove unnecessary permissions (issues: read, pull-requests: read)
+- Narrow network allowlist to only defaults (removed python/node/go/java)
+- Narrow GitHub toolsets to [repos, context] instead of [default]
+- Add explicit instructions to find and update all ~50 AppHost .csproj files
+- Add dotnet restore validation step before PR creation
+- Restructure prompt into clear numbered steps
+- Remove redundant engine: copilot (it's the default)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",aaronpowell,User,2026-03-12T23:42:48Z,2026-03-12T23:45:41Z,1,7,1470,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aspire-upgrade.lock.yml"", "".github/workflows/aspire-upgrade.md"", "".github/workflows/copilot-setup-steps.yml"", "".vscode/mcp.json""]",1156,Improve aspire-upgrade agentic workflow,"## Summary
+
+Improves the `aspire-upgrade` agentic workflow with better security, reliability, and prompt clarity.
+
+### Changes
+
+- **Add `description`** field for workflow discoverability
+- **Add `concurrency: aspire-upgrade`** to prevent conflicting parallel PRs
+- **Remove unnecessary permissions** (`issues: read`, `pull-requests: read`)
+- **Narrow network allowlist** to only `defaults` (removed `python`, `node`, `go`, `java` ecosystems)
+- **Narrow GitHub toolsets** from `[default]` to `[repos, context]` (only what's needed)
+- **Add explicit Step 2** instructing agent to find and update **all ~50 AppHost `.csproj` files** (previously easy to miss)
+- **Add validation step** (`dotnet restore`) before PR creation to catch version resolution errors
+- **Restructure prompt** into clear numbered steps for better agent execution
+- **Remove redundant `engine: copilot`** (it's the default)",closed,aaronpowell,User,[],upgrade-workflow,main,2026-03-12T23:46:10Z,2026-03-13T00:46:29Z,https://github.com/CommunityToolkit/Aspire/pull/1156,2026-11-25T01:12:39Z
+CommunityToolkit/Aspire,f6f31f694a00f1864cec8075bdb09acbfa0fd8ce,ok,Trying to get the aw to use the .NET CLI not randomly querying the NuGet feed URLs,aaronpowell,User,2026-03-18T05:53:36Z,2026-03-18T05:53:36Z,1,4,148,233,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/aspire-upgrade.lock.yml"", "".github/workflows/aspire-upgrade.md""]",1174,More AW updates,"<!-- 🚨 Please Do Not skip any instructions and information mentioned below as they are all required and essential to evaluate and test the PR. By fulfilling all the required information you will be able to reduce the volume of questions and most likely help merge the PR faster 🚨 -->
+
+<!-- ⚠️ We will not merge the PR to the main repo if your changes are not in a *feature branch* of your forked repository. Create a new branch in your repo, **do not use the `main` branch in your repo**! -->
+
+<!-- ⚠️ **Every PR** needs to have a linked issue and have previously been approved. PRs that don't follow this will be rejected. >
+
+<!-- 👉 It is imperative to resolve ONE ISSUE PER PR and avoid making multiple changes unless the changes interrelate with each other -->
+
+<!-- 📝 Please always keep the ""☑️ Allow edits by maintainers"" button checked in the Pull Request Template as it increases collaboration with the Toolkit maintainers by permitting commits to your PR branch (only) created from your fork. This can let us quickly make fixes for minor typos or forgotten StyleCop issues during review without needing to wait on you doing extra work. Let us help you help us! 🎉 -->
+
+**Closes #<ISSUE_NUMBER>**
+
+<!-- Add an overview of the changes here -->
+
+<!-- All details should be in the linked issue. Feel free to call out any outstanding differences here. -->
+
+## PR Checklist
+
+<!-- Please check if your PR fulfills the following requirements, and remove the ones that are not applicable to the current PR -->
+
+- [ ] Created a feature/dev branch in your fork (vs. submitting directly from a commit on main)
+- [ ] Based off latest main branch of toolkit
+- [ ] PR doesn't include merge commits (always rebase on top of our main, if needed)
+- [ ] New integration
+  - [ ] Docs are written
+  - [ ] Added description of major feature to project description for NuGet package (4000 total character limit, so don't push entire description over that)
+- [ ] Tests for the changes have been added (for bug fixes / features) (if applicable)
+- [ ] Contains **NO** breaking changes
+- [ ] Every new API (including internal ones) has full XML docs
+- [ ] Code follows all style conventions
+
+<!-- If this PR contains a breaking change, please describe the impact and migration path for existing applications below.
+Please note that breaking changes are likely to be rejected within minor release cycles or held until major versions. -->
+
+## Other information
+
+<!-- Please add any other information that might be helpful to reviewers. -->",closed,aaronpowell,User,"[""skip-nuget-publish""]",aw-improvement,main,2026-03-18T05:53:51Z,2026-03-18T05:56:25Z,https://github.com/CommunityToolkit/Aspire/pull/1174,2026-11-25T01:12:41Z

@@ -1,0 +1,1339 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/runtime,0160e214998584c76b9c1ed5b87d3afbba9d40ed,ok,"Migrate Copilot PAT pool to shared workflow import (#127946)
+
+Replaces the per-workflow inline `select-copilot-pat` action with the
+shared `pat_pool.md` now usable with in gh-aw v0.71.5. The new pattern
+fixes a bug where `COPILOT_PAT_0` was always selected because activation
+`needs:` did not incorporate jobs referenced in `engine.env` expressions
+(https://github.com/github/gh-aw/issues/30232, fixed in v0.71.5).
+
+Also adds a workflow that monitors the PAT pool health.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jeffhandley,User,2026-05-08T19:26:42Z,2026-05-08T19:26:42Z,1,16,3046,1662,"["".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/mcp.json"", "".github/workflows/breaking-change-doc.lock.yml"", "".github/workflows/breaking-change-doc.md"", "".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/code-review.lock.yml"", "".github/workflows/code-review.md"", "".github/workflows/copilot-echo.lock.yml"", "".github/workflows/copilot-echo.md"", "".github/workflows/shared/pat_pool.README.md"", "".github/workflows/shared/pat_pool.md"", "".github/workflows/validate-pat-pool.yml""]",127946,Migrate Copilot PAT pool to shared workflow import,"Replaces the per-workflow inline `select-copilot-pat` action with the shared `pat_pool.md` now usable with in gh-aw v0.71.5. The new pattern fixes a bug where `COPILOT_PAT_0` was always selected because activation `needs:` did not incorporate jobs referenced in `engine.env` expressions (https://github.com/github/gh-aw/issues/30232, fixed in v0.71.5).
+
+Also adds a workflow that monitors the PAT pool health.",closed,jeffhandley,User,"[""area-skills""]",jeffhandley/pat-pool-updates,main,2026-05-08T07:31:42Z,2026-05-08T19:26:43Z,https://github.com/dotnet/runtime/pull/127946,2026-11-25T01:26:49Z
+dotnet/runtime,1547c9a611355b6ac0e958f5aa9299ed70e14665,ok,"[ci-scan] Allow feedback workflow to edit shared KBE instructions (#128832)
+
+> [!NOTE]
+> This pull request description was generated with Copilot assistance.
+
+## Summary
+- allow ci-failure-scan-feedback to update
+.github/workflows/shared/create-kbe.instructions.md
+- keep the workflow prompt text in sync with the expanded allowed file
+set
+- regenerate the compiled lock workflow so the safe-outputs allow-list
+matches the source workflow
+
+## Validation
+- gh aw compile .github/workflows/ci-failure-scan-feedback.md
+- git diff --check -- .github/workflows/ci-failure-scan-feedback.md
+.github/workflows/ci-failure-scan-feedback.lock.yml
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>",vitek-karas,User,2026-06-08T11:16:03Z,2026-06-08T11:16:03Z,1,2,25,24,"["".github/workflows/ci-failure-scan-feedback.lock.yml"", "".github/workflows/ci-failure-scan-feedback.md""]",128832,[ci-scan] Allow feedback workflow to edit shared KBE instructions,"> [!NOTE]
+> This pull request description was generated with Copilot assistance.
+
+## Summary
+- allow ci-failure-scan-feedback to update .github/workflows/shared/create-kbe.instructions.md
+- keep the workflow prompt text in sync with the expanded allowed file set
+- regenerate the compiled lock workflow so the safe-outputs allow-list matches the source workflow
+
+## Validation
+- gh aw compile .github/workflows/ci-failure-scan-feedback.md
+- git diff --check -- .github/workflows/ci-failure-scan-feedback.md .github/workflows/ci-failure-scan-feedback.lock.yml",closed,vitek-karas,User,"[""area-Infrastructure""]",vitek-karas/allow-list-fix-pr,main,2026-06-01T09:21:54Z,2026-06-08T11:16:04Z,https://github.com/dotnet/runtime/pull/128832,2026-11-25T01:26:51Z
+dotnet/runtime,19b511a67ae38e1ab9ae8c6878a7face1ec4ab13,ok,"[ci-scan] Tighten agentic CI workflow dedup and feedback emission (#129231)
+
+## Description
+
+The detection step only searched open issues, so it could miss a
+recently-closed predecessor or an unlabeled human report of the same
+failure and file a duplicate Known Build Error; this change adds a
+no-label open-issue search and a recently-closed search so a repeat
+failure is skipped for human review instead of refiled, unless it
+genuinely reproduces after the earlier issue was closed, while the
+feedback step now passes the pull request number explicitly when it
+pushes or updates a branch on a scheduled run (which previously failed
+because there is no triggering pull request) and emits the KPI tracker
+update before the pull request outputs so a push or patch failure can no
+longer drop the daily snapshot, and because the prompts are imported at
+runtime no compiled workflow files need regenerating.
+
+---------
+
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-11T07:37:48Z,2026-06-11T07:37:48Z,1,3,42,6,"["".github/workflows/ci-failure-scan-feedback.md"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/shared/create-kbe.instructions.md""]",129231,[ci-scan] Tighten agentic CI workflow dedup and feedback emission,"## Description
+
+The detection step only searched open issues, so it could miss a recently-closed predecessor or an unlabeled human report of the same failure and file a duplicate Known Build Error; this change adds a no-label open-issue search and a recently-closed search so a repeat failure is skipped for human review instead of refiled, unless it genuinely reproduces after the earlier issue was closed, while the feedback step now passes the pull request number explicitly when it pushes or updates a branch on a scheduled run (which previously failed because there is no triggering pull request) and emits the KPI tracker update before the pull request outputs so a push or patch failure can no longer drop the daily snapshot, and because the prompts are imported at runtime no compiled workflow files need regenerating.
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",agentic-workflow-improvements,main,2026-06-10T11:50:36Z,2026-06-11T07:37:49Z,https://github.com/dotnet/runtime/pull/129231,2026-11-25T01:26:52Z
+dotnet/runtime,41013c11bc7fee141aaedd87e5a04e81e85a10e4,ok,"[ci-failure-scan] Tighten KBE filing rules and PR-search coverage (#127961)
+
+## Description
+
+Refines the `ci-failure-scan` agentic-workflow prompt to address failure
+modes seen in past runs:
+
+- Generic `ErrorMessage` signatures (bare test names, exception types,
+or truncated prefixes) that match `[PASS]` / `[SKIP]` lines for the same
+test and turn the KBE into a false-positive matcher against passing
+builds.
+- Malformed JSON fences (4-backtick opens, mismatched fence lengths,
+multiple skeletons in one body) that cause Build Analysis to silently
+skip the issue.
+- Issues filed under the `Known Build Error` label with no JSON block at
+all, so nothing matches future failures.
+- Muting PRs that link to a non-existent issue number or duplicate an
+in-flight fix authored by a maintainer (because the search was scoped
+too narrowly to `[ci-scan]` PRs).
+- Muting PRs opened against issues whose area owners had already
+provided a PR
+- Wrong-KBE links where the candidate KBE matched only on test name but
+was filed against a different architecture / failure signature.
+
+## Changes
+
+The body of `.github/workflows/ci-failure-scan.md` is reorganized into a
+clear walk-through:
+
+1. **Two-pass KBE → PR flow** is now a numbered six-step pre-flight walk
+(existing KBE / area tracker / muting PR / in-flight fix PR / issue
+resolves / mute is welcome) followed by an explicit action selection
+(file KBE, open muting PR, optionally open fix PR).
+2. **KBE-match verification** — four questions (test, signature, OS,
+architecture) the agent must answer before linking an existing KBE.
+Wrong answers mean filing a fresh KBE rather than reusing the wrong one.
+3. **Body checks** — eight explicit checks on the issue body covering
+the JSON fence, exact ```json opening, single-line/no-escapes signature,
+and a negative-match test against `[PASS]` / `[SKIP]` and build-time
+output.
+4. **Bad → Good** examples for both signature shape (bare test name,
+truncated prefix, bare exception type) and platform/csproj scope
+(`linux-arm`-only, single-arch NativeAOT, single stress mode).
+5. Coverage-discipline section trimmed to its unique contribution
+(pipeline ordering, per-pipeline tally, run summary). Redundant `Submit`
+section removed — its content is now covered by the numbered walk.
+
+## Test run results
+
+Workflow run
+[25570821336](https://github.com/dotnet/runtime/actions/runs/25570821336)
+was dispatched against this branch (commit `3cd6399dd70`,
+pre-Copilot-fixup) and completed successfully (~28 min). Outputs:
+
+| # | Type | Title | Linked tracker |
+|---|---|---|---|
+| [#127963](https://github.com/dotnet/runtime/pull/127963) | PR (draft)
+| `[ci-scan] Skip AsyncProfilerTests on Android and tvOS` | #127951 |
+| [#127964](https://github.com/dotnet/runtime/pull/127964) | PR (draft)
+| `[ci-scan] Skip System.Net.Sockets IPv6 tests on Android` | #127565 |
+| [#127965](https://github.com/dotnet/runtime/issues/127965) | Issue
+(KBE) | `[ci-scan] Known Build Error: System.Net.NameResolution
+DnsGetHostAddresses_LocalhostSubdomainWithTrailingDot fails on Android`
+| new |
+| [#127966](https://github.com/dotnet/runtime/issues/127966) | Issue
+(regression) | `[ci-scan] Test failure: XslCompiledTransformApiTests (82
+tests) on all NativeAOT legs — PlatformNotSupportedException
+(Reflection.Emit)` | new |
+| [#127967](https://github.com/dotnet/runtime/pull/127967) | PR (draft)
+| `[ci-scan] Exclude Vector3Interop from GC stress` | #127827 |
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-08T20:10:09Z,2026-05-08T20:10:09Z,1,1,157,35,"["".github/workflows/ci-failure-scan.md""]",127961,[ci-failure-scan] Tighten KBE filing rules and PR-search coverage,"## Description
+
+Refines the `ci-failure-scan` agentic-workflow prompt to address failure modes seen in past runs:
+
+- Generic `ErrorMessage` signatures (bare test names, exception types, or truncated prefixes) that match `[PASS]` / `[SKIP]` lines for the same test and turn the KBE into a false-positive matcher against passing builds.
+- Malformed JSON fences (4-backtick opens, mismatched fence lengths, multiple skeletons in one body) that cause Build Analysis to silently skip the issue.
+- Issues filed under the `Known Build Error` label with no JSON block at all, so nothing matches future failures.
+- Muting PRs that link to a non-existent issue number or duplicate an in-flight fix authored by a maintainer (because the search was scoped too narrowly to `[ci-scan]` PRs).
+- Muting PRs opened against issues whose area owners had already provided a PR
+- Wrong-KBE links where the candidate KBE matched only on test name but was filed against a different architecture / failure signature.
+
+## Changes
+
+The body of `.github/workflows/ci-failure-scan.md` is reorganized into a clear walk-through:
+
+1. **Two-pass KBE → PR flow** is now a numbered six-step pre-flight walk (existing KBE / area tracker / muting PR / in-flight fix PR / issue resolves / mute is welcome) followed by an explicit action selection (file KBE, open muting PR, optionally open fix PR).
+2. **KBE-match verification** — four questions (test, signature, OS, architecture) the agent must answer before linking an existing KBE. Wrong answers mean filing a fresh KBE rather than reusing the wrong one.
+3. **Body checks** — eight explicit checks on the issue body covering the JSON fence, exact ```json opening, single-line/no-escapes signature, and a negative-match test against `[PASS]` / `[SKIP]` and build-time output.
+4. **Bad → Good** examples for both signature shape (bare test name, truncated prefix, bare exception type) and platform/csproj scope (`linux-arm`-only, single-arch NativeAOT, single stress mode).
+5. Coverage-discipline section trimmed to its unique contribution (pipeline ordering, per-pipeline tally, run summary). Redundant `Submit` section removed — its content is now covered by the numbered walk.
+
+## Test run results
+
+Workflow run [25570821336](https://github.com/dotnet/runtime/actions/runs/25570821336) was dispatched against this branch (commit `3cd6399dd70`, pre-Copilot-fixup) and completed successfully (~28 min). Outputs:
+
+| # | Type | Title | Linked tracker |
+|---|---|---|---|
+| [#127963](https://github.com/dotnet/runtime/pull/127963) | PR (draft) | `[ci-scan] Skip AsyncProfilerTests on Android and tvOS` | #127951 |
+| [#127964](https://github.com/dotnet/runtime/pull/127964) | PR (draft) | `[ci-scan] Skip System.Net.Sockets IPv6 tests on Android` | #127565 |
+| [#127965](https://github.com/dotnet/runtime/issues/127965) | Issue (KBE) | `[ci-scan] Known Build Error: System.Net.NameResolution DnsGetHostAddresses_LocalhostSubdomainWithTrailingDot fails on Android` | new |
+| [#127966](https://github.com/dotnet/runtime/issues/127966) | Issue (regression) | `[ci-scan] Test failure: XslCompiledTransformApiTests (82 tests) on all NativeAOT legs — PlatformNotSupportedException (Reflection.Emit)` | new |
+| [#127967](https://github.com/dotnet/runtime/pull/127967) | PR (draft) | `[ci-scan] Exclude Vector3Interop from GC stress` | #127827 |",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-failure-scan-tighten,main,2026-05-08T17:47:30Z,2026-05-08T20:10:10Z,https://github.com/dotnet/runtime/pull/127961,2026-11-25T01:26:54Z
+dotnet/runtime,47e3ca7e1e9c79c8f69b88fc5620c88778676616,ok,"[ci-scanner] Improve workflow and fix detection auth (#128125)
+
+## Description
+
+This PR improves the workflow based on the past runs and fixes the
+security scanning requires review caution banner that has been appearing
+on every issue/PR the scanner produces.
+
+## Changes
+- Restructured body into a deterministic step-by-step flow with hard
+rules, branch decisions, literal inline templates, and an output
+discipline section
+- KBE template now includes the `## Error Details` section that carries
+the build-analysis indicator block
+- Area-path assignment is delegated to the runtime labeler bot so each
+issue ends up with a single area path
+- Project linkage is left to the existing `net-helix[bot]` automation
+(which watches the `Known Build Error` label and adds matching
+`dotnet/runtime` issues to the Known Build Errors org project within
+~2s); the workflow only has to apply the label
+
+## Validation artifacts
+
+Issues produced by `workflow_dispatch` runs of this branch:
+
+- https://github.com/dotnet/runtime/issues/128126
+- https://github.com/dotnet/runtime/issues/128128
+- https://github.com/dotnet/runtime/issues/128129
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-14T09:20:07Z,2026-05-14T09:20:07Z,1,2,297,245,"["".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md""]",128125,[ci-scanner] Improve workflow and fix detection auth,"## Description
+
+This PR improves the workflow based on the past runs and fixes the security scanning requires review caution banner that has been appearing on every issue/PR the scanner produces.
+
+## Changes
+- Restructured body into a deterministic step-by-step flow with hard rules, branch decisions, literal inline templates, and an output discipline section
+- KBE template now includes the `## Error Details` section that carries the build-analysis indicator block
+- Area-path assignment is delegated to the runtime labeler bot so each issue ends up with a single area path
+- Project linkage is left to the existing `net-helix[bot]` automation (which watches the `Known Build Error` label and adds matching `dotnet/runtime` issues to the Known Build Errors org project within ~2s); the workflow only has to apply the label
+
+## Validation artifacts
+
+Issues produced by `workflow_dispatch` runs of this branch:
+
+- https://github.com/dotnet/runtime/issues/128126
+- https://github.com/dotnet/runtime/issues/128128
+- https://github.com/dotnet/runtime/issues/128129",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scanner-feedback,main,2026-05-13T08:28:13Z,2026-05-14T09:20:07Z,https://github.com/dotnet/runtime/pull/128125,2026-11-25T01:26:55Z
+dotnet/runtime,4da638db14b248048f4efc07c8166c1f521b208e,ok,"Replace mobile-scan with platform-agnostic CI outer-loop failure scanner (#127824)
+
+## Summary
+
+Generalizes the existing `.github/workflows/mobile-scan.md` (Apple
+mobile + Android only, daily, sonnet-4.5, helix-centric) into
+`.github/workflows/ci-failure-scan.md`. The new workflow scans every
+public outer-loop pipeline on `dnceng-public/public`, classifies each
+failure (build break vs test failure vs infra), and converges the
+pipeline to green by either filing tracking issues, filing Known Build
+Errors that Arcade Build Analysis can auto-match, opening companion PRs
+that skip the failing test against an existing tracking issue, or
+opening small product-fix PRs when a localized root cause is clear.
+
+## What changed
+
+| Aspect | Before | After |
+|---|---|---|
+| Pipelines scanned | runtime-extra-platforms (154) only | + JIT/GC/PGO
+stress, libraries-jitstress, jit-experimental, ilasm, jit-cfg,
+superpmi-replay, randomized stress (109–160, 230, 235) |
+| Cadence | daily | every 12h (fuzzy schedule) |
+| Model | claude-sonnet-4.5 | claude-sonnet-4.6 |
+| Skill routing | mobile-platforms only | mobile-platforms
+(Apple/Android/WASM), jit-regression-test + ci-pipeline-monitor
+(JIT/GC/PGO), extensions-review / system-net-review where applicable |
+| Failure classification | helix-workitem-only (silently no-op'd on
+build breaks) | explicit walk: build break (Send-to-Helix skipped) vs
+Phase-only failure vs Helix workitem vs infra |
+| Outcomes | per-test PR or tracking issue | + Known Build Error issue
+(Arcade Build Analysis JSON format, exact 3-backtick fences) + companion
+skip-PR (csproj `<GCStressIncompatible>` for stress-incompatible JIT
+tests; `[ActiveIssue(..., TestPlatforms.<plat>)]` for unit tests) +
+small product-fix PR (≤20 lines, single file, non-API,
+non-JIT/GC/threading/security, with the failing test as evidence) |
+| Convergence | none — same failure re-issued each run | two-pass: run N
+files tracking issue, run N+1 finds existing issue + still-failing test,
+opens companion PR scoped to allowed paths |
+| PR `allowed-files` | `src/libraries/**/tests/**` | `src/libraries/**`,
+`src/coreclr/**`, `src/mono/**`, `src/tests/**`, `src/native/**`,
+`eng/testing/**` |
+| Title discipline | none | every issue/PR title starts with `[ci-scan]
+`; titles use ""Skip""/""Disable""/""Suppress"", never ""Mute"" |
+| Coverage discipline | none — picks failures opportunistically |
+per-pipeline tally files; every signature is recorded as filed-issue /
+filed-PR / reused-existing / skipped-with-reason |
+| Caps | 5 PRs / 3 issues | 10 PRs / 5 issues |
+| Filename | `mobile-scan.{md,lock.yml}` |
+`ci-failure-scan.{md,lock.yml}` |
+
+## Test runs
+
+The test runs produced the following issues:
+https://github.com/dotnet/runtime/issues/127817
+https://github.com/dotnet/runtime/issues/127827
+https://github.com/dotnet/runtime/issues/127828
+https://github.com/dotnet/runtime/issues/127829
+https://github.com/dotnet/runtime/issues/127830
+https://github.com/dotnet/runtime/issues/127831
+
+## Security
+
+No new secrets and no new actions are introduced relative to the
+workflow. The only changes are inside the `engine`, `tools`,
+`safe-outputs`, `network`, and prompt sections of the markdown. The PR
+`allowed-files` widening is the surface-area change: it lets the agent
+edit any path under `src/libraries`, `src/coreclr`, `src/mono`,
+`src/tests`, `src/native`, and `eng/testing/**` — including
+product/runtime source — to enable small, well-localized product fixes.
+The `protected-files: blocked` policy still prevents touching
+`package.json`, lockfiles, `global.json`, `NuGet.Config`,
+`Directory.Packages.props`, `CODEOWNERS`, and `.github/` / `.agents/`
+paths. CODEOWNERS-mandated review remains the hard gate before any
+merge.
+
+---------
+
+Co-authored-by: Copilot <copilot@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-06T16:36:33Z,2026-05-06T16:36:33Z,1,3,453,205,"["".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/mobile-scan.md""]",127824,Replace mobile-scan with platform-agnostic CI outer-loop failure scanner,"## Summary
+
+Generalizes the existing `.github/workflows/mobile-scan.md` (Apple mobile + Android only, daily, sonnet-4.5, helix-centric) into `.github/workflows/ci-failure-scan.md`. The new workflow scans every public outer-loop pipeline on `dnceng-public/public`, classifies each failure (build break vs test failure vs infra), and converges the pipeline to green by either filing tracking issues, filing Known Build Errors that Arcade Build Analysis can auto-match, opening companion PRs that skip the failing test against an existing tracking issue, or opening small product-fix PRs when a localized root cause is clear.
+
+## What changed
+
+| Aspect | Before | After |
+|---|---|---|
+| Pipelines scanned | runtime-extra-platforms (154) only | + JIT/GC/PGO stress, libraries-jitstress, jit-experimental, ilasm, jit-cfg, superpmi-replay, randomized stress (109–160, 230, 235) |
+| Cadence | daily | every 12h (fuzzy schedule) |
+| Model | claude-sonnet-4.5 | claude-sonnet-4.6 |
+| Skill routing | mobile-platforms only | mobile-platforms (Apple/Android/WASM), jit-regression-test + ci-pipeline-monitor (JIT/GC/PGO), extensions-review / system-net-review where applicable |
+| Failure classification | helix-workitem-only (silently no-op'd on build breaks) | explicit walk: build break (Send-to-Helix skipped) vs Phase-only failure vs Helix workitem vs infra |
+| Outcomes | per-test PR or tracking issue | + Known Build Error issue (Arcade Build Analysis JSON format, exact 3-backtick fences) + companion skip-PR (csproj `<GCStressIncompatible>` for stress-incompatible JIT tests; `[ActiveIssue(..., TestPlatforms.<plat>)]` for unit tests) + small product-fix PR (≤20 lines, single file, non-API, non-JIT/GC/threading/security, with the failing test as evidence) |
+| Convergence | none — same failure re-issued each run | two-pass: run N files tracking issue, run N+1 finds existing issue + still-failing test, opens companion PR scoped to allowed paths |
+| PR `allowed-files` | `src/libraries/**/tests/**` | `src/libraries/**`, `src/coreclr/**`, `src/mono/**`, `src/tests/**`, `src/native/**`, `eng/testing/**` |
+| Title discipline | none | every issue/PR title starts with `[ci-scan] `; titles use ""Skip""/""Disable""/""Suppress"", never ""Mute"" |
+| Coverage discipline | none — picks failures opportunistically | per-pipeline tally files; every signature is recorded as filed-issue / filed-PR / reused-existing / skipped-with-reason |
+| Caps | 5 PRs / 3 issues | 10 PRs / 5 issues |
+| Filename | `mobile-scan.{md,lock.yml}` | `ci-failure-scan.{md,lock.yml}` |
+
+## Test runs
+
+The test runs produced the following issues:
+https://github.com/dotnet/runtime/issues/127817
+https://github.com/dotnet/runtime/issues/127827
+https://github.com/dotnet/runtime/issues/127828
+https://github.com/dotnet/runtime/issues/127829
+https://github.com/dotnet/runtime/issues/127830
+https://github.com/dotnet/runtime/issues/127831
+
+## Security
+
+No new secrets and no new actions are introduced relative to the workflow. The only changes are inside the `engine`, `tools`, `safe-outputs`, `network`, and prompt sections of the markdown. The PR `allowed-files` widening is the surface-area change: it lets the agent edit any path under `src/libraries`, `src/coreclr`, `src/mono`, `src/tests`, `src/native`, and `eng/testing/**` — including product/runtime source — to enable small, well-localized product fixes. The `protected-files: blocked` policy still prevents touching `package.json`, lockfiles, `global.json`, `NuGet.Config`, `Directory.Packages.props`, `CODEOWNERS`, and `.github/` / `.agents/` paths. CODEOWNERS-mandated review remains the hard gate before any merge.
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",ci-failure-scan-workflow,main,2026-05-05T19:23:55Z,2026-05-06T16:36:33Z,https://github.com/dotnet/runtime/pull/127824,2026-11-25T01:26:57Z
+dotnet/runtime,58078072fbd8876eb7b29f98d3aad5a5fc1d15b1,ok,"[ci-scan] Treat maintainer-closed test-disable PRs as do-not-disable signal (#128837)
+
+## Description
+
+Extends Step 4.7 of `.github/workflows/ci-failure-scan.md` so the CI
+failure scanner respects maintainer closes of prior `[ci-scan]`
+test-disable PRs. A `MEMBER`/`OWNER` close of a recent (within 30 days)
+test-disable PR for the same test or KBE is now treated as a
+do-not-disable signal, and re-filing requires fresh evidence such as a
+new maintainer comment on the KBE greenlighting the disable or a clearly
+different failure signature.
+
+PR #128793 re-filed the `stackoverflowtester` interpreter-mode disable
+that @BrzVlad had closed the day before in PR #128737 with a pushback to
+investigate the assert rather than mute the test. The earlier prompt fix
+in PR #128760 did not catch this case for two reasons:
+1. It was merged on 2026-06-01, after the scanner run on 2026-05-30 that
+produced PR #128793.
+2. Even if applied, it only inspects the KBE issue body and the bodies
+of issues referenced from it. KBE #127899 has no maintainer comments.
+The do-not-disable signal lived on closed PR #128737, not on the KBE.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-01T10:24:39Z,2026-06-01T10:24:39Z,1,1,1,0,"["".github/workflows/ci-failure-scan.md""]",128837,[ci-scan] Treat maintainer-closed test-disable PRs as do-not-disable signal,"## Description
+
+Extends Step 4.7 of `.github/workflows/ci-failure-scan.md` so the CI failure scanner respects maintainer closes of prior `[ci-scan]` test-disable PRs. A `MEMBER`/`OWNER` close of a recent (within 30 days) test-disable PR for the same test or KBE is now treated as a do-not-disable signal, and re-filing requires fresh evidence such as a new maintainer comment on the KBE greenlighting the disable or a clearly different failure signature.
+
+PR #128793 re-filed the `stackoverflowtester` interpreter-mode disable that @BrzVlad had closed the day before in PR #128737 with a pushback to investigate the assert rather than mute the test. The earlier prompt fix in PR #128760 did not catch this case for two reasons:
+1. It was merged on 2026-06-01, after the scanner run on 2026-05-30 that produced PR #128793.
+2. Even if applied, it only inspects the KBE issue body and the bodies of issues referenced from it. KBE #127899 has no maintainer comments. The do-not-disable signal lived on closed PR #128737, not on the KBE.",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-respect-closed-disable-prs,main,2026-06-01T10:03:05Z,2026-06-01T10:24:40Z,https://github.com/dotnet/runtime/pull/128837,2026-11-25T01:26:58Z
+dotnet/runtime,62dfdbff84a97796938836c60697287fc6161aa1,ok,"[ci-scan] Enforce KBE match-count gate; document native-assert array form (#128842)
+
+## Description
+
+Adds a hard pre-emit gate to Branch A of `ci-failure-scan.md`: before
+calling `create_issue`, the agent scans the proposed body for the
+literal `<!-- ci-scan-match-count: <N> hits in failure.log -->` marker
+that KBE-verification check #7 already requires. If absent or `N == 0`,
+do not emit; record `skipped: KBE body missing positive match-count
+marker` and stop.
+
+## Motivation
+
+Check #7 in `shared/create-kbe.instructions.md` says the marker is
+mandatory, but the scanner has emitted KBEs without it. Two recent
+examples that BA cannot match and that sit at `0 / 0 / 0` indefinitely:
+
+- #128544 (closed, never matched)
+- #128827 (open, will not match either)
+
+Both have the same JSON shape:
+```json
+{
+  ""ErrorMessage"": ""Assertion failed '(op3Reg != targetReg) || (op1Reg == targetReg)' in 'System.Runtime.Intrinsics.X86.Avx512F:FusedMultiplyAddNegated"",
+  ""ErrorPattern"": """",
+  ...
+}
+```
+
+That substring lives in the corerun.exe stdout dump on a JIT assert,
+which is not in the set of logs BA indexes for KBE matching. Without the
+match-count marker (which check #7 requires the agent to verify against
+the actual failure log it has access to), there is no pre-flight check
+that the signature is even findable. The body looks plausible and gets
+filed; BA never matches it; the scanner re-files it next scan as a
+""recurrence"".
+
+The gate is small (one paragraph) and references existing rules rather
+than introducing new policy. The body of the change also documents the
+native-assert case explicitly so the agent stops reaching for
+`ErrorPattern` as a fix. Regex vs substring does not change which logs
+BA reads; the array form (xunit anchor + assert anchor) is the lever,
+and check #7 already prescribes it.
+
+## Out of scope
+
+- Backfilling #128544 / #128827 with a working signature (separate
+manual edit or a one-off cleanup PR).
+- Changing what logs BA indexes (out of dotnet/runtime's control).
+
+cc @kg
+
+> [!NOTE]
+> This PR was authored with assistance from GitHub Copilot CLI.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-01T14:31:02Z,2026-06-01T14:31:02Z,1,1,2,0,"["".github/workflows/ci-failure-scan.md""]",128842,[ci-scan] Enforce KBE match-count gate; document native-assert array form,"## Description
+
+Adds a hard pre-emit gate to Branch A of `ci-failure-scan.md`: before calling `create_issue`, the agent scans the proposed body for the literal `<!-- ci-scan-match-count: <N> hits in failure.log -->` marker that KBE-verification check #7 already requires. If absent or `N == 0`, do not emit; record `skipped: KBE body missing positive match-count marker` and stop.
+
+## Motivation
+
+Check #7 in `shared/create-kbe.instructions.md` says the marker is mandatory, but the scanner has emitted KBEs without it. Two recent examples that BA cannot match and that sit at `0 / 0 / 0` indefinitely:
+
+- #128544 (closed, never matched)
+- #128827 (open, will not match either)
+
+Both have the same JSON shape:
+```json
+{
+  ""ErrorMessage"": ""Assertion failed '(op3Reg != targetReg) || (op1Reg == targetReg)' in 'System.Runtime.Intrinsics.X86.Avx512F:FusedMultiplyAddNegated"",
+  ""ErrorPattern"": """",
+  ...
+}
+```
+
+That substring lives in the corerun.exe stdout dump on a JIT assert, which is not in the set of logs BA indexes for KBE matching. Without the match-count marker (which check #7 requires the agent to verify against the actual failure log it has access to), there is no pre-flight check that the signature is even findable. The body looks plausible and gets filed; BA never matches it; the scanner re-files it next scan as a ""recurrence"".
+
+The gate is small (one paragraph) and references existing rules rather than introducing new policy. The body of the change also documents the native-assert case explicitly so the agent stops reaching for `ErrorPattern` as a fix. Regex vs substring does not change which logs BA reads; the array form (xunit anchor + assert anchor) is the lever, and check #7 already prescribes it.
+
+## Out of scope
+
+- Backfilling #128544 / #128827 with a working signature (separate manual edit or a one-off cleanup PR).
+- Changing what logs BA indexes (out of dotnet/runtime's control).
+
+cc @kg
+
+> [!NOTE]
+> This PR was authored with assistance from GitHub Copilot CLI.",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-enforce-match-count-gate,main,2026-06-01T10:38:27Z,2026-06-01T14:31:03Z,https://github.com/dotnet/runtime/pull/128842,2026-11-25T01:27:00Z
+dotnet/runtime,6c76c3a4ca9ccd3769558c07a345ad6e813ca655,ok,"[ci-scan] Simplify KPI tracker: counts + CI-outage signals (#128841)
+
+## Description
+
+Rewrites Step 7 of `.github/workflows/ci-failure-scan-feedback.md` to
+produce a smaller, plainer KPI tracker (#128742) focused on what
+maintainers actually want to see at a glance.
+
+## Motivation
+
+Current tracker headline metrics are overengineered for a scanner that's
+< 30 days old and mostly render as `n/a` (tally extraction unavailable,
+distinct_signatures < 10, etc.). Maintainers want simple counts plus a
+clear signal when CI itself is degrading. Per direct feedback: simple
+measures for now, plus signals for bigger outages.
+
+## What changes
+
+### Removed
+- Acceptance classification with Wilson 95% lower bound. The bucket
+rules were opinionated and the Wilson math is overkill at N=27. Replaced
+by a flat wrong-closure rate.
+- 90-day window. Identical to 30d while the scanner is < 30 days old.
+- CI environment section sourced from agent-log tally extraction.
+Renders as `— (tally extraction unavailable)` most ticks; dropped rather
+than shipped as n/a.
+- Coverage ratio and time-to-KBE percentiles. Also n/a most ticks.
+- Per-artifact rubric scorecard table appended to the agent log.
+
+### Kept
+- Tracker bootstrap, window-start caching, in-scope search,
+integrity-gated comment reads.
+
+### Added: Outage signals (analyzed CI)
+Five signals with fixed thresholds and a 🔴/🟢 status icon. These reflect
+the health of the **CI being monitored**, not the scanner workflow
+itself:
+
+| signal | threshold |
+|---|---|
+| New-KBE burst | day > 2x trailing 30d median (min 3) |
+| Build-break spike | >= 2 in any 24h |
+| Multi-pipeline outage | >= 3 distinct pipelines in 24h |
+| KBE re-filed after maintainer close | any in 7d |
+| Wrong-closure rate | >= 30% with N>=10 |
+
+The re-file signal would have flagged the #128737 / #128793 episode.
+When a row is 🔴, the tracker appends a `details:` line citing the
+offending artifact so maintainers can jump straight to it.
+
+## New body shape
+
+```
+## Snapshot — <UTC timestamp>
+
+### Activity (last 7d)
+| artifact | opened | closed (good) | closed (wrong) |
+| Issues   | …      | completed     | not_planned/duplicate |
+| PRs      | …      | merged        | closed unmerged       |
+
+### Quality (last 30d)
+| metric                        | count | rate |
+| Total artifacts opened        |       | —    |
+| Wrong closures                |       | %    |
+| Maintainer rejection comments |       | —    |
+| Duplicate KBEs                |       | —    |
+
+### Outage signals (analyzed CI)
+| signal                                          | threshold                | 24h | 7d | status |
+| New-KBE burst                                   | day > 2x 30d median (min 3) |     |    |        |
+| Build-break spike                               | >= 2 in any 24h          |     |    |        |
+| Multi-pipeline outage                           | >= 3 distinct in 24h     |     |    |        |
+| KBE re-filed after maintainer close             | any in 7d                |     |    |        |
+| Wrong-closure rate (30d)                        | >= 30% with N>=10        | —   |    |        |
+```
+
+cc @kg
+
+> [!NOTE]
+> This PR was authored with assistance from GitHub Copilot CLI.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-01T12:20:54Z,2026-06-01T12:20:54Z,1,1,57,76,"["".github/workflows/ci-failure-scan-feedback.md""]",128841,[ci-scan] Simplify KPI tracker: counts + CI-outage signals,"## Description
+
+Rewrites Step 7 of `.github/workflows/ci-failure-scan-feedback.md` to produce a smaller, plainer KPI tracker (#128742) focused on what maintainers actually want to see at a glance.
+
+## Motivation
+
+Current tracker headline metrics are overengineered for a scanner that's < 30 days old and mostly render as `n/a` (tally extraction unavailable, distinct_signatures < 10, etc.). Maintainers want simple counts plus a clear signal when CI itself is degrading. Per direct feedback: simple measures for now, plus signals for bigger outages.
+
+## What changes
+
+### Removed
+- Acceptance classification with Wilson 95% lower bound. The bucket rules were opinionated and the Wilson math is overkill at N=27. Replaced by a flat wrong-closure rate.
+- 90-day window. Identical to 30d while the scanner is < 30 days old.
+- CI environment section sourced from agent-log tally extraction. Renders as `— (tally extraction unavailable)` most ticks; dropped rather than shipped as n/a.
+- Coverage ratio and time-to-KBE percentiles. Also n/a most ticks.
+- Per-artifact rubric scorecard table appended to the agent log.
+
+### Kept
+- Tracker bootstrap, window-start caching, in-scope search, integrity-gated comment reads.
+
+### Added: Outage signals (analyzed CI)
+Five signals with fixed thresholds and a 🔴/🟢 status icon. These reflect the health of the **CI being monitored**, not the scanner workflow itself:
+
+| signal | threshold |
+|---|---|
+| New-KBE burst | day > 2x trailing 30d median (min 3) |
+| Build-break spike | >= 2 in any 24h |
+| Multi-pipeline outage | >= 3 distinct pipelines in 24h |
+| KBE re-filed after maintainer close | any in 7d |
+| Wrong-closure rate | >= 30% with N>=10 |
+
+The re-file signal would have flagged the #128737 / #128793 episode. When a row is 🔴, the tracker appends a `details:` line citing the offending artifact so maintainers can jump straight to it.
+
+## New body shape
+
+```
+## Snapshot — <UTC timestamp>
+
+### Activity (last 7d)
+| artifact | opened | closed (good) | closed (wrong) |
+| Issues   | …      | completed     | not_planned/duplicate |
+| PRs      | …      | merged        | closed unmerged       |
+
+### Quality (last 30d)
+| metric                        | count | rate |
+| Total artifacts opened        |       | —    |
+| Wrong closures                |       | %    |
+| Maintainer rejection comments |       | —    |
+| Duplicate KBEs                |       | —    |
+
+### Outage signals (analyzed CI)
+| signal                                          | threshold                | 24h | 7d | status |
+| New-KBE burst                                   | day > 2x 30d median (min 3) |     |    |        |
+| Build-break spike                               | >= 2 in any 24h          |     |    |        |
+| Multi-pipeline outage                           | >= 3 distinct in 24h     |     |    |        |
+| KBE re-filed after maintainer close             | any in 7d                |     |    |        |
+| Wrong-closure rate (30d)                        | >= 30% with N>=10        | —   |    |        |
+```
+
+cc @kg
+
+> [!NOTE]
+> This PR was authored with assistance from GitHub Copilot CLI.",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-kpi-simpler,main,2026-06-01T10:35:33Z,2026-06-01T12:20:55Z,https://github.com/dotnet/runtime/pull/128841,2026-11-25T01:27:01Z
+dotnet/runtime,74f1e0cddad49ac453c8a38862fa849cc63a4586,ok,"[ci-scan] Improve ci-failure-scan emission rules and add daily feedback loop with KPI tracker (#128440)
+
+## Description
+
+Two changes to the `ci-failure-scan` agentic workflow that converts
+dnceng-public outer-loop pipeline failures into `Known Build Error`
+issues and test-disable PRs:
+
+1. Tightens emission rules in the existing scanner: stricter
+stable-signature requirement and clearer skip cases so issues are only
+filed for failures actually reproducible in the scanned window.
+2. Adds a feedback footer to every emitted KBE issue and test-disable PR
+pointing readers at the workflow file and the new feedback channel.
+Maintainers can comment on any noisy issue/PR to push back inline; the
+next feedback tick reads those comments and proposes prompt edits.
+
+## Impact
+
+- Fewer false-positive KBEs from the scanner: stricter emission rules
+- Maintainers have a clear inline feedback channel from inside every
+emitted artifact
+- The feedback loop is self-improving: daily tick reads recent
+issues/PRs and pushes prompt edits to a single draft PR
+- Noise reduction is measurable: KPI tracker reports issues filed vs
+closed, % closed as `not_planned`, median and p90 time-to-close, and
+weekly trend charts over a running window since the scanner was
+established
+- Agent job runs read-only (no `issues: write` or `contents: write`);
+all writes are scoped to the gh-aw `safe_outputs` handler job, which has
+the narrow write permissions required to emit the configured outputs
+- No runs on personal forks
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-28T10:59:24Z,2026-05-28T10:59:24Z,1,4,2084,59,"["".github/workflows/ci-failure-scan-feedback.lock.yml"", "".github/workflows/ci-failure-scan-feedback.md"", "".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md""]",128440,[ci-scan] Improve ci-failure-scan emission rules and add daily feedback loop with KPI tracker,"## Description
+
+Two changes to the `ci-failure-scan` agentic workflow that converts dnceng-public outer-loop pipeline failures into `Known Build Error` issues and test-disable PRs:
+
+1. Tightens emission rules in the existing scanner: stricter stable-signature requirement and clearer skip cases so issues are only filed for failures actually reproducible in the scanned window.
+2. Adds a feedback footer to every emitted KBE issue and test-disable PR pointing readers at the workflow file and the new feedback channel. Maintainers can comment on any noisy issue/PR to push back inline; the next feedback tick reads those comments and proposes prompt edits.
+
+## Impact
+
+- Fewer false-positive KBEs from the scanner: stricter emission rules
+- Maintainers have a clear inline feedback channel from inside every emitted artifact
+- The feedback loop is self-improving: daily tick reads recent issues/PRs and pushes prompt edits to a single draft PR
+- Noise reduction is measurable: KPI tracker reports issues filed vs closed, % closed as `not_planned`, median and p90 time-to-close, and weekly trend charts over a running window since the scanner was established
+- Agent job runs read-only (no `issues: write` or `contents: write`); all writes are scoped to the gh-aw `safe_outputs` handler job, which has the narrow write permissions required to emit the configured outputs
+- No runs on personal forks
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-noise-reduction,main,2026-05-21T10:22:10Z,2026-05-28T10:59:24Z,https://github.com/dotnet/runtime/pull/128440,2026-11-25T01:27:03Z
+dotnet/runtime,8921750aa08f28b909e1b4401c5dd91842e3fb2b,ok,"[ci-scan-feedback] Strengthen dedup queries and block JIT/GC workarounds (#129461)
+
+The CI Outer-Loop Failure Scanner's recently-closed KBE dedup search (2
+queries) missed predecessors when titles were reworded or when the
+predecessor was integrity-filtered, and its JIT/GC fix policy didn't
+forbid sidestepping codegen bugs via unrelated-code workarounds. These
+gaps drove the wrong-closure rate to the 🔴 threshold (30.0%) and
+produced a rejected workaround PR.
+
+### Changes
+
+- **`.github/workflows/shared/create-kbe.instructions.md`** — Expanded
+the recently-closed KBE search from 2 to 4 query variations:
+- Added a `[ci-scan]` title + **test-name-stem** search to catch a
+predecessor reworded across runs (e.g. `Runtime_105619` vs a
+differently-phrased earlier title).
+- Added a **distinctive-assertion-substring** body search; assertion
+text is more stable than titles across runs and survives
+integrity-filtered/cross-linked predecessors.
+- **`.github/workflows/ci-failure-fix.md`** — Clarified the JIT / GC /
+PGO (codegen) fix policy: workarounds in unrelated code (e.g. changing
+library buffer sizes or API call patterns to sidestep a codegen bug) are
+equally out of bounds — go straight to the loop-in comment instead of
+opening a workaround PR.
+
+These prose-only edits to the agentic-workflow instruction files aim to
+reduce the duplicate-closure rate and steer the fixer away from rejected
+workaround PRs for codegen KBEs.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kotlarmilos <11523312+kotlarmilos@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@gmail.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",Copilot,Bot,2026-06-16T13:08:31Z,2026-06-16T13:08:31Z,1,2,9,1,"["".github/workflows/ci-failure-fix.md"", "".github/workflows/shared/create-kbe.instructions.md""]",129461,[ci-scan-feedback] Strengthen dedup queries and block JIT/GC workarounds,"The CI Outer-Loop Failure Scanner's recently-closed KBE dedup search (2 queries) missed predecessors when titles were reworded or when the predecessor was integrity-filtered, and its JIT/GC fix policy didn't forbid sidestepping codegen bugs via unrelated-code workarounds. These gaps drove the wrong-closure rate to the 🔴 threshold (30.0%) and produced a rejected workaround PR.
+
+### Changes
+
+- **`.github/workflows/shared/create-kbe.instructions.md`** — Expanded the recently-closed KBE search from 2 to 4 query variations:
+  - Added a `[ci-scan]` title + **test-name-stem** search to catch a predecessor reworded across runs (e.g. `Runtime_105619` vs a differently-phrased earlier title).
+  - Added a **distinctive-assertion-substring** body search; assertion text is more stable than titles across runs and survives integrity-filtered/cross-linked predecessors.
+- **`.github/workflows/ci-failure-fix.md`** — Clarified the JIT / GC / PGO (codegen) fix policy: workarounds in unrelated code (e.g. changing library buffer sizes or API call patterns to sidestep a codegen bug) are equally out of bounds — go straight to the loop-in comment instead of opening a workaround PR.
+
+These prose-only edits to the agentic-workflow instruction files aim to reduce the duplicate-closure rate and steer the fixer away from rejected workaround PRs for codegen KBEs.",closed,Copilot,Bot,"[""area-Infrastructure""]",copilot/ci-scan-feedback-strengthen-dedup-queries,main,2026-06-16T10:21:02Z,2026-06-16T13:08:32Z,https://github.com/dotnet/runtime/pull/129461,2026-11-25T01:27:04Z
+dotnet/runtime,906c53718074c669286fd5b0cd88bc7a56a0cd10,ok,"[ci-scan-feedback] Strengthen occurrence thresholds, dedup search, and do-not-disable detection (#128839)
+
+Applies the remaining prompt-strengthening edits from the
+ci-scan-feedback issue to `.github/workflows/ci-failure-scan.md`. The
+`ActiveIssue` 4-param overload (`:389`) and referenced-issue
+do-not-disable detection (`:262`) edits were already landed by #128760,
+so this change covers the three outstanding items.
+
+### Changes
+- **Variant-form dedup guidance** (KBE lookup flow, Step 4.2-4.6):
+instruct the scanner to also search each individual array element / log
+line and the most distinctive single substring before concluding ""no
+existing KBE"", so a KBE filed in array form is still found from a
+literal-substring search and vice versa. Tied to #128697.
+- **Distinct-builds stable threshold** (Branch A): ""stable"" now requires
+`>= 2` occurrences across `>= 2` distinct builds; legs, retries, and
+work items of the same build id count as one occurrence. Adds a
+`skipped: single-build occurrence, not yet stable` outcome to avoid
+filing KBEs for one-off failures. Tied to #128538/#128530.
+- **Linked-KBE open check** (Branch B): re-confirm the linked KBE is
+still `open` before emitting a test-disable PR, recording `skipped:
+linked KBE #<n> is closed` (and falling through to Branch A if the
+failure recurs) to avoid orphaned PRs against closed KBEs. Tied to
+#128703.
+
+Documentation-only change to a workflow prompt file; em-dash style kept
+consistent with the surrounding file.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kotlarmilos <11523312+kotlarmilos@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Copilot,Bot,2026-06-01T12:27:45Z,2026-06-01T12:27:45Z,1,1,12,1,"["".github/workflows/ci-failure-scan.md""]",128839,"[ci-scan-feedback] Strengthen occurrence thresholds, dedup search, and do-not-disable detection","Applies the remaining prompt-strengthening edits from the ci-scan-feedback issue to `.github/workflows/ci-failure-scan.md`. The `ActiveIssue` 4-param overload (`:389`) and referenced-issue do-not-disable detection (`:262`) edits were already landed by #128760, so this change covers the three outstanding items.
+
+### Changes
+- **Variant-form dedup guidance** (KBE lookup flow, Step 4.2-4.6): instruct the scanner to also search each individual array element / log line and the most distinctive single substring before concluding ""no existing KBE"", so a KBE filed in array form is still found from a literal-substring search and vice versa. Tied to #128697.
+- **Distinct-builds stable threshold** (Branch A): ""stable"" now requires `>= 2` occurrences across `>= 2` distinct builds; legs, retries, and work items of the same build id count as one occurrence. Adds a `skipped: single-build occurrence, not yet stable` outcome to avoid filing KBEs for one-off failures. Tied to #128538/#128530.
+- **Linked-KBE open check** (Branch B): re-confirm the linked KBE is still `open` before emitting a test-disable PR, recording `skipped: linked KBE #<n> is closed` (and falling through to Branch A if the failure recurs) to avoid orphaned PRs against closed KBEs. Tied to #128703.
+
+Documentation-only change to a workflow prompt file; em-dash style kept consistent with the surrounding file.",closed,Copilot,Bot,"[""area-Infrastructure""]",copilot/ci-scan-feedback-strengthen-thresholds,main,2026-06-01T10:16:18Z,2026-06-01T12:27:46Z,https://github.com/dotnet/runtime/pull/128839,2026-11-25T01:27:06Z
+dotnet/runtime,916a8b78c41c5fd0b50a8e51f6b5563a5187d961,ok,"[ci-scan-feedback] Fix push to existing feedback PR on scheduled runs (#129132)
+
+## Problem
+
+The `CI Outer-Loop Failure Scanner — Feedback` workflow runs on a daily
+`schedule`, so there is no triggering pull request. Its
+`push-to-pull-request-branch` and `update-pull-request` safe-outputs
+defaulted to `target: triggering`, which fails at runtime with:
+
+```
+push-to-pull-request-branch with target ""triggering"" requires pull request context
+⚠️ Code push operation failed — remaining safe outputs will be cancelled
+```
+
+Step 6 of the prompt instructs the agent to push new edits onto the
+existing `[ci-scan-feedback]` PR when one is open. That push can never
+succeed on a scheduled run, so the workflow fails and the agent falls
+back to filing an issue with a patch instead of updating the PR. Recent
+failing runs:
+[27083450473](https://github.com/dotnet/runtime/actions/runs/27083450473),
+[26996513228](https://github.com/dotnet/runtime/actions/runs/26996513228),
+[26736663476](https://github.com/dotnet/runtime/actions/runs/26736663476).
+See also #128972 and #128881.
+
+## Fix
+
+- Set `target: ""*""` on `push-to-pull-request-branch` and
+`update-pull-request` so they operate on the PR the agent discovers in
+Step 6 rather than a (nonexistent) triggering PR. This mirrors
+`update-issue`, which already uses `target: ""*""`.
+- Constrain `push-to-pull-request-branch` with `title-prefix:
+""[ci-scan-feedback] ""` so it can only push to the feedback PR.
+
+`.lock.yml` regenerated with `gh aw compile` (v0.71.5, matching the
+committed compiler version).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-09T09:51:24Z,2026-06-09T09:51:24Z,1,2,24,20,"["".github/workflows/ci-failure-scan-feedback.lock.yml"", "".github/workflows/ci-failure-scan-feedback.md""]",129132,[ci-scan-feedback] Fix push to existing feedback PR on scheduled runs,"## Problem
+
+The `CI Outer-Loop Failure Scanner — Feedback` workflow runs on a daily `schedule`, so there is no triggering pull request. Its `push-to-pull-request-branch` and `update-pull-request` safe-outputs defaulted to `target: triggering`, which fails at runtime with:
+
+```
+push-to-pull-request-branch with target ""triggering"" requires pull request context
+⚠️ Code push operation failed — remaining safe outputs will be cancelled
+```
+
+Step 6 of the prompt instructs the agent to push new edits onto the existing `[ci-scan-feedback]` PR when one is open. That push can never succeed on a scheduled run, so the workflow fails and the agent falls back to filing an issue with a patch instead of updating the PR. Recent failing runs: [27083450473](https://github.com/dotnet/runtime/actions/runs/27083450473), [26996513228](https://github.com/dotnet/runtime/actions/runs/26996513228), [26736663476](https://github.com/dotnet/runtime/actions/runs/26736663476). See also #128972 and #128881.
+
+## Fix
+
+- Set `target: ""*""` on `push-to-pull-request-branch` and `update-pull-request` so they operate on the PR the agent discovers in Step 6 rather than a (nonexistent) triggering PR. This mirrors `update-issue`, which already uses `target: ""*""`.
+- Constrain `push-to-pull-request-branch` with `title-prefix: ""[ci-scan-feedback] ""` so it can only push to the feedback PR.
+
+`.lock.yml` regenerated with `gh aw compile` (v0.71.5, matching the committed compiler version).
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-feedback-push-target,main,2026-06-08T14:52:39Z,2026-06-09T09:51:25Z,https://github.com/dotnet/runtime/pull/129132,2026-11-25T01:27:07Z
+dotnet/runtime,950349b9907f5f8c8d56a99223b27e00edfb21f2,ok,"Convert breaking-change-doc workflow to GitHub agentic workflow (#126009)
+
+Tested skill locally in CLI. I think I now have all the frontmatter
+correct. Review when you are ready @jeffhandley
+@dotnet/runtime-infrastructure
+
+---------
+
+Co-authored-by: Jeff Handley <jeffhandley@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ericstj,User,2026-04-04T00:41:47Z,2026-04-04T00:41:47Z,1,10,1948,1508,"["".github/aw/actions-lock.json"", "".github/skills/breaking-change-doc/Build-IssueComment.ps1"", "".github/skills/breaking-change-doc/Get-VersionInfo.ps1"", "".github/skills/breaking-change-doc/SKILL.md"", "".github/workflows/breaking-change-doc.lock.yml"", "".github/workflows/breaking-change-doc.md"", "".github/workflows/breaking-change-doc.yml"", ""eng/breakingChanges/README.md"", ""eng/breakingChanges/breaking-change-doc.ps1"", ""eng/breakingChanges/config.ps1""]",126009,Convert breaking-change-doc workflow to GitHub agentic workflow,Tested skill locally in CLI.  I think I now have all the frontmatter correct.  Review when you are ready @jeffhandley @dotnet/runtime-infrastructure ,closed,ericstj,User,"[""area-skills""]",breakingChangeAgentic,main,2026-03-24T02:55:30Z,2026-04-04T00:41:48Z,https://github.com/dotnet/runtime/pull/126009,2026-11-25T01:27:09Z
+dotnet/runtime,98c17068e37a01c84b87908bf2cf698fa5efc32a,ok,"[ci-scan] Improve test-disable prompt: ActiveIssue overload and referenced-issue checks (#128760)
+
+## Description
+
+Three prompt edits to `.github/workflows/ci-failure-scan.md` proposed by
+the ci-failure-scan-feedback meta-loop in #128755. Step 4.7 now also
+reads the body and latest 5 comments of any issue referenced in the KBE,
+so maintainer ""do not disable"" signals on the root-cause issue override
+the KBE candidate (motivated by #128737). The `ActiveIssue` section
+gains the full 4-parameter overload `(string, TestPlatforms,
+TargetFrameworkMonikers, TestRuntimes)` with an explicit warning not to
+place a `TestRuntimes` value in the `TargetFrameworkMonikers` slot
+(motivated by #128469, which failed to compile from that exact swap). A
+short pre-emit compile-validation checklist is added for test-disable
+PRs. No `gh aw compile` needed: the scanner workflow loads this file at
+runtime via `{{#runtime-import}}`. Closes #128755.
+
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-01T09:38:59Z,2026-06-01T09:38:59Z,1,1,8,1,"["".github/workflows/ci-failure-scan.md""]",128760,[ci-scan] Improve test-disable prompt: ActiveIssue overload and referenced-issue checks,"## Description
+
+Three prompt edits to `.github/workflows/ci-failure-scan.md` proposed by the ci-failure-scan-feedback meta-loop in #128755. Step 4.7 now also reads the body and latest 5 comments of any issue referenced in the KBE, so maintainer ""do not disable"" signals on the root-cause issue override the KBE candidate (motivated by #128737). The `ActiveIssue` section gains the full 4-parameter overload `(string, TestPlatforms, TargetFrameworkMonikers, TestRuntimes)` with an explicit warning not to place a `TestRuntimes` value in the `TargetFrameworkMonikers` slot (motivated by #128469, which failed to compile from that exact swap). A short pre-emit compile-validation checklist is added for test-disable PRs. No `gh aw compile` needed: the scanner workflow loads this file at runtime via `{{#runtime-import}}`. Closes #128755.
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-prompt-improvements-128755,main,2026-05-29T11:54:17Z,2026-06-01T09:39:00Z,https://github.com/dotnet/runtime/pull/128760,2026-11-25T01:27:11Z
+dotnet/runtime,adb70f92b5b0653741fbc4a458ff94b57c30485f,ok,"[ci-scan] Add ci-failure-fix workflow (#128991)
+
+## What
+
+Adds a new agentic workflow `ci-failure-fix` and reworks the CI
+outer-loop failure trio to **stop muting/disabling tests** and instead
+attempt real mitigations, looping in authors when a fix is uncertain.
+
+### Three-tier fixer model
+`ci-failure-fix` walks open Known Build Errors (KBEs) and produces
+exactly one outcome per KBE:
+1. **Confident fix** (validated, small, in-bounds) -> draft `[ci-fix]`
+fix PR.
+2. **Help-wanted** (plausible candidate diff, unverified or
+out-of-bounds) -> draft `[ci-fix] Needs review:` PR carrying a
+best-effort diff, a ""what is unverified / where I need help"" section,
+and an owner loop-in.
+3. **Loop-in comment** (no producible diff: JIT/GC codegen, security/API
+design, infra) -> a single comment, as a last resort.
+
+Hard rules: never mute/disable/skip tests; one outcome per KBE; at most
+one open PR + one comment per KBE (no spam); skip a KBE if an open PR
+already addresses it.
+
+### Companion changes
+- `ci-failure-scan` is reduced to detection-only.
+- `ci-failure-scan-feedback` is extended to score the new fixer
+outcomes, tracking confident fix PRs and help-wanted PRs separately.
+- `ci-failure-scan-feedback` can propose edits across the scanner
+prompt, fixer prompt, and shared KBE authoring instructions so shared
+detection rules evolve in one place.
+- Shared area-to-skill and owner-mention guidance lives in
+`.github/workflows/shared/area-skills.instructions.md` for reuse across
+agents and skills.
+- A help-wanted PR closed unmerged is not, by itself, counted as a
+quality miss.
+
+## Why
+Replaces the prior mute/disable approach with mitigation plus author
+hand-off, and feeds both scan and fix quality back through the shared
+feedback loop so detection and mitigation improve together.
+
+---------
+
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kotlarmilos <11523312+kotlarmilos@users.noreply.github.com>",kotlarmilos,User,2026-06-09T09:37:11Z,2026-06-09T09:37:11Z,1,8,2247,308,"["".github/workflows/ci-failure-fix.lock.yml"", "".github/workflows/ci-failure-fix.md"", "".github/workflows/ci-failure-scan-feedback.lock.yml"", "".github/workflows/ci-failure-scan-feedback.md"", "".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/shared/area-skills.instructions.md"", "".github/workflows/shared/create-kbe.instructions.md""]",128991,[ci-scan] Add ci-failure-fix workflow,"## What
+
+Adds a new agentic workflow `ci-failure-fix` and reworks the CI outer-loop failure trio to **stop muting/disabling tests** and instead attempt real mitigations, looping in authors when a fix is uncertain.
+
+### Three-tier fixer model
+`ci-failure-fix` walks open Known Build Errors (KBEs) and produces exactly one outcome per KBE:
+1. **Confident fix** (validated, small, in-bounds) -> draft `[ci-fix]` fix PR.
+2. **Help-wanted** (plausible candidate diff, unverified or out-of-bounds) -> draft `[ci-fix] Needs review:` PR carrying a best-effort diff, a ""what is unverified / where I need help"" section, and an owner loop-in.
+3. **Loop-in comment** (no producible diff: JIT/GC codegen, security/API design, infra) -> a single comment, as a last resort.
+
+Hard rules: never mute/disable/skip tests; one outcome per KBE; at most one open PR + one comment per KBE (no spam); skip a KBE if an open PR already addresses it.
+
+### Companion changes
+- `ci-failure-scan` is reduced to detection-only.
+- `ci-failure-scan-feedback` is extended to score the new fixer outcomes, tracking confident fix PRs and help-wanted PRs separately.
+- `ci-failure-scan-feedback` can propose edits across the scanner prompt, fixer prompt, and shared KBE authoring instructions so shared detection rules evolve in one place.
+- Shared area-to-skill and owner-mention guidance lives in `.github/workflows/shared/area-skills.instructions.md` for reuse across agents and skills.
+- A help-wanted PR closed unmerged is not, by itself, counted as a quality miss.
+
+## Why
+Replaces the prior mute/disable approach with mitigation plus author hand-off, and feeds both scan and fix quality back through the shared feedback loop so detection and mitigation improve together.",closed,kotlarmilos,User,"[""area-skills""]",kotlarmilos/ci-failure-fix,main,2026-06-04T15:57:31Z,2026-06-09T09:37:12Z,https://github.com/dotnet/runtime/pull/128991,2026-11-25T01:27:12Z
+dotnet/runtime,b4c1c2de4bf2ff5e0633246cf1a57a8517b28d2d,ok,"[ci-scan-feedback] Add full-leg failure detection to prevent per-test KBE flood (#128977)
+
+The CI outer-loop failure scanner files a per-test KBE for each failing
+work item even when an entire leg is down (e.g. all arm32 NativeAOT
+tests crashing with SIGBUS), producing N duplicate KBEs and re-filing
+closed issues.
+
+## Description
+
+Two surgical edits to `.github/workflows/ci-failure-scan.md`:
+
+- **Full-leg failure detection rule (Step 5):** Before scoring
+individual signatures within a leg, check the work-item failure ratio.
+When >80% of a leg's work items fail, file ONE leg-scoped KBE keyed to
+`(definition_id, leg)` using the shared crash signal (common exit
+code/signal/assertion), label it `Known Build Error` +
+`blocking-clean-ci`, and skip the per-test signatures. Prevents per-test
+KBE floods and duplicate closures by treating the failure as a single
+leg-level regression rather than N independent test bugs.
+- **Skip-reason vocabulary (Step 6):** Add `leg-level failure filed as
+#aw_<id>` to the recognized skip-reason list so tally aggregation stays
+stable. Mirrors the existing `representative KBE filed as #aw_<id>`
+phrasing.
+
+Net diff: 3 insertions, 1 deletion. Documentation-only change to the
+workflow instructions.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kotlarmilos <11523312+kotlarmilos@users.noreply.github.com>
+Co-authored-by: kotlarmilos <kotlarmilos@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@gmail.com>",Copilot,Bot,2026-06-09T09:26:39Z,2026-06-09T09:26:39Z,1,1,4,1,"["".github/workflows/ci-failure-scan.md""]",128977,[ci-scan-feedback] Add full-leg failure detection to prevent per-test KBE flood,"The CI outer-loop failure scanner files a per-test KBE for each failing work item even when an entire leg is down (e.g. all arm32 NativeAOT tests crashing with SIGBUS), producing N duplicate KBEs and re-filing closed issues.
+
+## Description
+
+Two surgical edits to `.github/workflows/ci-failure-scan.md`:
+
+- **Full-leg failure detection rule (Step 5):** Before scoring individual signatures within a leg, check the work-item failure ratio. When >80% of a leg's work items fail, file ONE leg-scoped KBE keyed to `(definition_id, leg)` using the shared crash signal (common exit code/signal/assertion), label it `Known Build Error` + `blocking-clean-ci`, and skip the per-test signatures. Prevents per-test KBE floods and duplicate closures by treating the failure as a single leg-level regression rather than N independent test bugs.
+- **Skip-reason vocabulary (Step 6):** Add `leg-level failure filed as #aw_<id>` to the recognized skip-reason list so tally aggregation stays stable. Mirrors the existing `representative KBE filed as #aw_<id>` phrasing.
+
+Net diff: 3 insertions, 1 deletion. Documentation-only change to the workflow instructions.",closed,Copilot,Bot,"[""area-Infrastructure""]",copilot/add-full-leg-failure-detection,main,2026-06-04T08:40:31Z,2026-06-09T09:26:40Z,https://github.com/dotnet/runtime/pull/128977,2026-11-25T01:27:14Z
+dotnet/runtime,be20321bc8a6f6bdf54a6b93ee05ebd68e2932d3,ok,"[ci-scan] Add missing crossgen2 pipelines to triage workflow (#128204)
+
+## Summary
+
+The CI triage agentic workflow (`ci-failure-scan.md`) and the CI
+pipeline monitor skill were missing three crossgen2 pipelines that run
+daily/weekly on `dnceng-public/public`:
+
+| Pipeline | Definition ID | Schedule |
+|---|---|---|
+| `runtime-coreclr crossgen2 outerloop` | 134 | Daily |
+| `runtime-coreclr crossgen2-composite` | 136 | Daily |
+| `runtime-coreclr crossgen2-composite gcstress` | 141 | Weekends |
+
+All three have recent failing builds that were not being triaged by the
+ci-failure-scan workflow.
+
+## Changes
+
+- `.github/workflows/ci-failure-scan.md`: Added the three missing
+crossgen2 pipelines to the Step 2 pipeline table.
+
+- `.github/skills/ci-pipeline-monitor/pipelines.md`: Added all
+four crossgen2 pipelines (including the already-tracked `runtime-coreclr
+crossgen2` def 124) to both the Pipeline Details table and the Cached
+Definition ID Mapping table.
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: jtschuster <36744439+jtschuster@users.noreply.github.com>",Copilot,Bot,2026-06-01T19:53:04Z,2026-06-01T19:53:04Z,1,2,11,0,"["".github/skills/ci-pipeline-monitor/pipelines.md"", "".github/workflows/ci-failure-scan.md""]",128204,[ci-scan] Add missing crossgen2 pipelines to triage workflow,"## Summary
+
+> [!NOTE]
+> This PR was created with the assistance of GitHub Copilot.
+
+The CI triage agentic workflow (`ci-failure-scan.md`) and the CI pipeline monitor skill were missing three crossgen2 pipelines that run daily/weekly on `dnceng-public/public`:
+
+| Pipeline | Definition ID | Schedule |
+|---|---|---|
+| `runtime-coreclr crossgen2 outerloop` | 134 | Daily |
+| `runtime-coreclr crossgen2-composite` | 136 | Daily |
+| `runtime-coreclr crossgen2-composite gcstress` | 141 | Weekends |
+
+All three have recent failing builds that were not being triaged by the ci-failure-scan workflow.
+
+## Changes
+
+1. **`.github/workflows/ci-failure-scan.md`** — Added the three missing crossgen2 pipelines to the Step 2 pipeline table. These pipelines fall within the existing definition ID range (109–160) that routes to the JIT/GC/PGO stress skill for triage.
+
+2. **`.github/skills/ci-pipeline-monitor/pipelines.md`** — Added all four crossgen2 pipelines (including the already-tracked `runtime-coreclr crossgen2` def 124) to both the Pipeline Details table and the Cached Definition ID Mapping table.
+
+## Verification
+
+- Confirmed all four crossgen2 definitions exist on `dnceng-public/public` via AzDO API
+- Confirmed all have recent builds (some failing) that should be triaged
+- Definition IDs verified: 124, 134, 136, 141",closed,Copilot,Bot,"[""area-Infrastructure""]",copilot/fix-crossgen-ci-workflow,main,2026-05-14T15:31:42Z,2026-06-01T19:53:04Z,https://github.com/dotnet/runtime/pull/128204,2026-11-25T01:27:15Z
+dotnet/runtime,c00becf82d1f6135f1d0a5323ece70817de9b09a,ok,"[ci-scan] Broaden duplicate detection and enforce correct KBE JSON schema (#128190)
+
+## Description
+
+Two related fixes to `ci-failure-scan.md`:
+
+1. **Broaden duplicate detection** so the agent catches sibling Known
+Build Errors filed for the same test class on a different platform or
+runtime variant, plus pre-existing area-team trackers that lack the
+`Known Build Error` label.
+2. **Enforce the correct KBE JSON schema** so every filed issue tracks
+correctly in Build Analysis.
+
+Fixes #127866
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-18T13:06:36Z,2026-05-18T13:06:36Z,1,1,20,3,"["".github/workflows/ci-failure-scan.md""]",128190,[ci-scan] Broaden duplicate detection and enforce correct KBE JSON schema,"## Description
+
+Two related fixes to `ci-failure-scan.md`:
+
+1. **Broaden duplicate detection** so the agent catches sibling Known Build Errors filed for the same test class on a different platform or runtime variant, plus pre-existing area-team trackers that lack the `Known Build Error` label.
+2. **Enforce the correct KBE JSON schema** so every filed issue tracks correctly in Build Analysis.
+
+Fixes #127866",closed,kotlarmilos,User,"[""area-Infrastructure""]",kotlarmilos/ci-scan-broaden-dedup,main,2026-05-14T11:50:24Z,2026-05-18T13:06:37Z,https://github.com/dotnet/runtime/pull/128190,2026-11-25T01:27:17Z
+dotnet/runtime,cf6c92e3f2a7982ef55b3898625af4e11647954c,ok,"Add local create-kbe skill (#128600)
+
+Extract shared KBE triage guidance from the CI failure scan workflow so
+the scheduled workflow and local PR-targeted tooling use the same issue
+matching and KBE template rules.
+
+Add a create-kbe skill for analyzing PR Build Analysis results, writing
+per-KBE draft files, and asking for per-issue confirmation before
+creating GitHub issues under the current user account.
+
+The intended use of the skill is to automate creating Known Build Error
+issues for failures which occurred on a PR and are unrelated to the
+change.
+
+I'm not sure about the name of the skill - any suggestions are very
+welcomed.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>",vitek-karas,User,2026-05-28T15:37:42Z,2026-05-28T15:37:42Z,1,3,797,232,"["".github/skills/pr-failure-scan/SKILL.md"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/shared/create-kbe.instructions.md""]",128600,Add local create-kbe skill,"Extract shared KBE triage guidance from the CI failure scan workflow so the scheduled workflow and local PR-targeted tooling use the same issue matching and KBE template rules.
+
+Add a create-kbe skill for analyzing PR Build Analysis results, writing per-KBE draft files, and asking for per-issue confirmation before creating GitHub issues under the current user account.
+
+The intended use of the skill is to automate creating Known Build Error issues for failures which occurred on a PR and are unrelated to the change.
+
+I'm not sure about the name of the skill - any suggestions are very welcomed.",closed,vitek-karas,User,"[""area-skills""]",vitek-karas/create-kbe-agent,main,2026-05-26T18:26:44Z,2026-05-28T15:37:43Z,https://github.com/dotnet/runtime/pull/128600,2026-11-25T01:27:18Z
+dotnet/runtime,d7021d4a5806129a6e72c0da4910d34883f12997,ok,"Switch ci-failure-scan to claude-opus-4.6 (#127948)
+
+## Description
+
+Switches the `ci-failure-scan` agentic workflow from `claude-sonnet-4.6`
+to `claude-opus-4.6`.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-08T10:25:29Z,2026-05-08T10:25:29Z,1,2,18,18,"["".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md""]",127948,Switch ci-failure-scan to claude-opus-4.6,"## Description
+
+Switches the `ci-failure-scan` agentic workflow from `claude-sonnet-4.6` to `claude-opus-4.6`.
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",switch-to-opus-4.6,main,2026-05-08T09:36:33Z,2026-05-08T10:25:29Z,https://github.com/dotnet/runtime/pull/127948,2026-11-25T01:27:20Z
+dotnet/runtime,db5142a0ac97e4505b39166f7cdc59d24abaa881,ok,Update code-review workflow and standardize AI disclosure (#126110),stephentoub,User,2026-06-15T11:36:55Z,2026-06-15T11:36:55Z,1,8,215,110,"["".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/dependabot.yml"", "".github/skills/api-proposal/SKILL.md"", "".github/skills/code-review/SKILL.md"", "".github/skills/performance-benchmark/SKILL.md"", "".github/workflows/code-review.lock.yml"", "".github/workflows/code-review.md""]",126110,Update code-review workflow and standardize AI disclosure,"Update the code-review agentic workflow and standardize AI disclosure text across all skills.
+
+## Code-review workflow changes
+
+- **`slash_command`** — trigger the workflow using `/code-review` comment triggers rather than when pull requests are created or synchronized. This avoids the ""Approve workflows to run"" button on PRs from community contributors and relies on a human-in-the-loop trigger.
+- **`workflow_dispatch`** — add manual trigger with `pr_number` input
+- **`timeout-minutes: 45`** — bump from default 20 minutes
+- **`concurrency`** — cancel in-progress reviews when new commits are pushed to the same PR
+- **Empty-PR guard** — skip review and don't post a comment if the PR has no code changes
+
+## AI disclosure updates (all skills + copilot-instructions)
+
+- Add `github-actions[bot]` and `copilot` as explicitly exempted accounts
+- Add ""at the bottom of the content"" placement guidance",closed,stephentoub,User,"[""area-skills""]",updatecragent,main,2026-03-25T17:49:28Z,2026-06-15T11:36:56Z,https://github.com/dotnet/runtime/pull/126110,2026-11-25T01:27:21Z
+dotnet/runtime,e5f6bf516bae9346eb0b72ce56a325291cb28d63,ok,"Set up GitHub Agentic Workflows (#126057)
+
+This pull request introduces support for securely running GitHub Agentic
+Workflows with Copilot by implementing a mechanism to randomly select a
+Copilot Personal Access Token (PAT) from a pool of secrets, mitigating
+rate-limiting issues. It also adds documentation and a test workflow for
+this setup, and adds the gh-aw infrastructure to the repo.
+
+**Copilot PAT Pool Selection:**
+
+- Added a reusable composite GitHub Action
+(`.github/actions/select-copilot-pat/action.yml`) that selects a random
+Copilot PAT from up to 10 provided secrets (`COPILOT_PAT_0` through
+`COPILOT_PAT_9`), with optional deterministic selection via a random
+seed. If no PATs are available, it gracefully falls back to the default
+token. If needed, workflows can have their own pools of secrets to draw
+from.
+- Provided detailed usage and onboarding instructions for the PAT pool
+action in `.github/actions/select-copilot-pat/README.md`, including
+setup, PAT management, and workflow integration guidance.
+- Integrated the PAT pool selection mechanism into a sample agentic
+workflow (`.github/workflows/copilot-echo.md`) to demonstrate and
+validate the approach. The workflow uses the selected PAT for Copilot
+authentication and includes clear documentation for its purpose and
+usage.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jeffhandley,User,2026-03-25T00:53:09Z,2026-03-25T00:53:09Z,1,7,1630,0,"["".gitattributes"", "".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-echo.lock.yml"", "".github/workflows/copilot-echo.md""]",126057,Set up GitHub Agentic Workflows,"This pull request introduces support for securely running GitHub Agentic Workflows with Copilot by implementing a mechanism to randomly select a Copilot Personal Access Token (PAT) from a pool of secrets, mitigating rate-limiting issues. It also adds documentation and a test workflow for this setup, and adds the gh-aw infrastructure to the repo.
+
+**Copilot PAT Pool Selection:**
+
+- Added a reusable composite GitHub Action (`.github/actions/select-copilot-pat/action.yml`) that selects a random Copilot PAT from up to 10 provided secrets (`COPILOT_PAT_0` through `COPILOT_PAT_9`), with optional deterministic selection via a random seed. If no PATs are available, it gracefully falls back to the default token. If needed, workflows can have their own pools of secrets to draw from.
+- Provided detailed usage and onboarding instructions for the PAT pool action in `.github/actions/select-copilot-pat/README.md`, including setup, PAT management, and workflow integration guidance.
+- Integrated the PAT pool selection mechanism into a sample agentic workflow (`.github/workflows/copilot-echo.md`) to demonstrate and validate the approach. The workflow uses the selected PAT for Copilot authentication and includes clear documentation for its purpose and usage.",closed,jeffhandley,User,"[""area-Infrastructure""]",jeffhandley/agentic-workflows,main,2026-03-24T20:46:37Z,2026-03-25T00:53:10Z,https://github.com/dotnet/runtime/pull/126057,2026-11-25T01:27:23Z
+dotnet/runtime,e7bc69618bc7c2e26bf09eb4d00d1a0f74ea243b,ok,"[ci-scan] Use blocking-clean-ci-optional for JIT/GC/PGO stress pipeline KBEs (#129569)
+
+Updates the `ci-failure-scan` agentic workflow so JIT/GC/PGO
+stress-pipeline KBEs no longer block clean CI on the required gate.
+
+## Use `blocking-clean-ci-optional` for stress-pipeline KBEs
+
+The scanner labelled every KBE `blocking-clean-ci`, which blocks clean
+CI on the required `runtime` / `runtime-extra-platforms` gate. The JIT,
+GC and PGO stress-mode pipelines run as optional rolling jobs outside
+that gate, so their failures should surface in Build Analysis without
+blocking clean CI.
+
+- Mark these 18 pipelines `optional-ci` in the Step 2 table: `jitstress`
+(109), `jitstressregs` (110), `jitstress2-jitstressregs` (111),
+`gcstress-gcstress` (112), `gcstress-extra` (113), `jitstress-isas-x86`
+(115), `jitstress-isas-arm` (116), `jitstressregs-x86` (117),
+`libraries-jitstressregs` (118), `libraries-jitstress2-jitstressregs`
+(119), `libraries-jitstress` (138), `ilasm` (140), `pgo` (144),
+`libraries-pgo` (145), `jitstress-random` (159),
+`libraries-jitstress-random` (160), `pgostress` (230),
+`jitstress-isas-avx512` (235).
+- Add a **KBE label selection** rule: `blocking-clean-ci` by default,
+`blocking-clean-ci-optional` for `optional-ci` pipelines; never both.
+- **Required-gate severity wins.** Cross-definition dedup gets an
+escalation exception: when a signature already filed as
+`blocking-clean-ci-optional` recurs in a required-gate pipeline, file a
+separate `blocking-clean-ci` KBE instead of skipping it as a dup, so a
+required-gate failure is never represented only by an optional KBE
+(addresses review feedback).
+- Allow `blocking-clean-ci-optional` in `allowed-labels` (and the
+compiled lock's `allowed_labels` constraint).
+- Route the leg-level / Branch A emission steps and the shared
+`create-kbe.instructions.md` template through the selection rule.
+
+All other pipelines (`outerloop`, `r2r`, `crossgen2`, `superpmi-replay`,
+`superpmi-asmdiffs-checked-release`, interpreter) keep
+`blocking-clean-ci`.
+
+## Not included
+
+- `superpmi-diffs` (152) was dropped: it only runs on PRs, never on
+`main`, so the scan (which walks `main` builds) would never have a
+qualifying build for it.
+- `Fuzzlyn` (149) is intentionally not added — covered by a dedicated
+Fuzzlyn JIT-analysis skill run separately.
+
+## Notes
+
+- The lock change is limited to the `allowed_labels` constraint plus the
+recompiled `frontmatter_hash`; prose is runtime-imported, so the
+table/rule edits need no lock regeneration.
+- `blocking-clean-ci-optional` is an existing dotnet/runtime label
+(""Blocking optional rolling runs"").
+- Supersedes #129564 and #129568.
+
+> [!NOTE]
+> This PR was generated with assistance from GitHub Copilot.
+
+---------
+
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-06-18T12:45:45Z,2026-06-18T12:45:45Z,1,3,53,30,"["".github/workflows/ci-failure-scan.lock.yml"", "".github/workflows/ci-failure-scan.md"", "".github/workflows/shared/create-kbe.instructions.md""]",129569,[ci-scan] Use blocking-clean-ci-optional for JIT/GC/PGO stress pipeline KBEs,"Updates the `ci-failure-scan` agentic workflow so JIT/GC/PGO stress-pipeline KBEs no longer block clean CI on the required gate.
+
+## Use `blocking-clean-ci-optional` for stress-pipeline KBEs
+
+The scanner labelled every KBE `blocking-clean-ci`, which blocks clean CI on the required `runtime` / `runtime-extra-platforms` gate. The JIT, GC and PGO stress-mode pipelines run as optional rolling jobs outside that gate, so their failures should surface in Build Analysis without blocking clean CI.
+
+- Mark these 18 pipelines `optional-ci` in the Step 2 table: `jitstress` (109), `jitstressregs` (110), `jitstress2-jitstressregs` (111), `gcstress-gcstress` (112), `gcstress-extra` (113), `jitstress-isas-x86` (115), `jitstress-isas-arm` (116), `jitstressregs-x86` (117), `libraries-jitstressregs` (118), `libraries-jitstress2-jitstressregs` (119), `libraries-jitstress` (138), `ilasm` (140), `pgo` (144), `libraries-pgo` (145), `jitstress-random` (159), `libraries-jitstress-random` (160), `pgostress` (230), `jitstress-isas-avx512` (235).
+- Add a **KBE label selection** rule: `blocking-clean-ci` by default, `blocking-clean-ci-optional` for `optional-ci` pipelines; never both.
+- **Required-gate severity wins.** Cross-definition dedup gets an escalation exception: when a signature already filed as `blocking-clean-ci-optional` recurs in a required-gate pipeline, file a separate `blocking-clean-ci` KBE instead of skipping it as a dup, so a required-gate failure is never represented only by an optional KBE (addresses review feedback).
+- Allow `blocking-clean-ci-optional` in `allowed-labels` (and the compiled lock's `allowed_labels` constraint).
+- Route the leg-level / Branch A emission steps and the shared `create-kbe.instructions.md` template through the selection rule.
+
+All other pipelines (`outerloop`, `r2r`, `crossgen2`, `superpmi-replay`, `superpmi-asmdiffs-checked-release`, interpreter) keep `blocking-clean-ci`.
+
+## Not included
+
+- `superpmi-diffs` (152) was dropped: it only runs on PRs, never on `main`, so the scan (which walks `main` builds) would never have a qualifying build for it.
+- `Fuzzlyn` (149) is intentionally not added — covered by a dedicated Fuzzlyn JIT-analysis skill run separately.
+
+## Notes
+
+- The lock change is limited to the `allowed_labels` constraint plus the recompiled `frontmatter_hash`; prose is runtime-imported, so the table/rule edits need no lock regeneration.
+- `blocking-clean-ci-optional` is an existing dotnet/runtime label (""Blocking optional rolling runs"").
+- Supersedes #129564 and #129568.
+
+> [!NOTE]
+> This PR was generated with assistance from GitHub Copilot.
+",closed,kotlarmilos,User,"[""area-Infrastructure""]",ci-scan-pipelines-and-labels,main,2026-06-18T08:53:25Z,2026-06-18T12:45:45Z,https://github.com/dotnet/runtime/pull/129569,2026-11-25T01:27:24Z
+dotnet/runtime,ec69c4c49b551a1878a6e35ef2519509d785344b,ok,"[ci-scan] Fix feedback workflow safe outputs and redesign KPI tracker (#128753)
+
+## Description
+
+Three changes to make the ci-failure-scan-feedback workflow actually
+useful.
+
+The first is operational: the workflow's safe-outputs were not landing.
+Opt the `.github/` folder out of gh-aw's `protect_top_level_dot_folders`
+rule on the create-pull-request and push-to-pull-request-branch outputs
+(per gh-aw ADR-28486 the dot-folder rule is folder-granular and the
+compiler silently drops file-level entries; the per-file gate
+`allowed-files: [.github/workflows/ci-failure-scan.md]` was already in
+place and stays in place — net writable scope is exactly one file). Set
+`target: ""*""` on update-issue so the scheduled run can update the
+long-lived KPI tracker (#128742) by number instead of failing with ""no
+triggering issue"".
+
+The second is a redesign of the KPI tracker contents. The original
+metrics (issues filed, median time-to-close, top pipelines, weekly
+mermaid charts) did not measure scanner quality and were statistically
+meaningless at the current sample size (N=6 closures over 12 days drove
+""17% not_planned""). Replace with sections that distinguish ""is the
+scanner net useful"" from ""is CI itself getting worse"":
+
+- Primary metric: scanner artifact acceptance rate over 30d and 90d
+rolling windows, with Wilson 95% lower bound, gated to N >= 10.
+Classification rules are explicit and grep-able (accepted / rejected /
+pending, with a keyword set for maintainer rejection signals).
+- CI environment: failures observed (7d / 30d with Δ% vs prior 7d),
+distinct signatures, top failing pipelines. Detects regression spikes
+independent of scanner quality.
+- Scanner activity: KBE and PR created/resolved counts per window.
+- Coverage and latency: KBEs filed / distinct signatures observed; time
+from first observation to KBE filed (median + P90).
+- Diagnostics: maintainer complaint count, duplicate count, scanner-PR
+CI failure count.
+
+Suppression rules forbid charts and weekly buckets, and gate any rate on
+N >= 10 so noise is not read as signal.
+
+Verified with the safe-outputs portion on dispatched run 26633745456:
+all 7 jobs green, both safe outputs landed (tracker updated, proposal
+issue #128755 created). The redesigned tracker body will populate on the
+next scheduled tick.
+
+---------
+
+Co-authored-by: Milos Kotlar <miloskotlar@github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",kotlarmilos,User,2026-05-29T15:44:26Z,2026-05-29T15:44:26Z,1,2,121,64,"["".github/workflows/ci-failure-scan-feedback.lock.yml"", "".github/workflows/ci-failure-scan-feedback.md""]",128753,[ci-scan] Fix feedback workflow safe outputs and redesign KPI tracker,"## Description
+
+Three changes to make the ci-failure-scan-feedback workflow actually useful.
+
+The first is operational: the workflow's safe-outputs were not landing. Opt the `.github/` folder out of gh-aw's `protect_top_level_dot_folders` rule on the create-pull-request and push-to-pull-request-branch outputs (per gh-aw ADR-28486 the dot-folder rule is folder-granular and the compiler silently drops file-level entries; the per-file gate `allowed-files: [.github/workflows/ci-failure-scan.md]` was already in place and stays in place — net writable scope is exactly one file). Set `target: ""*""` on update-issue so the scheduled run can update the long-lived KPI tracker (#128742) by number instead of failing with ""no triggering issue"".
+
+The second is a redesign of the KPI tracker contents. The original metrics (issues filed, median time-to-close, top pipelines, weekly mermaid charts) did not measure scanner quality and were statistically meaningless at the current sample size (N=6 closures over 12 days drove ""17% not_planned""). Replace with sections that distinguish ""is the scanner net useful"" from ""is CI itself getting worse"":
+
+- Primary metric: scanner artifact acceptance rate over 30d and 90d rolling windows, with Wilson 95% lower bound, gated to N >= 10. Classification rules are explicit and grep-able (accepted / rejected / pending, with a keyword set for maintainer rejection signals).
+- CI environment: failures observed (7d / 30d with Δ% vs prior 7d), distinct signatures, top failing pipelines. Detects regression spikes independent of scanner quality.
+- Scanner activity: KBE and PR created/resolved counts per window.
+- Coverage and latency: KBEs filed / distinct signatures observed; time from first observation to KBE filed (median + P90).
+- Diagnostics: maintainer complaint count, duplicate count, scanner-PR CI failure count.
+
+Suppression rules forbid charts and weekly buckets, and gate any rate on N >= 10 so noise is not read as signal.
+
+Verified with the safe-outputs portion on dispatched run 26633745456: all 7 jobs green, both safe outputs landed (tracker updated, proposal issue #128755 created). The redesigned tracker body will populate on the next scheduled tick.
+",closed,kotlarmilos,User,"[""area-Infrastructure-libraries""]",kotlarmilos/ci-scan-feedback-protected-files,main,2026-05-29T10:42:18Z,2026-05-29T15:44:26Z,https://github.com/dotnet/runtime/pull/128753,2026-11-25T01:27:26Z
+dotnet/runtime,ed438603f5d5587bf20638cea254ecec56f8ce85,ok,"Add code-review agentic workflow
+
+Adds a GitHub Agentic Workflow that automatically reviews PRs using the repository's code-review skill (SKILL.md) and posts results as a PR comment.
+
+- Triggers on pull_request opened/synchronize
+- Uses Copilot engine with Claude Opus 4.6
+- GitHub MCP tools: default + search toolsets, web-fetch
+- Safe output: add-comment with hide-older-comments
+- fetch-depth: 50 for git history access
+- Includes mandatory Copilot PAT pool integration
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",stephentoub,User,2026-03-25T01:40:14Z,2026-03-25T01:40:14Z,1,3,1229,0,"["".github/aw/actions-lock.json"", "".github/workflows/code-review.lock.yml"", "".github/workflows/code-review.md""]",126066,Add code-review agentic workflow,"> [!NOTE]
+> This PR was generated with the help of GitHub Copilot.
+
+## Add code-review agentic workflow
+
+This adds a new agentic workflow (`.github/workflows/code-review.md`) that automatically reviews pull requests using the repository's code-review skill.
+
+### What it does
+
+- **Triggers** on `pull_request` events (`opened`, `synchronize`) — i.e., new PRs and new pushes to existing PRs
+- **Reads** `.github/skills/code-review/SKILL.md` at runtime for the full review process, analysis categories, output format, and verdict rules
+- **Posts** a structured review comment on the PR via `add-comment` safe output
+- **Minimizes** previous review comments when a new commit is pushed (`hide-older-comments: true`)
+
+### Configuration
+
+- Read-only agent permissions (`contents: read`, `issues: read`, `pull-requests: read`)
+- All writes go through `safe-outputs` (single `add-comment` with `max: 1`)
+- Includes the mandatory Copilot PAT pool integration
+- GitHub MCP tools (`toolsets: [default]`) for reading PR diffs, files, and metadata
+",closed,stephentoub,User,"[""area-Infrastructure""]",dev/stoub/code-review-workflow,main,2026-03-25T01:21:07Z,2026-03-25T01:40:14Z,https://github.com/dotnet/runtime/pull/126066,2026-11-25T01:27:27Z
+dotnet/runtime,f27fa2909d05797b9561ee61e2c1b6d8896aaa2e,ok,"[ci-scan-feedback] Strengthen do-not-disable detection and cross-pipeline dedup (#128840)
+
+Two precision fixes to the CI Outer-Loop Failure Scanner prompt
+(`.github/workflows/ci-failure-scan.md`), driven by observed scanner
+misbehavior: a test-disable PR rejected by maintainers who wanted to
+investigate (PR #128737), and a duplicate KBE filed for the same
+signature under two pipeline definitions (#128697, dup of #128531).
+
+### Step 4.7 — Stronger do-not-disable detection
+- Added six rejection phrases to the MEMBER/OWNER phrase list: `trying
+to understand`, `without disabling`, `i'm fixing`, `i am fixing`,
+`understand the problem`, `root cause`.
+- Added a heuristic catch-all so the scanner skips a test-disable when
+any MEMBER/OWNER comment reads as investigation or fix-forward intent,
+even when no exact phrase matches.
+
+### Step 4.0 — Cross-definition dedup
+- Added a second dedup check on the definition-independent key
+`<queue>|<stress_mode>|<signature_norm>`. Since a KBE matches on
+signature text regardless of pipeline definition, the same signature
+surfacing under different definition IDs in one run is now skipped as a
+cross-def dup instead of filed as a second KBE.
+- Clarified scope: cross-def dedup applies to KBE filing (Branch A); a
+distinct test-disable PR per definition is still permitted.
+
+Markdown-only change to the workflow prompt. The body is read from the
+repo at runtime and is not embedded in `ci-failure-scan.lock.yml`, and
+frontmatter is unchanged, so the generated lock file is unaffected.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: kotlarmilos <11523312+kotlarmilos@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <kotlarmilos@gmail.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Milos Kotlar <115233127+kotlarmilos@users.noreply.github.com>",Copilot,Bot,2026-06-02T08:10:43Z,2026-06-02T08:10:43Z,1,1,10,1,"["".github/workflows/ci-failure-scan.md""]",128840,[ci-scan-feedback] Strengthen do-not-disable detection and cross-pipeline dedup,"Two precision fixes to the CI Outer-Loop Failure Scanner prompt (`.github/workflows/ci-failure-scan.md`), driven by observed scanner misbehavior: a test-disable PR rejected by maintainers who wanted to investigate (PR #128737), and a duplicate KBE filed for the same signature under two pipeline definitions (#128697, dup of #128531).
+
+### Step 4.7 — Stronger do-not-disable detection
+- Added six rejection phrases to the MEMBER/OWNER phrase list: `trying to understand`, `without disabling`, `i'm fixing`, `i am fixing`, `understand the problem`, `root cause`.
+- Added a heuristic catch-all so the scanner skips a test-disable when any MEMBER/OWNER comment reads as investigation or fix-forward intent, even when no exact phrase matches.
+
+### Step 4.0 — Cross-definition dedup
+- Added a second dedup check on the definition-independent key `<queue>|<stress_mode>|<signature_norm>`. Since a KBE matches on signature text regardless of pipeline definition, the same signature surfacing under different definition IDs in one run is now skipped as a cross-def dup instead of filed as a second KBE.
+- Clarified scope: cross-def dedup applies to KBE filing (Branch A); a distinct test-disable PR per definition is still permitted.
+
+Markdown-only change to the workflow prompt. The body is read from the repo at runtime and is not embedded in `ci-failure-scan.lock.yml`, and frontmatter is unchanged, so the generated lock file is unaffected.",closed,Copilot,Bot,"[""area-Infrastructure""]",copilot/ci-scan-feedback-strengthen-detection,main,2026-06-01T10:16:26Z,2026-06-02T08:10:44Z,https://github.com/dotnet/runtime/pull/128840,2026-11-25T01:27:29Z

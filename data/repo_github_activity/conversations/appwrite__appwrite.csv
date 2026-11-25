@@ -1,0 +1,2850 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+appwrite/appwrite,10718,issue_comment,3454328262,coderabbitai[bot],Bot,2025-10-28T03:01:09Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This pull request adds GitHub workflow automation configuration to the repository. It introduces a new automated issue triage workflow that processes newly opened or reopened issues, performs analysis using an agentic process, collects repository context, and applies labels and structured comments. Additionally, it updates `.gitattributes` to configure how lock files in the workflows directory are handled during version control operations.
+
+## Estimated code review effort
+
+🎯 3 (Moderate) | ⏱️ ~25 minutes
+
+- **`.github/workflows/issue-triage.md`** — New workflow file with multi-step agentic logic including issue analysis, context gathering, label selection, and comment generation; requires understanding of GitHub Actions capabilities and the specific agentic workflow syntax
+- **`.gitattributes` configuration** — Verify the glob pattern and merge strategy settings are appropriate for the intended lock file scope
+
+## Possibly related PRs
+
+- **appwrite/appwrite#10700** — Adds a complementary GitHub workflow for automated issue handling (auto-labeler), addressing related repository-level issue automation
+
+## Suggested reviewers
+
+- eldadfux
+- EVDOG4LIFE
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- pre_merge_checks_walkthrough_start -->
+
+## Pre-merge checks and finishing touches
+<details>
+<summary>❌ Failed checks (1 warning)</summary>
+
+|     Check name     | Status     | Explanation                                                                          | Resolution                                                                     |
+| :----------------: | :--------- | :----------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| Docstring Coverage | ⚠️ Warning | Docstring coverage is 0.00% which is insufficient. The required threshold is 80.00%. | You can run `@coderabbitai generate docstrings` to improve docstring coverage. |
+
+</details>
+<details>
+<summary>✅ Passed checks (2 passed)</summary>
+
+|     Check name    | Status   | Explanation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :---------------: | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|    Title Check    | ✅ Passed | The PR title ""Add agentic workflow issue-triage"" directly aligns with the main change in the changeset, which is the introduction of a new GitHub Actions workflow for automated issue triage at .github/workflows/issue-triage.md. The title is concise, clear, and specific enough that a teammate scanning the repository history would understand the primary addition. The supporting change to .gitattributes is a minor configuration detail that does not detract from this being an accurate summary of the primary focus. |
+| Description Check | ✅ Passed | The PR description ""Add agentic workflow issue-triage"" is directly related to the changeset and accurately describes the main addition. While the description is minimal and reiterates the title, the evaluation criteria explicitly state that level of detail is not important for passing, only that the description be related to the changeset. The description clearly conveys what was added without being misleading or off-topic.                                                                                         |
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `add-workflow-workflows-issue-triage.md-5094`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=appwrite/appwrite&utm_content=10718)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:17:40Z
+appwrite/appwrite,10718,issue_comment,3454331990,github-actions[bot],Bot,2025-10-28T03:03:12Z,,,"## Security Scan Results for PR
+
+### Docker Image Scan Results
+
+| Package | Version | Vulnerability | Severity |
+|---------|---------|----------------|----------|
+| binutils | 2.44-r2 | [CVE-2025-5244](https://nvd.nist.gov/vuln/detail/CVE-2025-5244) | HIGH |
+| binutils | 2.44-r2 | [CVE-2025-5245](https://nvd.nist.gov/vuln/detail/CVE-2025-5245) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49794](https://nvd.nist.gov/vuln/detail/CVE-2025-49794) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49796](https://nvd.nist.gov/vuln/detail/CVE-2025-49796) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49795](https://nvd.nist.gov/vuln/detail/CVE-2025-49795) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-6021](https://nvd.nist.gov/vuln/detail/CVE-2025-6021) | HIGH |
+| pcre2 | 10.43-r1 | [CVE-2025-58050](https://nvd.nist.gov/vuln/detail/CVE-2025-58050) | CRITICAL |
+| golang.org/x/crypto | v0.31.0 | [CVE-2025-22869](https://nvd.nist.gov/vuln/detail/CVE-2025-22869) | HIGH |
+| golang.org/x/oauth2 | v0.24.0 | [CVE-2025-22868](https://nvd.nist.gov/vuln/detail/CVE-2025-22868) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-47907](https://nvd.nist.gov/vuln/detail/CVE-2025-47907) | HIGH |
+
+### Source Code Scan Results
+
+🎉 No vulnerabilities found!",2026-11-25T02:17:40Z
+appwrite/appwrite,10718,issue_comment,3454354099,github-actions[bot],Bot,2025-10-28T03:14:24Z,,,"## :sparkles: Benchmark results
+ 
+- Requests per second: 1,235
+- Requests with 200 status code: 222,280
+- P99 latency: 0.157155134
+ 
+ 
+## :zap:  Benchmark Comparison
+ 
+| Metric | This PR | Latest version | 
+| --- | --- | --- | 
+| RPS | 1,235 | 1,218 | 
+| 200 | 222,280 | 219,210 | 
+| P99 | 0.157155134 | 0.166424188 | 
+",2026-11-25T02:17:40Z
+appwrite/appwrite,10718,review,3386381817,coderabbitai[bot],Bot,2025-10-28T03:03:29Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>🧹 Nitpick comments (2)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (2)</summary><blockquote>
+
+`32-32`: **Minor: Fix hyphenation in instruction text.**
+
+Use ""one-sentence"" (hyphenated) rather than ""one sentence"" for compound modifiers.
+
+```diff
+-2. Retrieve the issue content using the `get_issue` tool. If the issue is obviously spam, or generated by bot, or something else that is not an actual issue to be worked on, then add an issue comment to the issue with a one sentence analysis and exit the workflow.
++2. Retrieve the issue content using the `get_issue` tool. If the issue is obviously spam, or generated by bot, or something else that is not an actual issue to be worked on, then add an issue comment to the issue with a one-sentence analysis and exit the workflow.
+```
+
+---
+
+`78-78`: **Minor: Capitalize ""Markdown"" as proper noun.**
+
+""Markdown"" is the proper name of the formatting language and should be capitalized.
+
+```diff
+-   - Use collapsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all sections except the short main summary at the top.
++   - Use collapsed-by-default sections in the GitHub Markdown to keep the comment tidy. Collapse all sections except the short main summary at the top.
+```
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 6ded8dce677c85228a25f00be9154165e126f773 and eec3d210eec242f4e070d0f9fa9aceb96834a30f.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.gitattributes` (1 hunks)
+* `.github/workflows/issue-triage.md` (1 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[uncategorized] ~28-~28: The official name of this software platform is spelled with a capital “H”.
+Context: ...ues. Your task is to analyze issue #${{ github.event.issue.number }} and perform some ...
+
+(GITHUB)
+
+---
+
+[grammar] ~32-~32: Use a hyphen to join words.
+Context: ...an issue comment to the issue with a one sentence analysis and exit the workflow....
+
+(QB_NEW_EN_HYPHEN)
+
+---
+
+[uncategorized] ~78-~78: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...apsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all ...
+
+(MARKDOWN_NNP)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (2)</summary>
+
+* GitHub Check: Setup & Build Appwrite Image
+* GitHub Check: scan
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (2)</summary><blockquote>
+
+<details>
+<summary>.gitattributes (1)</summary><blockquote>
+
+`9-9`: **LGTM!**
+
+The addition appropriately marks workflow lock files as generated and configures merge behavior for conflict resolution. This aligns with how auto-generated artifacts should be handled in version control.
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`5-5`: **Document the implications of the 30-day stop-after directive.**
+
+Line 5 comment indicates this workflow will automatically stop triggering after 30 days and require manual recompilation to resume. Ensure this is intentional and well-understood by the team, as it could lead to unexpected loss of functionality if overlooked during maintenance cycles.
+
+Consider adding a team reminder or runbook documentation about recompiling this workflow before the 30-day window expires, or remove the directive if indefinite operation is preferred.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:40Z
+appwrite/appwrite,10718,review,3390434603,EVDOG4LIFE,User,2025-10-28T19:17:02Z,APPROVED,,I'm down to see what this does out of the box. We'll likely need to customize the prompt so it's able to better triage issues with context on our processes. ,2026-11-25T02:17:40Z
+appwrite/appwrite,10718,review_comment,2467747060,coderabbitai[bot],Bot,2025-10-28T03:03:29Z,,.github/workflows/issue-triage.md,"_⚠️ Potential issue_ | _🟠 Major_
+
+**Restrict permissions to only what's needed.**
+
+The workflow uses `permissions: read-all`, but based on the operations performed (adding labels and comments), it should require `issues: write` at minimum. `read-all` is overly broad and violates the principle of least privilege.
+
+Consider updating to:
+
+```diff
+-permissions: read-all
++permissions:
++  issues: write
++  contents: read
+```
+
+This grants only the necessary permissions for labeling and commenting on issues while allowing read access to repository contents if needed for context gathering.
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+permissions:
+  issues: write
+  contents: read
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+In .github/workflows/issue-triage.md around line 8, the workflow currently sets
+permissions: read-all which is too broad; replace it with a minimal permissions
+block that grants only what’s needed (e.g., issues: write and contents: read if
+repository content access is required) so the workflow can add labels and
+comments without excessive privileges.
+```
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:40Z
+appwrite/appwrite,10748,issue_comment,3476469693,coderabbitai[bot],Bot,2025-11-01T15:40:10Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- This is an auto-generated comment: skip review by coderabbit.ai -->
+
+> [!IMPORTANT]
+> ## Review skipped
+> 
+> Bot user detected.
+> 
+> To trigger a single review, invoke the `@coderabbitai review` command.
+> 
+> You can disable this status message by setting the `reviews.review_status` to `false` in the CodeRabbit configuration file.
+
+<!-- end of auto-generated comment: skip review by coderabbit.ai -->
+
+<!-- other_code_reviewer_warning_start -->
+
+> [!NOTE]
+> ## Other AI code review bot(s) detected
+> 
+> CodeRabbit has detected other AI code review bot(s) in this pull request and will avoid duplicating their findings in the review comments. This may lead to a less comprehensive review.
+
+<!-- other_code_reviewer_warning_end -->
+
+
+<!-- tips_start -->
+
+---
+
+
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->",2026-11-25T02:17:43Z
+appwrite/appwrite,10748,issue_comment,3481879713,github-actions[bot],Bot,2025-11-03T18:16:05Z,,,"## Security Scan Results for PR
+
+### Docker Image Scan Results
+
+| Package | Version | Vulnerability | Severity |
+|---------|---------|----------------|----------|
+| binutils | 2.44-r2 | [CVE-2025-5244](https://nvd.nist.gov/vuln/detail/CVE-2025-5244) | HIGH |
+| binutils | 2.44-r2 | [CVE-2025-5245](https://nvd.nist.gov/vuln/detail/CVE-2025-5245) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49794](https://nvd.nist.gov/vuln/detail/CVE-2025-49794) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49796](https://nvd.nist.gov/vuln/detail/CVE-2025-49796) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49795](https://nvd.nist.gov/vuln/detail/CVE-2025-49795) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-6021](https://nvd.nist.gov/vuln/detail/CVE-2025-6021) | HIGH |
+| pcre2 | 10.43-r1 | [CVE-2025-58050](https://nvd.nist.gov/vuln/detail/CVE-2025-58050) | CRITICAL |
+| golang.org/x/crypto | v0.31.0 | [CVE-2025-22869](https://nvd.nist.gov/vuln/detail/CVE-2025-22869) | HIGH |
+| golang.org/x/oauth2 | v0.24.0 | [CVE-2025-22868](https://nvd.nist.gov/vuln/detail/CVE-2025-22868) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-47907](https://nvd.nist.gov/vuln/detail/CVE-2025-47907) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-47912](https://nvd.nist.gov/vuln/detail/CVE-2025-47912) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58183](https://nvd.nist.gov/vuln/detail/CVE-2025-58183) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58186](https://nvd.nist.gov/vuln/detail/CVE-2025-58186) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58187](https://nvd.nist.gov/vuln/detail/CVE-2025-58187) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58188](https://nvd.nist.gov/vuln/detail/CVE-2025-58188) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-61724](https://nvd.nist.gov/vuln/detail/CVE-2025-61724) | HIGH |
+
+### Source Code Scan Results
+
+🎉 No vulnerabilities found!",2026-11-25T02:17:43Z
+appwrite/appwrite,10748,issue_comment,3481881048,stnguyen90,User,2025-11-03T18:16:27Z,,,"Previous PR:
+
+* https://github.com/appwrite/appwrite/pull/10718",2026-11-25T02:17:43Z
+appwrite/appwrite,10748,issue_comment,3481913645,github-actions[bot],Bot,2025-11-03T18:25:14Z,,,"## :sparkles: Benchmark results
+ 
+- Requests per second: 1,190
+- Requests with 200 status code: 214,242
+- P99 latency: 0.163027249
+ 
+ 
+## :zap:  Benchmark Comparison
+ 
+| Metric | This PR | Latest version | 
+| --- | --- | --- | 
+| RPS | 1,190 | 1,258 | 
+| 200 | 214,242 | 226,403 | 
+| P99 | 0.163027249 | 0.162492585 | 
+",2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review,3412687255,stnguyen90,User,2025-11-03T19:57:44Z,CHANGES_REQUESTED,,,2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review,3412706580,copilot-swe-agent[bot],Bot,2025-11-03T20:02:19Z,COMMENTED,,,2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review,3413173080,stnguyen90,User,2025-11-03T22:23:47Z,APPROVED,,,2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review,3418967991,EVDOG4LIFE,User,2025-11-04T23:37:41Z,APPROVED,,,2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review_comment,2487687141,stnguyen90,User,2025-11-03T19:57:41Z,,.github/workflows/issue-triage.md,"@copilot, update this workflow to also try and find duplicate issues and add a comment listing all the potentially related issues.",2026-11-25T02:17:43Z
+appwrite/appwrite,10748,review_comment,2487698152,Copilot,Bot,2025-11-03T20:02:19Z,,.github/workflows/issue-triage.md,"Updated the workflow to actively search for duplicate and related issues and list them in the triage comment. 
+
+Changes in commit 2f84315:
+- Step 5: Enhanced to explicitly search for duplicates using `search_issues` tool with key terms from issue title/description
+- Step 10: Added requirement to include ""🔗 Potentially Related Issues"" section when matches are found
+- Searches both open and closed issues for comprehensive detection",2026-11-25T02:17:43Z
+appwrite/appwrite,10775,issue_comment,3499107784,coderabbitai[bot],Bot,2025-11-06T19:43:09Z,,,"<!-- This is an auto-generated comment: summarize by coderabbit.ai -->
+<!-- walkthrough_start -->
+
+<details>
+<summary>📝 Walkthrough</summary>
+
+## Walkthrough
+
+This PR updates the issue-triage GitHub Actions workflow and accompanying docs and JS helpers. Changes include actions/upload-artifact v4→v5 and Copilot CLI v0.0.353→0.0.354, added COPILOT_GITHUB_TOKEN support, GH_AW_ERROR_PATTERNS for log parsing, staged-preview support for add-comment/add-labels, expanded safe-outputs limits and wildcard targets, improved path/branch/PR handling and env fallbacks, reworked prompt/template interpolation and conditionals, expanded redaction/threat-detection and log parsing (new runLogParser export), and several new/expanded module exports and MCP/tooling exposure. Workflow conditionals and summary formatting were also revised.
+
+## Estimated code review effort
+
+🎯 4 (Complex) | ⏱️ ~60 minutes
+
+- Workflow YAML: action bumps, env additions (GH_AW_ERROR_PATTERNS, COPILOT_GITHUB_TOKEN), path quoting, conditional logic, staged-preview job changes.
+- Agent/Copilot code: token validation changes, version bump, expanded redaction and threat-detection logic.
+- Prompt/template and triage logic: interpolation, conditionals, prompt guidance changes, and triage criteria (24h updated_at).
+- New/expanded exports: runLogParser and multiple formatting/parsing helpers — verify public API surface and tests.
+- MCP/server and mcp-config exposure changes.
+
+Files/areas to inspect closely:
+- .github/workflows/issue-triage.lock.yml and .github/workflows/issue-triage.md
+- Agent/Copilot token handling and redaction modules (token validation, sanitization, log parsing)
+- Prompt/template rendering and staged-preview implementation
+- Modules where new exports were added (threat-detection/parsing and formatter utilities)
+
+</details>
+
+<!-- walkthrough_end -->
+
+
+<!-- pre_merge_checks_walkthrough_start -->
+
+## Pre-merge checks and finishing touches
+<details>
+<summary>✅ Passed checks (3 passed)</summary>
+
+|     Check name     | Status   | Explanation                                                                                                                                                     |
+| :----------------: | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     Title check    | ✅ Passed | The title clearly and specifically describes the main change: enabling batch mode for issue triage safe-outputs configuration.                                  |
+|  Description check | ✅ Passed | The description is directly related to the changeset, explaining the motivation, fix, and test plan for enabling batch processing in the issue triage workflow. |
+| Docstring Coverage | ✅ Passed | No functions found in the changed files to evaluate docstring coverage. Skipping docstring coverage check.                                                      |
+
+</details>
+
+<!-- pre_merge_checks_walkthrough_end -->
+
+<!-- finishing_touch_checkbox_start -->
+
+<details>
+<summary>✨ Finishing touches</summary>
+
+<details>
+<summary>🧪 Generate unit tests (beta)</summary>
+
+- [ ] <!-- {""checkboxId"": ""f47ac10b-58cc-4372-a567-0e02b2c3d479"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Create PR with unit tests
+- [ ] <!-- {""checkboxId"": ""07f1e7d6-8a8e-4e23-9900-8731c2c87f58"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Post copyable unit tests in a comment
+- [ ] <!-- {""checkboxId"": ""6ba7b810-9dad-11d1-80b4-00c04fd430c8"", ""radioGroupId"": ""utg-output-choice-group-unknown_comment_id""} -->   Commit unit tests in branch `fix/issue-triage-batch-mode`
+
+</details>
+
+</details>
+
+<!-- finishing_touch_checkbox_end -->
+
+<!-- tips_start -->
+
+---
+
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=appwrite/appwrite&utm_content=10775)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+
+<details>
+<summary>❤️ Share</summary>
+
+- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)
+- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)
+- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)
+- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)
+
+</details>
+
+<sub>Comment `@coderabbitai help` to get the list of available commands and usage tips.</sub>
+
+<!-- tips_end -->
+
+<!-- internal state start -->
+
+
+<!-- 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 -->
+
+<!-- internal state end -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,issue_comment,3499119726,github-actions[bot],Bot,2025-11-06T19:45:24Z,,,"## Security Scan Results for PR
+
+### Docker Image Scan Results
+
+| Package | Version | Vulnerability | Severity |
+|---------|---------|----------------|----------|
+| binutils | 2.44-r2 | [CVE-2025-5244](https://nvd.nist.gov/vuln/detail/CVE-2025-5244) | HIGH |
+| binutils | 2.44-r2 | [CVE-2025-5245](https://nvd.nist.gov/vuln/detail/CVE-2025-5245) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49794](https://nvd.nist.gov/vuln/detail/CVE-2025-49794) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49796](https://nvd.nist.gov/vuln/detail/CVE-2025-49796) | CRITICAL |
+| libxml2 | 2.13.8-r0 | [CVE-2025-49795](https://nvd.nist.gov/vuln/detail/CVE-2025-49795) | HIGH |
+| libxml2 | 2.13.8-r0 | [CVE-2025-6021](https://nvd.nist.gov/vuln/detail/CVE-2025-6021) | HIGH |
+| pcre2 | 10.43-r1 | [CVE-2025-58050](https://nvd.nist.gov/vuln/detail/CVE-2025-58050) | CRITICAL |
+| github.com/containerd/containerd/v2 | v2.0.2 | [CVE-2024-25621](https://nvd.nist.gov/vuln/detail/CVE-2024-25621) | HIGH |
+| golang.org/x/crypto | v0.31.0 | [CVE-2025-22869](https://nvd.nist.gov/vuln/detail/CVE-2025-22869) | HIGH |
+| golang.org/x/oauth2 | v0.24.0 | [CVE-2025-22868](https://nvd.nist.gov/vuln/detail/CVE-2025-22868) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-47907](https://nvd.nist.gov/vuln/detail/CVE-2025-47907) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58183](https://nvd.nist.gov/vuln/detail/CVE-2025-58183) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58186](https://nvd.nist.gov/vuln/detail/CVE-2025-58186) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58187](https://nvd.nist.gov/vuln/detail/CVE-2025-58187) | HIGH |
+| stdlib | 1.22.10 | [CVE-2025-58188](https://nvd.nist.gov/vuln/detail/CVE-2025-58188) | HIGH |
+
+### Source Code Scan Results
+
+🎉 No vulnerabilities found!",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,issue_comment,3499188552,github-actions[bot],Bot,2025-11-06T20:03:16Z,,,"## :sparkles: Benchmark results
+ 
+- Requests per second: 1,203
+- Requests with 200 status code: 216,676
+- P99 latency: 0.16325743
+ 
+ 
+## :zap:  Benchmark Comparison
+ 
+| Metric | This PR | Latest version | 
+| --- | --- | --- | 
+| RPS | 1,203 | 1,193 | 
+| 200 | 216,676 | 214,862 | 
+| P99 | 0.16325743 | 0.17270728 | 
+",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3431033279,coderabbitai[bot],Bot,2025-11-07T00:00:16Z,COMMENTED,,"**Actionable comments posted: 3**
+
+> [!CAUTION]
+> Some comments are outside the diff and can’t be posted inline due to platform limitations.
+> 
+> 
+> 
+> <details>
+> <summary>⚠️ Outside diff range comments (2)</summary><blockquote>
+> 
+> <details>
+> <summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+> 
+> `83-89`: **Fix tool mismatch: use add_labels (not update_issue) for labels.**
+> 
+> Your jobs process `add_labels` outputs, not `update_issue`. Instructing the agent to use `update_issue` will be ignored by the workflow.
+> 
+> 
+> Apply:
+> 
+> ```diff
+> -   - Use the `update_issue` tool to apply the labels to the issue
+> +   - Use the `add_labels` tool to apply the labels to the issue
+> ```
+> 
+> </blockquote></details>
+> <details>
+> <summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+> 
+> `2250-2266`: **Correct tool names in prompt section.**
+> 
+> The safe-outputs tools are `add_comment`, `add_labels`, and `missing_tool`. Current text uses hyphenated/plural names that don’t exist and can mislead the agent.
+> 
+> 
+> Apply:
+> 
+> ```diff
+> - To add a comment ... use the add-comments tool from safeoutputs
+> + To add a comment ... use the add_comment tool from safeoutputs
+> - To add labels ... use the add-labels tool from safeoutputs
+> + To add labels ... use the add_labels tool from safeoutputs
+> - To report a missing tool use the missing-tool tool from safeoutputs.
+> + To report a missing tool use the missing_tool tool from safeoutputs.
+> ```
+> 
+> </blockquote></details>
+> 
+> </blockquote></details>
+
+<details>
+<summary>🧹 Nitpick comments (2)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`54-56`: **Grammar nit:** “generated by a bot”.
+
+
+Apply:
+
+```diff
+-If the issue is obviously spam, or generated by bot, or something else that is not an actual issue...
++If the issue is obviously spam, or generated by a bot, or something else that is not an actual issue...
+```
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+
+`2144-2153`: **Align prompt guidance with tool usage for labels.**
+
+Prompt still says “Use the `update_issue` tool to apply the labels” (compiled from the MD). Change to `add_labels` to match the job that executes label changes.
+
+
+Update prompt source (MD) and recompile so the generated prompt reflects `add_labels`.
+
+
+Also applies to: 2175-2193
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between ebee8798550034a33b0f230cf0da0388a405e0d3 and 84ebbc69934a72ef8d14248b621f44774285e6d2.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/issue-triage.lock.yml` (39 hunks)
+* `.github/workflows/issue-triage.md` (2 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.8)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml</summary>
+
+75-75: label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-11-arm"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-26-xlarge"", ""macos-26"", ""macos-15-intel"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file
+
+(runner-label)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[uncategorized] ~54-~54: Possible missing article found.
+Context: ...ssue is obviously spam, or generated by bot, or something else that is not an actua...
+
+(AI_HYDRA_LEO_MISSING_A)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (3)</summary>
+
+* GitHub Check: E2E Service Test (Sites)
+* GitHub Check: E2E Service Test (Databases/TablesDB)
+* GitHub Check: E2E Service Test (Databases/Legacy)
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (3)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (3)</summary><blockquote>
+
+`541-542`: **Good: wildcard targets wired for batch mode.**
+
+`GH_AW_COMMENT_TARGET=""*""` and `GH_AW_LABELS_TARGET=""*""` allow reading targets from agent outputs. Once the max and label loop issues are fixed, batch should work end-to-end.
+
+
+
+
+Also applies to: 931-932
+
+---
+
+`62-69`: **Stricter error pattern env looks solid.**
+
+Regexes cover GH workflow commands, bracketed levels, and timestamped Copilot logs; sensible for detection without false positives.
+
+---
+
+`75-81`: ****
+
+The `ubuntu-slim` runner label is valid and supported by GitHub-hosted runners as of 2025. It is a single-CPU, container-based runner listed in GitHub's official runner tables, and no changes are needed to the workflow file.
+
+> Likely an incorrect or invalid review comment.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3431137269,EVDOG4LIFE,User,2025-11-07T00:56:18Z,APPROVED,,,2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3436133091,coderabbitai[bot],Bot,2025-11-07T20:09:39Z,COMMENTED,,"**Actionable comments posted: 1**
+
+> [!CAUTION]
+> Some comments are outside the diff and can’t be posted inline due to platform limitations.
+> 
+> 
+> 
+> <details>
+> <summary>⚠️ Outside diff range comments (2)</summary><blockquote>
+> 
+> <details>
+> <summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+> 
+> `86-89`: **Incorrect tool: use add_labels, not update_issue, for labeling.**
+> 
+> Agents will emit update_issue items which are rejected by the safe-outputs config. Replace with add_labels and recompile.
+> 
+> Apply:
+> 
+> ```diff
+> -   - Use the `update_issue` tool to apply the labels to the issue
+> +   - Use the `add_labels` tool to apply the labels to the issue
+> ```
+> 
+> </blockquote></details>
+> <details>
+> <summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+> 
+> `2144-2181`: **Prompt still tells agents to use update_issue for labels (generated).**
+> 
+> Regenerate lock after fixing the source md, or patch here if necessary before compile.
+> 
+> ```diff
+> -             - Use the `update_issue` tool to apply the labels to the issue
+> +             - Use the `add_labels` tool to apply the labels to the issue
+> ```
+> 
+> </blockquote></details>
+> 
+> </blockquote></details>
+
+<details>
+<summary>♻️ Duplicate comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+
+`1001-1031`: **add_labels processes only the first item; iterate all to enable true batch mode.**
+
+Current code uses .find(...) and never loops, so only one labels item is applied. Replace with .filter(...) and iterate, including staged preview. This blocks batch labeling.
+
+
+```diff
+-              const labelsItem = result.items.find(item => item.type === ""add_labels"");
+-              if (!labelsItem) {
++              const labelItems = result.items.filter(item => item.type === ""add_labels"");
++              if (labelItems.length === 0) {
+                 core.warning(""No add-labels item found in agent output"");
+                 return;
+               }
+-              core.info(`Found add-labels item with ${labelsItem.labels.length} labels`);
++              core.info(`Found ${labelItems.length} add-labels item(s)`);
+               if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
+                 await generateStagedPreview({
+                   title: ""Add Labels"",
+                   description: ""The following labels would be added if staged mode was disabled:"",
+-                  items: [labelsItem],
+-                  renderItem: item => {
++                  items: labelItems,
++                  renderItem: item => {
+                     let content = """";
+                     if (item.item_number) {
+                       content += `**Target Issue:** #${item.item_number}\n\n`;
+                     } else {
+                       content += `**Target:** Current issue/PR\n\n`;
+                     }
+                     if (item.labels && item.labels.length > 0) {
+                       content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
+                     }
+                     return content;
+                   },
+                 });
+                 return;
+               }
+@@
+-              let itemNumber;
+-              let contextType;
+-              if (labelsTarget === ""*"") {
+-                if (labelsItem.item_number) {
+-                  itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
+-                  if (isNaN(itemNumber) || itemNumber <= 0) {
+-                    core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`);
+-                    return;
+-                  }
+-                  contextType = ""issue"";
+-                } else {
+-                  core.setFailed('Target is ""*"" but no item_number specified in labels item');
+-                  return;
+-                }
+-              } else if (labelsTarget && labelsTarget !== ""triggering"") {
+-                itemNumber = parseInt(labelsTarget, 10);
+-                if (isNaN(itemNumber) || itemNumber <= 0) {
+-                  core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`);
+-                  return;
+-                }
+-                contextType = ""issue"";
+-              } else {
+-                if (isIssueContext) {
+-                  if (context.payload.issue) {
+-                    itemNumber = context.payload.issue.number;
+-                    contextType = ""issue"";
+-                  } else {
+-                    core.setFailed(""Issue context detected but no issue found in payload"");
+-                    return;
+-                  }
+-                } else if (isPRContext) {
+-                  if (context.payload.pull_request) {
+-                    itemNumber = context.payload.pull_request.number;
+-                    contextType = ""pull request"";
+-                  } else {
+-                    core.setFailed(""Pull request context detected but no pull request found in payload"");
+-                    return;
+-                  }
+-                }
+-              }
+-              if (!itemNumber) {
+-                core.setFailed(""Could not determine issue or pull request number"");
+-                return;
+-              }
+-              const requestedLabels = labelsItem.labels || [];
++              for (const labelsItem of labelItems) {
++                let itemNumber;
++                let contextType;
++                if (labelsTarget === ""*"") {
++                  if (labelsItem.item_number) {
++                    itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
++                    if (isNaN(itemNumber) || itemNumber <= 0) {
++                      core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`);
++                      continue;
++                    }
++                    contextType = ""issue"";
++                  } else {
++                    core.setFailed('Target is ""*"" but no item_number specified in labels item');
++                    continue;
++                  }
++                } else if (labelsTarget && labelsTarget !== ""triggering"") {
++                  itemNumber = parseInt(labelsTarget, 10);
++                  if (isNaN(itemNumber) || itemNumber <= 0) {
++                    core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`);
++                    continue;
++                  }
++                  contextType = ""issue"";
++                } else {
++                  if (isIssueContext && context.payload.issue) {
++                    itemNumber = context.payload.issue.number;
++                    contextType = ""issue"";
++                  } else if (isPRContext && context.payload.pull_request) {
++                    itemNumber = context.payload.pull_request.number;
++                    contextType = ""pull request"";
++                  } else {
++                    core.setFailed(""Could not determine issue or pull request number"");
++                    continue;
++                  }
++                }
++                const requestedLabels = labelsItem.labels || [];
+                 core.info(`Requested labels: ${JSON.stringify(requestedLabels)}`);
+                 for (const label of requestedLabels) {
+                   if (label && typeof label === ""string"" && label.startsWith(""-"")) {
+                     core.setFailed(`Label removal is not permitted. Found line starting with '-': ${label}`);
+-                    return;
++                    continue;
+                   }
+                 }
+                 let validLabels;
+                 if (allowedLabels) {
+                   validLabels = requestedLabels.filter(label => allowedLabels.includes(label));
+                 } else {
+                   validLabels = requestedLabels;
+                 }
+                 let uniqueLabels = validLabels
+                   .filter(label => label != null && label !== false && label !== 0)
+                   .map(label => String(label).trim())
+                   .filter(label => label)
+                   .map(label => sanitizeLabelContent(label))
+                   .filter(label => label)
+                   .map(label => (label.length > 64 ? label.substring(0, 64) : label))
+                   .filter((label, index, arr) => arr.indexOf(label) === index);
+                 if (uniqueLabels.length > maxCount) {
+                   core.info(`too many labels, keep ${maxCount}`);
+                   uniqueLabels = uniqueLabels.slice(0, maxCount);
+                 }
+                 if (uniqueLabels.length === 0) {
+                   core.info(""No labels to add"");
+-                  core.setOutput(""labels_added"", """");
+-                  await core.summary.addRaw(`\n## Label Addition\nNo labels were added (no valid labels found in agent output).\n`).write();
+-                  return;
++                  continue;
+                 }
+                 core.info(`Adding ${uniqueLabels.length} labels to ${contextType} #${itemNumber}: ${JSON.stringify(uniqueLabels)}`);
+                 try {
+                   await github.rest.issues.addLabels({
+                     owner: context.repo.owner,
+                     repo: context.repo.repo,
+                     issue_number: itemNumber,
+                     labels: uniqueLabels,
+                   });
+                   core.info(`Successfully added ${uniqueLabels.length} labels to ${contextType} #${itemNumber}`);
+-                  core.setOutput(""labels_added"", uniqueLabels.join(""\n""));
+                   const labelsListMarkdown = uniqueLabels.map(label => `- \`${label}\``).join(""\n"");
+                   await core.summary.addRaw(`\n## Label Addition\nSuccessfully added ${uniqueLabels.length} label(s) to ${contextType} #${itemNumber}:\n${labelsListMarkdown}\n`).write();
+                 } catch (error) {
+                   const errorMessage = error instanceof Error ? error.message : String(error);
+                   core.error(`Failed to add labels: ${errorMessage}`);
+-                  core.setFailed(`Failed to add labels: ${errorMessage}`);
++                  // continue to next item
+                 }
++              }
+```
+
+
+Also applies to: 1113-1169
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 84ebbc69934a72ef8d14248b621f44774285e6d2 and b1e65725b57c757bcc0b7f8184eea59a05fe571e.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/issue-triage.lock.yml` (39 hunks)
+* `.github/workflows/issue-triage.md` (2 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.8)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml</summary>
+
+75-75: label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-11-arm"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-26-xlarge"", ""macos-26"", ""macos-15-intel"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file
+
+(runner-label)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[grammar] ~55-~55: Use a hyphen to join words.
+Context: ...an issue comment to the issue with a one sentence analysis and move to the next i...
+
+(QB_NEW_EN_HYPHEN)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (20)</summary>
+
+* GitHub Check: E2E Service Test (VCS)
+* GitHub Check: E2E Service Test (Users)
+* GitHub Check: E2E Service Test (Sites)
+* GitHub Check: E2E Service Test (Account)
+* GitHub Check: E2E Service Test (Locale)
+* GitHub Check: E2E Service Test (FunctionsSchedule)
+* GitHub Check: E2E Service Test (Storage)
+* GitHub Check: E2E Service Test (Proxy)
+* GitHub Check: E2E Service Test (Functions)
+* GitHub Check: E2E Service Test (Projects)
+* GitHub Check: E2E Service Test (Realtime)
+* GitHub Check: E2E Service Test (Console)
+* GitHub Check: E2E Service Test (Databases/Legacy)
+* GitHub Check: E2E Service Test (Health)
+* GitHub Check: E2E Service Test (Dev Keys)
+* GitHub Check: E2E Service Test (Site Screenshots)
+* GitHub Check: E2E General Test
+* GitHub Check: Unit Test
+* GitHub Check: Setup & Build Appwrite Image
+* GitHub Check: scan
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (8)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (3)</summary><blockquote>
+
+`24-30`: **Batch config enabled; confirm expected batch size.**
+
+Explicit max and target ""*"" look good for batch runs. If you expect >10 comments per run, consider raising add-comment max (e.g., 50) before compiling.
+
+---
+
+`11-20`: **Stricter error pattern env is fine.**
+
+No issues; matches usage in lock.
+
+---
+
+`59-60`: **Switch to list_label is correct.**
+
+Aligns with the GitHub MCP tools; no further changes needed.
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (5)</summary><blockquote>
+
+`62-69`: **Env GH_AW_ERROR_PATTERNS in lock is consistent.**
+
+Matches the source; OK.
+
+---
+
+`1272-1273`: **Safe-outputs collector now allows add_comment max:10 and target:""*"".**
+
+This unblocks multiple comments; in line with the md. Recompile after any md changes.
+
+---
+
+`503-544`: **add_comment job correctly batches items and targets ""*"".**
+
+Filter + loop implemented; target env wired. Good.
+
+---
+
+`931-932`: **Labels target set to ""*"" via env.**
+
+Correct for scheduled/manual contexts lacking github.event.issue.number.
+
+---
+
+`75-81`: **The review comment is based on incorrect information.**
+
+""ubuntu-slim"" is a valid GitHub-hosted runner label per official GitHub documentation. The code requires no changes. The runner label is correctly specified and actionlint should not flag it as invalid.
+
+
+
+> Likely an incorrect or invalid review comment.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3436249518,coderabbitai[bot],Bot,2025-11-07T20:33:29Z,COMMENTED,,"**Actionable comments posted: 0**
+
+<details>
+<summary>♻️ Duplicate comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+
+`1001-1171`: **Blocker: Process all add_labels items, not just the first (breaks batch mode).**
+
+The code still uses `.find(...)` and applies labels once. In batch runs with multiple `add_labels` entries, only the first is processed. Iterate all `add_labels` items and respect per-item targets/max. This also improves staged preview.
+
+
+
+
+Apply:
+
+```diff
+-              const labelsItem = result.items.find(item => item.type === ""add_labels"");
+-              if (!labelsItem) {
++              const labelItems = result.items.filter(item => item.type === ""add_labels"");
++              if (labelItems.length === 0) {
+                 core.warning(""No add-labels item found in agent output"");
+                 return;
+               }
+-              core.info(`Found add-labels item with ${labelsItem.labels.length} labels`);
++              core.info(`Found ${labelItems.length} add-labels item(s)`);
+               if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
+                 await generateStagedPreview({
+                   title: ""Add Labels"",
+                   description: ""The following labels would be added if staged mode was disabled:"",
+-                  items: [labelsItem],
+-                  renderItem: item => {
++                  items: labelItems,
++                  renderItem: (item) => {
+                     let content = """";
+                     if (item.item_number) {
+                       content += `**Target Issue:** #${item.item_number}\n\n`;
+                     } else {
+                       content += `**Target:** Current issue/PR\n\n`;
+                     }
+-                    if (item.labels && item.labels.length > 0) {
++                    if (item.labels?.length > 0) {
+                       content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
+                     }
+                     return content;
+                   },
+                 });
+                 return;
+               }
+@@
+-              let itemNumber;
+-              let contextType;
+-              if (labelsTarget === ""*"") {
+-                if (labelsItem.item_number) {
+-                  itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
+-                  if (isNaN(itemNumber) || itemNumber <= 0) {
+-                    core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`);
+-                    return;
+-                  }
+-                  contextType = ""issue"";
+-                } else {
+-                  core.setFailed('Target is ""*"" but no item_number specified in labels item');
+-                  return;
+-                }
+-              } else if (labelsTarget && labelsTarget !== ""triggering"") {
+-                itemNumber = parseInt(labelsTarget, 10);
+-                if (isNaN(itemNumber) || itemNumber <= 0) {
+-                  core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`);
+-                  return;
+-                }
+-                contextType = ""issue"";
+-              } else {
+-                if (isIssueContext) {
+-                  if (context.payload.issue) {
+-                    itemNumber = context.payload.issue.number;
+-                    contextType = ""issue"";
+-                  } else {
+-                    core.setFailed(""Issue context detected but no issue found in payload"");
+-                    return;
+-                  }
+-                } else if (isPRContext) {
+-                  if (context.payload.pull_request) {
+-                    itemNumber = context.payload.pull_request.number;
+-                    contextType = ""pull request"";
+-                  } else {
+-                    core.setFailed(""Pull request context detected but no pull request found in payload"");
+-                    return;
+-                  }
+-                }
+-              }
+-              if (!itemNumber) {
+-                core.setFailed(""Could not determine issue or pull request number"");
+-                return;
+-              }
+-              const requestedLabels = labelsItem.labels || [];
+-              core.info(`Requested labels: ${JSON.stringify(requestedLabels)}`);
+-              for (const label of requestedLabels) {
+-                if (label && typeof label === ""string"" && label.startsWith(""-"")) {
+-                  core.setFailed(`Label removal is not permitted. Found line starting with '-': ${label}`);
+-                  return;
+-                }
+-              }
+-              let validLabels;
+-              if (allowedLabels) {
+-                validLabels = requestedLabels.filter(label => allowedLabels.includes(label));
+-              } else {
+-                validLabels = requestedLabels;
+-              }
+-              let uniqueLabels = validLabels
+-                .filter(label => label != null && label !== false && label !== 0)
+-                .map(label => String(label).trim())
+-                .filter(label => label)
+-                .map(label => sanitizeLabelContent(label))
+-                .filter(label => label)
+-                .map(label => (label.length > 64 ? label.substring(0, 64) : label))
+-                .filter((label, index, arr) => arr.indexOf(label) === index);
+-              if (uniqueLabels.length > maxCount) {
+-                core.info(`too many labels, keep ${maxCount}`);
+-                uniqueLabels = uniqueLabels.slice(0, maxCount);
+-              }
+-              if (uniqueLabels.length === 0) {
+-                core.info(""No labels to add"");
+-                core.setOutput(""labels_added"", """");
+-                await core.summary
+-                  .addRaw(
+-                    `
+-            ## Label Addition
+-            No labels were added (no valid labels found in agent output).
+-            `
+-                  )
+-                  .write();
+-                return;
+-              }
+-              core.info(`Adding ${uniqueLabels.length} labels to ${contextType} #${itemNumber}: ${JSON.stringify(uniqueLabels)}`);
+-              try {
+-                await github.rest.issues.addLabels({
+-                  owner: context.repo.owner,
+-                  repo: context.repo.repo,
+-                  issue_number: itemNumber,
+-                  labels: uniqueLabels,
+-                });
+-                core.info(`Successfully added ${uniqueLabels.length} labels to ${contextType} #${itemNumber}`);
+-                core.setOutput(""labels_added"", uniqueLabels.join(""\n""));
+-                const labelsListMarkdown = uniqueLabels.map(label => `- \`${label}\``).join(""\n"");
+-                await core.summary
+-                  .addRaw(
+-                    `
+-            ## Label Addition
+-            Successfully added ${uniqueLabels.length} label(s) to ${contextType} #${itemNumber}:
+-            ${labelsListMarkdown}
+-            `
+-                  )
+-                  .write();
+-              } catch (error) {
+-                const errorMessage = error instanceof Error ? error.message : String(error);
+-                core.error(`Failed to add labels: ${errorMessage}`);
+-                core.setFailed(`Failed to add labels: ${errorMessage}`);
+-              }
++              let anyAdded = false;
++              for (const labelsItem of labelItems) {
++                let itemNumber;
++                let contextType;
++                if (labelsTarget === ""*"") {
++                  if (labelsItem.item_number) {
++                    itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
++                    if (isNaN(itemNumber) || itemNumber <= 0) {
++                      core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`);
++                      continue;
++                    }
++                    contextType = ""issue"";
++                  } else {
++                    core.setFailed('Target is ""*"" but no item_number specified in labels item');
++                    continue;
++                  }
++                } else if (labelsTarget && labelsTarget !== ""triggering"") {
++                  itemNumber = parseInt(labelsTarget, 10);
++                  if (isNaN(itemNumber) || itemNumber <= 0) {
++                    core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`);
++                    continue;
++                  }
++                  contextType = ""issue"";
++                } else {
++                  if (isIssueContext && context.payload.issue) {
++                    itemNumber = context.payload.issue.number;
++                    contextType = ""issue"";
++                  } else if (isPRContext && context.payload.pull_request) {
++                    itemNumber = context.payload.pull_request.number;
++                    contextType = ""pull request"";
++                  } else {
++                    core.setFailed(""Could not determine issue or pull request number"");
++                    continue;
++                  }
++                }
++                const requestedLabels = labelsItem.labels || [];
++                core.info(`Requested labels for #${itemNumber}: ${JSON.stringify(requestedLabels)}`);
++                for (const label of requestedLabels) {
++                  if (label && typeof label === ""string"" && label.startsWith(""-"")) {
++                    core.setFailed(`Label removal is not permitted. Found line starting with '-': ${label}`);
++                    continue;
++                  }
++                }
++                const validLabels = allowedLabels ? requestedLabels.filter(l => allowedLabels.includes(l)) : requestedLabels;
++                let uniqueLabels = validLabels
++                  .filter(l => l != null && l !== false && l !== 0)
++                  .map(l => String(l).trim())
++                  .filter(Boolean)
++                  .map(sanitizeLabelContent)
++                  .filter(Boolean)
++                  .map(l => (l.length > 64 ? l.substring(0, 64) : l))
++                  .filter((l, i, arr) => arr.indexOf(l) === i);
++                if (uniqueLabels.length > maxCount) {
++                  core.info(`Too many labels for #${itemNumber}, keeping first ${maxCount}`);
++                  uniqueLabels = uniqueLabels.slice(0, maxCount);
++                }
++                if (uniqueLabels.length === 0) {
++                  core.info(`No valid labels to add for #${itemNumber}`);
++                  continue;
++                }
++                try {
++                  await github.rest.issues.addLabels({
++                    owner: context.repo.owner,
++                    repo: context.repo.repo,
++                    issue_number: itemNumber,
++                    labels: uniqueLabels,
++                  });
++                  anyAdded = true;
++                  core.info(`Added ${uniqueLabels.length} labels to ${contextType} #${itemNumber}`);
++                  const labelsListMarkdown = uniqueLabels.map(label => `- \`${label}\``).join(""\n"");
++                  await core.summary.addRaw(`\n## Label Addition\nAdded ${uniqueLabels.length} label(s) to ${contextType} #${itemNumber}:\n${labelsListMarkdown}\n`).write();
++                } catch (error) {
++                  const errorMessage = error instanceof Error ? error.message : String(error);
++                  core.error(`Failed to add labels for #${itemNumber}: ${errorMessage}`);
++                  core.setFailed(`Failed to add labels for #${itemNumber}: ${errorMessage}`);
++                }
++              }
++              core.setOutput(""labels_added"", anyAdded ? ""true"" : """");
+```
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>🧹 Nitpick comments (2)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (2)</summary><blockquote>
+
+`110-110`: **Minor wording nit: “GitHub‑flavored Markdown”.**
+
+Prefer proper noun: “GitHub‑flavored Markdown” (or just “Markdown”).
+
+
+
+```diff
+-   - Use collapsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all sections except the short main summary at the top.
++   - Use collapsed‑by‑default sections in GitHub‑flavored Markdown to keep the comment tidy. Collapse all sections except the short main summary at the top.
+```
+
+---
+
+`102-104`: **Optional: fix nested list indentation (MD007).**
+
+Adjust indentation of nested bullets under the “related issues” section.
+
+
+
+```diff
+-   - **If duplicate or related issues were found**, add sections listing them with links:
+-     - ""### 🔗 Potentially Related Issues (this repo)"" – bullet list of same-repo issues with titles and links
+-     - If applicable: ""### 🌐 Cross-repo related issues (org: appwrite)"" – bullet list including `owner/repo#number` with titles and links
++ - **If duplicate or related issues were found**, add sections listing them with links:
++   - ""### 🔗 Potentially Related Issues (this repo)"" – bullet list of same‑repo issues with titles and links
++   - If applicable: ""### 🌐 Cross‑repo related issues (org: appwrite)"" – bullet list including `owner/repo#number` with titles and links
+```
+
+
+Also applies to: 105-110
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between b1e65725b57c757bcc0b7f8184eea59a05fe571e and 09933ce6586608777684bceb844476cfeb6b48b9.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/issue-triage.lock.yml` (43 hunks)
+* `.github/workflows/issue-triage.md` (3 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.8)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml</summary>
+
+75-75: label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-11-arm"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-26-xlarge"", ""macos-26"", ""macos-15-intel"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file
+
+(runner-label)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[uncategorized] ~110-~110: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...apsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all ...
+
+(MARKDOWN_NNP)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 markdownlint-cli2 (0.18.1)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+102-102: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+103-103: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+104-104: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+105-105: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+106-106: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+107-107: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+108-108: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+109-109: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+110-110: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (20)</summary>
+
+* GitHub Check: E2E Service Test (Tokens)
+* GitHub Check: E2E Service Test (VCS)
+* GitHub Check: E2E Service Test (Proxy)
+* GitHub Check: E2E Service Test (Users)
+* GitHub Check: E2E Service Test (Realtime)
+* GitHub Check: E2E Service Test (Health)
+* GitHub Check: E2E Service Test (FunctionsSchedule)
+* GitHub Check: E2E Service Test (Functions)
+* GitHub Check: E2E Service Test (Databases/Legacy)
+* GitHub Check: E2E Service Test (Avatars)
+* GitHub Check: E2E Service Test (Databases/TablesDB)
+* GitHub Check: E2E Service Test (Console)
+* GitHub Check: E2E Service Test (Account)
+* GitHub Check: E2E Service Test (Site Screenshots)
+* GitHub Check: E2E Service Test (Dev Keys)
+* GitHub Check: Unit Test
+* GitHub Check: E2E General Test
+* GitHub Check: Benchmark
+* GitHub Check: agent
+* GitHub Check: scan
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (3)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (2)</summary><blockquote>
+
+`541-672`: **LGTM: add_comment batching with target ""*"" is correctly implemented.**
+
+Filtering all `add_comment` items and iterating with `GH_AW_COMMENT_TARGET=""*""` enables true batch comments. Matches PR goal.
+
+---
+
+`1272-1273`: **Good: safe-outputs config enables batch comments.**
+
+`add_comment` has `max: 10` and `target: ""*""`, allowing multiple comments per run. This complements the job logic.
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`24-31`: **LGTM: safe-outputs now supports batch mode.**
+
+`add-labels: { max: 100, target: ""*"" }` and `add-comment: { max: 10, target: ""*"" }` align with batch processing requirements.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3455000313,coderabbitai[bot],Bot,2025-11-12T19:02:34Z,COMMENTED,,"**Actionable comments posted: 2**
+
+<details>
+<summary>♻️ Duplicate comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+
+`1005-1061`: **Process all add_labels items, not just the first.**
+
+Currently uses find(...); only one labels item is applied, defeating batch mode across issues.
+
+
+
+```diff
+- const labelsItem = result.items.find(item => item.type === ""add_labels"");
+- if (!labelsItem) {
++ const labelItems = result.items.filter(item => item.type === ""add_labels"");
++ if (labelItems.length === 0) {
+   core.warning(""No add-labels item found in agent output"");
+   return;
+ }
+- core.info(`Found add-labels item with ${labelsItem.labels.length} labels`);
++ core.info(`Found ${labelItems.length} add-labels item(s)`);
+
+- if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
+-   await generateStagedPreview({
+-     title: ""Add Labels"",
+-     description: ""The following labels would be added if staged mode was disabled:"",
+-     items: [labelsItem],
+-     renderItem: item => {
+-       let content = """";
+-       if (item.item_number) {
+-         content += `**Target Issue:** #${item.item_number}\n\n`;
+-       } else {
+-         content += `**Target:** Current issue/PR\n\n`;
+-       }
+-       if (item.labels && item.labels.length > 0) {
+-         content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
+-       }
+-       return content;
+-     },
+-   });
+-   return;
+- }
++ if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
++   await generateStagedPreview({
++     title: ""Add Labels"",
++     description: ""The following labels would be added if staged mode was disabled:"",
++     items: labelItems,
++     renderItem: item => {
++       let content = """";
++       if (item.item_number) content += `**Target Issue:** #${item.item_number}\n\n`;
++       else content += `**Target:** Current issue/PR\n\n`;
++       if (item.labels?.length) content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
++       return content;
++     },
++   });
++   return;
++ }
+ 
+- const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
++ const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
+  core.info(`Labels target configuration: ${labelsTarget}`);
+ 
+- let itemNumber;
+- let contextType;
+- if (labelsTarget === ""*"") {
+-   if (labelsItem.item_number) {
+-     itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
+-     if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`); return; }
+-     contextType = ""issue"";
+-   } else {
+-     core.setFailed('Target is ""*"" but no item_number specified in labels item');
+-     return;
+-   }
+- } else if (labelsTarget && labelsTarget !== ""triggering"") {
+-   itemNumber = parseInt(labelsTarget, 10);
+-   if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`); return; }
+-   contextType = ""issue"";
+- } else {
+-   if (isIssueContext) {
+-     if (context.payload.issue) { itemNumber = context.payload.issue.number; contextType = ""issue""; }
+-     else { core.setFailed(""Issue context detected but no issue found in payload""); return; }
+-   } else if (isPRContext) {
+-     if (context.payload.pull_request) { itemNumber = context.payload.pull_request.number; contextType = ""pull request""; }
+-     else { core.setFailed(""Pull request context detected but no pull request found in payload""); return; }
+-   }
+- }
+- if (!itemNumber) {
+-   core.setFailed(""Could not determine issue or pull request number"");
+-   return;
+- }
+- const requestedLabels = labelsItem.labels || [];
+- ...
+- await github.rest.issues.addLabels({ issue_number: itemNumber, labels: uniqueLabels })
++ for (const labelsItem of labelItems) {
++   let itemNumber;
++   let contextType;
++   if (labelsTarget === ""*"") {
++     if (labelsItem.item_number) {
++       itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
++       if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`); continue; }
++       contextType = ""issue"";
++     } else {
++       core.setFailed('Target is ""*"" but no item_number specified in labels item');
++       continue;
++     }
++   } else if (labelsTarget && labelsTarget !== ""triggering"") {
++     itemNumber = parseInt(labelsTarget, 10);
++     if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`); continue; }
++     contextType = ""issue"";
++   } else {
++     if (isIssueContext && context.payload.issue) { itemNumber = context.payload.issue.number; contextType = ""issue""; }
++     else if (isPRContext && context.payload.pull_request) { itemNumber = context.payload.pull_request.number; contextType = ""pull request""; }
++     else { core.setFailed(""Could not determine issue or pull request number""); continue; }
++   }
++
++   const requestedLabels = labelsItem.labels || [];
++   // ... keep validation and uniqueLabels logic unchanged
++   await github.rest.issues.addLabels({
++     owner: context.repo.owner,
++     repo: context.repo.repo,
++     issue_number: itemNumber,
++     labels: uniqueLabels,
++   });
++ }
+```
+
+
+Also applies to: 1113-1169
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>🧹 Nitpick comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`111-114`: **Minor wording nits (optional).**
+
+Capitalize “Markdown” as a proper noun; keeps docs polished.
+
+```diff
+-   - Use collapsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all sections except the short main summary at the top. Ensure text is bolded using markdown syntax.
++   - Use collapsed-by-default sections in the GitHub Markdown to keep the comment tidy. Collapse all sections except the short main summary at the top. Ensure text is bolded using Markdown syntax.
+```
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 09933ce6586608777684bceb844476cfeb6b48b9 and 73d8fbfebc9158f58ea671b51698b1b18684ffcb.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/issue-triage.lock.yml` (42 hunks)
+* `.github/workflows/issue-triage.md` (2 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.8)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml</summary>
+
+75-75: label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-11-arm"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-26-xlarge"", ""macos-26"", ""macos-15-intel"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file
+
+(runner-label)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[uncategorized] ~112-~112: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...apsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all ...
+
+(MARKDOWN_NNP)
+
+---
+
+[uncategorized] ~112-~112: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...at the top. Ensure text is bolded using markdown syntax.    - Do not indicate/encourage ...
+
+(MARKDOWN_NNP)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 markdownlint-cli2 (0.18.1)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+97-97: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+98-98: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+99-99: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+102-102: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+103-103: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+104-104: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+105-105: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+106-106: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+107-107: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+108-108: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+109-109: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+110-110: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+111-111: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+112-112: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+113-113: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (3)</summary>
+
+* GitHub Check: Setup & Build Appwrite Image
+* GitHub Check: Setup & Build Appwrite Image
+* GitHub Check: scan
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (5)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (3)</summary><blockquote>
+
+`24-30`: **Batch mode enabled for comments and labels — good change.**
+
+Explicit max with target:""*"" for both add-labels and add-comment enables multi-issue runs as intended.
+
+---
+
+`35-38`: **Labels toolset exposure looks correct.**
+
+Including the github “labels” toolset aligns with later label operations.
+
+---
+
+`11-21`: **Stricter error pattern set — looks fine.**
+
+Good guardrails to avoid false “error” triggers from issue text.
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (2)</summary><blockquote>
+
+`1268-1273`: **Batch comments correctly enabled in lock.**
+
+Safe-outputs config sets add_comment max:10 and GH_AW_COMMENT_TARGET:""*"". This unblocks multi-issue comments.
+
+
+Optionally bump max if you expect >10 issues per run.
+
+
+Also applies to: 540-542
+
+---
+
+`499-510`: **The review comment is factually incorrect about runner availability.**
+
+ubuntu-slim is a valid GitHub-hosted runner label (single-CPU container-based runner, public preview). The code correctly uses this available runner option. No changes are required.
+
+
+
+> Likely an incorrect or invalid review comment.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review,3455206115,coderabbitai[bot],Bot,2025-11-12T19:55:24Z,COMMENTED,,"**Actionable comments posted: 1**
+
+<details>
+<summary>♻️ Duplicate comments (3)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (2)</summary><blockquote>
+
+`53-54`: **Use the correct tool name and avoid duplicate fetch.**
+
+Replace get_comments with get_issue_comments; step 6 already fetches comments, so either remove step 3 or reference it as “already retrieved.”
+
+
+
+```diff
+-3. Use the `get_comments` tool to retrieve all the comments on the issue.
++3. Use the `get_issue_comments` tool to retrieve all comments for the issue.
+```
+
+Optionally remove step 3 and keep only step 6 to avoid duplication.
+
+
+Also applies to: 65-67
+
+---
+
+`95-101`: **Fix labeling step — use add_labels (not update_issue).**
+
+As written, the agent won’t emit add_labels items; batch labeling breaks. Switch to add_labels and recompile.
+
+
+
+```diff
+ 10. Apply the selected labels:
+-
+-   - Use the `update_issue` tool to apply the labels to the issue
++   - Use the `add_labels` tool to apply the labels to the issue
+    - DO NOT communicate directly with users
+    - If no labels are clearly applicable, do not apply any labels
+```
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (1)</summary><blockquote>
+
+`1001-1011`: **Process all add_labels items, not just the first.**
+
+Current code uses find(...) and previews a single item; only one label action runs. Iterate over all add_labels items and preview all.
+
+
+
+```diff
+- const labelsItem = result.items.find(item => item.type === ""add_labels"");
+- if (!labelsItem) {
++ const labelItems = result.items.filter(item => item.type === ""add_labels"");
++ if (labelItems.length === 0) {
+   core.warning(""No add-labels item found in agent output"");
+   return;
+ }
+- core.info(`Found add-labels item with ${labelsItem.labels.length} labels`);
++ core.info(`Found ${labelItems.length} add-labels item(s)`);
+ 
+- if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
+-   await generateStagedPreview({
++ if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
++   await generateStagedPreview({
+      title: ""Add Labels"",
+      description: ""The following labels would be added if staged mode was disabled:"",
+-     items: [labelsItem],
+-     renderItem: item => {
++     items: labelItems,
++     renderItem: item => {
+        let content = """";
+        if (item.item_number) {
+          content += `**Target Issue:** #${item.item_number}\n\n`;
+        } else {
+          content += `**Target:** Current issue/PR\n\n`;
+        }
+        if (item.labels && item.labels.length > 0) {
+          content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
+        }
+        return content;
+      },
+    });
+    return;
+  }
+ 
+- const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
++ const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
+  core.info(`Labels target configuration: ${labelsTarget}`);
+ 
+- let itemNumber;
+- let contextType;
+- if (labelsTarget === ""*"") {
+-   if (labelsItem.item_number) {
+-     itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
+-     if (isNaN(itemNumber) || itemNumber <= 0) {
+-       core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`);
+-       return;
+-     }
+-     contextType = ""issue"";
+-   } else {
+-     core.setFailed('Target is ""*"" but no item_number specified in labels item');
+-     return;
+-   }
+- } else if (labelsTarget && labelsTarget !== ""triggering"") {
+-   itemNumber = parseInt(labelsTarget, 10);
+-   if (isNaN(itemNumber) || itemNumber <= 0) {
+-     core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`);
+-     return;
+-   }
+-   contextType = ""issue"";
+- } else {
+-   if (context.payload.issue) { itemNumber = context.payload.issue.number; contextType = ""issue""; }
+-   else if (context.payload.pull_request) { itemNumber = context.payload.pull_request.number; contextType = ""pull request""; }
+-   else { core.setFailed(""Could not determine issue or pull request number""); return; }
+- }
+- if (!itemNumber) { core.setFailed(""Could not determine issue or pull request number""); return; }
+- const requestedLabels = labelsItem.labels || [];
+- ...
+- await github.rest.issues.addLabels({ issue_number: itemNumber, labels: uniqueLabels })
++ for (const labelsItem of labelItems) {
++   let itemNumber;
++   let contextType;
++   if (labelsTarget === ""*"") {
++     if (labelsItem.item_number) {
++       itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
++       if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`); continue; }
++       contextType = ""issue"";
++     } else {
++       core.setFailed('Target is ""*"" but no item_number specified in labels item');
++       continue;
++     }
++   } else if (labelsTarget && labelsTarget !== ""triggering"") {
++     itemNumber = parseInt(labelsTarget, 10);
++     if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`); continue; }
++     contextType = ""issue"";
++   } else {
++     if (context.payload.issue) { itemNumber = context.payload.issue.number; contextType = ""issue""; }
++     else if (context.payload.pull_request) { itemNumber = context.payload.pull_request.number; contextType = ""pull request""; }
++     else { core.setFailed(""Could not determine issue or pull request number""); continue; }
++   }
++   const requestedLabels = labelsItem.labels || [];
++   // existing validation/sanitization…
++   await github.rest.issues.addLabels({
++     owner: context.repo.owner,
++     repo: context.repo.repo,
++     issue_number: itemNumber,
++     labels: uniqueLabels,
++   });
++ }
+```
+
+
+Also applies to: 1012-1030, 1061-1105, 1144-1169
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>🧹 Nitpick comments (1)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`24-30`: **Enable larger batch comments.**
+
+max: 10 may throttle batch triage. Consider raising to 50 to match expected daily volume, then recompile.
+
+
+```diff
+ safe-outputs:
+   add-labels:
+     max: 100
+     target: ""*""
+   add-comment:
+-    max: 10
++    max: 50
+     target: ""*""
+```
+
+</blockquote></details>
+
+</blockquote></details>
+
+<details>
+<summary>📜 Review details</summary>
+
+**Configuration used**: Path: .coderabbit.yaml
+
+**Review profile**: CHILL
+
+**Plan**: Pro
+
+<details>
+<summary>📥 Commits</summary>
+
+Reviewing files that changed from the base of the PR and between 73d8fbfebc9158f58ea671b51698b1b18684ffcb and babddf2d1ef05093022489a73a13d96760519122.
+
+</details>
+
+<details>
+<summary>📒 Files selected for processing (2)</summary>
+
+* `.github/workflows/issue-triage.lock.yml` (42 hunks)
+* `.github/workflows/issue-triage.md` (2 hunks)
+
+</details>
+
+<details>
+<summary>🧰 Additional context used</summary>
+
+<details>
+<summary>🪛 actionlint (1.7.8)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.lock.yml</summary>
+
+75-75: label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-11-arm"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-26-xlarge"", ""macos-26"", ""macos-15-intel"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file
+
+(runner-label)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 LanguageTool</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+[uncategorized] ~112-~112: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...apsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all ...
+
+(MARKDOWN_NNP)
+
+</details>
+
+</details>
+<details>
+<summary>🪛 markdownlint-cli2 (0.18.1)</summary>
+
+<details>
+<summary>.github/workflows/issue-triage.md</summary>
+
+97-97: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+98-98: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+99-99: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+102-102: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+103-103: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+104-104: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+105-105: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+106-106: Unordered list indentation
+Expected: 2; Actual: 5
+
+(MD007, ul-indent)
+
+---
+
+107-107: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+108-108: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+109-109: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+110-110: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+111-111: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+112-112: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+113-113: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary>⏰ Context from checks skipped due to timeout of 90000ms. You can increase the timeout in your CodeRabbit configuration to a maximum of 15 minutes (900000ms). (20)</summary>
+
+* GitHub Check: E2E Service Test (Tokens)
+* GitHub Check: E2E Service Test (VCS)
+* GitHub Check: E2E Service Test (Users)
+* GitHub Check: E2E Service Test (Teams)
+* GitHub Check: E2E Service Test (Sites)
+* GitHub Check: E2E Service Test (Projects)
+* GitHub Check: E2E Service Test (Proxy)
+* GitHub Check: E2E Service Test (Databases/Legacy)
+* GitHub Check: E2E Service Test (Account)
+* GitHub Check: E2E Service Test (FunctionsSchedule)
+* GitHub Check: E2E Service Test (GraphQL)
+* GitHub Check: E2E Service Test (Functions)
+* GitHub Check: E2E Service Test (Console)
+* GitHub Check: E2E Service Test (Avatars)
+* GitHub Check: E2E Service Test (Site Screenshots)
+* GitHub Check: E2E Service Test (Dev Keys)
+* GitHub Check: Unit Test
+* GitHub Check: E2E General Test
+* GitHub Check: agent
+* GitHub Check: scan
+
+</details>
+
+<details>
+<summary>🔇 Additional comments (4)</summary><blockquote>
+
+<details>
+<summary>.github/workflows/issue-triage.md (1)</summary><blockquote>
+
+`11-21`: **LGTM on stricter error patterning.**
+
+Good addition; helps avoid false error triggers from issue text.
+
+</blockquote></details>
+<details>
+<summary>.github/workflows/issue-triage.lock.yml (3)</summary><blockquote>
+
+`75-81`: **Runner label may be invalid on GitHub‑hosted runners.**
+
+ubuntu-slim isn’t a standard label; switch to ubuntu-latest unless you use a self‑hosted runner with this label.
+
+
+```diff
+-    runs-on: ubuntu-slim
++    runs-on: ubuntu-latest
+```
+
+If intentional (self‑hosted), ignore.
+
+---
+
+`1272-1273`: **Batch comments unblocked — good.**
+
+Safe‑outputs config now sets add_comment max:10 and target:""*"". This resolves the prior “max: 1” limitation.
+
+---
+
+`62-70`: **LGTM on GH_AW_ERROR_PATTERNS in lock.**
+
+Matches source; good for consistent log parsing.
+
+</blockquote></details>
+
+</blockquote></details>
+
+</details>
+
+<!-- This is an auto-generated comment by CodeRabbit for review status -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2501254817,coderabbitai[bot],Bot,2025-11-07T00:00:15Z,,.github/workflows/issue-triage.lock.yml,"_🛠️ Refactor suggestion_ | _🟠 Major_
+
+**Process all add_labels items, not just the first.**
+
+Current code uses `.find(...)`, so only one label action is applied. Switch to `.filter(...)` and iterate, respecting per-item targets and max count per item.
+
+
+Apply:
+
+```diff
+- const labelsItem = result.items.find(item => item.type === ""add_labels"");
+- if (!labelsItem) {
++ const labelItems = result.items.filter(item => item.type === ""add_labels"");
++ if (labelItems.length === 0) {
+   core.warning(""No add-labels item found in agent output"");
+   return;
+ }
+- core.info(`Found add-labels item with ${labelsItem.labels.length} labels`);
++ core.info(`Found ${labelItems.length} add-labels item(s)`);
+
+- if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
+-   await generateStagedPreview({
+-     title: ""Add Labels"",
+-     description: ""The following labels would be added if staged mode was disabled:"",
+-     items: [labelsItem],
+-     renderItem: item => {
+-       let content = """";
+-       if (item.item_number) {
+-         content += `**Target Issue:** #${item.item_number}\n\n`;
+-       } else {
+-         content += `**Target:** Current issue/PR\n\n`;
+-       }
+-       if (item.labels && item.labels.length > 0) {
+-         content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
+-       }
+-       return content;
+-     },
+-   });
+-   return;
+- }
++ if (process.env.GH_AW_SAFE_OUTPUTS_STAGED === ""true"") {
++   await generateStagedPreview({
++     title: ""Add Labels"",
++     description: ""The following labels would be added if staged mode was disabled:"",
++     items: labelItems,
++     renderItem: item => {
++       let content = """";
++       if (item.item_number) content += `**Target Issue:** #${item.item_number}\n\n`;
++       else content += `**Target:** Current issue/PR\n\n`;
++       if (item.labels?.length) content += `**Labels to add:** ${item.labels.join("", "")}\n\n`;
++       return content;
++     },
++   });
++   return;
++ }
+ 
+- const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
++ const labelsTarget = process.env.GH_AW_LABELS_TARGET || ""triggering"";
+  core.info(`Labels target configuration: ${labelsTarget}`);
+ 
+- let itemNumber;
+- let contextType;
+- if (labelsTarget === ""*"") {
+-   if (labelsItem.item_number) {
+-     itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
+-     ...
+-   }
+- } else if (labelsTarget && labelsTarget !== ""triggering"") {
+-   ...
+- } else {
+-   ...
+- }
+- if (!itemNumber) { core.setFailed(""Could not determine issue or pull request number""); return; }
+- const requestedLabels = labelsItem.labels || [];
+- ...
+- await github.rest.issues.addLabels({ issue_number: itemNumber, labels: uniqueLabels })
++ for (const labelsItem of labelItems) {
++   let itemNumber;
++   let contextType;
++   if (labelsTarget === ""*"") {
++     if (labelsItem.item_number) {
++       itemNumber = typeof labelsItem.item_number === ""number"" ? labelsItem.item_number : parseInt(String(labelsItem.item_number), 10);
++       if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid item_number specified: ${labelsItem.item_number}`); continue; }
++       contextType = ""issue"";
++     } else {
++       core.setFailed('Target is ""*"" but no item_number specified in labels item');
++       continue;
++     }
++   } else if (labelsTarget && labelsTarget !== ""triggering"") {
++     itemNumber = parseInt(labelsTarget, 10);
++     if (isNaN(itemNumber) || itemNumber <= 0) { core.setFailed(`Invalid issue number in target configuration: ${labelsTarget}`); continue; }
++     contextType = ""issue"";
++   } else {
++     // triggering context fallback (issue/PR), same as existing code...
++     if (context.payload.issue) { itemNumber = context.payload.issue.number; contextType = ""issue""; }
++     else if (context.payload.pull_request) { itemNumber = context.payload.pull_request.number; contextType = ""pull request""; }
++     else { core.setFailed(""Could not determine issue or pull request number""); continue; }
++   }
++
++   const requestedLabels = labelsItem.labels || [];
++   // existing validation/sanitization logic unchanged...
++   // ...
++   await github.rest.issues.addLabels({
++     owner: context.repo.owner,
++     repo: context.repo.repo,
++     issue_number: itemNumber,
++     labels: uniqueLabels,
++   });
++ }
+```
+
+
+Also applies to: 1049-1105, 1144-1169
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2501254825,coderabbitai[bot],Bot,2025-11-07T00:00:15Z,,.github/workflows/issue-triage.lock.yml,"_⚠️ Potential issue_ | _🟠 Major_
+
+**Batch comments blocked: add_comment max is 1 in safe-outputs MCP config.**
+
+This enforces at most one comment item during ingestion, defeating batch mode.
+
+
+Regenerate lock after changing the source `.md` to include a higher max (e.g., `max: 50`) for `add-comment`, or update this generated config accordingly.
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+.github/workflows/issue-triage.lock.yml around lines 1272-1273: the generated
+config sets ""add_comment"":{""max"":1,...} which prevents batch comments; update
+the generated lock so the ""max"" for add_comment is increased (e.g., set max: 50)
+and then regenerate the lock file from the source .md (or update the generator
+output) so the workflow reflects the higher limit for add_comment.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2501254827,coderabbitai[bot],Bot,2025-11-07T00:00:15Z,,.github/workflows/issue-triage.md,"_🛠️ Refactor suggestion_ | _🟠 Major_
+
+**Enable true batch comments by setting a max for add-comment.**
+
+`target: ""*""` alone won’t allow multiple comment items; the lock compiles with `max: 1` by default. Add an explicit max here to support batch runs, then recompile.
+
+
+Apply in this file, then run `gh aw compile`:
+
+```diff
+ safe-outputs:
+   add-labels:
+     max: 5
+     target: ""*""
+   add-comment:
++    max: 50
+     target: ""*""
+```
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+safe-outputs:
+  add-labels:
+    max: 5
+    target: ""*""
+  add-comment:
+    max: 50
+    target: ""*""
+
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+In .github/workflows/issue-triage.md around lines 24 to 30, the add-comment
+action lacks an explicit max so it defaults to max: 1 and prevents true batch
+comments; update the add-comment block to include an explicit max (e.g., max: 5
+or another appropriate integer) alongside target: ""*"" to enable batching, save
+the file, and then run gh aw compile to recompile the lock.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->
+
+✅ Addressed in commit b1e6572",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2505307009,coderabbitai[bot],Bot,2025-11-07T20:09:39Z,,.github/workflows/issue-triage.md,"_⚠️ Potential issue_ | _🟡 Minor_
+
+**Minor wording fix.**
+
+Use a hyphen: “one‑sentence analysis.”
+
+```diff
+-... add an issue comment to the issue with a one sentence analysis ...
++... add an issue comment to the issue with a one-sentence analysis ...
+```
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+4. Retrieve the issue content using the `get_issue` tool. If the issue is obviously spam, or generated by bot, or something else that is not an actual issue to be worked on, then add an issue comment to the issue with a one-sentence analysis and move to the next issue.
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 LanguageTool</summary>
+
+[grammar] ~55-~55: Use a hyphen to join words.
+Context: ...an issue comment to the issue with a one sentence analysis and move to the next i...
+
+(QB_NEW_EN_HYPHEN)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+.github/workflows/issue-triage.md around line 55: the phrase ""one sentence
+analysis"" should use a hyphen; change it to ""one-sentence analysis"" (use a
+regular hyphen or non‑breaking hyphen if preferred) so the wording is
+grammatically correct.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->
+
+✅ Addressed in commits a77a279 to b225503",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2519461446,coderabbitai[bot],Bot,2025-11-12T19:02:33Z,,.github/workflows/issue-triage.md,"_⚠️ Potential issue_ | _🟠 Major_
+
+**Use the correct tool name: get_issue_comments, not get_comments.**
+
+The GitHub MCP exposes get_issue_comments; get_comments may not exist and can cause tool failures.
+
+
+```diff
+-3. Use the `get_comments` tool to retrieve all the comments on the issue.
++3. Use the `get_issue_comments` tool to retrieve all the comments on the issue.
+```
+After editing, run: gh aw compile
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+3. Use the `get_issue_comments` tool to retrieve all the comments on the issue.
+
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+In .github/workflows/issue-triage.md around lines 53 to 54, the workflow step
+references the wrong tool name `get_comments`; update the text to use the
+correct GitHub MCP tool name `get_issue_comments` wherever `get_comments`
+appears in that line, then save the file and run `gh aw compile` as instructed
+to validate the change.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2519461456,coderabbitai[bot],Bot,2025-11-12T19:02:33Z,,.github/workflows/issue-triage.md,"_⚠️ Potential issue_ | _🔴 Critical_
+
+**Fix labeling step — use add_labels (not update_issue) to apply labels.**
+
+As written, the agent will not emit add_labels items, breaking batch labeling.
+
+
+```diff
+-10. Apply the selected labels:
+-
+-   - Use the `update_issue` tool to apply the labels to the issue
++10. Apply the selected labels:
++
++   - Use the `add_labels` tool to apply the labels to the issue
+```
+After editing, run: gh aw compile
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+10. Apply the selected labels:
+
+   - Use the `add_labels` tool to apply the labels to the issue
+   - DO NOT communicate directly with users
+   - If no labels are clearly applicable, do not apply any labels
+
+11. Add an issue comment to the issue with your analysis:
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 markdownlint-cli2 (0.18.1)</summary>
+
+97-97: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+98-98: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+99-99: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+.github/workflows/issue-triage.md around lines 95 to 101: the workflow step
+instructs the agent to ""Use the `update_issue` tool to apply the labels"", but
+batch labeling expects `add_labels` items; change the instruction to call or
+emit `add_labels` (not `update_issue`) when applying labels. Update the text to
+explicitly instruct using the `add_labels` tool/command and ensure any examples
+or templates emit the correct `add_labels` payload so the batch labeling handler
+receives label additions; after editing, run `gh aw compile` as noted.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:45Z
+appwrite/appwrite,10775,review_comment,2519609861,coderabbitai[bot],Bot,2025-11-12T19:55:24Z,,.github/workflows/issue-triage.md,"_⚠️ Potential issue_ | _🟡 Minor_
+
+**Minor wording polish.**
+
+Capitalize Markdown.
+
+
+```diff
+-   - Use collapsed-by-default sections in the GitHub markdown to keep the comment tidy.
++   - Use collapsed-by-default sections in GitHub Markdown to keep the comment tidy.
+```
+
+<!-- suggestion_start -->
+
+<details>
+<summary>📝 Committable suggestion</summary>
+
+> ‼️ **IMPORTANT**
+> Carefully review the code before committing. Ensure that it accurately replaces the highlighted code, contains no missing lines, and has no issues with indentation. Thoroughly test & benchmark the code to ensure it meets the requirements.
+
+```suggestion
+   - If appropriate break the issue down to sub-tasks and write a checklist of things to do
+   - Use collapsed-by-default sections in GitHub Markdown to keep the comment tidy. Collapse all sections except the short main summary at the top. For bolded section titles, wrap the text with `<strong>` and `</strong>` to make it bold.
+   - Do not indicate/encourage a community member to submit a PR for the issue.
+```
+
+</details>
+
+<!-- suggestion_end -->
+
+<details>
+<summary>🧰 Tools</summary>
+
+<details>
+<summary>🪛 LanguageTool</summary>
+
+[uncategorized] ~112-~112: Did you mean the formatting language “Markdown” (= proper noun)?
+Context: ...apsed-by-default sections in the GitHub markdown to keep the comment tidy. Collapse all ...
+
+(MARKDOWN_NNP)
+
+</details>
+<details>
+<summary>🪛 markdownlint-cli2 (0.18.1)</summary>
+
+111-111: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+112-112: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+---
+
+113-113: Unordered list indentation
+Expected: 0; Actual: 3
+
+(MD007, ul-indent)
+
+</details>
+
+</details>
+
+<details>
+<summary>🤖 Prompt for AI Agents</summary>
+
+```
+.github/workflows/issue-triage.md around lines 111 to 114: change the lowercase
+""markdown"" to the proper capitalized form ""Markdown"" (ideally ""GitHub Markdown"")
+in the second bullet so the sentence reads with correct capitalization.
+```
+
+</details>
+
+<!-- fingerprinting:phantom:triton:chinchilla -->
+
+<!-- This is an auto-generated comment by CodeRabbit -->",2026-11-25T02:17:45Z

@@ -1,0 +1,1111 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Azure/azure-sdk-for-net,56846,review,3905489421,copilot-pull-request-reviewer[bot],Bot,2026-03-06T19:07:06Z,COMMENTED,,"## Pull request overview
+
+Adds an experimental GitHub Agentic Workflows (gh-aw) based “issue triage” automation to help analyze newly opened/reopened issues and apply labels/comments via safe outputs.
+
+**Changes:**
+- Introduces a gh-aw source workflow prompt (`issue-triage.md`) for agentic issue triage instructions.
+- Adds the compiled/generated workflow (`issue-triage.lock.yml`) plus gh-aw action lock metadata.
+- Marks `.lock.yml` workflow artifacts as generated and resolves merges via `merge=ours`.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 8 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Defines the triage agent prompt, tools, and safe-output constraints. |
+| `.github/workflows/issue-triage.lock.yml` | Generated GitHub Actions workflow that runs the agent in AWF sandbox and applies safe outputs. |
+| `.github/aw/actions-lock.json` | Pins gh-aw setup action SHA/version. |
+| `.github/agents/agentic-workflows.agent.md` | Adds an agent descriptor/dispatcher doc for working with gh-aw prompts. |
+| `.gitattributes` | Treats workflow lock files as generated and enforces `merge=ours` to avoid conflicts. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review,3905859581,jsquire,User,2026-03-06T20:35:13Z,COMMENTED,,,2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review,3906021639,jsquire,User,2026-03-06T21:02:33Z,COMMENTED,,,2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review,3906196884,jsquire,User,2026-03-06T21:46:25Z,APPROVED,,,2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review,3906231079,jsquire,User,2026-03-06T21:56:19Z,APPROVED,,,2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review,3923231980,weshaggard,User,2026-03-10T15:13:00Z,APPROVED,,,2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386176,Copilot,Bot,2026-03-06T19:07:04Z,,.github/workflows/issue-triage.lock.yml,"Each issue event run downloads multiple large container images before executing the agent. For a repo with high issue volume, this can significantly increase Actions runtime/minutes and delay triage. Consider caching/pre-pulling strategies (if supported) or limiting this workflow to a narrower set of events until the experiment is proven.",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386189,Copilot,Bot,2026-03-06T19:07:04Z,,.github/workflows/issue-triage.md,"Typo: ""lable"" should be ""label"".
+```suggestion
+   - All issues should have a label of the color #e99695 which describe the service that is relevant to the issue. This is typically very similar to the service directory in which the SDK for that service can be found. For example the label for an issue with the Azure.Storage.Blobs SDK which lives in the folder /sdk/storage would have the service label `Storage`. Another example is if an issue is concerning the Azure.Identity library, it should be tagged with the `Azure.Identity` label
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386210,Copilot,Bot,2026-03-06T19:07:05Z,,.github/workflows/issue-triage.md,"Grammar/typo: ""Some issue are"" should be ""Some issues are"".
+```suggestion
+   - Some issues are not related to an Azure service. For example, issues relating to the engineering systems such as scripts, workflows, or pipelines that live in the /eng folder would be tagged with the `Central-EngSys` label.
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386226,Copilot,Bot,2026-03-06T19:07:05Z,,.github/workflows/issue-triage.md,"The instructions say ""DO NOT communicate directly with users"" but later require posting an issue comment. Please clarify the intent (e.g., allow comments but keep them non-conversational / internal-facing), otherwise the prompt gives conflicting guidance to the agent.",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386244,Copilot,Bot,2026-03-06T19:07:05Z,,.github/workflows/issue-triage.md,"Step 3 requires running `gh label list`, but this workflow doesn't install GitHub CLI in the AWF sandbox and the only declared MCP toolset is `github` (issues). This is likely to fail at runtime; consider either (1) adding a GitHub tool/toolset that can list labels, or (2) removing the `gh` dependency and basing labeling purely on the issue content / known label names.
+```suggestion
+   - When selecting labels, rely on the label guidance above and any existing labels you can infer from the repository context and previously seen issues. Do not attempt to run shell commands (such as `gh label list`), and only use labels that already exist in this repository.
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386266,Copilot,Bot,2026-03-06T19:07:05Z,,.github/workflows/issue-triage.md,"The prompt says ""Only select labels from the provided list above"", but no concrete label list is actually provided in the prompt itself (it only suggests fetching labels). This can cause label hallucination; consider explicitly instructing the agent to apply labels only if it successfully retrieved the repo label list, otherwise add no labels (or emit a `missing_data` safe-output).",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386290,Copilot,Bot,2026-03-06T19:07:06Z,,.github/workflows/issue-triage.lock.yml,"This workflow is gated on `pre_activation` team membership (`activated == 'true'`). That means issues opened/reopened by non-members (most customer-reported issues) will skip triage entirely, which conflicts with the prompt guidance about labeling customer-reported issues. If the goal is to triage all new issues, the activation gate likely needs to be relaxed/removed for `issues` events.
+```suggestion
+
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897386304,Copilot,Bot,2026-03-06T19:07:06Z,,.github/workflows/issue-triage.lock.yml,"The workflow requests broad permissions (e.g., `discussions: write` and `pull-requests: write`) even though it only triggers on `issues` and appears to only need to add labels/comments. Please reduce permissions to the minimum required (for example, drop Discussions permissions by configuring safe-outputs add_comment to `discussions: false` if you don't need to comment on discussions, and remove PR permissions if not needed).
+```suggestion
+      issues: write
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897717864,jsquire,User,2026-03-06T20:28:55Z,,.github/workflows/issue-triage.md,"```suggestion
+    types: [opened]
+```
+
+I don't know that we want to re-label issues that we reopen.",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897721101,jsquire,User,2026-03-06T20:29:50Z,,.github/workflows/issue-triage.md,"```suggestion
+   - All issues should have a label of the color #ffeb77 which will be either ""Client"", ""Service"", or ""Mgmt"". Client issues are dealing with client side issues relevant to the SDK code or behavior itself. Service issues are relevant to issues with the REST API itself or the behavior of the service which are outside the control of the client SDK. ""Mgmt"" issues are those that are relevant to SDKs that start with the name ""Azure.ResourceManager"" or ""Microsoft.Azure.Management""
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897733266,jsquire,User,2026-03-06T20:33:24Z,,.github/workflows/issue-triage.md,"We should tell it:
+  - Add only `needs-triage` if you can't use exactly one pink and exactly one yellow.
+  - Add `needs-team-triage` if we add labels but don't have `Service Attention` or a person assigned.
+  - Use CODEOWNERS to assign the ""AzureSdkOwners"" for the label combination, if present.
+  - If no ""AzureSdkOwners"" then add ""Service Attention""",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,56846,review_comment,2897857496,jsquire,User,2026-03-06T21:01:46Z,,.github/workflows/issue-triage.md,"```suggestion
+   - If we can't apply exactly one #ffeb77 colored label and one #e99695 colored label, apply only the `needs-triage` label
+```",2026-11-25T02:08:18Z
+Azure/azure-sdk-for-net,57041,review,3940875608,copilot-pull-request-reviewer[bot],Bot,2026-03-13T00:54:44Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic issue triage workflow prompt and regenerated lock workflow to align triage behavior (customer evaluation, label prediction, CODEOWNERS routing) with the repo’s existing GitHub Event Processor–based triage approach.
+
+**Changes:**
+- Expanded the triage prompt with an explicit step-by-step decision flow (customer detection, label prediction, CODEOWNERS routing, analysis comment).
+- Increased safe-output label limit to accommodate worst-case label sets and enabled `gh:*` usage for CLI-based checks.
+- Regenerated the compiled `issue-triage.lock.yml` with a newer `gh-aw` version and updated tool allowlists/config.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Updates the agent instructions/decision flow and workflow frontmatter (tools + safe-outputs label max). |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow with updated gh-aw version/tooling, safe-outputs limits, and activation flow changes. |
+| .github/aw/actions-lock.json | Adds the new `github/gh-aw/actions/setup@v0.57.2` pin. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944910844,christothes,User,2026-03-13T15:29:28Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944914000,christothes,User,2026-03-13T15:29:48Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944923340,christothes,User,2026-03-13T15:30:52Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944941942,christothes,User,2026-03-13T15:32:56Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944970673,christothes,User,2026-03-13T15:36:04Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944983940,christothes,User,2026-03-13T15:37:37Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944990787,christothes,User,2026-03-13T15:38:24Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3944996125,christothes,User,2026-03-13T15:38:58Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3945034938,christothes,User,2026-03-13T15:43:32Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3946363843,jsquire,User,2026-03-13T19:03:45Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3946446839,heaths,User,2026-03-13T19:25:21Z,APPROVED,,"I like a lot of the concept here. I'll wait a little to see how well this works vs. what I have (which is admittedly simpler, and not necessarily in a good way) as a sort of A|B test.",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3946650314,jsquire,User,2026-03-13T19:59:43Z,COMMENTED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review,3946851298,christothes,User,2026-03-13T20:39:27Z,APPROVED,,,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2928342480,Copilot,Bot,2026-03-13T00:54:43Z,,.github/workflows/issue-triage.lock.yml,"The workflow is gated behind `pre_activation` with `activated` only when the event actor is a repo member with `admin/maintainer/write` (`check_membership`), so the triage job will be skipped for the vast majority of external/customer issues. This conflicts with the workflow’s stated goal of customer routing/assignment. Adjust/remove the `pre_activation` gating so issue triage runs for external issue authors (or invert the activation condition, depending on the intended security model).
+",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2928342500,Copilot,Bot,2026-03-13T00:54:43Z,,.github/aw/actions-lock.json,"The `actions-lock.json` still contains the `setup@v0.53.4` entry, but the workflows in this PR appear to have been updated to `setup@v0.57.2` (no remaining references to the older SHA). Consider removing the unused `v0.53.4` entry to keep the lock file minimal and avoid confusion about which version is in use.",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2928342513,Copilot,Bot,2026-03-13T00:54:43Z,,.github/workflows/issue-triage.md,"`safe-outputs.add-comment` has no `max` set, which compiles to `add_comment.max = 1` in the lock file. The workflow instructions require two separate comments in the common customer-routing path (Step 5 owner-mention comment + Step 6 analysis comment), so one of them will be blocked/dropped by safe-outputs validation. Set `safe-outputs: add-comment: max: 2` (or consolidate to a single comment) and re-run `gh aw compile` to regenerate the lock file.
+",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2931980709,christothes,User,2026-03-13T15:29:28Z,,.github/workflows/issue-triage.md,"```suggestion
+If the author matches the bot allowlist, add ""customer-reported"" and ""question"" labels, set `is_customer = true`, and continue to Step 3
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2931983232,christothes,User,2026-03-13T15:29:48Z,,.github/workflows/issue-triage.md,"```suggestion
+If the author is not on the bot allowlist, perform these checks:
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2931990924,christothes,User,2026-03-13T15:30:52Z,,.github/workflows/issue-triage.md,"```suggestion
+### Author Decision
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932006221,christothes,User,2026-03-13T15:32:57Z,,.github/workflows/issue-triage.md,"```suggestion
+  - Non-service issues such as engineering systems, scripts, workflows, or pipelines in /eng folder in this repository → ""Central-EngSys""
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932029618,christothes,User,2026-03-13T15:36:04Z,,.github/workflows/issue-triage.md,"```suggestion
+When the above criteria cannot be met, prefer applying ""needs-triage"" for manual review over risking an incorrect assignment
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932039722,christothes,User,2026-03-13T15:37:37Z,,.github/workflows/issue-triage.md,"```suggestion
+## Step 4: Owner Lookup and Routing (is_customer Only)
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932044890,christothes,User,2026-03-13T15:38:24Z,,.github/workflows/issue-triage.md,"```suggestion
+1. Start from the END of the CODEOWNERS file and scan each line upward
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932048691,christothes,User,2026-03-13T15:38:58Z,,.github/workflows/issue-triage.md,"```suggestion
+3. STOP at the first entry where all its labels match — this is the matching entry
+```",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2932081305,christothes,User,2026-03-13T15:43:33Z,,.github/workflows/issue-triage.md,Should we desscribe the specific outcomes for these two examples? I think it would also help to provide a very simplified example of the contents for the file that illustrates the example,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2933241245,jsquire,User,2026-03-13T19:03:45Z,,.github/workflows/issue-triage.md,Good call.   We probably should.,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2933307399,heaths,User,2026-03-13T19:18:50Z,,.github/workflows/issue-triage.md,"Negatives don't seem to work as well, though maybe this case is fine. But what about just ""Exit the workflow"" like the template had, IIRC?",2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57041,review_comment,2933470355,jsquire,User,2026-03-13T19:59:43Z,,.github/workflows/issue-triage.md,Good thought.   Revised all negative instructions to the positive voice.,2026-11-25T02:08:21Z
+Azure/azure-sdk-for-net,57135,review,3955394726,copilot-pull-request-reviewer[bot],Bot,2026-03-16T17:09:30Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic issue triage workflow instructions/config to reduce noisy reporting on no-op runs and tighten label-confidence rules, ensuring “valid” auto-triage applies exactly one category and one service label.
+
+**Changes:**
+- Disable “report as issue” behavior for no-op workflow runs.
+- Treat `Central-EngSys` as an excluded/low-confidence service prediction that falls back to `needs-triage`.
+- Strengthen guidance on using only “quality reference” prior issues (exactly one category + exactly one service, plus required labels) and clarify confidence criteria.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Updates the triage decision guidance (label identification, exclusions, reference issue quality gates, confidence rules) and configures no-op reporting off. |
+| .github/workflows/issue-triage.lock.yml | Regenerated lock file reflecting the updated frontmatter and setting `GH_AW_NOOP_REPORT_AS_ISSUE` to `""false""`. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review,3955524728,christothes,User,2026-03-16T17:30:26Z,COMMENTED,,,2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review,3955544747,christothes,User,2026-03-16T17:34:12Z,APPROVED,,,2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review,3955547601,jsquire,User,2026-03-16T17:34:44Z,COMMENTED,,,2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review,3955944254,christothes,User,2026-03-16T18:49:15Z,APPROVED,,,2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review_comment,2941874797,christothes,User,2026-03-16T17:30:26Z,,.github/workflows/issue-triage.md,"```suggestion
+Label categories are distinguished by color. Actively inspect label colors when examining repository labels and previous issues:
+```",2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57135,review_comment,2941898063,jsquire,User,2026-03-16T17:34:44Z,,.github/workflows/issue-triage.md,"I want to be careful with overloading the word ""category.""   The rules describe the yellow labels as ""category labels.""   Maybe we'll try ""Label classification is"" here.",2026-11-25T02:08:23Z
+Azure/azure-sdk-for-net,57193,review,3963676892,copilot-pull-request-reviewer[bot],Bot,2026-03-17T20:46:36Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic issue triage workflow rules to better distinguish bot-filed issues, refine label prediction constraints (including excluded categories), and improve rollback/transparency behavior; also regenerates the compiled workflow lockfile for a newer `gh-aw` toolchain.
+
+**Changes:**
+- Adjusted Step 2/3 triage rules: bot labeling, updated category/service guidance, excluded category handling, and rollback behavior to `needs-triage` only.
+- Updated analysis comment requirements to include label confidence and alternatives considered.
+- Regenerated `.lock.yml` workflow and updated action pinning metadata for the newer `gh-aw` version.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Refines the agentic triage decision flow and labeling/rollback rules. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow reflecting updated rules + newer `gh-aw` runtime/pins. |
+| .github/aw/actions-lock.json | Updates pinned action entries used by `gh-aw` workflows. |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/aw/actions-lock.json:17**
+* `.github/aw/actions-lock.json` still includes the pinned entry for `github/gh-aw/actions/setup@v0.57.2`, but the workflows in this PR now use `github/gh-aw-actions/setup@v0.60.0` and there are no remaining references to the old action path. Removing the stale entry will keep the lock file accurate and reduce confusion during future updates.
+```
+  }
+}
+
+```
+</details>
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review,3963683356,jsquire,User,2026-03-17T20:47:54Z,COMMENTED,,,2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review,3963692050,jsquire,User,2026-03-17T20:49:52Z,COMMENTED,,,2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review,3964167975,m-nash,User,2026-03-17T23:02:39Z,APPROVED,,,2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949478178,Copilot,Bot,2026-03-17T20:46:35Z,,.github/workflows/issue-triage.md,"In the org-member branch, the condition `IF the issue has no labels` is redundant because Step 1 already exits when an issue has labels. Consider simplifying this to unconditionally add `needs-triage` before exiting (or remove the check) to keep the decision flow consistent and easier to follow.
+",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949478215,Copilot,Bot,2026-03-17T20:46:36Z,,.github/workflows/issue-triage.md,"The statement ""All issues reaching this step are customer-reported"" is ambiguous/inaccurate with the updated Step 2 behavior: bot-allowlisted issues get the `bot` label (not `customer-reported`), and fallback in Step 3 can remove earlier labels. Consider rewording to something like ""All issues reaching this step are treated as customer-reported (`is_customer = true`)"" to avoid implying a specific label is present.
+",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949478236,Copilot,Bot,2026-03-17T20:46:36Z,,.github/workflows/issue-triage.md,"This paragraph says ""service labels"" require human judgment, but the list that follows contains category labels (color #ffeb77) like ""Central-EngSys"" and ""Service"". Update the wording to refer to ""labels"" or ""category labels"" so the guidance is internally consistent.
+",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949478256,Copilot,Bot,2026-03-17T20:46:36Z,,.github/workflows/issue-triage.md,"The rollback instruction here removes *all* labels applied in earlier steps, which will also remove the `bot` label added in Step 2. If the intent of adding `bot` is to preserve bot-vs-human signal for manual triage, consider preserving `bot` during rollback (or explicitly document that it will be removed when falling back to `needs-triage`).
+",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949484116,jsquire,User,2026-03-17T20:47:54Z,,.github/workflows/issue-triage.md,"...and yet, it still adds them.   We're keeping the redundancy.",2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57193,review_comment,2949492918,jsquire,User,2026-03-17T20:49:51Z,,.github/workflows/issue-triage.md,This is intentional.  ,2026-11-25T02:08:25Z
+Azure/azure-sdk-for-net,57319,review,3984450790,copilot-pull-request-reviewer[bot],Bot,2026-03-20T22:51:42Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic issue triage workflow to avoid privileged GitHub CLI API calls for customer/team-member detection, using repository-provided association data with a public API fallback, and updates the compiled workflow artifacts accordingly.
+
+**Changes:**
+- Replace `gh api`-based org/permission checks with `author_association` from `get_issue`, plus a `web-fetch` fallback to public org membership.
+- Expand safe-output capabilities to include label removal and assignment, and update routing instructions to use the `assign_to_user` tool.
+- Regenerate the locked workflow with updated gh-aw tooling/runtime paths and versions.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Adjusts triage decision flow and tool/safe-output configuration to remove privileged `gh` usage and support assignment/label removal. |
+| `.github/workflows/issue-triage.lock.yml` | Regenerated compiled workflow reflecting updated gh-aw versions, temp paths, safe-outputs tools, and execution settings. |
+| `.github/aw/actions-lock.json` | Bumps gh-aw setup action lock entry to v0.62.4. |
+
+
+
+",2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57319,review,3984796037,ronniegeraghty,User,2026-03-21T00:45:26Z,APPROVED,,,2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57319,review_comment,2968282927,Copilot,Bot,2026-03-20T22:51:41Z,,.github/workflows/issue-triage.md,"Step 1 no longer checks for an existing assignee. Since later steps can now assign an owner, this workflow may overwrite/append assignees on issues that were intentionally pre-assigned at creation time. Consider restoring the precondition to exit when the issue already has assignees (or at least avoid assigning when `assignees` is non-empty).
+```suggestion
+- The issue already has labels
+- The issue already has assignees
+```",2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57319,review_comment,2968282962,Copilot,Bot,2026-03-20T22:51:41Z,,.github/workflows/issue-triage.lock.yml,"The Copilot invocation now uses `--allow-all-tools`, which effectively removes the tool allowlist enforcement that previously constrained the agent’s capabilities. Even with network egress restrictions and safe-outputs, this broadens the attack surface (prompt injection -> arbitrary local commands, file reads, etc.). Consider reverting to an explicit `--allow-tool` list aligned with the frontmatter `tools:` and the minimal commands required for triage.
+```suggestion
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --add-dir ""${GITHUB_WORKSPACE}"" --disable-builtin-mcps --allow-all-paths --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""' 2>&1 | tee -a /tmp/gh-aw/agent-stdio.log
+```",2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57319,review_comment,2968282986,Copilot,Bot,2026-03-20T22:51:41Z,,.github/workflows/issue-triage.md,"The frontmatter enables `bash: true`, which allows arbitrary shell execution. That’s a significant security regression vs the prior restricted `gh:*` allowlist, and it undermines the prompt-injection defenses described below. Consider removing `bash` entirely (prefer GitHub MCP + `web-fetch`), or reintroducing a tight allowlist limited to the specific commands needed (e.g., `cat`, `grep`, `jq`, etc.).
+```suggestion
+
+```",2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57319,review_comment,2968283000,Copilot,Bot,2026-03-20T22:51:41Z,,.github/workflows/issue-triage.md,"The sanitization guidance for interpolated values allows `[` and `]` (brackets), but those are shell glob metacharacters in bash and can cause unexpected expansion if a value is ever used in a shell command. Also, GitHub logins don’t include brackets/periods; consider validating logins against GitHub’s actual username constraints (alphanumeric plus single hyphens, max 39 chars) and explicitly rejecting characters like `[`/`]` in addition to the listed metacharacters.
+```suggestion
+- When interpolating values into shell commands or `web-fetch` URLs (e.g., author login), validate that the value contains only safe characters; for GitHub logins, require that they match GitHub’s username rules (alphanumeric characters plus single hyphens, no leading/trailing hyphen, maximum 39 characters), and reject any value containing brackets (`[`, `]`), periods (`.`), or shell metacharacters (`;`, `|`, `&`, `$`, `` ` ``, `(`, `)`, `>`, `<`, `\n`)
+```",2026-11-25T02:08:28Z
+Azure/azure-sdk-for-net,57364,review,3994088839,copilot-pull-request-reviewer[bot],Bot,2026-03-23T19:20:01Z,COMMENTED,,"## Pull request overview
+
+Updates the Agentic Triage gh-aw workflow configuration to unblock GitHub MCP tools from reading public issue data during triage by relaxing the integrity guard, and bumps the gh-aw compiler/runtime version used by the workflow.
+
+**Changes:**
+- Switch GitHub tool guard configuration from `lockdown: false` to `min-integrity: none` for issue triage reads.
+- Regenerate the compiled workflow (`issue-triage.lock.yml`) and update gh-aw references from v0.62.4 to v0.62.5.
+- Simplify several GitHub Actions `if:` expressions and update the gh-aw MCP gateway image version.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Updates workflow frontmatter to set `min-integrity: none` for GitHub tool access during triage. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow (gh-aw v0.62.5), hardcodes MCP guard policy, updates action SHAs and container image versions. |
+| .github/aw/actions-lock.json | Updates the pinned gh-aw setup action entry to v0.62.5 and its SHA. |
+
+
+
+",2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review,3994141893,jsquire,User,2026-03-23T19:28:53Z,COMMENTED,,,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review,3994142629,jsquire,User,2026-03-23T19:29:00Z,COMMENTED,,,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review,3994919897,christothes,User,2026-03-23T21:52:42Z,APPROVED,,,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review,3994920183,scottaddie,User,2026-03-23T21:52:45Z,APPROVED,,,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review_comment,2977084747,Copilot,Bot,2026-03-23T19:20:01Z,,.github/workflows/issue-triage.lock.yml,"The GitHub MCP server guard policy is configured with `""repos"": ""all""`, which can allow cross-repo reads (including potentially private repos accessible to `GITHUB_MCP_SERVER_TOKEN`). If the triage workflow only needs to read data from this repository, please restrict this to the current repo (or a narrow allowlist) to preserve least-privilege while still unblocking public issue reads.
+```suggestion
+                    ""repos"": [""${GITHUB_REPOSITORY}""]
+```",2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review_comment,2977084788,Copilot,Bot,2026-03-23T19:20:01Z,,.github/workflows/issue-triage.lock.yml,"`MCP_GATEWAY_DOCKER_COMMAND` still passes through `-e GITHUB_MCP_GUARD_MIN_INTEGRITY` and `-e GITHUB_MCP_GUARD_REPOS`, but these env vars are no longer set/used now that the MCP config hardcodes the guard policy. Consider removing them from the docker command to avoid confusion and reduce the chance of future changes accidentally relying on unset variables.
+```suggestion
+          export MCP_GATEWAY_DOCKER_COMMAND='docker run -i --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -e MCP_GATEWAY_PORT -e MCP_GATEWAY_DOMAIN -e MCP_GATEWAY_API_KEY -e MCP_GATEWAY_PAYLOAD_DIR -e MCP_GATEWAY_PAYLOAD_SIZE_THRESHOLD -e DEBUG -e MCP_GATEWAY_LOG_DIR -e GH_AW_MCP_LOG_DIR -e GH_AW_SAFE_OUTPUTS -e GH_AW_SAFE_OUTPUTS_CONFIG_PATH -e GH_AW_SAFE_OUTPUTS_TOOLS_PATH -e GH_AW_ASSETS_BRANCH -e GH_AW_ASSETS_MAX_SIZE_KB -e GH_AW_ASSETS_ALLOWED_EXTS -e DEFAULT_BRANCH -e GITHUB_MCP_SERVER_TOKEN -e GITHUB_REPOSITORY -e GITHUB_SERVER_URL -e GITHUB_SHA -e GITHUB_WORKSPACE -e GITHUB_TOKEN -e GITHUB_RUN_ID -e GITHUB_RUN_NUMBER -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB -e GITHUB_ACTION -e GITHUB_EVENT_NAME -e GITHUB_EVENT_PATH -e GITHUB_ACTOR -e GITHUB_ACTOR_ID -e GITHUB_TRIGGERING_ACTOR -e GITHUB_WORKFLOW -e GITHUB_WORKFLOW_REF -e GITHUB_WORKFLOW_SHA -e GITHUB_REF -e GITHUB_REF_NAME -e GITHUB_REF_TYPE -e GITHUB_HEAD_REF -e GITHUB_BASE_REF -e GH_AW_SAFE_OUTPUTS_PORT -e GH_AW_SAFE_OUTPUTS_API_KEY -v /tmp/gh-aw/mcp-payloads:/tmp/gh-aw/mcp-payloads:rw -v /opt:/opt:ro -v /tmp:/tmp:rw -v '""${GITHUB_WORKSPACE}""':'""${GITHUB_WORKSPACE}""':rw ghcr.io/github/gh-aw-mcpg:v0.1.20'
+```",2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review_comment,2977127804,jsquire,User,2026-03-23T19:28:53Z,,.github/workflows/issue-triage.lock.yml,The lock file is generated output from the `aw` compiler and should not be directly edited.,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57364,review_comment,2977128286,jsquire,User,2026-03-23T19:28:59Z,,.github/workflows/issue-triage.lock.yml,The lock file is generated output from the `aw` compiler and should not be directly edited.,2026-11-25T02:08:30Z
+Azure/azure-sdk-for-net,57421,review,4002566443,copilot-pull-request-reviewer[bot],Bot,2026-03-24T22:03:52Z,COMMENTED,,"## Pull request overview
+
+This PR updates the Agentic Triage workflow configuration to remove `bash` tool support, add a dedicated safe-output job for posting real `@mentions` to CODEOWNERS, and upgrade the underlying gh-aw workflow infrastructure.
+
+**Changes:**
+- Disable `bash` support in the `web-fetch` tool configuration.
+- Add a custom safe-output job/tool intended to post routing comments that preserve `@mentions` (CODEOWNERS ping).
+- Upgrade gh-aw versions and adjust workflow plumbing (notably switching some values from `$GITHUB_ENV` to `$GITHUB_OUTPUT`).
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 6 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Updates safe-outputs limits, removes `web-fetch` bash support, and defines the custom “mention owners” safe job plus prompt guidance to use it. |
+| `.github/workflows/issue-triage.lock.yml` | Regenerates compiled workflow with gh-aw upgrades and adds the new `mention_owners` job + safe-outputs config/tool metadata. |
+| `.github/aw/actions-lock.json` | Updates pinned `github/gh-aw-actions/setup` version/SHA used by the compiler/locking process. |
+
+
+
+",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4002707946,jsquire,User,2026-03-24T22:23:35Z,COMMENTED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4002716460,jsquire,User,2026-03-24T22:24:56Z,COMMENTED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4002717310,jsquire,User,2026-03-24T22:25:03Z,COMMENTED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4002717949,jsquire,User,2026-03-24T22:25:10Z,COMMENTED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4002746529,jsquire,User,2026-03-24T22:29:32Z,COMMENTED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review,4003084487,JoshLove01,User,2026-03-24T23:43:02Z,APPROVED,,,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527201,Copilot,Bot,2026-03-24T22:03:51Z,,.github/workflows/issue-triage.lock.yml,"In the `mention_owners` job, the artifact download step is marked `continue-on-error: true`, but the following step unconditionally runs `find` on the download path. If the download fails, the job will still fail later (and more opaquely), and the mention won’t post. Either remove `continue-on-error` or guard subsequent steps on a successful download and handle the missing artifact case explicitly.
+```suggestion
+          SAFE_JOBS_DIR=""${RUNNER_TEMP}/gh-aw/safe-jobs/""
+          OUTPUT_FILE=""${SAFE_JOBS_DIR}/agent_output.json""
+
+          if [ -d ""$SAFE_JOBS_DIR"" ]; then
+            find ""$SAFE_JOBS_DIR"" -type f -print || true
+          else
+            echo ""Safe jobs directory not found at $SAFE_JOBS_DIR; skipping owner mentions.""
+            exit 0
+          fi
+
+          if [ -f ""$OUTPUT_FILE"" ]; then
+            echo ""GH_AW_AGENT_OUTPUT=$OUTPUT_FILE"" >> ""$GITHUB_OUTPUT""
+          else
+            echo ""Agent output file not found at $OUTPUT_FILE; skipping owner mentions.""
+          fi
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527233,Copilot,Bot,2026-03-24T22:03:51Z,,.github/workflows/issue-triage.lock.yml,"The github-script step reads `GH_AW_AGENT_OUTPUT` with `fs.readFileSync(outputFile, 'utf8')` but only checks whether the env var is set, not whether the file exists/is valid JSON. If the artifact is missing/corrupted, this will throw and fail the job. Add an existence/parse guard (and log a clear message) before attempting to read/parse the file.
+```suggestion
+              core.info('No agent output path provided; skipping mention_owners.');
+              return;
+            }
+            if (!fs.existsSync(outputFile)) {
+              core.info(`Agent output file not found at path: ${outputFile}; skipping mention_owners.`);
+              return;
+            }
+            let agentOutput;
+            try {
+              const fileContents = fs.readFileSync(outputFile, 'utf8');
+              agentOutput = JSON.parse(fileContents);
+            } catch (error) {
+              core.info(`Unable to read or parse agent output file at path: ${outputFile}. Error: ${error.message}`);
+              return;
+            }
+            if (!agentOutput || !Array.isArray(agentOutput.items)) {
+              core.info('Agent output file does not contain an ""items"" array; nothing to do for mention_owners.');
+              return;
+            }
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527262,Copilot,Bot,2026-03-24T22:03:51Z,,.github/workflows/issue-triage.lock.yml,"`Set runtime paths` now writes `GH_AW_SAFE_OUTPUTS_CONFIG_PATH` / `GH_AW_SAFE_OUTPUTS_TOOLS_PATH` to `$GITHUB_OUTPUT`, but later steps (notably `Start MCP Gateway`, via `MCP_GATEWAY_DOCKER_COMMAND` using `-e GH_AW_SAFE_OUTPUTS_CONFIG_PATH` / `-e GH_AW_SAFE_OUTPUTS_TOOLS_PATH`) rely on these being environment variables. Step outputs don’t propagate into the environment automatically, so these vars will be unset when the docker command runs. Either write these values back to `$GITHUB_ENV` (as before) or explicitly plumb the step outputs into the env of the later steps that need them.
+```suggestion
+          echo ""GH_AW_SAFE_OUTPUTS_TOOLS_PATH=${RUNNER_TEMP}/gh-aw/safeoutputs/tools.json"" >> ""$GITHUB_OUTPUT""
+
+          echo ""GH_AW_SAFE_OUTPUTS=${RUNNER_TEMP}/gh-aw/safeoutputs/outputs.jsonl"" >> ""$GITHUB_ENV""
+          echo ""GH_AW_SAFE_OUTPUTS_CONFIG_PATH=${RUNNER_TEMP}/gh-aw/safeoutputs/config.json"" >> ""$GITHUB_ENV""
+          echo ""GH_AW_SAFE_OUTPUTS_TOOLS_PATH=${RUNNER_TEMP}/gh-aw/safeoutputs/tools.json"" >> ""$GITHUB_ENV""
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527291,Copilot,Bot,2026-03-24T22:03:52Z,,.github/workflows/issue-triage.lock.yml,"`Configure GH_HOST for enterprise compatibility` now writes `GH_HOST` to `$GITHUB_OUTPUT`, but nothing consumes that output and it no longer sets the `GH_HOST` environment variable for subsequent steps. If any later step (or the safe outputs handler) relies on `gh` honoring `GH_HOST`, this becomes a no-op. Write `GH_HOST` to `$GITHUB_ENV` again, or explicitly pass `steps.ghes-host-config.outputs.GH_HOST` into the env of the steps that need it.
+```suggestion
+          echo ""GH_HOST=${GH_HOST}"" >> ""$GITHUB_OUTPUT""
+          echo ""GH_HOST=${GH_HOST}"" >> ""$GITHUB_ENV""
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527323,Copilot,Bot,2026-03-24T22:03:52Z,,.github/workflows/issue-triage.md,"The safe-outputs job is declared as `mention-owners`, but the tool name used throughout the prompt/output handling is `mention_owners` (underscore). This mismatch compiles into a workflow where the dynamic tool is `mention_owners` but the safe-outputs config key ends up as `mention-owners`, which will cause the agent’s `mention_owners` tool calls to be treated as missing/unsupported. Rename the safe-outputs job key to `mention_owners` to align with the tool name used by the agent and the compiled workflow.
+```suggestion
+    mention_owners:
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984527354,Copilot,Bot,2026-03-24T22:03:52Z,,.github/workflows/issue-triage.lock.yml,"The Safe Outputs config JSON registers the custom tool under the key `mention-owners`, but the generated tool name (and the rest of the workflow) uses `mention_owners`. As a result, `mention_owners` tool calls won’t be recognized/allowed by the Safe Outputs server. Update the config entry key to `mention_owners` so it matches the dynamic tool name.
+```suggestion
+          {""add_comment"":{""max"":1},""add_labels"":{""max"":7},""assign_to_user"":{""max"":1},""mention_owners"":{""description"":""Post a routing comment @mentioning team owners on the triggering issue; bypasses safe-outputs mention neutralization"",""inputs"":{""message"":{""default"":null,""description"":""The full comment body including @mentions"",""required"":true,""type"":""string""}},""output"":""Owner mention comment posted""},""missing_data"":{},""missing_tool"":{},""noop"":{""max"":1,""report-as-issue"":""false""},""remove_labels"":{""max"":7}}
+```",2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984642261,jsquire,User,2026-03-24T22:23:35Z,,.github/workflows/issue-triage.lock.yml,This was emitted by the AW compiler. ,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984649234,jsquire,User,2026-03-24T22:24:56Z,,.github/workflows/issue-triage.lock.yml,This was emitted by the AW compiler.,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984649738,jsquire,User,2026-03-24T22:25:03Z,,.github/workflows/issue-triage.lock.yml,This was emitted by the AW compiler.,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984650305,jsquire,User,2026-03-24T22:25:10Z,,.github/workflows/issue-triage.lock.yml,This was emitted by the AW compiler.,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57421,review_comment,2984672457,jsquire,User,2026-03-24T22:29:32Z,,.github/workflows/issue-triage.lock.yml,This was emitted by the AW compiler.,2026-11-25T02:08:32Z
+Azure/azure-sdk-for-net,57469,review,4008155850,copilot-pull-request-reviewer[bot],Bot,2026-03-25T16:35:24Z,COMMENTED,,"## Pull request overview
+
+Updates the Agentic Triage GitHub workflow to work around safe-outputs neutralization of `@mentions` by moving owner identifiers into a separate `owners` field (without `@`) and assembling real mentions server-side when posting the routing comment.
+
+**Changes:**
+- Extends the `mention_owners` safe-output tool to accept an `owners` input (comma-separated usernames/teams without `@`).
+- Updates the `mention_owners` posting logic to build a comment body by appending `@owner` mentions derived from `owners`.
+- Refreshes the Step 5 instructions and regenerates the compiled `.lock.yml` workflow.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Adds `owners` input + updates mention posting logic and documentation to avoid `@` in tool parameters. |
+| `.github/workflows/issue-triage.lock.yml` | Regenerates compiled workflow/tool schema and mirrors the updated mention posting logic. |
+
+
+
+",2026-11-25T02:08:34Z
+Azure/azure-sdk-for-net,57469,review,4008910089,christothes,User,2026-03-25T18:29:06Z,APPROVED,,,2026-11-25T02:08:34Z
+Azure/azure-sdk-for-net,57469,review_comment,2989543398,Copilot,Bot,2026-03-25T16:35:23Z,,.github/workflows/issue-triage.md,"`owners` parsing currently only splits on commas and blindly prepends `@`. If the agent supplies owners in the common CODEOWNERS format (space-separated) or mistakenly includes an escaped/leading `@` (e.g., ""@user"" or ""\\@user"" due to safe-outputs sanitization), this will produce malformed mentions (e.g., `@@user` / `@\@user`) and may only mention the first owner. Consider normalizing each token (split on commas and whitespace), stripping any leading `@`/`\\@`, and validating allowed GitHub username/team characters (and rejecting newlines) before constructing mentions.
+```suggestion
+                const ownerTokens = item.owners
+                  .split(/[\s,]+/) // support comma- and whitespace-separated formats
+                  .map(s => s.trim())
+                  .filter(Boolean);
+
+                const mentions = ownerTokens
+                  .map(raw => {
+                    // Strip a single leading '@' or '\@' (from safe-output sanitization)
+                    const normalized = raw.replace(/^\\?@/, '');
+                    // Reject obviously invalid values (newlines or disallowed characters)
+                    if (/\r|\n/.test(normalized)) {
+                      return null;
+                    }
+                    // Allow GitHub usernames or org/team slugs: ""user"", ""org/team""
+                    const githubOwnerPattern = /^[A-Za-z0-9-]+(?:\/[A-Za-z0-9-]+)?$/;
+                    if (!githubOwnerPattern.test(normalized)) {
+                      return null;
+                    }
+                    return `@${normalized}`;
+                  })
+                  .filter(Boolean);
+```",2026-11-25T02:08:34Z
+Azure/azure-sdk-for-net,57469,review_comment,2989543492,Copilot,Bot,2026-03-25T16:35:24Z,,.github/workflows/issue-triage.lock.yml,"Same as the source workflow: `owners` is split only on commas and each token is prefixed with `@` without normalization. If `owners` includes space-separated values (common from CODEOWNERS) or a leading/escaped `@` (e.g., ""@user"" / ""\\@user""), the posted comment can contain malformed mentions (`@@user` / `@\@user`) and may fail to notify all owners. Normalize/sanitize tokens (split on commas/whitespace, strip leading `@`/`\\@`, reject newlines, and validate username/team patterns) before constructing `mentions`.",2026-11-25T02:08:34Z
+Azure/azure-sdk-for-net,57703,review,4047762043,copilot-pull-request-reviewer[bot],Bot,2026-04-02T00:38:47Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic issue triage workflow by refining the owner-mention comment format, standardizing the required analysis comment structure, and upgrading the compiled workflow/runtime components (gh-aw/AWF), including splitting threat detection into its own job.
+
+**Changes:**
+- Update owner routing comment formatting to separate the human message from `//cc:` mentions, and adjust the recommended `mention_owners` message text.
+- Replace the free-form “analysis comment” guidance with a strict, collapsed-sections markdown template.
+- Upgrade gh-aw/AWF runtime versions and refactor threat detection into a dedicated `detection` job in the compiled workflow.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Updates triage guidance: owner mention message and a strict analysis comment template with collapsed sections. |
+| `.github/workflows/issue-triage.lock.yml` | Regenerated compiled workflow: version bumps, new `detection` job, updated mention formatting, and runtime/security-related wiring changes. |
+| `.github/aw/actions-lock.json` | Updates the pinned `github/gh-aw-actions/setup` action version/sha used by compiled workflows. |
+
+
+
+",2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4047784546,jsquire,User,2026-04-02T00:48:22Z,COMMENTED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4047784766,jsquire,User,2026-04-02T00:48:28Z,COMMENTED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4051400451,christothes,User,2026-04-02T15:16:57Z,COMMENTED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4051403052,christothes,User,2026-04-02T15:17:16Z,APPROVED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4051767495,jsquire,User,2026-04-02T16:22:43Z,COMMENTED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review,4051867793,christothes,User,2026-04-02T16:43:51Z,APPROVED,,,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3025313669,Copilot,Bot,2026-04-02T00:38:46Z,,.github/workflows/issue-triage.lock.yml,"`safe_outputs` is gated on `needs.detection.result == 'success'`, but the detection job appears to expose `detection_success`/`detection_conclusion` outputs (and similar workflows in this repo treat detection failures as a successful job with a `success=false` output). This risks running safe outputs even when threat detection flags the run. Gate on the detection output (e.g., `needs.detection.outputs.detection_success == 'true'` / `detection_conclusion == 'success'`) or make the detection job fail when detection fails so `needs.detection.result` is reliable.
+```suggestion
+    if: (!cancelled()) && needs.agent.result != 'skipped' && needs.detection.outputs.detection_success == 'true'
+```",2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3025313693,Copilot,Bot,2026-04-02T00:38:47Z,,.github/workflows/issue-triage.lock.yml,"`mention_owners` now depends on the `detection` job, but it does not check whether detection actually passed (it only checks `contains(needs.agent.outputs.output_types, 'mention_owners')`). If threat detection flags the run, this job can still post an `@mention` comment. Consider gating this job on a positive detection outcome (e.g., `needs.detection.outputs.detection_success == 'true'` / `detection_conclusion == 'success'`) or by failing the detection job on failure so `needs.detection.result` can be used safely.
+```suggestion
+    if: (!cancelled()) && needs.agent.result != 'skipped' && needs.detection.outputs.detection_success == 'true' && contains(needs.agent.outputs.output_types, 'mention_owners')
+```",2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3025334429,jsquire,User,2026-04-02T00:48:22Z,,.github/workflows/issue-triage.lock.yml,This is generated by the AW compiler.,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3025334627,jsquire,User,2026-04-02T00:48:28Z,,.github/workflows/issue-triage.lock.yml,This is generated by the AW compiler.,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3028708766,christothes,User,2026-04-02T15:16:57Z,,.github/workflows/issue-triage.md,"nit: indent to clarify that the three bullets refer to the bullet above.
+```suggestion
+  - 📋 Issue Details: extract package, affected API, and scenarios from the issue body; include root ask
+  - 🔎 Debugging / Reproduction Notes: include diagnostic observations and numbered investigation steps; note similar open issues found via `search_issues` if any
+  - 🏷️ Label Confidence: explain category and service label selection; state confidence as High, Medium, or Low with justification; note other labels considered and why they were rejected
+```",2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57703,review_comment,3029052158,jsquire,User,2026-04-02T16:22:43Z,,.github/workflows/issue-triage.md,Good call!,2026-11-25T02:08:36Z
+Azure/azure-sdk-for-net,57793,review,4057553824,m-nash,User,2026-04-03T22:44:10Z,APPROVED,,,2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review,4057559875,copilot-pull-request-reviewer[bot],Bot,2026-04-03T22:47:39Z,COMMENTED,,"## Pull request overview
+
+This PR tweaks two agentic workflows to reduce operational friction: the samples/docs workflow now files a single actionable GitHub issue instead of attempting PR creation, and the issue triage workflow adds a NuGet deprecation check that can auto-close issues for deprecated packages.
+
+**Changes:**
+- Update Samples/Docs workflow to create an issue (with detailed coding-agent instructions) rather than creating a draft PR.
+- Extend Issue Triage workflow to query NuGet for package deprecation status and close issues when the package is deprecated.
+- Regenerate corresponding `.lock.yml` compiled workflow files to reflect the new safe-outputs/tools/permissions.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Reworks the agent prompt and safe-outputs to file a single issue describing documentation gaps. |
+| .github/workflows/update-samples-and-docs.lock.yml | Compiled workflow updates: switches safe-outputs from PR creation to issue creation and tightens permissions/toolsets. |
+| .github/workflows/issue-triage.md | Adds NuGet deprecation lookup + auto-close behavior and updates step numbering accordingly. |
+| .github/workflows/issue-triage.lock.yml | Compiled workflow updates: adds `close_issue` safe-output and expands firewall allowlist to include `api.nuget.org`. |
+
+
+
+",2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review,4057625166,m-nash,User,2026-04-03T23:22:11Z,APPROVED,,,2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review,4057630360,JonathanCrd,User,2026-04-03T23:25:30Z,APPROVED,,,2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review_comment,3034653228,Copilot,Bot,2026-04-03T22:47:38Z,,.github/workflows/update-samples-and-docs.md,"The text references ""Conventions below"", but this workflow file doesn't define a Conventions section anymore. This can confuse the agent when deciding what ""standard template pattern"" means; either add a Conventions section (with the expected README structure/source-of-truth links) or remove the reference and point directly to the canonical README you cite later.
+```suggestion
+- Assess whether the README follows the standard template pattern by comparing it to the canonical package README guidance for this repository
+```",2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review_comment,3034653242,Copilot,Bot,2026-04-03T22:47:39Z,,.github/workflows/issue-triage.md,"The ""service label + category"" → NuGet package-name mapping is often ambiguous in this repo (many service labels map to multiple packages, e.g., KeyVault has Secrets/Keys/Certificates/Admin/Mgmt/Provisioning). To avoid fetching the wrong package (and potentially closing the issue incorrectly), derive the package ID from the issue content when present; otherwise, locate candidate PackageIds under the matched service directory and skip the deprecation check if it’s not exactly one unambiguous package.
+```suggestion
+Determine the NuGet package ID conservatively:
+- First, inspect the issue title and body for an explicitly named NuGet package ID (for example, `Azure.Messaging.EventHubs` or `Microsoft.Azure.EventHubs`). If one is present, use that package name directly
+- Otherwise, use the predicted service label and category only to locate the matching service directory under `sdk/`; do NOT assume they map to exactly one package name
+- Under the matched service directory, identify all candidate published package IDs from package/project metadata (for example, `PackageId` values)
+- If this produces exactly one unambiguous package ID, use it for the deprecation lookup
+- If there is no explicit package ID in the issue and the matched service directory contains zero or multiple candidate package IDs, skip the deprecated package check and continue to Step 5
+```",2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review_comment,3034653252,Copilot,Bot,2026-04-03T22:47:39Z,,.github/workflows/issue-triage.md,"The NuGet registration index can be paged (items with an `@id` page URL rather than inlined versions), so ""iterate ALL versions"" may require fetching each page to avoid missing deprecation metadata. Also, requiring *every* version to have a deprecation field + a date in the message is stricter than NuGet’s deprecated semantics and can miss legitimately deprecated packages; consider treating the package as deprecated if the latest stable version has a `deprecation` object (and use the message date only as optional context).",2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57793,review_comment,3034653262,Copilot,Bot,2026-04-03T22:47:39Z,,.github/workflows/issue-triage.md,"The canned closure text claims the package is ""no longer published"", which isn’t implied by NuGet deprecation (deprecated packages can remain listed and downloadable). To avoid inaccurate user-facing messaging, adjust the text to describe what’s actually known (e.g., deprecated/no longer supported) and keep publication claims aligned with NuGet’s metadata.
+```suggestion
+This package reached end-of-life on <EXTRACTED DATE> and is no longer supported by Microsoft. Unfortunately, we cannot assist with this issue.
+```",2026-11-25T02:08:39Z
+Azure/azure-sdk-for-net,57804,review,4058771387,JoshLove01,User,2026-04-04T19:10:42Z,APPROVED,,,2026-11-25T02:08:41Z
+Azure/azure-sdk-for-net,57804,review,4058773510,copilot-pull-request-reviewer[bot],Bot,2026-04-04T19:14:02Z,COMMENTED,,"## Pull request overview
+
+Implements an explicit hand-off from the “Update Docs” agentic workflow to the “Agentic Triage” workflow by dispatching triage directly after a docs issue is created (since the normal `issues.opened` trigger doesn’t fire in this AW scenario).
+
+**Changes:**
+- Adds a `dispatch_triage` safe-output job to the docs workflow to `workflow_dispatch` the triage workflow on the newly created issue.
+- Extends issue triage to support `workflow_dispatch` with an `issue_number` input and updates safe-output targeting to support triaging non-trigger issues.
+- Regenerates lock workflows and updates pinned gh-aw action/version metadata.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Adds `dispatch_triage` safe job and updates the agent instructions to call it after creating the issue. |
+| .github/workflows/update-samples-and-docs.lock.yml | Compiled workflow including the new `dispatch_triage` job and runtime/version bumps. |
+| .github/workflows/issue-triage.md | Adds `workflow_dispatch` input handling and updates safe-output targeting / mention job issue number selection. |
+| .github/workflows/issue-triage.lock.yml | Compiled workflow reflecting new dispatch support and runtime/version bumps. |
+| .github/aw/actions-lock.json | Updates pinned `github/gh-aw-actions/setup` version used by compiled workflows. |
+</details>
+
+
+
+
+",2026-11-25T02:08:41Z
+Azure/azure-sdk-for-net,57804,review,4058778283,JoshLove01,User,2026-04-04T19:21:11Z,APPROVED,,,2026-11-25T02:08:41Z
+Azure/azure-sdk-for-net,57804,review_comment,3035939442,Copilot,Bot,2026-04-04T19:14:01Z,,.github/workflows/update-samples-and-docs.md,"The `dispatch_triage` safe-output tool declares a required `dispatch` input, but the job script doesn’t read or validate it. This makes the input misleading and means the workflow dispatch will always occur whenever the tool is invoked and an issue was created, regardless of the provided value. Consider either removing the `dispatch` input entirely, or reading the tool input from the agent output and only dispatching when it’s explicitly set to ""true"" (and failing the safe job when the value is invalid).
+```suggestion
+
+```",2026-11-25T02:08:41Z
+Azure/azure-sdk-for-net,57804,review_comment,3035939456,Copilot,Bot,2026-04-04T19:14:02Z,,.github/workflows/issue-triage.md,"`issueNumber` can become `NaN` when `context.issue?.number` is unavailable and `DISPATCH_ISSUE_NUMBER` is missing/invalid. That `NaN` then gets passed into GitHub API calls in `failSafe()` and when posting the mention comment, which will fail in a non-obvious way. Add validation (e.g., ensure it’s a positive integer) and fail early with a clear error if the issue number can’t be determined.
+```suggestion
+              function resolveIssueNumber() {
+                if (Number.isInteger(context.issue?.number) && context.issue.number > 0) {
+                  return context.issue.number;
+                }
+
+                const dispatchIssueNumber = process.env.DISPATCH_ISSUE_NUMBER;
+                const parsedIssueNumber = Number.parseInt(dispatchIssueNumber, 10);
+                if (Number.isInteger(parsedIssueNumber) && parsedIssueNumber > 0) {
+                  return parsedIssueNumber;
+                }
+
+                return null;
+              }
+
+              const issueNumber = resolveIssueNumber();
+              const owner = context.repo.owner;
+              const repo = context.repo.repo;
+
+              if (issueNumber === null) {
+                core.setFailed(`Unable to determine a valid issue number. context.issue.number=${context.issue?.number ?? 'undefined'}, DISPATCH_ISSUE_NUMBER=${process.env.DISPATCH_ISSUE_NUMBER ?? 'undefined'}`);
+                return;
+              }
+```",2026-11-25T02:08:41Z
+Azure/azure-sdk-for-net,57814,review,4063183555,copilot-pull-request-reviewer[bot],Bot,2026-04-06T16:42:40Z,COMMENTED,,"## Pull request overview
+
+This PR updates the Agentic Triage workflow instructions to explicitly document which issue-number parameter name must be used for each safe-output tool, improving reliability of tool calls during issue triage.
+
+**Changes:**
+- Clarifies that `add-labels`, `remove-labels`, and `add-comment` must receive the issue number via `item_number`.
+- Clarifies that `assign-to-user` and `close-issue` must receive the issue number via `issue_number`.
+
+
+
+",2026-11-25T02:08:43Z
+Azure/azure-sdk-for-net,57814,review,4064225848,christothes,User,2026-04-06T19:59:20Z,APPROVED,,,2026-11-25T02:08:43Z
+Azure/azure-sdk-for-net,57838,review,4064984820,copilot-pull-request-reviewer[bot],Bot,2026-04-06T23:11:53Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic issue triage workflow instructions (and compiled lock workflow) to change how bot-filed issues are labeled/routed, and to refine the owner-routing comment behavior.
+
+**Changes:**
+- Stop applying `customer-reported` / `needs-team-attention` as part of the bot allowlist path; gate `needs-team-attention` on presence of `customer-reported`.
+- Refine Step 6 routing comment behavior (use `mention_owners` only when `@mentions` are needed; avoid `@mentioning` when a single Azure SDK owner is assigned).
+- Increase safe-outputs `add-comment` limit to 2 to allow both a routing comment and an analysis comment.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Updates triage rules for bot allowlist behavior, `needs-team-attention` gating, and Step 6 routing comment logic; increases `add-comment` max. |
+| .github/workflows/issue-triage.lock.yml | Regenerates the compiled workflow to reflect updated safe-outputs constraints and prompt content. |
+
+
+
+",2026-11-25T02:08:46Z
+Azure/azure-sdk-for-net,57838,review,4065065225,m-nash,User,2026-04-06T23:46:08Z,APPROVED,,,2026-11-25T02:08:46Z
+Azure/azure-sdk-for-net,57838,review_comment,3042126860,Copilot,Bot,2026-04-06T23:11:53Z,,.github/workflows/issue-triage.md,"The bot allowlist flow was updated to *not* add `customer-reported`/`question`, but there are still nearby instructions that say bot allowlist authors are treated as customer-reported and set `is_customer = true` (e.g., the Bot Allowlist intro and the sentence immediately before the decision block). This contradiction can cause the agent to reintroduce `customer-reported` later (which would also re-enable `needs-team-attention` via the new Step 5 condition). Please update the surrounding text to consistently describe bot-filed issues as **not** customer-reported and ensure later steps explicitly avoid adding `customer-reported`/`question` for bot-filed issues.",2026-11-25T02:08:46Z
+Azure/azure-sdk-for-net,57838,review_comment,3042126882,Copilot,Bot,2026-04-06T23:11:53Z,,.github/workflows/issue-triage.md,"Step 5 now conditionally adds `needs-team-attention` only when `customer-reported` is present, which implies bot-filed issues can reach this step without being customer-reported. However, the Step 5 introduction elsewhere in this section still states that all issues reaching Step 5 are customer-reported. Please update that statement so the Step 5 section is internally consistent with the new bot/label behavior.",2026-11-25T02:08:46Z
+Azure/azure-sdk-for-net,57936,review,4076392053,copilot-pull-request-reviewer[bot],Bot,2026-04-08T15:44:37Z,COMMENTED,,"## Pull request overview
+
+Adds an “Owner Routing” section to the agentic triage analysis comment template so triage output can report how CODEOWNERS matching was evaluated and what routing action was taken (informational only).
+
+**Changes:**
+- Introduces a new “👥 Owner Routing” `<details>` section in the Step 7 analysis comment template.
+- Updates the “Rules for the sections” text to account for the additional detail section and describes what Owner Routing should contain.
+
+
+
+",2026-11-25T02:08:48Z
+Azure/azure-sdk-for-net,57936,review,4076485666,christothes,User,2026-04-08T15:59:14Z,APPROVED,,,2026-11-25T02:08:48Z
+Azure/azure-sdk-for-net,57936,review_comment,3052516917,Copilot,Bot,2026-04-08T15:44:36Z,,.github/workflows/issue-triage.md,"The placeholder for the matched CODEOWNERS entry doesn’t reflect the actual line format described elsewhere (and in Step 5 examples), which includes the `# ServiceLabel:` prefix and potentially multiple `%<Label>` tokens. Consider updating this to show the full matching line format (e.g., `# ServiceLabel: %<Label1> %<Label2>`) to avoid ambiguity and match the later rule text that references `# ServiceLabel:` explicitly.
+```suggestion
+- **Matched CODEOWNERS entry:** `# ServiceLabel: %<Label1> %<Label2>` (line <N>) — <why this entry matched>
+```",2026-11-25T02:08:48Z
+Azure/azure-sdk-for-net,57936,review_comment,3052517002,Copilot,Bot,2026-04-08T15:44:37Z,,.github/workflows/issue-triage.md,"This template is for the Step 7 analysis comment, which earlier specifies keeping `@mentions` exclusively in Step 6. Using `assigned @owner` here can inadvertently ping people. Suggest rephrasing to avoid real mentions (e.g., omit the @, or render it in inline code) while still recording what action was taken.
+```suggestion
+- **Routing action:** <what was done — e.g., assigned `@owner`, added Service Attention, added needs-team-triage>
+```",2026-11-25T02:08:48Z
+Azure/azure-sdk-for-net,58120,issue_comment,4238349757,jsquire,User,2026-04-13T17:26:29Z,,,/check-enforcer evaluate,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review,4100603316,copilot-pull-request-reviewer[bot],Bot,2026-04-13T17:13:44Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Mitigates recent agentic workflow failures by reducing automatic failure escalation, updating the underlying gh-aw/tooling versions, and adding guidance to avoid token-budget blowups during triage.
+
+**Changes:**
+- Disable “report failure as issue” behavior via safe-outputs configuration (and propagated env) to avoid noisy/failed auto-escalations.
+- Upgrade gh-aw compiled workflows and dependencies (e.g., `actions/github-script@v9`, gh-aw actions, AWF/mcpg image versions) and regenerate lock files.
+- Add triage guidance to prioritize completing the flow over deep research when token budget is at risk.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Disables failure-to-issue behavior; bumps `actions/github-script` major version. |
+| .github/workflows/update-samples-and-docs.lock.yml | Regenerated compiled workflow with updated gh-aw/AWF tooling, permissions, and safe-outputs handling changes. |
+| .github/workflows/issue-triage.md | Disables failure-to-issue behavior; bumps `actions/github-script`; adds token-budget guidance. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled triage workflow with updated gh-aw/AWF tooling and new failure-handling inputs. |
+| .github/aw/actions-lock.json | Updates action pinning to `actions/github-script@v9` and gh-aw setup action version. |
+</details>
+
+
+
+
+",2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review,4100636174,christothes,User,2026-04-13T17:19:28Z,APPROVED,,,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review,4100657239,jsquire,User,2026-04-13T17:23:01Z,COMMENTED,,,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review,4100657855,jsquire,User,2026-04-13T17:23:07Z,COMMENTED,,,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review,4100658471,jsquire,User,2026-04-13T17:23:15Z,COMMENTED,,,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074629363,Copilot,Bot,2026-04-13T17:13:43Z,,.github/workflows/update-samples-and-docs.lock.yml,"The manifest pins `actions/github-script@v9` to two different SHAs. This undermines deterministic builds and complicates supply-chain review (especially since `.github/aw/actions-lock.json` only pins a single SHA for `@v9`). Recommend standardizing on one vetted SHA across the compiled workflow and the action lock (or, if the system supports it, explicitly pin both in the lock with distinct keys and update all `uses:` references to match).",2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074629415,Copilot,Bot,2026-04-13T17:13:43Z,,.github/aw/actions-lock.json,"The action lock pins a single SHA for `actions/github-script@v9`, but the regenerated lock workflows reference a different `@v9` SHA as well. To keep action provenance consistent, update the workflows to use the locked SHA everywhere, or update the lock strategy to allow multiple pinned SHAs (and ensure the generated workflows only reference entries present in this lock file).",2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074629447,Copilot,Bot,2026-04-13T17:13:44Z,,.github/workflows/issue-triage.lock.yml,"The uploaded artifact name changed from `safe-output-items` to `safe-outputs-items`. If any downstream tooling (other workflows, scripts, dashboards) downloads or expects the previous artifact name, this is a breaking change. Consider keeping the original name, or uploading a second artifact under the legacy name for backward compatibility.
+```suggestion
+          if-no-files-found: ignore
+      - name: Upload Legacy Safe Output Items Artifact
+        if: always()
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
+        with:
+          name: safe-output-items
+          path: /tmp/gh-aw/safe-output-items.jsonl
+          if-no-files-found: ignore
+```",2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074676919,jsquire,User,2026-04-13T17:23:00Z,,.github/workflows/update-samples-and-docs.lock.yml,Compiler generated file.,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074677473,jsquire,User,2026-04-13T17:23:07Z,,.github/aw/actions-lock.json,Compiler generated file.,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58120,review_comment,3074678147,jsquire,User,2026-04-13T17:23:14Z,,.github/workflows/issue-triage.lock.yml,Compiler generated file.,2026-11-25T02:08:50Z
+Azure/azure-sdk-for-net,58324,review,4132971071,ronniegeraghty,User,2026-04-18T00:17:25Z,APPROVED,,,2026-11-25T02:08:52Z
+Azure/azure-sdk-for-net,58324,review,4132978047,copilot-pull-request-reviewer[bot],Bot,2026-04-18T00:19:35Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic triage workflows to preserve useful triage analysis when automation falls back to manual review, and refreshes the compiled workflow runtime/assets to newer gh-aw/AWF versions.
+
+**Changes:**
+- Adds a “fallback” analysis comment format in `issue-triage.md` for cases where label prediction or owner routing fails.
+- Updates compiled workflow lockfiles to gh-aw `v0.68.3` / AWF `v0.25.20`, refreshes action pins, and adds new error/detection reporting outputs/steps.
+- Expands artifacts/safe-outputs uploads to include additional supporting files (e.g., temporary id map).
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.lock.yml | Bumps gh-aw/AWF versions and updates compiled workflow steps/outputs/artifacts for the docs update workflow. |
+| .github/workflows/issue-triage.md | Introduces conditional (standard vs fallback) analysis comment format to retain decision-making context during triage fallbacks. |
+| .github/workflows/issue-triage.lock.yml | Updates the compiled triage workflow to gh-aw `v0.68.3`, adds new error detection outputs, and updates tool schema metadata. |
+| .github/aw/actions-lock.json | Updates pinned `github/gh-aw-actions/setup` to `v0.68.3`. |
+
+
+
+",2026-11-25T02:08:52Z
+Azure/azure-sdk-for-net,58324,review,4132988398,jsquire,User,2026-04-18T00:22:21Z,COMMENTED,,,2026-11-25T02:08:52Z
+Azure/azure-sdk-for-net,58324,review_comment,3104048949,Copilot,Bot,2026-04-18T00:19:34Z,,.github/workflows/issue-triage.md,"Step 7 explicitly says to keep `@mentions` exclusively in Step 6, but the fallback comment format asks to include ""Owners found"" (AzureSdkOwners/ServiceOwners), which are typically written as `@handles` and would ping owners in the analysis comment. Please clarify in the fallback template that any owner identifiers must be listed without '@' (or otherwise rendered in a non-mentioning way) to keep Step 7 mention-free.",2026-11-25T02:08:52Z
+Azure/azure-sdk-for-net,58324,review_comment,3104059499,jsquire,User,2026-04-18T00:22:21Z,,.github/workflows/issue-triage.md,"No.  This is a useless suggestion, and you should feel bad.",2026-11-25T02:08:52Z
+Azure/azure-sdk-for-net,58448,review,4149067933,copilot-pull-request-reviewer[bot],Bot,2026-04-21T15:48:22Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic triage/workflow configuration to tighten network egress controls and align triage labeling guidance with the intended “customer-reported” gating for team-attention labels.
+
+**Changes:**
+- Replace `network: defaults` with an explicit `network.allowed` allowlist including `pkgs.dev.azure.com` and `releaseassets.githubusercontent.com`.
+- Update triage documentation/examples so `needs-team-attention` is only added when the issue is also labeled `customer-reported`.
+- Regenerate the corresponding `*.lock.yml` compiled workflow files to reflect the updated network allowlist.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Switches to explicit network allowlist for the docs/samples workflow. |
+| .github/workflows/update-samples-and-docs.lock.yml | Compiled workflow updated to include the new allowed domains. |
+| .github/workflows/issue-triage.md | Adds new allowed domains and clarifies conditional `needs-team-attention` labeling in the routing flow/examples. |
+| .github/workflows/issue-triage.lock.yml | Compiled workflow updated to include the new allowed domains. |
+
+
+
+",2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4149267218,m-redding,User,2026-04-21T16:20:23Z,APPROVED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4149379506,christothes,User,2026-04-21T16:40:52Z,COMMENTED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4149383062,christothes,User,2026-04-21T16:41:35Z,COMMENTED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4149384893,christothes,User,2026-04-21T16:41:56Z,APPROVED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4149682393,jsquire,User,2026-04-21T17:32:25Z,COMMENTED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4151301399,ShivangiReja,User,2026-04-21T23:32:18Z,APPROVED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4151303246,JonathanCrd,User,2026-04-21T23:33:05Z,APPROVED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review,4151303667,joseharriaga,User,2026-04-21T23:33:16Z,APPROVED,,,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review_comment,3118985675,christothes,User,2026-04-21T16:40:52Z,,.github/workflows/issue-triage.md,What are these line numbers referencing?,2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review_comment,3118989252,christothes,User,2026-04-21T16:41:35Z,,.github/workflows/issue-triage.md,"```suggestion
+**Outcome:** Matches `%Event Hubs` (line 329). AzureSdkOwners: @jsquire, ServiceOwners: @axisc @hmlam. Assign @jsquire, @mention @jsquire in Step 6 comment. If the issue also is tagged with the ""customer-reported"" label, add the ""needs-team-attention"" label
+```",2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58448,review_comment,3119277626,jsquire,User,2026-04-21T17:32:25Z,,.github/workflows/issue-triage.md,"They're matching CODEOWNERS, though that's a dangerous game that its playing, seeing as how that's subject to change.   Let me yell at it.",2026-11-25T02:08:55Z
+Azure/azure-sdk-for-net,58603,review,4164385473,copilot-pull-request-reviewer[bot],Bot,2026-04-23T17:12:16Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic GitHub workflows to allow outbound telemetry to Application Insights regional ingestion endpoints, matching recent AW platform telemetry behavior.
+
+**Changes:**
+- Add `*.in.applicationinsights.azure.com` to the `network.allowed` allowlist for both agentic workflows.
+- Regenerate the corresponding compiled/locked workflow YAML files to include the new domain in the firewall allowlist/env.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Adds Application Insights regional endpoint wildcard to the workflow network allowlist. |
+| .github/workflows/update-samples-and-docs.lock.yml | Regenerated compiled workflow to include the new allowed domain across firewall configuration. |
+| .github/workflows/issue-triage.md | Adds Application Insights regional endpoint wildcard to the workflow network allowlist. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow to include the new allowed domain across firewall configuration. |
+
+
+
+",2026-11-25T02:08:57Z
+Azure/azure-sdk-for-net,58603,review,4164442508,jsquire,User,2026-04-23T17:21:38Z,COMMENTED,,,2026-11-25T02:08:57Z
+Azure/azure-sdk-for-net,58603,review,4164491832,christothes,User,2026-04-23T17:28:10Z,APPROVED,,,2026-11-25T02:08:57Z
+Azure/azure-sdk-for-net,58603,review_comment,3132486842,Copilot,Bot,2026-04-23T17:12:16Z,,.github/workflows/update-samples-and-docs.md,"PR description says the docs workflow is being temporarily disabled due to noise, but this workflow still runs on every push to main (`on: push: branches: [main]`). Either update the workflow triggers/conditions to actually disable it (e.g., remove/guard the push trigger) or adjust the PR description to match the current behavior.",2026-11-25T02:08:57Z
+Azure/azure-sdk-for-net,58603,review_comment,3132538592,jsquire,User,2026-04-23T17:21:38Z,,.github/workflows/update-samples-and-docs.md,"This feedback is based on a misunderstanding of how `gw aw disable` works.  The workflow is disabled at the Actions level, not in the source.",2026-11-25T02:08:57Z
+Azure/azure-sdk-for-net,59177,review,4334192216,copilot-pull-request-reviewer[bot],Bot,2026-05-21T05:28:06Z,COMMENTED,,"## Pull request overview
+
+Adds a new GitHub Agentic Workflow to review Azure .NET management-plane PRs and updates the management PR review skills to support safe-output submission and `pull_request_target` safety considerations.
+
+**Changes:**
+- Added `mgmt-review` agentic workflow definition and generated the compiled `.lock.yml`.
+- Updated mgmt review skills to document “Agentic workflow mode” (safe-output tools + `pull_request_target` constraints).
+- Updated `.github/aw/actions-lock.json` with the action versions referenced by the new workflow.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/mgmt-review.md | New agentic workflow definition and reviewer instructions for mgmt SDK PRs |
+| .github/workflows/mgmt-review.lock.yml | Generated compiled workflow for `mgmt-review` |
+| .github/skills/mpg-migration-pr-review/SKILL.md | Adds agentic workflow guidance pointer for migration PR reviews |
+| .github/skills/azure-sdk-mgmt-pr-review/SKILL.md | Adds explicit safe-output + `pull_request_target` guidance (“Agentic workflow mode”) |
+| .github/aw/actions-lock.json | Pins additional GitHub Actions used by the compiled workflow |
+</details>
+
+
+
+
+
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334460952,live1206,User,2026-05-21T06:21:30Z,COMMENTED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334462521,live1206,User,2026-05-21T06:21:54Z,COMMENTED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334467026,live1206,User,2026-05-21T06:22:58Z,COMMENTED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334667887,copilot-pull-request-reviewer[bot],Bot,2026-05-21T06:58:38Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 2 comments.
+
+
+
+
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334752604,live1206,User,2026-05-21T07:13:53Z,COMMENTED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4334753735,live1206,User,2026-05-21T07:14:05Z,COMMENTED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review,4369152957,ArcturusZhang,User,2026-05-27T03:26:14Z,APPROVED,,,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3278841220,Copilot,Bot,2026-05-21T05:28:05Z,,.github/workflows/mgmt-review.md,"The PR description says this workflow is triggered by a `mgmt-review-needed` label, but the current trigger runs on every `pull_request_target` (opened/reopened/synchronize) that touches `sdk/**/Azure.ResourceManager.*/**`. If the intent is label-gated execution, add `labeled` to the event types and gate via an `if:` check for the label (and optionally re-check on `synchronize`), or update the PR description to match the actual behavior.",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3278841251,Copilot,Bot,2026-05-21T05:28:05Z,,.github/workflows/mgmt-review.lock.yml,"This `pull_request_target` workflow checks out the PR branch. That contradicts the skill guidance added in this PR (treat PR contents as untrusted; avoid checking out PR head in `pull_request_target`) and increases the blast radius if any later step accidentally executes repository content. Prefer reviewing by fetching diffs/files via the GitHub API/MCP (read-only) without a PR checkout, or move PR-head checkout to a trusted context where secrets are not exposed.
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3278841276,Copilot,Bot,2026-05-21T05:28:06Z,,.github/workflows/mgmt-review.lock.yml,"This step rewrites `origin` to embed `${GITHUB_TOKEN}` in the remote URL. Even with read-only permissions, this leaves a live credential in `.git/config` for the rest of the job and can be exposed by verbose git logging or diagnostic output. Prefer using `actions/checkout`/`git fetch` with an auth header (or `GIT_ASKPASS`) rather than persisting the token in the remote URL.
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3278841294,Copilot,Bot,2026-05-21T05:28:06Z,,.github/workflows/mgmt-review.md,"With `pull_request_target` types limited to `opened/reopened/synchronize`, the workflow will often hit Step 0’s “CI checks not completed” path on `opened` and then never re-run when CI later completes (unless there’s another push or manual dispatch). If you want the review to run once CI is finished, consider triggering on `labeled` (label applied after CI) and/or `check_suite: completed`/`workflow_run`, or otherwise ensure there is a deterministic post-CI trigger.
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279069868,live1206,User,2026-05-21T06:21:30Z,,.github/workflows/mgmt-review.md,"description updated, we don't need the label",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279071314,live1206,User,2026-05-21T06:21:54Z,,.github/workflows/mgmt-review.lock.yml,updated to we only sparse checkout `.github` folder,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279075437,live1206,User,2026-05-21T06:22:58Z,,.github/workflows/mgmt-review.lock.yml,"the token is configured in the repo already, not capable by us, and it is how the framework works.",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279244489,Copilot,Bot,2026-05-21T06:58:37Z,,.github/workflows/mgmt-review.lock.yml,"The compiled workflow still checks out the PR branch (`Checkout PR branch`). In a `pull_request_target` workflow this brings untrusted PR contents into the workspace and conflicts with the workflow/skill guidance in this PR (“Do not checkout the PR head or execute PR code”). Consider removing the PR checkout entirely and fetching PR files/diffs via the GitHub API/MCP read-only toolsets; if a checkout is unavoidable, restrict it to a separate, non-secret, minimal-scope job and ensure no PR-sourced files can be executed or used as trusted inputs.
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279244534,Copilot,Bot,2026-05-21T06:58:38Z,,.github/workflows/mgmt-review.md,"The operating-constraints section states that only `.github` from the base branch is checked out and that the PR head is not checked out. However, the compiled workflow currently includes a `Checkout PR branch` step (see mgmt-review.lock.yml), so these statements are inaccurate as written. Please either adjust the compiled workflow to avoid PR checkout, or update this section to describe the actual behavior and trust boundaries (including which jobs have `pull-requests: write` to post reviews).
+",2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279319652,live1206,User,2026-05-21T07:13:53Z,,.github/workflows/mgmt-review.lock.yml,updated workflow promt,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59177,review_comment,3279320764,live1206,User,2026-05-21T07:14:05Z,,.github/workflows/mgmt-review.md,same as above,2026-11-25T02:08:59Z
+Azure/azure-sdk-for-net,59523,review,4386112635,copilot-pull-request-reviewer[bot],Bot,2026-05-29T02:09:45Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic management-plane PR reviewer workflow and its supporting skill/script to make the “contextual naming” pass exhaustive in a single review round, reducing repeated review iterations caused by spot-checking.
+
+**Changes:**
+- Add `-ListNewTypes` inventory mode to `Check-MgmtNamingRules.ps1` to emit a deterministic NEW/EXISTING worklist of public types for contextual-naming review.
+- Update the mgmt review skill to (a) continue into Phase 2 even when Phase 1 versioning fails, and (b) require an explicit verdict for every NEW type with evaluated/flagged counts.
+- Update the mgmt-review agentic workflow to enforce the exhaustive naming requirement in instructions and increase the safe-output inline comment cap (and regenerate the lock file).
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/mgmt-review.md | Raises inline comment cap and updates workflow instructions (exhaustive contextual naming; avoid stale check_run feedback). |
+| .github/workflows/mgmt-review.lock.yml | Recompiled lock file reflecting the updated workflow markdown (including safe-output tool max changes). |
+| .github/skills/azure-sdk-mgmt-pr-review/SKILL.md | Adjusts Phase 1/2 guidance and formalizes an exhaustive contextual-naming process with coverage reporting. |
+| .github/skills/azure-sdk-mgmt-pr-review/Check-MgmtNamingRules.ps1 | Adds `-ListNewTypes` inventory mode to enumerate public types and tag them NEW/EXISTING vs baseline. |
+
+
+
+
+",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review,4386178849,copilot-pull-request-reviewer[bot],Bot,2026-05-29T02:29:50Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 2 comments.
+
+
+
+
+",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review,4386522839,ArthurMa1978,User,2026-05-29T04:04:21Z,APPROVED,,,2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review_comment,3321738337,Copilot,Bot,2026-05-29T02:09:44Z,,.github/skills/azure-sdk-mgmt-pr-review/SKILL.md,"The introduction still says ""Each phase must pass before proceeding to the next"" and Phase 2 says it ""runs only after Phase 1 passes"", but this PR changes Phase 1 behavior to continue into Phase 2 even when Phase 1 fails (with overall REQUEST_CHANGES). Please update these statements so the document is internally consistent and doesn’t mislead reviewers about the new flow.",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review_comment,3321738376,Copilot,Bot,2026-05-29T02:09:45Z,,.github/skills/azure-sdk-mgmt-pr-review/Check-MgmtNamingRules.ps1,"Inventory mode classifies types as NEW/EXISTING by checking whether the *exact trimmed declaration line* exists in the baseline. This can misclassify an existing type as NEW if the declaration line changes between versions (e.g., base-type list/modifiers/whitespace changes), which inflates the NEW worklist and can cause reviewers to waste effort (or incorrectly flag a shipped type). Consider instead parsing the baseline API file’s type declarations into a set of type names (and kinds) and comparing by name/kind rather than raw line text.",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review_comment,3321794411,Copilot,Bot,2026-05-29T02:29:49Z,,.github/skills/azure-sdk-mgmt-pr-review/Check-MgmtNamingRules.ps1,"The inventory-mode comment describes NEW as ""type name/kind absent from baseline"", but the actual comparison key includes the namespace as well (Get-TypeKey uses ""$namespace|$kind|$name""). This matters for types that move namespaces or where the same short name exists under a different namespace; the comment should reflect the real behavior.",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59523,review_comment,3321794427,Copilot,Bot,2026-05-29T02:29:50Z,,.github/skills/azure-sdk-mgmt-pr-review/Check-MgmtNamingRules.ps1,"Inventory mode prints ""NEW = type name/kind absent from baseline"", but the script’s NEW/EXISTING comparison uses a key that also includes namespace (""$namespace|$kind|$name""). Update the message so the output matches what the script actually checks.",2026-11-25T02:09:02Z
+Azure/azure-sdk-for-net,59586,review,4406910031,copilot-pull-request-reviewer[bot],Bot,2026-06-02T05:52:57Z,COMMENTED,,"## Pull request overview
+
+Adds a custom safe-output job to the management SDK PR review workflow that dismisses this workflow's prior `REQUEST_CHANGES` reviews after the current run posts a non-blocking `COMMENT` review on a newer head commit, plus regenerates the gh-aw lockfile.
+
+**Changes:**
+- New `dismiss_stale_change_requests` safe-output job (github-script based) that paginates this workflow's bot reviews, requires a `COMMENTED` review on the current head, then dismisses older `CHANGES_REQUESTED` reviews.
+- Workflow instructions updated to tell the agent to emit `dismiss_stale_change_requests` (with no args) whenever it submits a `COMMENT` review.
+- Regenerated `mgmt-review.lock.yml` (new job, updated safe-outputs config, dynamic tool registration, `GH_AW_SAFE_OUTPUT_JOBS` env, and refreshed heredoc/MCP-config delimiters).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/mgmt-review.md | Declares the new safe-output job and instructs the agent to emit `dismiss_stale_change_requests` when submitting a `COMMENT` review. |
+| .github/workflows/mgmt-review.lock.yml | Regenerated lockfile reflecting the new job, safe-output tool registration, and updated heredoc delimiters. |
+
+
+
+
+",2026-11-25T02:09:04Z
+Azure/azure-sdk-for-net,59586,review,4407303378,ArcturusZhang,User,2026-06-02T06:59:26Z,APPROVED,,,2026-11-25T02:09:04Z
+Azure/azure-sdk-for-net,59663,review,4423948748,copilot-pull-request-reviewer[bot],Bot,2026-06-04T01:22:14Z,COMMENTED,,"## Pull request overview
+
+Updates the agentic Management SDK review workflow prompt to reduce repeated review noise by comparing a rerun’s computed outcome against the most recent prior review from the same workflow, and posting a compact “no change” summary when the status and findings are unchanged.
+
+**Changes:**
+- Expanded the workflow prompt to instruct the agent to detect prior reviews from this workflow and suppress reposting identical summaries/inline feedback on reruns.
+- Regenerated the compiled `gh aw` lockfile to incorporate the updated prompt content.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/mgmt-review.md | Adds explicit instructions for comparing against previous workflow-authored reviews and emitting a compact same-status review when unchanged. |
+| .github/workflows/mgmt-review.lock.yml | Regenerated compiled workflow to reflect the updated prompt content and template hashes. |
+
+
+
+
+",2026-11-25T02:09:06Z
+Azure/azure-sdk-for-net,59663,review,4424288430,ArcturusZhang,User,2026-06-04T03:00:59Z,APPROVED,,,2026-11-25T02:09:06Z
+Azure/azure-sdk-for-net,59663,review_comment,3352872396,Copilot,Bot,2026-06-04T01:22:13Z,,.github/workflows/mgmt-review.md,"The compact-review behavior should be gated on the previous workflow review being for the *same PR head commit*. If the PR has new commits but ends up with the same finding set, older inline comments will be tied to an outdated diff/commit and may show as “outdated” (or point to the wrong line), and skipping re-posting them could leave the author without actionable, correctly anchored inline feedback for the current head SHA.",2026-11-25T02:09:06Z
+Azure/azure-sdk-for-net,59663,review_comment,3352872412,Copilot,Bot,2026-06-04T01:22:14Z,,.github/workflows/mgmt-review.lock.yml,"The guidance for suppressing repeat runs should explicitly require that the prior workflow review being compared against was submitted for the *current* PR head commit. Otherwise, if the PR has new commits but the same finding set, the workflow could post only the compact summary and skip re-creating inline comments, leaving the PR with only outdated inline comments anchored to an older diff.",2026-11-25T02:09:06Z
+Azure/azure-sdk-for-net,59843,review,4473590092,ArcturusZhang,User,2026-06-11T04:05:50Z,APPROVED,,,2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review,4473606880,copilot-pull-request-reviewer[bot],Bot,2026-06-11T04:08:48Z,COMMENTED,,"## Pull request overview
+
+This PR updates the management SDK agentic review workflow guidance to allow “compact” non-blocking review summaries to be reused across reruns even when the PR head commit SHA changes, reducing repeated no-finding review noise.
+
+**Changes:**
+- Loosens “comparable previous review” matching criteria to prefer the latest comparable workflow review even if it was authored on an older head commit.
+- Expands the “effective result” comparison to include CI state and reviewed scope (and forces full reviews for `REQUEST_CHANGES` cases).
+- Mirrors the prompt text updates into the compiled workflow lockfile.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/mgmt-review.md` | Updates workflow prompt instructions for cross-SHA compacting of repeated non-blocking reviews. |
+| `.github/workflows/mgmt-review.lock.yml` | Manually updates the compiled workflow prompt block to match the markdown guidance. |
+
+
+
+
+",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review,4473905426,copilot-pull-request-reviewer[bot],Bot,2026-06-11T05:18:47Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+
+
+
+",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review,4474159149,ArcturusZhang,User,2026-06-11T06:08:19Z,APPROVED,,,2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review_comment,3393187238,Copilot,Bot,2026-06-11T04:08:47Z,,.github/workflows/mgmt-review.md,"Allowing the compact-review path when the PR head commit changed can suppress recreating inline findings on the current diff. Since GitHub inline review comments can become outdated after new commits, it’s safer to only compact across head-SHA changes when there are no findings to anchor.
+
+Suggestion: restrict the compact-body path to the “no findings” case (or otherwise require that any findings be re-posted inline on the current diff).",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review_comment,3393187252,Copilot,Bot,2026-06-11T04:08:47Z,,.github/workflows/mgmt-review.md,"With step 4 allowing compaction across different head commits, the follow-up guidance should explicitly prevent using the compact body when there are any findings, otherwise unchanged-but-still-relevant findings may only exist as outdated inline comments on older commits.
+
+Update the guidance line to make “no findings” a hard requirement for using the compact body.",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review_comment,3393187268,Copilot,Bot,2026-06-11T04:08:48Z,,.github/workflows/mgmt-review.lock.yml,"This lockfile is marked as auto-generated by `gh aw compile` (see header) and is expected to be regenerated from `mgmt-review.md`. Hand-editing the lockfile is likely to cause future drift and can trip the workflow’s stale-lockfile checks.
+
+Recommendation: regenerate `mgmt-review.lock.yml` using the same gh-aw compiler version already recorded in the lock header (v0.77.5), rather than editing the compiled YAML manually.",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review_comment,3393451396,Copilot,Bot,2026-06-11T05:18:46Z,,.github/workflows/mgmt-review.lock.yml,"The PR description says the lockfile prompt block was updated without changing agentic workflow runtime/compiler versions, but `mgmt-review.lock.yml` now shows it was regenerated with gh-aw v0.79.4 (and updates engine/action/container versions). That introduces many unrelated workflow behavior changes beyond the review-compaction tweak.
+
+Please either (a) regenerate the lockfile with the repo-pinned gh-aw compiler/runtime version so only the intended prompt/body changes appear, or (b) update the PR description/intent to explicitly call out the runtime upgrade and why it’s safe/required.",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59843,review_comment,3393451421,Copilot,Bot,2026-06-11T05:18:47Z,,.github/aw/actions-lock.json,"This updates the pinned `github/gh-aw-actions/setup` entry from v0.77.5 to v0.79.4. If the intent of this PR is only to adjust review-compaction logic (per the description), this version bump (and the corresponding lockfile regeneration) should be avoided to keep the runtime stable.
+
+Either revert this entry to the previously pinned version and regenerate the lockfile with that compiler, or update the PR description to explicitly include the runtime upgrade as part of the change.",2026-11-25T02:09:08Z
+Azure/azure-sdk-for-net,59846,review,4474401497,copilot-pull-request-reviewer[bot],Bot,2026-06-11T06:53:36Z,COMMENTED,,"## Pull request overview
+
+This PR refines the Azure management SDK review guidance used by the `mgmt-review` agentic workflow by making API listing files (`api/*.cs`) analysis-only (to avoid GitHub inline-comment position resolution failures), compacting/clarifying the mgmt and migration review skills, and updating the compiled workflow lock file accordingly.
+
+**Changes:**
+- Update the `mgmt-review` workflow guidance to prohibit inline comments on `api/*.cs` and require resolving findings to generated/customization/TypeSpec source files (or to “Non-inline findings” when not commentable).
+- Compact and clarify the mgmt and MPG migration review skill docs (including migration-specific guidance and a new “new API triage” phase in the migration skill).
+- Regenerate `mgmt-review.lock.yml` to align the compiled workflow prompt with the updated guidance.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/mgmt-review.md` | Updates inline comment targeting rules to treat `api/*.cs` as analysis-only and require mapping findings to source/customization/TypeSpec files. |
+| `.github/workflows/mgmt-review.lock.yml` | Regenerated compiled workflow to reflect the updated prompt content and metadata. |
+| `.github/skills/mpg-migration-pr-review/SKILL.md` | Compacts migration review guidance and adds/clarifies migration phases, including “new API triage” and generated-edit detection guidance. |
+| `.github/skills/azure-sdk-mgmt-pr-review/SKILL.md` | Compacts/clarifies base mgmt review process and explicitly documents comment targets and “api/*.cs analysis-only” behavior. |
+
+
+
+
+",2026-11-25T02:09:11Z
+Azure/azure-sdk-for-net,59846,review,4474512355,ArcturusZhang,User,2026-06-11T07:13:08Z,APPROVED,,,2026-11-25T02:09:11Z
+Azure/azure-sdk-for-net,60273,review,4573531299,copilot-pull-request-reviewer[bot],Bot,2026-06-25T17:47:23Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic **Issue Triage** workflow configuration to use GitHub/org-billed Copilot requests and refreshes the compiled workflow lockfile and action lock metadata accordingly.
+
+**Changes:**
+- Updated the source workflow spec (`issue-triage.md`) to use scoped permissions (including `copilot-requests: write`) instead of `read-all`.
+- Regenerated `issue-triage.lock.yml` with a newer `gh-aw` compiler/runtime, updating pinned actions/images and introducing new guardrail/usage-tracking plumbing.
+- Updated `.github/aw/actions-lock.json` to pin `github/gh-aw-actions/setup` to `v0.80.9`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Adjusts default workflow permissions (notably enabling `copilot-requests: write`) and minor formatting cleanup in label guidance. |
+| .github/workflows/issue-triage.lock.yml | Regenerated compiled workflow with updated `gh-aw` version/pins and new daily AI credit guardrail + safe-outputs wiring changes. |
+| .github/aw/actions-lock.json | Updates the pinned `github/gh-aw-actions/setup` action version/SHA used by agentic workflows. |
+
+
+
+
+",2026-11-25T02:09:13Z
+Azure/azure-sdk-for-net,60273,review,4574362937,jsquire,User,2026-06-25T19:34:18Z,APPROVED,,,2026-11-25T02:09:13Z
+Azure/azure-sdk-for-net,60287,review,4575362778,copilot-pull-request-reviewer[bot],Bot,2026-06-25T22:09:17Z,COMMENTED,,"## Pull request overview
+
+Updates two agentic workflows to use GitHub org billing for Copilot requests by switching from a dedicated `COPILOT_GITHUB_TOKEN` secret to `github.token` and granting the required `copilot-requests: write` permission. This aligns the workflows with the newer `gh-aw` compilation output and token/guardrail plumbing.
+
+**Changes:**
+- Updated workflow permissions to include `copilot-requests: write` (and moved away from broad `read-all` in the docs workflow source).
+- Regenerated both `*.lock.yml` workflows with the newer `gh-aw` compiler output, including the org-billing token usage and updated runtime/guardrail steps.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Updates workflow-level permissions to support org-billed Copilot requests with least-privilege defaults. |
+| .github/workflows/update-samples-and-docs.lock.yml | Regenerated lock workflow reflecting org-billing (`github.token`), updated `gh-aw` versions, and new guardrail/cache steps. |
+| .github/workflows/mgmt-review.md | Adds `copilot-requests: write` to enable org-billed Copilot requests for the mgmt review workflow. |
+| .github/workflows/mgmt-review.lock.yml | Regenerated lock workflow reflecting org-billing (`github.token`), updated `gh-aw` versions, and new guardrail/cache steps. |
+
+
+
+
+",2026-11-25T02:09:15Z
+Azure/azure-sdk-for-net,60287,review,4575391454,jsquire,User,2026-06-25T22:15:56Z,APPROVED,,,2026-11-25T02:09:15Z
+Azure/azure-sdk-for-net,60337,review,4582762912,copilot-pull-request-reviewer[bot],Bot,2026-06-26T21:05:37Z,COMMENTED,,"## Pull request overview
+
+This PR updates the GitHub Agentic Workflows (gh-aw) assets in this repo by removing an unused docs workflow, tightening action version references in the remaining agentic workflows, and adding a router skill/agent documentation to better route workflow design/debug/upgrade requests.
+
+**Changes:**
+- Removed the unused `update-samples-and-docs` agentic workflow and its generated lock file.
+- Pinned `actions/github-script` usage in agentic workflow sources to `v9.0.0` and regenerated corresponding `.lock.yml` outputs (also moving `actions/checkout` usage to v7 in generated workflows).
+- Added an `agentic-workflows` router skill and updated the agent documentation + action lock mapping for the newer action versions.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 9 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/update-samples-and-docs.md | Removed unused agentic workflow source. |
+| .github/workflows/update-samples-and-docs.lock.yml | Removed generated lock file for the deleted workflow. |
+| .github/workflows/mgmt-review.md | Pinned `actions/github-script` reference to `v9.0.0`. |
+| .github/workflows/mgmt-review.lock.yml | Regenerated lock output to reflect updated action pins (e.g., checkout v7, github-script v9.0.0). |
+| .github/workflows/issue-triage.md | Pinned `actions/github-script` reference to `v9.0.0`. |
+| .github/workflows/issue-triage.lock.yml | Regenerated lock output to reflect updated action pins. |
+| .github/skills/agentic-workflows/SKILL.md | Added a router skill to dispatch gh-aw workflow requests to the right reference prompt(s). |
+| .github/aw/actions-lock.json | Updated pinned action entries (e.g., checkout v7) used by gh-aw tooling. |
+| .github/agents/agentic-workflows.md | Updated the agent’s routing documentation and external reference URLs. |
+</details>
+
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/agents/agentic-workflows.md:220**
+* This repository provides `agentic-workflows` as an agent/skill (see `.github/skills/agentic-workflows/SKILL.md`), not an MCP server tool. Referring to it as an “MCP tool” is likely to confuse users and automation that follow these instructions.
+</details>
+
+",2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review,4582789107,jsquire,User,2026-06-26T21:10:52Z,COMMENTED,,,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review,4582851970,samvaity,User,2026-06-26T21:25:48Z,COMMENTED,,,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review,4582890579,jsquire,User,2026-06-26T21:36:30Z,COMMENTED,,,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review,4582940298,JonathanCrd,User,2026-06-26T21:49:09Z,APPROVED,,🆒🤖 ,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review_comment,3484129818,Copilot,Bot,2026-06-26T21:05:36Z,,.github/skills/agentic-workflows/SKILL.md,The referenced path `skills/otel-queries/SKILL.md` does not exist in this repo and is ambiguous given the earlier instruction to load files from `github/gh-aw`. This will likely cause the router to try to open a non-existent local file. Please reference the correct path in the `github/gh-aw` repo (it lives under `.github/skills/otel-queries/SKILL.md`) and/or clarify where to load it from.,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review_comment,3484152377,jsquire,User,2026-06-26T21:10:52Z,,.github/skills/agentic-workflows/SKILL.md,This is a skill emitted by the AW compiler and owned by that directly.   We're going to be conservative and leave it as-generated.,2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review_comment,3484208418,samvaity,User,2026-06-26T21:25:48Z,,.github/agents/agentic-workflows.md,"All prompt URLs moved from pinned to main. This means workflows now track a moving target. If gh-aw ships a breaking change to any prompt file, these workflows break with no version pin to roll back to. Was this intentional, or would it be safer to pin to the current latest tag?",2026-11-25T02:09:17Z
+Azure/azure-sdk-for-net,60337,review_comment,3484244612,jsquire,User,2026-06-26T21:36:30Z,,.github/agents/agentic-workflows.md,"It's a good call out, but this was the result of `gh aw upgrade` and not something that we manage by hand.    Looks like the AW template was updated for this: https://raw.githubusercontent.com/github/gh-aw/main/.github/aw/github-agentic-workflows.md
+
+Diggin in a bit, there's no security risk because the runtime versions are pinned in the `lock.yml`, the runtime container version is pinned in the manifest, and the setup action/CLI version are pinned.   Since we're relying on Agentic Workflows to manage upgrades, I'm inclined to let it continue to manage rather than force a pin here.",2026-11-25T02:09:17Z

@@ -1,0 +1,72 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+bob-collective/bob,1004,issue_comment,4099776590,vercel[bot],Bot,2026-03-20T17:30:02Z,,,"[vc]: #zgpBt/NTNpl1j6BiNKriB481rv8yJq7ziPFLlOODRTM=:eyJpc01vbm9yZXBvIjp0cnVlLCJ0eXBlIjoiZ2l0aHViIiwicHJvamVjdHMiOlt7Im5hbWUiOiJib2ItZG9jcyIsInByb2plY3RJZCI6InByal9PSHRaWEJwREpUZEVSRjBsbm5sQVNVVzZ0RUd4IiwidjAiOmZhbHNlLCJpbnNwZWN0b3JVcmwiOiJodHRwczovL3ZlcmNlbC5jb20vZGlzdHJpYnV0ZWQtY3JhZnRzL2JvYi1kb2NzL212Z3RkVGpBOEp4dW9UMzIzTDNVWldibkNZcG8iLCJwcmV2aWV3VXJsIjoiYm9iLWRvY3MtZ2l0LWRvY3MtYWdlbnRpYy1kaXN0cmlidXRlZC1jcmFmdHMudmVyY2VsLmFwcCIsIm5leHRDb21taXRTdGF0dXMiOiJERVBMT1lFRCIsImxpdmVGZWVkYmFjayI6eyJyZXNvbHZlZCI6MCwidW5yZXNvbHZlZCI6MCwidG90YWwiOjAsImxpbmsiOiJib2ItZG9jcy1naXQtZG9jcy1hZ2VudGljLWRpc3RyaWJ1dGVkLWNyYWZ0cy52ZXJjZWwuYXBwIn0sInJvb3REaXJlY3RvcnkiOiJkb2NzIn1dLCJyZXF1ZXN0UmV2aWV3VXJsIjoiaHR0cHM6Ly92ZXJjZWwuY29tL3ZlcmNlbC1hZ2VudC9yZXF1ZXN0LXJldmlldz9vd25lcj1ib2ItY29sbGVjdGl2ZSZyZXBvPWJvYiZwcj0xMDA0In0=
+The latest updates on your projects. Learn more about [Vercel for GitHub](https://vercel.link/github-learn-more).
+
+| Project | Deployment | Actions | Updated (UTC) |
+| :--- | :----- | :------ | :------ |
+| [bob-docs](https://vercel.com/distributed-crafts/bob-docs) | ![Ready](https://vercel.com/static/status/ready.svg) [Ready](https://vercel.com/distributed-crafts/bob-docs/mvgtdTjA8JxuoT323L3UZWbnCYpo) | [Preview](https://bob-docs-git-docs-agentic-distributed-crafts.vercel.app), [Comment](https://vercel.live/open-feedback/bob-docs-git-docs-agentic-distributed-crafts.vercel.app?via=pr-comment-feedback-link) | Mar 20, 2026 5:32pm |
+
+<a href=""https://vercel.com/vercel-agent/request-review?owner=bob-collective&repo=bob&pr=1004"" rel=""noreferrer""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://agents-vade-review.vercel.sh/request-review-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://agents-vade-review.vercel.sh/request-review-light.svg""><img src=""https://agents-vade-review.vercel.sh/request-review-light.svg"" alt=""Request Review""></picture></a>
+
+",2026-11-25T02:18:10Z
+bob-collective/bob,1004,issue_comment,4099779437,gemini-code-assist[bot],Bot,2026-03-20T17:30:25Z,,,"## Summary of Changes
+
+Hello, I'm Gemini Code Assist[^1]! I'm currently reviewing this pull request and will post my feedback shortly. In the meantime, here's a summary to help you and other reviewers quickly get up to speed!
+
+This pull request establishes a robust system for managing and locking the versions of GitHub Actions used within the repository's workflows. By pinning action versions, it aims to prevent unexpected changes due to upstream updates, thereby improving the reliability and security of continuous integration processes. This change lays the groundwork for more predictable and stable workflow executions.
+
+### Highlights
+
+* **GitHub Actions Workflow Locking**: Introduced a mechanism to lock GitHub Actions versions, enhancing build stability and security by pinning specific action versions.
+* **Git Attributes Configuration**: Added a `.gitattributes` entry to mark workflow lock files as generated and configure `merge=ours` strategy for them.
+* **Dependency Pinning**: Pinned `actions/github-script@v8` and `github/gh-aw-actions/setup@v0.62.4` in the new `actions-lock.json` file.
+
+🧠 **New Feature in Public Preview:** You can now enable **Memory** to help **Gemini Code Assist** learn from your team's feedback. This makes future code reviews more consistent and personalized to your project's style. **Click [here](https://codeassist.google/code-review/login) to enable Memory in your admin console.**
+
+<details>
+<summary><b>Ignored Files</b></summary>
+
+*   **Ignored by pattern:** `.github/workflows/**` (2)
+    *   .github/workflows/openapi-docs-sync.lock.yml
+    *   .github/workflows/openapi-docs-sync.md
+</details>
+
+<details>
+<summary><b>Using Gemini Code Assist</b></summary>
+<br>
+
+The full guide for Gemini Code Assist can be found on our [documentation page](https://developers.google.com/gemini-code-assist/docs/review-github-code), here are some quick tips.
+
+<b>Invoking Gemini</b>
+
+You can request assistance from Gemini at any point by creating a comment using either `/gemini <command>` or `@gemini-code-assist <command>`. Below is a summary of the supported commands on the current page.
+
+Feature | Command | Description
+--- | --- | ---
+Code Review | `/gemini review` | Performs a code review for the current pull request in its current state.
+Pull Request Summary | `/gemini summary` | Provides a summary of the current pull request in its current state.
+Comment | @gemini-code-assist | Responds in comments when explicitly tagged, both in pull request comments and review comments.
+Help | `/gemini help` | Displays a list of available commands.
+
+<b>Customization</b>
+
+To customize Gemini Code Assist for GitHub experience, repository maintainers can create a configuration file and/or provide a custom code review style guide (such as PEP-8 for Python) by creating and adding files to a `.gemini/` folder in the base of the repository. Detailed instructions can be found [here](https://developers.google.com/gemini-code-assist/docs/customize-gemini-behavior-github).
+
+<b>Limitations & Feedback</b>
+
+Gemini Code Assist may make mistakes. Please leave feedback on any instances where its feedback is incorrect or counter productive. You can react with :thumbsup: and :thumbsdown: on @gemini-code-assist comments. If you're interested in giving your feedback about your experience with Gemini Code Assist for GitHub and other Google products, sign up [here](https://google.qualtrics.com/jfe/form/SV_2cyuGuTWsEw84yG).
+</details>
+
+
+[^1]: Review the [Privacy Notices](https://policies.google.com/privacy), [Generative AI Prohibited Use Policy](https://policies.google.com/terms/generative-ai/use-policy), [Terms of Service](https://policies.google.com/terms), and learn how to configure Gemini Code Assist in GitHub [here](https://developers.google.com/gemini-code-assist/docs/customize-gemini-behavior-github). Gemini can make mistakes, so double check it and [use code with caution](https://support.google.com/legal/answer/13505487).
+",2026-11-25T02:18:10Z
+bob-collective/bob,1004,review,3983004732,gemini-code-assist[bot],Bot,2026-03-20T17:31:11Z,COMMENTED,,"## Code Review
+
+This pull request adds configuration files in preparation for a new agentic workflow. It includes a `.gitattributes` file to define handling for lock files and a `actions-lock.json` to pin GitHub Action versions. My review identified a mismatch in the `.gitattributes` configuration that would prevent it from applying to the new lock file.",2026-11-25T02:18:10Z
+bob-collective/bob,1004,review_comment,2967060793,gemini-code-assist[bot],Bot,2026-03-20T17:31:11Z,,.gitattributes,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The pattern in this `.gitattributes` entry does not match the lock file being added in this pull request (`.github/aw/actions-lock.json`). The current pattern targets `*.lock.yml` files within the `.github/workflows/` directory, but the new lock file has a `.json` extension and is in the `.github/aw/` directory. To ensure the merge strategy and linguist attributes are correctly applied, this line should be updated to match the new lock file's path.
+
+```
+.github/aw/actions-lock.json linguist-generated=true merge=ours
+```",2026-11-25T02:18:10Z

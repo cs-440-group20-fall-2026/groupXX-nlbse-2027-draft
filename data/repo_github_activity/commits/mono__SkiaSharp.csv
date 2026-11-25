@@ -1,0 +1,2312 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+mono/SkiaSharp,08ac410ead7c8d9ef4e434fd8278c34b2b0ca8f0,ok,"Unify API changelog + release-notes versioning via shared versions.json (#4171)
+
+Unify API changelog + release-notes versioning via shared versions.json (#4171)
+
+Context: https://github.com/mono/SkiaSharp/pull/4171
+
+The two documentation-automation systems — API changelogs (Cake targets) and
+website release notes (Python script) — each auto-detected version
+relationships on their own, and each got abandoned-preview releases wrong. Some
+versions ship previews then get dropped (e.g. 4.147.* never went stable; its
+work rolled up into 4.148). Both systems must still *generate* output for the
+dead version but must *skip* it when picking a baseline for later versions, so
+4.148 compares back to 3.119.4 rather than to the abandoned 4.147. The bespoke
+per-system ""magic"" handled this inconsistently and produced wrong baselines and
+mislabelled banners.
+
+Replace that magic with one shared override config, scripts/versions.json, read
+by both systems. Each version simply compares to its predecessor; versions.json
+is the single source of truth for the two decisions that need overriding —
+supersession (status: superseded / superseded_by) and an explicit compare_to
+baseline. Everything else is derived.
+
+Cake API-diff (scripts/infra/docs/docs.cake)
+  - Extracted shared helpers (LoadVersionsConfig, IsVersionSuperseded,
+    FindCompareToBaseline, RunBreakingAndFullDiff) and unified supersession
+    across the current (docs-api-diff) and historical (docs-api-diff-past)
+    targets; fixed a latent baseline bug in current mode.
+  - docs-api-diff-past now clears the per-package changelog subdirectories
+    before regenerating, so a stale *.breaking.md (or a package removed from
+    TRACKED_NUGETS) is pruned instead of left to drift. README.md is preserved.
+
+Workflows
+  - Removed the changelog skill: API diffing is purely mechanical
+    (Mono.ApiTools.NuGetDiff → markdown, no AI polish), so api-diff.yml runs
+    `dotnet cake --target=docs-api-diff-past` directly — the exact command a
+    human runs locally, eliminating skill/script/workflow drift. The workflow
+    clears changelogs/ and stages with `git add -A` so deletions propagate into
+    the single rolling PR. Automated preview mode dropped; the manual procedure
+    lives in documentation/dev/writing-docs.md.
+  - Recompiled the update-release-notes agentic workflow lock.
+
+Release notes (generate-release-notes.py)
+  - Supersession is now config-only end-to-end, matching Cake's
+    IsVersionSuperseded. Removed the dead auto-detection path
+    (_all_known_base_versions, _main_upcoming_version, detect_superseded_by,
+    extract_base_version); a successor carrying only compare_to is no longer
+    mislabelled.
+  - _is_content_unchanged compares supersession metadata too, so toggling
+    supersession refreshes the page banner even when the diff range is unchanged.
+  - Added subpatch (4-segment, release/X.Y.Z.W) baseline support.
+  - Collapsed three duplicated page-write blocks into _write_page plus helpers,
+    and extracted _resolve_compare_to; cmd_branch remaps a versioned branch to
+    its canonical branch so a preview ref can't clobber a stable page.
+
+Verification — ran both systems over the full version set end-to-end:
+
+  Cake docs-api-diff-past  EXIT_OK · 25/25 packages · 2107 diffs · 0 errors
+  Python --all             EXIT_OK · only benign warning (release/2.x skipped)
+
+Both produce identical baselines:
+
+  4.147.0 → 3.119.4   superseded, still generated
+  4.148.0 → 3.119.4   skips superseded 4.147.*
+  4.150.0 → 4.148.0   compare_to override
+
+No generated changelogs/release-notes are included here — those are regenerated
+by the api-diff and update-release-notes workflows post-merge. This PR is
+infrastructure only.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-16T17:25:02Z,2026-06-16T17:25:02Z,1,9,1228,727,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".github/workflows/api-diff.yml"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""documentation/dev/writing-docs.md"", ""scripts/infra/caching/repo-deps.json"", ""scripts/infra/docs/docs.cake"", ""scripts/versions.json""]",4171,Unify API changelog + release-notes versioning via shared versions.json,"## What & why
+
+Unifies the two documentation-automation systems — **API changelogs** (Cake targets) and **website release notes** (Python script) — onto a single shared override config, `scripts/versions.json`, and removes the bespoke per-system ""magic"" that made superseded/abandoned releases hard to handle.
+
+The driving problem: some versions are previewed then abandoned (e.g. `4.147.*` never went stable, rolled up into `4.148`). Both systems need to (a) still generate output for the superseded version, but (b) skip it when picking a baseline for later versions — so `4.148` compares back to `3.119.4`, not to the dead `4.147`. Previously each system auto-detected this differently and got it wrong.
+
+## Key changes
+
+- **Shared `scripts/versions.json`** — single override config read by both Cake and the Python script. Entries declare `status: superseded` / `superseded_by`, `compare_to`, and `supersedes`. Each version otherwise just compares to its predecessor.
+- **Cake API-diff targets refactored** (`scripts/infra/docs/docs.cake`) — extracted shared helpers (`LoadVersionsConfig`, `IsVersionSuperseded`, `FindCompareToBaseline`, `RunBreakingAndFullDiff`), unified supersession handling across the `docs-api-diff` (current) and `docs-api-diff-past` (historical) targets, and fixed a latent baseline bug in current mode. Helpers moved below the targets for readability.
+- **Removed the `changelog` skill** — API diffing is purely mechanical (`Mono.ApiTools.NuGetDiff` → markdown, no AI polishing), so it doesn't need a skill or a shell wrapper. `.github/workflows/api-diff.yml` now runs `dotnet cake --target=docs-api-diff-past` directly — the exact command a human runs locally, so there's no skill/script/workflow drift. Automated ""preview"" mode dropped; the manual preview procedure is documented in `documentation/dev/writing-docs.md`.
+- **Release-notes script fixes** (`generate-release-notes.py`):
+  - `resolve_superseded_by` now treats any `versions.json` entry as authoritative (a successor carrying only `compare_to` no longer falls through to auto-detection and gets mislabelled).
+  - `_is_content_unchanged` now also compares supersession metadata, so toggling supersession forces the page banner to refresh even when the diff range is unchanged.
+- Recompiled the `update-release-notes` agentic workflow lock.
+
+## Verification
+
+Ran **both** systems over the full version set end-to-end:
+
+| System | Result |
+|---|---|
+| Cake `docs-api-diff-past` | EXIT_OK · 25/25 packages · 2107 diffs · 0 errors |
+| Python `--all` | EXIT_OK · only benign warning (`release/2.x` maintenance branch skipped) |
+
+Both produce **identical baselines**:
+
+| Version | Baseline | Note |
+|---|---|---|
+| `4.147.0` | `3.119.4` | superseded, still generated |
+| `4.148.0` | `3.119.4` | skips superseded 4.147.* |
+| `4.150.0` | `4.148.0` | `compare_to` override |
+
+`4.148.0-rc.1.2/SkiaSharp.breaking.md` confirms `Assembly Version Changed: 4.148.0.0 vs 3.119.0.0`.
+
+No generated changelogs/release-notes are included in this PR — those are regenerated by the `api-diff` workflow post-merge. This PR is infrastructure only.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",closed,mattleibow,User,[],mattleibow/changelog-generation-plan,main,2026-06-15T23:36:19Z,2026-06-16T17:25:03Z,https://github.com/mono/SkiaSharp/pull/4171,2026-11-25T01:55:07Z
+mono/SkiaSharp,0981c8b833f48c8dead1189ca9c7763062d90364,ok,"[issue-triage] Add auto-triage agentic workflow with gh-aw (#3710)
+
+* Add hourly schedule trigger to auto-triage workflow
+
+The workflow now runs on a cron schedule (every hour) in addition to
+manual dispatch. On scheduled runs it finds the newest open issue
+without a triage/triaged label that was created more than 1 hour ago,
+giving reporters time to edit before the bot triages. If no matching
+issue exists, the run exits cleanly.
+
+Manual dispatch still works — pass an issue number explicitly, or leave
+it blank to use the same auto-select logic.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add skip-if-no-match guard to auto-triage frontmatter
+
+Uses gh-aw's native skip-if-no-match to fast-exit scheduled runs
+when every open issue already has triage/triaged. This avoids
+spinning up the agent when there's nothing to do.
+
+The 1-hour age filter still lives in the body because GitHub search
+doesn't support relative date math.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use schedule: hourly shorthand for scattered cron
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Move issue selection to on.steps pre-activation pattern
+
+Uses the gh-aw on.steps: + on.permissions: + if: pattern from
+the deterministic-agentic-patterns guide. The find-issue step
+runs in the pre-activation job, and the agent is gated on
+find-issue_result == 'success'. The issue number flows via
+jobs.pre-activation.outputs into env.ISSUE_NUMBER for the agent.
+
+This avoids burning agent compute when there's nothing to triage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use GitHub search created:< syntax instead of jq date filtering
+
+Push the 'older than 1 hour' filter into the gh search query with
+created:<${CUTOFF} so GitHub does the date filtering server-side.
+This drops the jq post-processing, fetches only 1 result instead
+of 50, and uses --jq for inline extraction.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use GNU date syntax for GitHub Actions (Ubuntu)
+
+Actions runners are Ubuntu — use 'date -d' directly instead of
+the macOS 'date -v' with fallback.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: pass issue number via needs.pre_activation.outputs in prompt
+
+Remove /tmp/gh-aw/agent/ file approach. Use needs.pre_activation.outputs.issue_number
+directly in the markdown body — this is permitted per gh-aw templating docs and gets
+compiled into GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ISSUE_NUMBER env vars in the agent job.
+
+Fixes the CI failure caused by workflow-level env: referencing needs context.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: remove --sort/--order flags from gh issue list
+
+gh issue list doesn't support --sort. Use sort:created-asc in the
+GitHub search query instead to pick the oldest untriaged issue.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: use sort:comments-desc for issue selection
+
+Prioritize issues with more community engagement.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: use sort:reactions-desc for issue selection
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* revert: back to sort:comments-desc for issue selection
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: run auto-triage every 30 minutes
+
+Keep the 1-hour age filter so new issues have time to settle before triage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Remove allowed/blocked label filters from safe-outputs
+
+The add_labels handler was doing exact-match filtering against the
+allowed patterns, causing only triage/triaged (a literal match) to be
+applied while glob patterns like type/* silently dropped the other 4
+classification labels.
+
+Remove allowed: and blocked: to let any label through.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-21T04:01:59Z,2026-04-21T04:01:59Z,1,2,14,23,"["".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md""]",3710,[auto-triage] Fix label application and tune scheduling,"## Summary
+
+Iterative fixes to the auto-triage agentic workflow introduced in #3709. The base infrastructure was merged, and this PR contains the fixes discovered during live testing.
+
+## Changes
+
+### Fix label application (safe-outputs)
+The `add_labels` handler was performing exact-match filtering against the `allowed:` glob patterns (e.g. `type/*`), causing only `triage/triaged` (a literal match) to be applied while the 4 classification labels were silently dropped.
+
+**Fix:** Remove `allowed:` and `blocked:` from the `add-labels` safe-output config — let any label through since the agent only requests valid labels from the triage schema.
+
+### Fix `gh issue list` flags
+`gh issue list` does not support `--sort` or `--order` flags. Moved sorting into GitHub search query syntax: `sort:comments-desc`.
+
+### Wire issue number across job boundary
+The `needs.pre_activation.outputs.issue_number` expression is used directly in the markdown prompt body. gh-aw compiles this into `GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_*` env vars at the job level.
+
+### Tune scheduling
+- Changed from `schedule: hourly` to `schedule: every 30m`
+- Kept the 1-hour age filter (`created:<cutoff`) so newly filed issues have time to get more context before triage
+
+## Testing
+
+- CI run [24702570600](https://github.com/mono/SkiaSharp/actions/runs/24702570600) — all 6 jobs GREEN
+- Successfully triaged issue #1194 end-to-end
+- Label fix pending verification on next run",closed,mattleibow,User,[],mattleibow/cleanup-issue-triage-skill,main,2026-04-21T03:58:23Z,2026-04-21T04:01:59Z,https://github.com/mono/SkiaSharp/pull/3710,2026-11-25T01:55:09Z
+mono/SkiaSharp,1093ab6db6df67d5c6ee217c2e57a084203d7eb6,ok,"Add website release notes with AI-powered generation pipeline (#3763)
+
+Add website release notes with AI-powered generation pipeline (#3763)
+
+SkiaSharp has had release notes on GitHub Releases since 2016, but
+they were never surfaced on the website. Users had to navigate GitHub
+to find what changed between versions. This PR adds a full release
+notes section to the DocFX documentation site — 63 polished version
+pages covering 10 years of releases — along with tooling to keep
+them maintained automatically.
+
+~~ release-notes skill ~~
+
+New skill at `.agents/skills/release-notes/` that generates or
+regenerates polished release notes for any version. Includes a
+`generate-release-notes.py` script with four commands:
+
+  * `--version X.Y.Z` — fetch raw GitHub release data
+  * `--last N` — fetch the N most recent versions
+  * `--unreleased` — find unreleased PRs via git commit ancestry
+  * `--update-toc` — regenerate TOC.yml, index.md, and create
+    the upcoming version file from SKIASHARP_VERSION
+
+The unreleased command uses `git log {tag}..origin/main` instead of
+date-based filtering, which correctly handles PRs merged before a
+release date but after the release commit (the Skia m133 bump was
+missed by the date approach). Baseline tag selection uses semver
+comparison so a v3 hotfix tagged after a v4 preview doesn't shift
+the diff window.
+
+~~ update-release-notes agentic workflow ~~
+
+`.github/workflows/update-release-notes.md` triggers on every push
+to main. It runs the script to fetch unreleased PRs, reads
+`TEMPLATE.md` as a style reference, and AI-polishes the raw list
+into categorized notes with highlights, community attribution, and
+platform tables. Self-bootstrapping: creates the version file and
+TOC entry if the upcoming version doesn't exist yet.
+
+~~ Template and formatting ~~
+
+`TEMPLATE.md` is a real polished release notes page (3.119.2) with
+inline HTML comments as formatting tips. One template serves all
+three statuses — stable, preview-only, and upcoming — with the AI
+adapting headers and sections based on version status.
+
+~~ Website integration ~~
+
+  * ""Release Notes"" tab in DocFX sidebar navigation
+  * ""Release Notes"" link in landing page header nav
+  * Release Notes card in homepage resources section
+  * TOC groups versions by major.minor.x with ""Obsolete Versions""
+    node for 1.x and 2.x
+  * Upcoming version reads from azure-templates-variables.yml and
+    shows an (Upcoming) label
+
+~~ Skill updates ~~
+
+`release-publish` Step 7 now invokes the release-notes skill instead
+of inlining formatting instructions. The skill generates files and
+updates the TOC; release-publish handles the commit and push.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-28T02:39:23Z,2026-04-28T02:39:23Z,1,76,6081,2,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".agents/skills/release-publish/SKILL.md"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", "".gitignore"", ""AGENTS.md"", ""documentation/docfx/TOC.yml"", ""documentation/docfx/docfx.json"", ""documentation/docfx/releases/1.49.0.md"", ""documentation/docfx/releases/1.49.1.md"", ""documentation/docfx/releases/1.49.2.1.md"", ""documentation/docfx/releases/1.49.2.md"", ""documentation/docfx/releases/1.49.3.md"", ""documentation/docfx/releases/1.49.4.md"", ""documentation/docfx/releases/1.53.0.md"", ""documentation/docfx/releases/1.53.1.1.md"", ""documentation/docfx/releases/1.53.1.2.md"", ""documentation/docfx/releases/1.53.1.md"", ""documentation/docfx/releases/1.53.2.md"", ""documentation/docfx/releases/1.54.0.md"", ""documentation/docfx/releases/1.54.1.md"", ""documentation/docfx/releases/1.55.0.md"", ""documentation/docfx/releases/1.55.1.md"", ""documentation/docfx/releases/1.56.0.md"", ""documentation/docfx/releases/1.56.1.md"", ""documentation/docfx/releases/1.56.2.md"", ""documentation/docfx/releases/1.57.0.md"", ""documentation/docfx/releases/1.57.1.md"", ""documentation/docfx/releases/1.58.0.md"", ""documentation/docfx/releases/1.58.1.1.md"", ""documentation/docfx/releases/1.58.1.md"", ""documentation/docfx/releases/1.59.0.md"", ""documentation/docfx/releases/1.59.1.1.md"", ""documentation/docfx/releases/1.59.1.md"", ""documentation/docfx/releases/1.59.2.md"", ""documentation/docfx/releases/1.59.3.md"", ""documentation/docfx/releases/1.60.0.md"", ""documentation/docfx/releases/1.60.1.md"", ""documentation/docfx/releases/1.60.2.md"", ""documentation/docfx/releases/1.60.3.md"", ""documentation/docfx/releases/1.68.0.md"", ""documentation/docfx/releases/1.68.1.1.md"", ""documentation/docfx/releases/1.68.1.md"", ""documentation/docfx/releases/1.68.2.1.md"", ""documentation/docfx/releases/1.68.2.md"", ""documentation/docfx/releases/1.68.3.md"", ""documentation/docfx/releases/2.80.0.md"", ""documentation/docfx/releases/2.80.1.md"", ""documentation/docfx/releases/2.80.2.md"", ""documentation/docfx/releases/2.80.3.md"", ""documentation/docfx/releases/2.80.4.md"", ""documentation/docfx/releases/2.88.0.md"", ""documentation/docfx/releases/2.88.1.md"", ""documentation/docfx/releases/2.88.2.md"", ""documentation/docfx/releases/2.88.3.md"", ""documentation/docfx/releases/2.88.4.md"", ""documentation/docfx/releases/2.88.5.md"", ""documentation/docfx/releases/2.88.6.md"", ""documentation/docfx/releases/2.88.7.md"", ""documentation/docfx/releases/2.88.8.md"", ""documentation/docfx/releases/2.88.9.md"", ""documentation/docfx/releases/3.0.0.md"", ""documentation/docfx/releases/3.116.0.md"", ""documentation/docfx/releases/3.116.1.md"", ""documentation/docfx/releases/3.118.0.md"", ""documentation/docfx/releases/3.119.0.md"", ""documentation/docfx/releases/3.119.1.md"", ""documentation/docfx/releases/3.119.2.md"", ""documentation/docfx/releases/3.119.3.md"", ""documentation/docfx/releases/3.119.4.md"", ""documentation/docfx/releases/4.133.0.md"", ""documentation/docfx/releases/TEMPLATE.md"", ""documentation/docfx/releases/TOC.yml"", ""documentation/docfx/releases/index.md"", ""documentation/site/index.html""]",3763,Add website release notes with AI-powered generation pipeline,"## Summary
+
+Adds a complete release notes section to the SkiaSharp website with an AI-powered pipeline for generating and maintaining polished version pages.
+
+**76 files changed, 6,081 insertions**
+
+## What's Included
+
+### Release Notes Pages (63 versions)
+- One polished page per base version in `documentation/docfx/releases/`
+- Covers all versions from 1.49.0 (2016) through 4.133.0 (upcoming)
+- Each page follows a consistent template: highlights, categorized features, security/bug fixes, platform support table, community contributors, and preview sections
+
+### `release-notes` Skill
+- New skill at `.agents/skills/release-notes/` for generating and regenerating release notes
+- Includes `generate-release-notes.py` script with 4 commands:
+  - `--version X.Y.Z` — fetch raw GitHub release data for a specific version
+  - `--last N` — fetch the N most recent versions
+  - `--unreleased` — fetch unreleased PRs via git commit ancestry (not dates)
+  - `--update-toc` — regenerate TOC.yml, index.md, and create upcoming version file
+- Baseline tag detection uses semver comparison to handle release branches correctly
+
+### `update-release-notes` Agentic Workflow
+- Triggers on every push to main
+- Fetches unreleased PRs, reads the template, AI-polishes into categorized notes
+- Writes the upcoming version file (e.g., `4.133.0.md`) and creates a PR
+- Self-bootstrapping: creates the version file if it doesn't exist yet
+
+### Template (`TEMPLATE.md`)
+- Real example page (3.119.2) with inline HTML comments as formatting tips
+- One template for all statuses: stable, preview-only, and upcoming
+- AI adapts the template based on version status
+
+### Website Integration
+- ""Release Notes"" tab in DocFX sidebar navigation
+- ""Release Notes"" link in landing page header
+- Release Notes card in homepage resources section
+- TOC groups versions by `major.minor.x` with ""Obsolete Versions"" node for 1.x/2.x
+- Upcoming version shows `(Upcoming)` label, reads version from `azure-templates-variables.yml`
+
+### Skill Updates
+- `release-publish` Step 7 now invokes the `release-notes` skill instead of inlining instructions
+- `AGENTS.md` updated with release notes commands and directory guide
+
+## Architecture
+
+```
+Push to main
+  → update-release-notes agentic workflow
+    → generate-release-notes.py --unreleased (git ancestry)
+    → AI polishes using TEMPLATE.md
+    → Writes {version}.md, creates PR
+
+Release published
+  → release-publish skill Step 7
+    → invokes release-notes skill
+      → generate-release-notes.py --version X.Y.Z
+      → AI polishes using TEMPLATE.md
+      → Writes {version}.md
+    → Commits to release branch
+
+Manual regeneration
+  → ""regenerate release notes for 3.119.x""
+    → release-notes skill
+      → Fetches raw data, reads template, writes polished pages
+```",closed,mattleibow,User,[],mattleibow/website-release-notes,main,2026-04-27T20:47:38Z,2026-04-28T02:39:23Z,https://github.com/mono/SkiaSharp/pull/3763,2026-11-25T01:55:11Z
+mono/SkiaSharp,4088e74858d4e5c238b3effea95b08ab40b9bed1,ok,"Make release notes script fully git-based with cumulative rollup (#3815)
+
+Make release notes script fully git-based with cumulative rollup (#3815)
+
+The release notes script relied on `gh` CLI for PR metadata and GitHub
+API calls for release status and effort metrics. This broke in agentic
+workflow containers where `GITHUB_TOKEN` is set but `gh auth login`
+hasn't run.
+
+Rewrite the script to derive everything from git history — PR numbers,
+authors, titles, dates, commit counts, and working days all come from
+`git log`. Release status uses `git tag -l`. Skia companion PRs are
+detected by scanning commit messages for `mono/skia#NNN`. Zero API
+calls, zero tokens needed.
+
+~~ Cumulative rollup for first-in-minor branches ~~
+
+The old diff logic used `merge-base` against the immediate predecessor,
+producing 0 PRs for first-in-minor branches like
+`release/4.147.0-preview.1` (just a fork of main with version bumps).
+
+New `find_previous_stable_base()` walks back across minors to find the
+correct base — for 4.147.0-preview.1 that's `release/3.119.4-preview.1`,
+giving the expected 63-PR cumulative rollup.
+
+~~ Side-effect scoping and file independence ~~
+
+When a versioned branch is pushed, the script regenerates unreleased
+files whose diff range may have changed. Two fixes:
+
+  * Only regenerate main's unreleased when the trigger branch is in the
+    same minor. A 3.119.x push no longer overwrites 4.147.0-unreleased.
+  * Script prints a ""Files to polish"" list; skill instructs agents to
+    polish every listed file using only that file's own raw PR data.
+
+Also removes the stale agentics-maintenance workflow (506 lines) and
+`gh` CLI from workflow tools.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>",mattleibow,User,2026-04-30T14:10:26Z,2026-04-30T14:10:26Z,1,9,563,817,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""documentation/docfx/releases/3.119.4-unreleased.md"", ""documentation/docfx/releases/3.119.4.md"", ""documentation/docfx/releases/4.147.0-unreleased.md"", ""documentation/docfx/releases/4.147.0.md""]",3815,Make release notes script fully git-based with cumulative rollup,"## Summary
+
+Rewrites `generate-release-notes.py` to derive all PR data from git history — zero API calls, zero tokens needed. Fixes the agentic workflow breakage where `gh` CLI was unavailable, and adds cumulative rollup logic so first-in-minor branches (e.g. `release/4.147.0-preview.1`) correctly produce a full changelog.
+
+## Problem
+
+1. **Auth failure in CI:** The script depended on `gh` CLI, which fails in agentic workflow containers where `GITHUB_TOKEN` is set but `gh auth login` has not run.
+2. **Empty changelogs for first-in-minor:** The diff logic compared each branch to its immediate predecessor via `merge-base`, producing 0 PRs for branches like `release/4.147.0-preview.1` (cut directly from main).
+3. **Unreleased files left unpolished:** When a versioned branch push regenerated side-effect unreleased files, agents only polished the primary file.
+4. **Cross-minor side effects:** A push to `release/3.119.4-preview.1` would regenerate `4.147.0-unreleased.md` unnecessarily.
+
+## Changes
+
+### Script (`generate-release-notes.py`)
+- Extract PR numbers, authors, titles, dates, commit counts, and working days from `git log`
+- Derive release status from `git tag -l` instead of API calls
+- Detect Skia companion PRs by scanning commit messages for `mono/skia#NNN`
+- New `find_previous_stable_base()` walks back across minors for cumulative rollup
+- Print ""Files to polish"" summary so agents know which files need attention
+- Add `<!-- Generated: timestamp -->` HTML comment header (replaces YAML front-matter)
+- Scope side-effect regen: only regenerate main unreleased when trigger is same minor
+
+### Skill (`SKILL.md`)
+- Instruct agents to polish **all** files listed in script output
+- Each file is independent — only use the raw PR data in that file, no cross-mixing
+- Add generation timestamp rule
+- Clarify skill is used by both workflow and manual invocation
+
+### Workflow
+- Remove `gh` CLI from workflow tools (no longer needed)
+- Remove stale `agentics-maintenance.yml` workflow (506 lines)
+
+### Release notes (regenerated as validation)
+- `3.119.4.md`, `3.119.4-unreleased.md`, `4.147.0.md`, `4.147.0-unreleased.md`
+
+## Testing
+
+Ran 4 independent Sonnet 4.6 agents simulating workflow Step 2, each with only the branch ref — no extra context:
+
+| Branch | Primary File | Side-effect | PRs | Cross-mix? |
+|--------|-------------|-------------|-----|------------|
+| `release/3.119.4-preview.1` | `3.119.4.md` | `3.119.4-unreleased.md` | 101→15 | ✅ None |
+| `release/3.119.x` | `3.119.4-unreleased.md` | none | 4→1 | ✅ None |
+| `release/4.147.0-preview.1` | `4.147.0.md` | `4.147.0-unreleased.md` | 63→22 | ✅ None |
+| `main` | `4.147.0-unreleased.md` | none | 13→6 | ✅ None |
+",closed,mattleibow,User,[],mattleibow/fix-release-notes-gh-auth,main,2026-04-30T00:35:36Z,2026-04-30T14:10:27Z,https://github.com/mono/SkiaSharp/pull/3815,2026-11-25T01:55:13Z
+mono/SkiaSharp,4445abcefe02177d600fe2710e33496b294288e8,ok,"Add automated API docs pipeline (#3918)
+
+Add automated API docs pipeline (#3918)
+
+SkiaSharp's API documentation in mono/SkiaSharp-API-docs has hundreds of
+""To be added."" placeholders that never get filled — new APIs ship with
+every release but documentation doesn't keep up. Developers hit empty
+summaries, missing parameter descriptions, and no usage examples.
+
+This adds a daily agentic workflow that regenerates XML doc stubs from
+CI builds and uses an AI agent to write proper documentation — summaries,
+parameters, return values, and rich type-level remarks with code examples.
+The pipeline produces a PR in the docs repo each day for human review.
+
+~~ Docs writer workflow (auto-api-docs-writer) ~~
+
+A Windows custom job runs mdoc to regenerate XML stubs (mdoc requires
+.NET Framework), then uploads the result as an artifact. The AI agent
+downloads the artifact, extracts placeholders to JSON via a PowerShell
+tool (docs-tool.ps1), fills the JSON with documentation, and runs two
+background validation agents — a fabrication detector that verifies code
+examples against actual C# source, and a quality reviewer that checks
+patterns and completeness. The agent iterates until no critical issues
+remain. The post-step merges JSON back into XML using .NET XmlDocument
+(which natively preserves CDATA sections), commits, and pushes to the
+docs repo.
+
+The agent never touches XML directly. The JSON intermediary eliminates
+the class of bugs where the edit tool accidentally deletes MemberSignature
+elements, and the PowerShell merge script structurally cannot modify
+anything outside <Docs> blocks.
+
+~~ Submodule sync workflow (auto-docs-submodule-sync) ~~
+
+A simple GitHub Actions workflow that runs daily, detects when the docs/
+submodule is behind mono/SkiaSharp-API-docs main, and creates a PR to
+bump it. This catches AI-generated docs, manual edits, or any changes
+merged to the docs repo.
+
+Tested across 8+ runs with consistent results: 28 files and ~2200 line
+changes per run, 12 types get rich CDATA markdown remarks with code
+examples, Microsoft Learn build passes, and the fabrication detector
+catches invented API calls before they reach the XML.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-11T21:23:40Z,2026-05-11T21:23:40Z,1,12,2669,112,"["".agents/skills/api-docs/SKILL.md"", "".agents/skills/api-docs/references/checklist.md"", "".agents/skills/api-docs/references/patterns.md"", "".agents/skills/api-docs/scripts/docs-tool.ps1"", "".github/aw/actions-lock.json"", "".github/scripts/api-docs-push-pr.sh"", "".github/workflows/auto-api-docs-writer.lock.yml"", "".github/workflows/auto-api-docs-writer.md"", "".github/workflows/auto-docs-submodule-sync.yml"", "".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md"", ""documentation/dev/writing-docs.md""]",3918,Add automated API docs pipeline,"## Why
+
+SkiaSharp's API documentation has hundreds of ""To be added."" placeholders across `mono/SkiaSharp-API-docs`. New APIs arrive with every release but the docs never catch up — developers hit empty summaries, missing parameter descriptions, and no usage examples.
+
+## What this does
+
+Adds a daily automated pipeline that regenerates XML doc stubs from the latest CI builds and uses an AI agent to write proper documentation — summaries, parameter descriptions, return values, and rich type-level remarks with code examples.
+
+The pipeline produces a PR in the docs repo each day. A human reviews and merges it.
+
+## How it works
+
+```
+8 AM UTC — auto-api-docs-writer runs:
+
+  ┌─ Windows job ──────────────────────────────┐
+  │  Download latest NuGets from CI            │
+  │  Run mdoc to regenerate XML stubs          │
+  │  Upload SkiaSharpAPI/ as artifact          │
+  └────────────────────┬──────────────────────-┘
+                       │ artifact
+  ┌─ AI agent (Linux) ─┴───────────────────────┐
+  │  Extract placeholders to JSON              │
+  │  Read C# source + existing good docs       │
+  │  Fill JSON with documentation              │
+  │  Two background reviewers validate:        │
+  │    • Fabrication detector (verifies code   │
+  │      examples against actual source)       │
+  │    • Quality checker (patterns, style)     │
+  │  Fix issues, re-review until clean         │
+  └────────────────────┬──────────────────────-┘
+                       │
+  ┌─ Post-step ────────┴───────────────────────┐
+  │  Merge JSON back into XML (CDATA-safe)     │
+  │  Commit → push → create/update PR          │
+  │  in mono/SkiaSharp-API-docs                │
+  └────────────────────────────────────────────┘
+
+10 AM UTC — auto-docs-submodule-sync runs:
+
+  Detects when docs main is ahead of the docs/
+  submodule pointer and creates a PR to bump it.
+```
+
+The agent never edits XML directly — it works through a JSON intermediary. A PowerShell merge script uses .NET's XmlDocument to write changes back, which natively preserves CDATA sections and cannot touch `<MemberSignature>` elements.
+
+## What the docs look like
+
+Types get rich markdown remarks with code examples:
+
+````xml
+<remarks><format type=""text/markdown""><![CDATA[
+## Remarks
+
+`SKPathBuilder` is a mutable accumulator for path operations. Use it to add
+contours, arcs, curves, and sub-paths before calling `Snapshot()` to create
+an immutable `SKPath`, or `Detach()` to take ownership and reset the builder.
+
+This type implements `IDisposable`. Always dispose when done.
+
+## Examples
+
+```csharp
+using var builder = new SKPathBuilder();
+builder.MoveTo(0, 0);
+builder.LineTo(100, 0);
+builder.LineTo(100, 100);
+builder.Close();
+using var path = builder.Detach();
+canvas.DrawPath(path, paint);
+```
+]]></format></remarks>
+````
+
+## Tested
+
+Ran 8+ times. Each run produces ~2200 line changes across 28 files. 12 types consistently get rich CDATA remarks with examples. Microsoft Learn build passes. The fabrication detector catches invented API calls before they reach the XML.",closed,mattleibow,User,[],mattleibow/api-docs-workflow,main,2026-05-09T08:17:43Z,2026-05-11T21:23:40Z,https://github.com/mono/SkiaSharp/pull/3918,2026-11-25T01:55:14Z
+mono/SkiaSharp,44695fae59883e9c07021b6593b287cfc162ed30,ok,"fix: skip release notes workflow when only docs/releases change (#3839)
+
+Merging a release notes PR pushes to main, which re-triggers the
+workflow, creating another PR in a loop. Adding paths-ignore for
+documentation/docfx/releases/** breaks the cycle.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-04T22:32:28Z,2026-05-04T22:32:28Z,1,2,19,15,"["".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md""]",3839,fix: skip release notes workflow when only docs/releases change,"Merging a release notes PR pushes to `main`, which re-triggers the `update-release-notes` workflow, creating another PR — an infinite loop.
+
+Adding `paths-ignore: documentation/docfx/releases/**` breaks the cycle: when a release notes PR merges (only touching files in that directory), the workflow won't re-trigger.
+
+Observed: merging #3837 immediately spawned #3838 (closed as duplicate).",closed,mattleibow,User,[],mattleibow/fix-release-notes-preserve-branch,main,2026-05-04T22:31:47Z,2026-05-04T22:32:28Z,https://github.com/mono/SkiaSharp/pull/3839,2026-11-25T01:55:16Z
+mono/SkiaSharp,44736a924119e7db3fb10af5e8af73a3b01dc2d1,ok,"Add gh-aw agent config and actions lock (#3709)
+
+* Add gh-aw agent config and actions lock
+
+Adds the agentic-workflows agent definition and actions lock file
+generated by gh-aw init/upgrade. Updates .gitattributes to mark
+lock.yml files as generated.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add hourly schedule trigger to auto-triage workflow
+
+The workflow now runs on a cron schedule (every hour) in addition to
+manual dispatch. On scheduled runs it finds the newest open issue
+without a triage/triaged label that was created more than 1 hour ago,
+giving reporters time to edit before the bot triages. If no matching
+issue exists, the run exits cleanly.
+
+Manual dispatch still works — pass an issue number explicitly, or leave
+it blank to use the same auto-select logic.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add skip-if-no-match guard to auto-triage frontmatter
+
+Uses gh-aw's native skip-if-no-match to fast-exit scheduled runs
+when every open issue already has triage/triaged. This avoids
+spinning up the agent when there's nothing to do.
+
+The 1-hour age filter still lives in the body because GitHub search
+doesn't support relative date math.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use schedule: hourly shorthand for scattered cron
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Move issue selection to on.steps pre-activation pattern
+
+Uses the gh-aw on.steps: + on.permissions: + if: pattern from
+the deterministic-agentic-patterns guide. The find-issue step
+runs in the pre-activation job, and the agent is gated on
+find-issue_result == 'success'. The issue number flows via
+jobs.pre-activation.outputs into env.ISSUE_NUMBER for the agent.
+
+This avoids burning agent compute when there's nothing to triage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use GitHub search created:< syntax instead of jq date filtering
+
+Push the 'older than 1 hour' filter into the gh search query with
+created:<${CUTOFF} so GitHub does the date filtering server-side.
+This drops the jq post-processing, fetches only 1 result instead
+of 50, and uses --jq for inline extraction.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use GNU date syntax for GitHub Actions (Ubuntu)
+
+Actions runners are Ubuntu — use 'date -d' directly instead of
+the macOS 'date -v' with fallback.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: pass issue number via needs.pre_activation.outputs in prompt
+
+Remove /tmp/gh-aw/agent/ file approach. Use needs.pre_activation.outputs.issue_number
+directly in the markdown body — this is permitted per gh-aw templating docs and gets
+compiled into GH_AW_NEEDS_PRE_ACTIVATION_OUTPUTS_ISSUE_NUMBER env vars in the agent job.
+
+Fixes the CI failure caused by workflow-level env: referencing needs context.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: remove --sort/--order flags from gh issue list
+
+gh issue list doesn't support --sort. Use sort:created-asc in the
+GitHub search query instead to pick the oldest untriaged issue.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: use sort:comments-desc for issue selection
+
+Prioritize issues with more community engagement.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: use sort:reactions-desc for issue selection
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* revert: back to sort:comments-desc for issue selection
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: run auto-triage every 30 minutes
+
+Keep the 1-hour age filter so new issues have time to settle before triage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-21T03:34:48Z,2026-04-21T03:34:48Z,1,5,315,27,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md""]",3709,Add gh-aw agent config and actions lock,"Adds the agentic-workflows agent definition and actions lock file generated by `gh aw init/upgrade`. Updates `.gitattributes` to mark `lock.yml` files as generated.
+
+## Files
+- `.github/agents/agentic-workflows.agent.md` — gh-aw agent definition
+- `.github/aw/actions-lock.json` — pinned action versions
+- `.gitattributes` — mark `*.lock.yml` as linguist-generated",closed,mattleibow,User,[],mattleibow/cleanup-issue-triage-skill,main,2026-04-21T02:58:38Z,2026-04-21T03:34:48Z,https://github.com/mono/SkiaSharp/pull/3709,2026-11-25T01:55:17Z
+mono/SkiaSharp,45282416ffcf9db6a337394f01343682945060f7,ok,"Fix font test failures in sync workflow by mounting /usr/share/fonts (#4023)
+
+Fix font test failures in sync workflow by mounting /usr/share/fonts (#4023)
+
+The Skia Upstream Sync agentic workflow (gh-aw) ran inside an AWF chroot
+that only mounted /etc/fonts:/etc/fonts:ro — giving fontconfig its
+configuration file but not the actual font files it references. Since
+fonts.conf points at /usr/share/fonts as its scan directory, fc-list
+returned 0 fonts inside the chroot, causing 61 SKTypeface/SKFontStyleSet
+test failures on every sync run.
+
+Add /usr/share/fonts:/usr/share/fonts:ro to sandbox.agent.mounts so the
+installed fonts-dejavu-core and ttf-ancient-fonts packages are visible
+inside the chroot. Recompiled the lock file via `gh aw compile`.
+
+Verified end-to-end: triggered a full m147 sync on this branch —
+5,504 tests passed, 0 failed, zero font-related errors in 13K lines
+of agent logs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>",mattleibow,User,2026-05-20T21:12:27Z,2026-05-20T21:12:27Z,1,2,20,19,"["".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md""]",4023,Fix font test failures in sync workflow by mounting /usr/share/fonts,"## Problem
+
+The ""Skia Upstream Sync"" agentic workflow (gh-aw) has 61 font/typeface test failures despite `fonts-dejavu-core` being installed in the pre-agent steps.
+
+**Root cause:** The AWF chroot sandbox only mounts `/etc/fonts` (fontconfig configuration files) but NOT `/usr/share/fonts` (where actual `.ttf` files are installed by apt). Fontconfig's `fonts.conf` references `/usr/share/fonts` as its scan directory — since that path doesn't exist inside the chroot, `fc-list` returns 0 fonts and all typeface-related tests fail.
+
+## Fix
+
+Add `/usr/share/fonts:/usr/share/fonts:ro` to the sandbox agent mounts, giving the chroot read-only access to the host's installed font files.
+
+## Verification
+
+The compiled lock file (`auto-skia-sync.lock.yml`) now includes `--mount /usr/share/fonts:/usr/share/fonts:ro` in the AWF invocation command alongside the existing `/etc/fonts` mount.",closed,mattleibow,User,[],mattleibow/fix-font-mount-in-sync-workflow,main,2026-05-20T19:15:51Z,2026-05-20T21:12:27Z,https://github.com/mono/SkiaSharp/pull/4023,2026-11-25T01:55:19Z
+mono/SkiaSharp,467bffdf9f1446e067f6e9ae7d244767ccf21493,ok,"ci: regroup and rename GitHub Actions workflows; prune dead ones (#4260)
+
+[CI] Regroup and rename GitHub Actions workflows; prune dead ones (#4260)
+
+The Actions sidebar sorts alphabetically by workflow `name`, so shared
+prefixes are the only thing that visually groups related workflows. Only
+the `Docs - *` set was grouped; everything else was scattered. This PR
+renames workflows into three intent-based groups, removes long-disabled
+superseded ones, and fixes every place that references a workflow by name.
+
+Groups:
+
+  * Pages - * (was Docs - *; this is the GitHub Pages/site infra, not API
+    docs): Deploy, Go Live!, PR Staging - Cleanup, PR Staging - Sweep Stale
+  * PR - * (event-driven PR helpers): Backport, Rebase, Artifacts Comment
+  * Sync - * (scheduled commit-back / sync bots): Skia Upstream, Docs
+    Submodule, Release Notes & API Diffs, Agentic Data, Issue Triage, Samples
+
+`Manage NuGet Feed` and `Copilot Setup Steps` stay standalone (the latter
+keeps its exact name — GitHub special-cases it).
+
+Renaming a workflow is not just the `name:` line: `workflow_run` triggers
+and our tooling reference workflows *by name*, so those references are
+updated in lockstep to avoid silently breaking the chained automation:
+
+  * build-site-go-live.yml `workflow_run` -> Pages names
+  * persist-aw-data.yml `workflow_run` trigger *and* its `resolve_key`
+    case -> `Sync - Issue Triage`
+  * recompiled the three gh-aw `*.lock.yml` files from their `.md` sources
+    via `gh aw compile` (name-only diffs; never hand-edited)
+  * .agents/skills/ci-status/* (dashboard `GITHUB_WORKFLOWS` map, tables,
+    severity lists, sample output) and release-publish/SKILL.md, which call
+    `gh workflow run` by name
+  * documentation/dev/writing-docs.md and maintaining.md prose
+
+Removed four superseded, already-disabled workflows — issue triage and
+labeling are now handled by the agentic `Sync - Issue Triage`:
+
+  * similarissues.yml, label-with-ai.yml, triage-and-repro.yml,
+    engagement-scores.yml
+
+Historical entries under documentation/docfx/releases/* are left unchanged
+on purpose — they record past PR titles and are an immutable changelog.
+
+Note: several ""ghost"" workflows (deleted files whose run history kept them
+in the UI) were cleared separately by deleting their run history, since
+GitHub has no delete button for a fileless workflow.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-26T21:41:56Z,2026-06-26T21:41:56Z,1,26,111,552,"["".agents/skills/ci-status/SKILL.md"", "".agents/skills/ci-status/references/report-schema.md"", "".agents/skills/ci-status/scripts/ci-status.py"", "".agents/skills/release-publish/SKILL.md"", "".github/workflows/auto-docs-submodule-sync.yml"", "".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md"", "".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md"", "".github/workflows/backport.yml"", "".github/workflows/build-site-cleanup-stale.yml"", "".github/workflows/build-site-cleanup.yml"", "".github/workflows/build-site-go-live.yml"", "".github/workflows/build-site.yml"", "".github/workflows/engagement-scores.yml"", "".github/workflows/label-with-ai.yml"", "".github/workflows/persist-aw-data.yml"", "".github/workflows/pr-artifacts-comment.yml"", "".github/workflows/rebase.yml"", "".github/workflows/samples.yml"", "".github/workflows/similarissues.yml"", "".github/workflows/triage-and-repro.yml"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""documentation/dev/maintaining.md"", ""documentation/dev/writing-docs.md""]",4260,ci: regroup and rename GitHub Actions workflows; prune dead ones,"## What & why
+
+The Actions sidebar sorts alphabetically by workflow `name`, so shared prefixes are what visually group related workflows. Today only the `Docs - *` set is grouped. This PR renames workflows into three clear groups and removes superseded, long‑disabled ones.
+
+### New groups
+
+**`Pages - *`** (renamed from `Docs - *` — this is the GitHub Pages/site infra, not API docs):
+- `Pages - Deploy`, `Pages - Go Live!`, `Pages - PR Staging - Cleanup`, `Pages - PR Staging - Sweep Stale`
+
+**`PR - *`** (event-driven PR helpers):
+- `PR - Backport`, `PR - Rebase`, `PR - Artifacts Comment`
+
+**`Sync - *`** (commit‑back / sync bots):
+- `Sync - Skia Upstream`, `Sync - Docs Submodule`, `Sync - Release Notes & API Diffs`, `Sync - Agentic Data`, `Sync - Issue Triage`, `Sync - Samples`
+
+Left standalone (not part of a group): `Manage NuGet Feed`, `Copilot Setup Steps` (the last keeps its exact name — GitHub special-cases it).
+
+> `Publish Samples` was folded into the Sync group as `Sync - Samples` — it commits generated samples back to the `docs-samples` branch, which is the same commit‑back/sync pattern as the others.
+
+### Coordinated, name-coupled references
+
+Renames aren't just the `name:` line — `workflow_run` triggers and tooling reference workflows **by name**, so this PR also updates:
+- `build-site-go-live.yml` `workflow_run` → Pages names
+- `persist-aw-data.yml` `workflow_run` trigger **and** `resolve_key` mapping → `Sync - Issue Triage`
+- Recompiled the three gh‑aw `*.lock.yml` files from their `.md` sources (`gh aw compile`); diffs are name-only
+- `.agents/skills/ci-status/*` (dashboard `GITHUB_WORKFLOWS` map, tables, severity lists, sample output) and `.agents/skills/release-publish/SKILL.md` (drive dashboards / `gh workflow run` by name), plus `documentation/dev/writing-docs.md`
+
+Historical entries in `documentation/docfx/releases/*` are intentionally left unchanged (they're a record of past PR titles).
+
+### Removed (superseded, already disabled)
+
+- `similarissues.yml`, `label-with-ai.yml`, `triage-and-repro.yml`, `engagement-scores.yml` — issue triage/labeling is now handled by the agentic `Sync - Issue Triage`. `documentation/dev/maintaining.md` updated to match.
+- Kept `manage-nuget-feed.yml` (dormant but real maintenance tooling).
+
+### Follow-up handled separately (not in this PR)
+
+Several **ghost** workflows still clutter the Actions UI because their files were deleted but their run history remains (GitHub has no ""delete workflow"" button in that state). These are being cleared by deleting their run history: `Publish Docs`, `Build Dashboard`, `Update Dashboard Data`, `Sync Data Cache`, `Update API Docs`, `Deploy Gallery`, `auto-skia-track`.
+
+> Note: `Nightly Fix Finder` shows active but has no file on `main` — it's registered from a dev branch and will resolve when that branch merges/deletes.",closed,mattleibow,User,[],mattleibow-rename-workflows,main,2026-06-26T19:57:57Z,2026-06-26T21:41:56Z,https://github.com/mono/SkiaSharp/pull/4260,2026-11-25T01:55:20Z
+mono/SkiaSharp,4872d7404c17bb8ac8f2c472641c64e441a41195,ok,"[docs] Release-notes: main-only daily workflow + GitHub Release teaser playbook (#4207)
+
+[docs] Release-notes: main-only daily workflow + GitHub Release teaser playbook (#4207)
+
+Two related changes to how SkiaSharp release notes are produced — one for the
+website release-notes/API-diff automation, one for the GitHub Release body.
+Skill, workflow, and docs only; no product code.
+
+~~ Harden the website release-notes workflow ~~
+
+The unified ""Update Release Notes & API Diffs"" workflow was opening duplicate
+PRs and occasionally diffing months of history. Two root causes:
+
+  * The agent created a branch but never committed, so gh-aw's patch fallback
+    diffed the whole branch (the original E003 failure). It now commits on the
+    agent branch *before* gh-aw opens the PR.
+  * `release/*` and `v*` tag triggers ran a *stale per-branch copy* of the
+    workflow: a push/tag event runs the file living on that ref, not on main.
+    That produced the duplicate dev/release-notes-* PRs (#4172, #4208, #4210,
+    #4213) alongside the unified bot/release-notes PR.
+
+The Prepare generators already walk every release/* ref and read v* tags
+themselves, so one run from main covers all branches. Drop the release/** and
+v* triggers, keep push:[main] + workflow_dispatch, and move the safety-net cron
+from weekly to daily. Prepare now does `git fetch --tags --force` so a freshly
+pushed stable tag flips that version's page to stable on the next run, and it
+emits a has_changes flag that gates the agent job — an unchanged daily run
+skips the agent and the PR deterministically instead of trusting the LLM to
+notice an empty work list.
+
+Because tags no longer auto-trigger, the release-publish skill gains a post-tag
+""Refresh Website Release Notes & API Diffs"" step (Step 5) that dispatches the
+workflow from main so the site updates immediately after a stable release
+rather than waiting up to a day for the cron.
+
+~~ GitHub Release teaser playbook ~~
+
+Maintainers found the flat 100+ line auto-generated PR list ""too heavy and hard
+to find things."" Replace the old per-PR emoji-annotation step with a short,
+scannable customer teaser, with GitHub's full PR list folded beneath it
+(release-publish Step 7). Rename references/release-notes.md to
+references/github-release-teaser.md and rewrite it as a self-contained playbook:
+
+  * Classify breaking-first: ⚠️ Breaking → ✨ What's New → 🐛 Fixes →
+    📦 Dependency Updates (empty sections omitted). Breaking leads because that
+    is what consumers most need to see. The new 🐛 Fixes section surfaces
+    consumer-visible bug fixes the old prompt was folding — confirmed by an A/B
+    test where two models both missed the same PRs.
+  * Treat the Skia milestone bump as a headline ✨ feature, not a dependency;
+    routine [skia-sync] engine merges stay folded.
+  * Never advertise security: native-library bumps read neutrally as
+    ""Updated <dep> to <version>""; upstream CVE text stays verbatim only in the
+    fold.
+  * Credit every contributor inline (by @author (#NNNN)) plus a roll-up of the
+    unique community handles.
+  * Use a 2-line header: a neutral subtitle, then NuGet · Release notes · Full
+    changelog, where the notes link uses the base X.Y.Z line and the compare URL
+    moves up out of the fold so it appears once.
+
+The doc is the single source of truth (full rules + a worked example); SKILL.md
+Step 7 keeps only a short prompt that defers to it, and Step 5 is trimmed of
+generator implementation detail so the runbook stays instruction-focused.
+
+Validated by re-applying the playbook — via agents, reading only each release's
+raw auto-generated log — to all six live GitHub Releases (v3.119.4 through
+v4.150.0-preview.1.1) and grading each result against the hard rules.
+
+Follow-up: the stale per-version workflow files still living on release/4.148.x
+are removed in #4217.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-23T16:46:51Z,2026-06-23T16:46:51Z,1,8,494,277,"["".agents/skills/release-publish/SKILL.md"", "".agents/skills/release-publish/references/github-release-teaser.md"", "".agents/skills/release-publish/references/release-notes.md"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""documentation/dev/docs-overview.md"", ""documentation/dev/release-notes-and-api-diffs.md"", ""documentation/dev/writing-docs.md""]",4207,[docs] Release-notes: main-only daily workflow + GitHub Release teaser playbook,"Two related docs/automation changes to how SkiaSharp release notes are produced — one for the **website** release-notes/API-diff workflow, one for the **GitHub Release** body. Skill / workflow / docs only; no product code.
+
+## Part 1 — Harden the website release-notes workflow
+
+Hardens the unified **Update Release Notes & API Diffs** workflow so it reliably opens **one** rolling PR and never spawns duplicate per-version PRs.
+
+### Problems fixed
+
+1. **Agent created a branch but never committed** → gh-aw's patch fallback diffed months of history (the original E003 failure). Fixed by committing on the agent branch *before* asking gh-aw to open the PR.
+2. **`release/*` and `v*` tag triggers ran stale per-branch copies.** A push/tag event runs the workflow file that lives on *that ref*, not on `main`. So those triggers could only ever execute an old per-version copy of the workflow living on release branches — which is what produced the duplicate `dev/release-notes-*` PRs (#4172 / #4208 / #4210 / #4213) alongside the unified `bot/release-notes` PR.
+
+### Design: `main` is the single source of truth
+
+The Prepare generators already walk **every** `release/*` ref and read `v*` tags themselves (a stable `vX.Y.Z` tag is what flips that version's page to *stable*). So one run from `main` covers all branches and tags — no per-branch workflow needed.
+
+- **Triggers:** drop `release/**` + `v*` tags; keep `push: [main]` + `workflow_dispatch`; change the weekly safety-net cron to **daily**. New tags/commits land within ~24h; a manual dispatch refreshes immediately (e.g. right after tagging a stable release).
+- **Tag visibility:** Prepare now does `git fetch --tags --force`, so a freshly-pushed stable tag is seen by the generators on the next run and the page flips to *stable* automatically.
+- **No-op gate:** Prepare emits `has_changes` (non-empty patch). The agent job is gated on it, so an unchanged daily run **skips the agent and the PR** — deterministic, instead of relying on the LLM to notice an empty polish list.
+
+### Release-publish skill: dispatch after tagging
+
+Because tags no longer auto-trigger the workflow, the **release-publish** skill gains **Step 5 — Refresh Website Release Notes & API Diffs** (between Tag Release and Create GitHub Release). It manually dispatches the workflow from `main` so the site refreshes immediately rather than waiting for the daily cron — critical for stable releases, where the `vX.Y.Z` tag is what flips the page to *stable*. Subsequent steps renumber to 6/7/8 and the overview diagram + preview-vs-stable table are updated to match.
+
+## Part 2 — GitHub Release teaser playbook
+
+Replaces the old per-PR emoji-annotation step with a short, scannable **customer teaser** for the GitHub Release body, with GitHub's full auto-generated PR list folded beneath it. (Maintainers found the flat 100+ line list ""too heavy and hard to find things."") This becomes **Step 7 — Add a Customer-Facing Teaser**.
+
+The teaser reference `references/release-notes.md` is renamed to **`references/github-release-teaser.md`** and rewritten into a self-contained playbook:
+
+- **Classification, breaking-first.** PRs are bucketed into **⚠️ Breaking Changes → ✨ What's New → 🐛 Fixes → 📦 Dependency Updates** (in that order; empty sections omitted). Breaking changes lead because that's what consumers most need to see. A dedicated **🐛 Fixes** section surfaces consumer-visible bug fixes that the old prompt was folding (verified via an A/B test across two models — both missed the same PRs).
+- **Skia milestone is a headline** ✨ feature, not a dependency; routine `[skia-sync]` engine-sync merges stay folded.
+- **Never advertise security.** Native-library bumps are stated neutrally as `Updated <dep> to <version>` under 📦 Dependency Updates; upstream CVE text stays verbatim only inside the fold.
+- **Credit every contributor.** Each teaser bullet ends `by @author (#NNNN)`, plus a `Thanks to our contributors:` roll-up of the unique community handles.
+- **2-line header.** A neutral subtitle line, then `📦 NuGet · 📖 Release notes · 🔀 Full changelog` (the notes link uses the base `X.Y.Z` line; the compare URL moves up out of the fold so it appears exactly once).
+- **Single source of truth.** The doc holds the full classification rules + a worked example; `SKILL.md` Step 7 carries only a short prompt that defers to it (removed the duplicated embedded ""extraction prompt"").
+
+Also trims generator implementation detail (an internal helper name + git-tag mechanics) out of `SKILL.md` Step 5 so the runbook stays instruction-focused.
+
+This playbook was validated by re-applying it — via agents, reading only each release's raw auto-generated log — to the **6 live GitHub Releases** (`v3.119.4` → `v4.150.0-preview.1.1`) and grading every result against the hard rules.
+
+## Follow-up (separate PR)
+
+The stale per-version workflow files still living on `release/4.148.x` are removed in #4217 (targets that branch), so it stops generating its own duplicate PRs.
+
+## Files
+
+- `.github/workflows/update-release-notes.md` (+ recompiled `.lock.yml`) — main-only/daily triggers, commit-before-PR, no-op gate.
+- `.agents/skills/release-publish/SKILL.md` — post-tag dispatch step (Step 5, internals trimmed) + customer-teaser step (Step 7).
+- `.agents/skills/release-publish/references/github-release-teaser.md` (new) — the teaser playbook; replaces `references/release-notes.md` (removed).
+- `documentation/dev/release-notes-and-api-diffs.md` (§2.3), `docs-overview.md`, `writing-docs.md` — describe the main-only/daily model.",closed,mattleibow,User,[],dev/release-notes-agent-no-git,main,2026-06-22T21:16:22Z,2026-06-23T16:46:51Z,https://github.com/mono/SkiaSharp/pull/4207,2026-11-25T01:55:22Z
+mono/SkiaSharp,4907decdfe51bd019de38057ad939d950ce22b4e,ok,"[release-notes] Reuse single PR and add effort metrics to workflow (#3782)
+
+[release-notes] Reuse single PR and add effort metrics to workflow (#3782)
+
+The ""Update Upcoming Release Notes"" agentic workflow was opening a new PR
+on every push to main because the agent picked a unique branch name each
+run. Meanwhile, the raw PR data lacked any signal about how much work each
+change represented, making it harder for the formatting agent to prioritize
+highlights.
+
+~~ PR reuse ~~
+
+Add Step 6 to the workflow instructions telling the agent to always use
+`dev/upcoming-release-notes` as the branch name. The `create_pull_request`
+safe-output detects an existing open PR on that branch and updates it in
+place instead of creating a new one.
+
+~~ Effort metrics ~~
+
+Each PR line in the unreleased output now includes commit count and unique
+working days — e.g. `(87 commits, 8 days)`. For PRs that link a companion
+mono/skia PR in their body, the script also counts the skia-side effort by
+the same authors, using `git log` on the `externals/skia` submodule with
+a `base_sha..head_sha` range.
+
+Author filtering ensures only commits by people who also contributed to the
+SkiaSharp PR are counted, excluding the thousands of unrelated upstream
+Skia committers in milestone merge PRs. The GitHub API silently truncates
+PR commit lists at 100 entries, so git log is the only reliable approach
+for large merge PRs (skia milestone bumps routinely have 4000+ commits).
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>",mattleibow,User,2026-04-28T13:09:20Z,2026-04-28T13:09:20Z,1,2,127,4,"["".agents/skills/release-notes/scripts/generate-release-notes.py"", "".github/workflows/update-release-notes.md""]",3782,fix: reuse same PR for release notes workflow,"## Summary
+
+Improves the ""Update Upcoming Release Notes"" agentic workflow and the `generate-release-notes.py` script with two changes: PR reuse and effort metrics.
+
+## PR Reuse
+
+The workflow was creating a new PR on every run because the agent picked a unique branch name each time (e.g., `dev/release-notes-4.147.0-b431d55e1660d280`).
+
+**Fix:** Added Step 6 instructing the agent to always use `dev/upcoming-release-notes` as the branch name. The `create_pull_request` safe-output detects the existing PR on that branch and updates it in place.
+
+## Effort Metrics
+
+Each PR in the unreleased notes output now shows commit count and working days, giving a sense of effort and complexity:
+
+```
+- Variable font support by @ramezgerges (24 commits, 6 days) (skia: mono/skia#185)
+- Quick typo fix by @contributor (1 commit, 1 day)
+```
+
+### How it works
+
+1. **SkiaSharp PR commits** — fetched via `gh pr view --json commits`. All commits counted, unique calendar days collected.
+2. **Companion skia PR detection** — parses the PR body for `mono/skia/pull/NNN` links (patterns like ""Companion Skia PR:"", ""Related skia PR:"", or bare URLs).
+3. **Skia PR effort via git log** — uses `git log` on the `externals/skia` submodule with `base_sha..head_sha` range. Only counts commits by authors who also appear in the SkiaSharp PR (filtering out thousands of unrelated upstream Skia committers). The GitHub API caps at 100 commits per PR, so git log is the only reliable approach for large merge PRs (e.g., skia milestone bumps with 4000+ commits).
+
+### Example impact
+
+| PR | Before | After |
+|----|--------|-------|
+| #3702 Bump skia m147 | — | 87 commits, 8 days |
+| #3560 Bump skia m132 | — | 44 commits, 12 days |
+| #3703 Variable fonts | — | 24 commits, 6 days |
+| #3742 Color palettes | — | 56 commits, 6 days |
+
+## Changes
+
+- `.github/workflows/update-release-notes.md` — Added Step 6 for fixed branch name
+- `.agents/skills/release-notes/scripts/generate-release-notes.py` — Added effort metrics with companion skia PR support",closed,mattleibow,User,[],mattleibow/fix-release-notes-workflow-pr-reuse,main,2026-04-28T03:26:50Z,2026-04-28T13:09:20Z,https://github.com/mono/SkiaSharp/pull/3782,2026-11-25T01:55:23Z
+mono/SkiaSharp,4c371024a608d71b129dabcad556823ee38138a3,ok,"Add a main (tip) mode to the Skia upstream sync (#4254)
+
+Add a main (tip) mode to the Skia upstream sync (#4254)
+
+The auto-skia-sync workflow could only track chrome/m<N> milestone
+branches (current/next/latest). There was no way to sync against the
+in-development tip of upstream Skia, so we couldn't smoke-test bleeding-
+edge API/binding changes ahead of a milestone branch cut.
+
+Add a dispatch-only `main` mode that merges google/skia `main` HEAD into
+SkiaSharp `main` / mono/skia `skiasharp`. It is explicitly NOT a version
+bump: the target milestone stays equal to main's current milestone (no
+soname/nuget/milestone changes), and it uses a distinct head branch so a
+tip sync never collides with the `current` milestone sync branch.
+
+Changes:
+
+  * skia-sync-detect.sh: introduce an UPSTREAM_REF concept (the google/skia
+    ref we merge *from*) so the gate and prompt aren't hardcoded to
+    chrome/m<TARGET>. `mode=main` resolves UPSTREAM_REF=main,
+    TARGET=MAIN_MS, HEAD_BRANCH=skia-sync/main; all other modes keep
+    chrome/m<TARGET> + skia-sync/m<TARGET>. Release detection stays skipped
+    for main (TARGET == MAIN_MS), so current == target. Emit a new
+    upstream_ref output and gate on ${UPSTREAM_REF}.
+  * auto-skia-sync.md: add `main` to the workflow_dispatch mode options,
+    surface upstream_ref as a pre-activation output / in the prompt header /
+    in the skia-sync-env.sh heredoc, fetch the resolved upstream ref in
+    Phase 1 instead of a hardcoded chrome/m<target>, and document the
+    tip/bleeding-edge semantics. Lock recompiled (model + native build setup
+    unchanged).
+  * skia-sync-push-prs.sh: make PR titles/bodies UPSTREAM_REF-aware
+    (""Merge upstream Skia main (tip)"" vs the milestone titles), defaulting
+    to chrome/m<TARGET> when unset for backward compat.
+
+Validation: `gh aw compile` = 0 errors (claude-opus-4.7 preserved);
+shellcheck --severity=style clean on all three scripts; a stubbed detect
+smoke test confirms current/next/latest/main/default/--milestone N/empty-
+milestone resolve correctly and that mode=main yields upstream_ref=main,
+head_branch=skia-sync/main, target == current == main's milestone.
+
+A real dispatched run of the new path (actions/runs/28208236195) gated
+PROCEED, merged the main tip (~291 commits, 7 conflicts all resolved),
+built and tested green on Linux x64 (5569 passed / 0 failed), and opened
+the expected draft PRs mono/SkiaSharp#4255 and mono/skia#267.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-26T18:13:59Z,2026-06-26T18:13:59Z,1,4,92,37,"["".github/scripts/skia-sync-detect.sh"", "".github/scripts/skia-sync-push-prs.sh"", "".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md""]",4254,Add a main (tip) mode to the Skia upstream sync,"## Summary
+
+Adds a new `main` (tip) **mode** to the `auto-skia-sync` gh-aw workflow so we can sync from the very tip of upstream Skia (`google/skia` `main` HEAD) instead of only `chrome/m<N>` milestone branches. This is a bleeding-edge sync: it may include new APIs/binding changes (regenerated + built + tested as normal) but is **NOT a version bump** — the target milestone stays equal to `main`'s current milestone (no soname/nuget/milestone changes). It uses a distinct head branch (`skia-sync/main`) so it never collides with the `current` milestone sync branch.
+
+`main` mode is **dispatch-only** — the cron schedule never selects it.
+
+## Changes
+
+### `.github/scripts/skia-sync-detect.sh` — `UPSTREAM_REF` generalization
+- Accepts `main` as a valid `--mode`.
+- Introduces an `UPSTREAM_REF` concept (the `google/skia` ref we merge **from**), resolved alongside `TARGET`:
+  - `--milestone N` → `chrome/m${N}` (mode `explicit`)
+  - `mode=main` → `main` (tip), `TARGET=MAIN_MS`
+  - `mode=latest` → `chrome/m${LATEST}`
+  - `mode=current` → `chrome/m${MAIN_MS}`
+  - else (`next`) → `chrome/m${NEXT}`
+- For `mode=main`, head branch is `skia-sync/main` (distinct from `skia-sync/m${TARGET}`); `IS_RELEASE=false`, base `main`/`skiasharp`. Release-detection stays skipped because `TARGET == MAIN_MS`. `current == target` (not a bump).
+- Emits a new `upstream_ref` output, and the `--gate` upstream lookup now uses `${UPSTREAM_REF}` instead of a hardcoded `chrome/m${TARGET}`.
+
+### `.github/workflows/auto-skia-sync.md`
+- Adds `main` to the `workflow_dispatch` `mode` options and explains it in the input description.
+- Surfaces `upstream_ref` as a `pre-activation` output, in the prompt header, and in the `skia-sync-env.sh` heredoc the agent writes.
+- Phase 1 now fetches the resolved `${upstream_ref}` (milestone branch or `main` tip) instead of a hardcoded `chrome/m${target}`, with a note on tip-mode semantics. Recompiled the lock.
+
+### `.github/scripts/skia-sync-push-prs.sh`
+- Reads `UPSTREAM_REF` (defaults to `chrome/m${TARGET}` for backward compat) and makes PR titles/bodies tip-aware:
+  - SkiaSharp PR: `[skia-sync] Merge upstream Skia main (tip)`
+  - mono/skia PR: `[skia-sync] Merge upstream Skia main (tip)`
+  - Otherwise keeps the existing milestone titles/bodies.
+
+## Validation
+- `gh aw compile auto-skia-sync` → **0 errors** (4 pre-existing warnings: `storage.googleapis.com` ecosystem hint + 3 fixed cron times). Lock still pins `claude-opus-4.7` and reflects the new option/output. Model and native-build setup unchanged.
+- `shellcheck --severity=style` clean on all three scripts.
+- Stub smoke test of `skia-sync-detect.sh` (faked `gh`/`git`, `GITHUB_REPOSITORY=mono/SkiaSharp`, `GITHUB_REF=main`): `current`/`next`/`latest`/`main`/default/`--milestone N`/empty-milestone all resolve correctly; unknown-arg exits 2; `mode=main` yields `upstream_ref=main`, `head_branch=skia-sync/main`, `target==current==`main's milestone; the `main` gate path proceeds (no skip).
+
+The `release-branch` skill is out of scope.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",closed,mattleibow,User,[],mattleibow-dev-skia-sync-main-tip-mode,main,2026-06-25T23:59:16Z,2026-06-26T18:13:59Z,https://github.com/mono/SkiaSharp/pull/4254,2026-11-25T01:55:25Z
+mono/SkiaSharp,5d835815274c27d99d9967c11be04492900f8da2,ok,"Add workflow to persist agentic workflow data to aw-data branch (#3907)
+
+Single workflow (persist-aw-data.yml) that handles all agentic workflow
+data persistence. Resolves the data-key from a workflow name mapping
+(case/esac), so adding a new workflow is one line.
+
+Triggers:
+- workflow_run: auto-fires when mapped workflows complete
+- workflow_dispatch: paste a run URL to manually persist any run
+
+Also updates triage skill and auto-triage workflow:
+- New output layout: ai-triage/{number}/triage.json + triage.md
+- Schedule changed from every 10m to daily
+- persist-triage.py writes to output/ai-triage/{number}/triage.json
+- auto-triage.md copies to /tmp/gh-aw/agent/ai-triage/{number}/
+- All path references updated across SKILL.md, evals, references
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-08T19:26:00Z,2026-05-08T19:26:00Z,1,9,378,131,"["".agents/skills/issue-triage/SKILL.md"", "".agents/skills/issue-triage/evals/evals.json"", "".agents/skills/issue-triage/references/research-by-type.md"", "".agents/skills/issue-triage/references/workaround-search.md"", "".agents/skills/issue-triage/scripts/persist-triage.py"", "".github/aw/actions-lock.json"", "".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md"", "".github/workflows/persist-aw-data.yml""]",3907,Add workflow to persist agentic workflow data to aw-data branch,"## Summary
+
+The auto-triage agentic workflow produces triage JSON/MD/HTML reports, but they only survive as workflow artifacts (which expire). This PR adds persistent storage on a dedicated `aw-data` orphan branch.
+
+## Changes
+
+### New: `persist-aw-data.yml`
+Single workflow that handles all agentic workflow data persistence:
+- **`workflow_run`** trigger — auto-fires when mapped workflows (currently auto-triage) complete successfully
+- **`workflow_dispatch`** trigger — paste a run URL to manually re-persist any run
+- Resolves `data-key` from a workflow name → folder mapping (one-line `case` entry per workflow)
+- Downloads the `agent` artifact, mirrors `agent/<data-key>/` onto the `aw-data` branch
+- Creates the orphan branch on first run
+- Serialized via `concurrency` group to prevent push races
+
+### Updated: auto-triage workflow
+- **Schedule**: `every 10m` → `daily`
+- **Step 4**: copies triage output to `agent/ai-triage/{number}/` subdirectory so the persist workflow can pick it up
+- Lock file recompiled via `gh aw compile`
+
+### Updated: triage skill
+- `persist-triage.py` — output path: `output/ai-triage/{number}/triage.json` (was `output/ai/repos/mono-SkiaSharp/ai-triage/{number}.json`)
+- `SKILL.md` Phase 6 — paths updated
+- `evals.json`, `workaround-search.md`, `research-by-type.md` — all path references updated
+
+## Data layout on `aw-data` branch
+```
+ai-triage/
+  3520/
+    triage.json
+    triage.md
+    triage.html
+  3521/
+    triage.json
+    triage.md
+    triage.html
+```
+
+Adding a new workflow is one line in the `resolve_key()` case statement + adding the workflow name to the `workflow_run.workflows` list.",closed,mattleibow,User,[],mattleibow/persist-triage-artifacts,main,2026-05-08T19:25:44Z,2026-05-08T19:26:00Z,https://github.com/mono/SkiaSharp/pull/3907,2026-11-25T01:55:26Z
+mono/SkiaSharp,60294b063ace9a328781d520302822abd19862de,ok,"Add allowed-base-branches: [main] to release notes workflow (#3813)
+
+The safe-outputs policy rejected the PR because base branch override
+to main wasn't explicitly allowed. Needed because the workflow triggers
+on release/** branches but PRs should always target main.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-29T23:32:51Z,2026-04-29T23:32:51Z,1,2,16,15,"["".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md""]",3813,Add allowed-base-branches: [main] to release notes workflow,"This pull request updates the workflow configuration for generating release notes, focusing on tightening restrictions for pull request creation and making minor maintenance updates. The most significant change is the introduction of an `allowed_base_branches` (or `allowed-base-branches`) restriction, ensuring that documentation pull requests can only target the `main` branch. There are also corresponding updates to configuration blocks and metadata references.
+
+**Workflow restriction and configuration updates**
+
+* Added `allowed-base-branches: [main]` to the `create_pull_request` step in `.github/workflows/update-release-notes.md` to restrict documentation pull requests to the `main` branch.
+* Updated the `create_pull_request` configuration in `.github/workflows/update-release-notes.lock.yml` to include `""allowed_base_branches"":[""main""]` in both the safe outputs handler and the safe outputs config JSON, enforcing the same restriction in the locked workflow. [[1]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL420-R422) [[2]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL1325-R1325)
+
+**Maintenance and metadata updates**
+
+* Updated prompt and configuration block identifiers throughout `.github/workflows/update-release-notes.lock.yml` to reflect new content hashes and maintain consistency. [[1]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL1-R1) [[2]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL192-R204) [[3]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL234-R239) [[4]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL629-R629) [[5]](diffhunk://#diff-f115d4e9bec23e66033a4b2fe23c51c466c3091c7dda55bbcc24387a6fb1d89fL670-R670)
+
+These changes ensure that only documentation pull requests targeting the `main` branch are allowed, improving workflow safety and alignment with repository policies.",closed,mattleibow,User,[],dev/automated-release-notes,main,2026-04-29T23:32:42Z,2026-04-29T23:32:52Z,https://github.com/mono/SkiaSharp/pull/3813,2026-11-25T01:55:28Z
+mono/SkiaSharp,6b8e86410131049fed82328ca0dd13c27c39e97e,ok,"[infra] Run release-notes Prepare in its own disk-managed job (#4193)
+
+[infra] Run release-notes Prepare in its own disk-managed job (#4193)
+
+Context: https://github.com/mono/SkiaSharp/actions/runs/27767832525
+Fixes: #4191
+
+The first post-merge auto-run of the unified release-notes + API-changelog
+workflow (#4184) failed with `No space left on device` ~11.5 minutes in, opened
+no regeneration PR, and auto-filed failure issue #4191. The deterministic Prepare
+phase (`generate.sh` -> Cake `docs-api-diff-past` + Python `--all`) ran as
+pre-agent host steps *inside* the agent job, sharing its disk and clock. The
+historical API diff downloads every published package of both the SkiaSharp and
+HarfBuzz families (prereleases included); after the HarfBuzz peer family roughly
+doubled the download set, Mono.ApiTools.NuGetDiff's package cache exhausted the
+~14 GB hosted-runner disk and took the whole job down. The failure was also
+invisible until the job died, because the script hid all Cake/Python progress in
+a temp log to keep stdout clean for the ""Files to polish"" list.
+
+Move Prepare into a dedicated `prepare` job so the heavy, network-bound
+generation can neither starve nor hide from the agent. The job gets its own
+runner, a 120-minute timeout, and a free-disk-space step that drops unused
+preinstalled toolchains before the NuGet diff. It runs the generators verbose, so
+all progress (and any disk/timeout failure) is visible in the job log. It then
+hands its result to the agent as a workflow artifact: a binary git patch of every
+working-tree change (the releases tree, the co-release-map sidecar, the author
+cache, any pruning) plus the files-to-polish list. The agent job declares
+`needs: prepare` (added automatically by the gh-aw compiler), resets to a clean
+origin/main, replays the patch with `git apply --3way`, and polishes prose only --
+it no longer runs cake/python/git-write itself, and python3 is dropped from its
+tool allow-list.
+
+While here, settle the polish-list handoff on one simple contract. The Python
+engine now ALWAYS writes the ""Files to polish"" list to a file -- a plain list,
+one repo-relative path per line, no decoration -- defaulting to the gitignored
+output/files-to-polish.txt; an empty file still means ""nothing changed"", which is
+what suppresses the no-op PR. There is no stdout-scraping path and no ""===="" /
+""Files to polish:"" summary block anymore: everything (progress and the raw list)
+streams to STDERR, and the list lives only in the file. The automated workflow
+restores that list to the very same output/files-to-polish.txt the agent reads,
+so the skill's Polish phase is byte-for-byte identical whether it was triggered by
+the workflow or run by hand. The release-notes SKILL.md was trimmed to match: it
+no longer describes jobs, runners, artifacts, or /tmp paths -- only ""manual = run
+the script then read output/files-to-polish.txt, automated = skip the script and
+read the same file"".
+
+  * generate-release-notes.py: write_polish_list() always writes the file (and
+    echoes the raw paths to STDERR); --polish-list overrides only the location;
+    the decorated stdout summary blocks are gone.
+  * generate.sh: run verbose (no temp-log redirect); forward --polish-list.
+  * update-release-notes.md/.lock.yml: define jobs.prepare with disk management +
+    artifact upload; the agent restores the list to output/files-to-polish.txt.
+  * SKILL.md: drop the workflow plumbing; always point at output/files-to-polish.txt.
+  * release-notes-and-changelogs.md (the spec) updated first: standalone job,
+    verbose output, always-a-file polish list, artifact handoff, plus a new §7.2
+    invariant so this cannot silently regress.
+
+A workflow_dispatch smoke test on the branch (run 27773439793) confirmed the job
+graph fires -- pre_activation -> activation -> prepare, with the free-disk and
+clean-main steps passing. The scripts themselves only run for real once merged,
+because both jobs reset their tree to origin/main before generating; a failed
+post-merge run auto-files an issue, so a regression stays visible.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-18T17:50:13Z,2026-06-18T17:50:13Z,1,6,408,184,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".agents/skills/release-notes/scripts/generate.sh"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""documentation/dev/release-notes-and-changelogs.md""]",4193,"[infra] Move release-notes Prepare into its own job (verbose, disk-managed, artifact handoff)","## The problem
+
+The first post-merge auto-run of the unified release-notes + API-changelog workflow ([run 27767832525](https://github.com/mono/SkiaSharp/actions/runs/27767832525), push to `main`) **failed with `No space left on device`** ~11.5 minutes into the Prepare step, opened no regeneration PR, and auto-filed failure issue #4191.
+
+Root cause: the deterministic Prepare phase (`generate.sh` → Cake `docs-api-diff-past` + Python `--all`) ran as **pre-agent host steps inside the agent job**, sharing that runner's disk and clock. The historical API diff downloads *every* published package of *both* families (prereleases included). After the HarfBuzz peer family roughly doubled the download set, `Mono.ApiTools.NuGetDiff`'s package cache exhausted the ~14 GB hosted-runner disk and took the whole job down. The failure was also **invisible** until the job died, because `generate.sh` hid all Cake/Python progress to keep stdout clean for the ""Files to polish"" list.
+
+## The fix
+
+Redesign the Prepare phase so the heavy, network-bound generation can't starve or hide from the agent:
+
+- **Standalone `prepare` job** with its own `timeout-minutes: 120` and a **free-disk-space** step (drops unused preinstalled toolchains before the NuGet diff), isolated from the agent runner — a download/disk/timeout failure now fails *Prepare* loudly and alone. The gh-aw compiler auto-adds `needs: prepare` to the agent and `needs: activation` to `prepare`, so skip-bots gating still guards the expensive work.
+- **Verbose** generators: Cake and Python stream progress to the job log, so a slow download or a disk failure is visible as it happens.
+- **Polish list to a file, always:** the machine-readable ""Files to polish"" list always goes to a file — `output/files-to-polish.txt` by default, or the `--polish-list` path — and **never** to stdout, in every mode (manual or CI). There is one contract, no stdout fallback; verbose progress streams to the log instead.
+- **Artifact handoff:** `prepare` captures every working-tree change (the releases tree, the co-release-map sidecar, the author cache, any pruning) as a binary git patch, uploads it alongside the polish list, and the agent job downloads/restores both into a clean `origin/main` checkout (`git apply --3way`), reads the list, and polishes prose only — `python3` is removed from its tool allow-list. `create-pull-request` still captures the combined diff, and the empty-list + clean-tree case still opens no PR.
+
+## Where to look
+
+- **`documentation/dev/release-notes-and-changelogs.md`** — the behavior spec and source of truth (committed first). §2.1/§2.2/§2.3 describe the standalone job, verbose output, the always-a-file polish list, and artifact handoff; §4.6/§5.4 the file and job; §7.2 invariant 8 (Prepare is isolated and verbose) so this can't silently regress.
+- **`.github/workflows/update-release-notes.md`** — the `jobs.prepare` block, the `pre-agent-steps` download/restore, and the recompiled `.lock.yml` (generated by `gh aw compile`; do not hand-edit). Worth confirming the job graph and the patch-replay-onto-clean-main approach.
+- **`.agents/skills/release-notes/scripts/`** — `generate.sh` (verbose + `--polish-list`) and `generate-release-notes.py` (`write_polish_list()` always writes `output/files-to-polish.txt` by default). `SKILL.md` documents the separate job and the restored `/tmp/gh-aw/files-to-polish.txt`.
+
+**Idempotency is preserved:** empty `files-to-polish.txt` *and* no working-tree diff ⇒ no PR. Once this lands and runs successfully, the first run also self-heals `main`'s 5 deleted SkiaSharp/HarfBuzz pages.
+
+## Validation
+
+A `workflow_dispatch` smoke test on this branch ([run 27773439793](https://github.com/mono/SkiaSharp/actions/runs/27773439793)) confirmed the job graph fires: `pre_activation ✓ → activation ✓ → prepare`, with the new **Free up disk space** and **clean-main** steps passing. Note this only validates the job *structure* — both jobs reset their tree to `origin/main` before running `generate.sh`, so the pipeline always executes **main's** scripts; the new scripts in this PR can only be exercised once it's merged (the post-merge push run, which auto-files an issue on failure).",closed,mattleibow,User,[],mattleibow/release-notes-prepare-job,main,2026-06-18T15:17:56Z,2026-06-18T17:50:13Z,https://github.com/mono/SkiaSharp/pull/4193,2026-11-25T01:55:29Z
+mono/SkiaSharp,765c7c5cc1f46e9dec3a31b8709d0257334daa9d,ok,"[CI] Use graceful skip for Skia Upstream Sync when nothing to sync (#4020)
+
+[CI] Use graceful skip for Skia Upstream Sync when nothing to sync (#4020)
+
+The ""Skia Upstream Sync"" workflow runs three crons daily (7 AM, noon,
+5 PM UTC) targeting the current, next, and latest milestones. When
+there is nothing to sync — either the upstream branch doesn't exist yet
+or the sync branch already contains all upstream commits — the
+pre-activation step was using `exit 1` to prevent the agent job from
+spinning up. GitHub Actions treated this as a failure, producing 10+
+consecutive red workflow runs despite the sync being fully up to date.
+
+Replace `exit 1` with `exit 0` plus a `skip=true` step output for the
+two ""nothing to do"" cases. The agent job gate condition is extended from
+`detect_result == 'success'` to also require `skip != 'true'`, so the
+expensive agent job still won't launch when there's no work. `exit 1` is
+preserved only for the explicit `workflow_dispatch` milestone input case,
+where a missing upstream branch genuinely indicates user error.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>",mattleibow,User,2026-05-20T17:18:19Z,2026-05-20T17:18:19Z,1,1,12,5,"["".github/workflows/auto-skia-sync.md""]",4020,Fix Skia Upstream Sync showing as failed when nothing to sync,"## Problem
+
+The ""Skia Upstream Sync"" workflow has been showing as **failed** (red) for 10+ consecutive runs even though it's working correctly — there's simply nothing new to sync.
+
+Two cases caused this:
+1. **""Already fully merged""** — the sync branch already contains all upstream commits
+2. **""Upstream branch doesn't exist yet""** — the `next` cron (noon) checks for `m(CURRENT+1)` which doesn't exist until Google creates it
+
+Both used `exit 1` to skip the agent job, which GitHub Actions reports as a failure.
+
+## Fix
+
+Replace `exit 1` with `exit 0` + a `skip=true` step output for graceful skip cases. The agent job gate condition is updated to also check `skip != 'true'`.
+
+| Condition | Before | After |
+|-----------|--------|-------|
+| Upstream fully merged | `exit 1` ❌ | `skip=true` + `exit 0` ✅ |
+| Branch doesn't exist (scheduled) | `exit 1` ❌ | `skip=true` + `exit 0` ✅ |
+| Branch doesn't exist (explicit input) | `exit 1` | `exit 1` (user error, kept) |
+
+## Result
+
+- Workflow shows **green** when there's nothing to sync (no-op)
+- Agent still **won't run** (gated by `skip != 'true'`)
+- Real failures still show as **red** (only explicit milestone input that doesn't exist)",closed,mattleibow,User,[],dev/fix-sync-skip-logic,main,2026-05-20T17:16:48Z,2026-05-20T17:18:19Z,https://github.com/mono/SkiaSharp/pull/4020,2026-11-25T01:55:31Z
+mono/SkiaSharp,8eb6da69b6807ec178acdd17bb6370d0a2faab82,ok,"fix: add recreate-ref to release notes workflow for branch reuse (#3836)
+
+When preserve-branch-name is true and the branch already exists from a
+previous run, the patch fails because the stale branch has diverged from
+main. Setting recreate-ref: true force-deletes the stale remote ref and
+recreates it from the agent's local HEAD (force-push semantics), keeping
+the existing PR open with updated content.
+
+Requires gh-aw v0.71.4+ (pre-release) which adds the recreate-ref field.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-04T21:34:43Z,2026-05-04T21:34:43Z,1,2,168,84,"["".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md""]",3836,fix: add recreate-ref to release notes workflow for branch reuse,"Follow-up to #3822. The `preserve-branch-name: true` fix prevented duplicate PRs, but introduced a new failure: when the reused branch already exists and has diverged from `main`, the patch can't apply ([failed run](https://github.com/mono/SkiaSharp/actions/runs/25289081616)).
+
+**Root cause:** `safe_outputs` tries to apply the agent's patch on top of the existing stale branch (which was created against an older `main`). Files modified on `main` since the branch was created cause `git am --3way` to fail.
+
+**Fix:** Add `recreate-ref: true` — this force-deletes the stale remote ref and recreates it from the agent's local HEAD. The existing PR stays open with updated content (force-push semantics).
+
+Requires gh-aw v0.71.4+ which adds the `recreate-ref` field.",closed,mattleibow,User,[],mattleibow/fix-release-notes-preserve-branch,main,2026-05-04T21:27:20Z,2026-05-04T21:34:43Z,https://github.com/mono/SkiaSharp/pull/3836,2026-11-25T01:55:32Z
+mono/SkiaSharp,b54af5bbfb2eb206f209ffd5323f4500d372ce6f,ok,"Automate website release notes with branch-diffing script (#3787)
+
+Automate website release notes with branch-diffing script
+
+Replace manual release-notes generation (release-publish Step 7) with an
+automated system. The update-release-notes agentic workflow triggers on
+pushes to main, release/*, and v* tags, determines the branch, and
+delegates to the release-notes skill.
+
+The skill owns the entire pipeline:
+1. generate-release-notes.py --branch diffs against the semver-sorted
+   predecessor branch and writes raw PR data with YAML front-matter
+   directly to documentation/docfx/releases/{version}.md
+2. AI polishes the raw file using TEMPLATE.md
+3. TOC.yml and index.md are regenerated automatically
+
+Branch diff logic:
+- main: diffs against latest release/{minor}.* branch
+- release/X.Y.x: diffs against latest release/X.Y.* versioned branch
+- release/X.Y.Z[-preview.N]: diffs against previous branch in semver order
+
+The script emits three-state status (unreleased/preview/stable) so the
+AI selects the correct header format. Includes safety checks: fatal on
+git fetch failure, warning+abort when >50% of PR fetches fail, refusal
+to diff entire history when no release branches exist.
+
+Also adds polished release notes for 3.119.0-3.119.4 and 4.147.0, and
+removes stale 4.133.0.md (version was never released).
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-28T20:53:55Z,2026-04-28T20:53:55Z,1,17,768,626,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".agents/skills/release-publish/SKILL.md"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""AGENTS.md"", ""documentation/docfx/releases/3.119.0.md"", ""documentation/docfx/releases/3.119.1.md"", ""documentation/docfx/releases/3.119.2.md"", ""documentation/docfx/releases/3.119.3.md"", ""documentation/docfx/releases/3.119.4-unreleased.md"", ""documentation/docfx/releases/3.119.4.md"", ""documentation/docfx/releases/4.133.0.md"", ""documentation/docfx/releases/4.147.0-unreleased.md"", ""documentation/docfx/releases/4.147.0.md"", ""documentation/docfx/releases/TOC.yml"", ""documentation/docfx/releases/index.md""]",3787,Automate website release notes with branch-diffing script,"Replaces the manual release notes step in the release-publish workflow with an automated system that generates polished website release notes whenever code lands on `main`, `release/*` branches, or tags are pushed.
+
+## How it works
+
+```
+Workflow trigger → determine branch → invoke release-notes skill → create PR to main
+```
+
+The **release-notes skill** owns the entire process:
+1. Runs `generate-release-notes.py --branch {branch}` to diff against the predecessor branch
+2. Script writes raw PR data with YAML header directly to `documentation/docfx/releases/{version}.md`
+3. AI reads the raw file + TEMPLATE.md, rewrites with polished content
+4. TOC and index are regenerated automatically
+
+## Branch diffing logic
+
+| Branch pushed | Diffs against | Version file | Status |
+|---------------|---------------|--------------|--------|
+| `main` | Latest `release/{minor}.*` branch | `{SKIASHARP_VERSION}.md` | `unreleased` |
+| `release/3.119.x` | Latest `release/3.119.*` versioned branch | `3.119.{next}.md` | `unreleased` |
+| `release/4.147.0-preview.1` | Previous `release/4.147.*` branch | `4.147.0.md` | `preview` |
+| `release/3.119.2` | `release/3.119.2-preview.3` (last preview) | `3.119.2.md` | `stable` |
+
+## Changes
+
+### New/rewritten
+- **`generate-release-notes.py`** — Rewritten from tag-based to branch-diffing. New `--branch` command with semver-sorted predecessor detection. Writes YAML header + raw PR list directly to the version file. Auto-regenerates TOC/index. Three-state status detection (`unreleased`/`preview`/`stable`).
+
+### Updated
+- **`update-release-notes.md`** workflow — Simplified to 3 steps: determine branch, invoke skill, create PR. No duplicated formatting instructions.
+- **`release-notes/SKILL.md`** — Skill owns the script. Used both by the workflow and for manual regeneration.
+- **`release-publish/SKILL.md`** — Removed manual Step 7 (website notes). Tag push triggers the workflow automatically.
+- **`AGENTS.md`** — Updated command table.
+
+### Added
+- Polished release notes for **3.119.0**, **3.119.1**, **3.119.2**, **3.119.3**, **3.119.4**, **4.147.0**
+- Removed stale `4.133.0.md` (never released)
+
+## Review feedback incorporated
+- Two rounds of Opus 4.7 + GPT-5.4 code reviews
+- Fixed: stable tag mapping, 3-state status, servicing off-by-one, fatal fetch, PR failure warnings, tag guard, paths-ignore suppression
+
+<details><summary>&nbsp;</summary>
+
+```
+Automate website release notes with branch-diffing script
+
+Replace manual release-notes generation (release-publish Step 7) with an
+automated system. The update-release-notes agentic workflow triggers on
+pushes to main, release/*, and v* tags, determines the branch, and
+delegates to the release-notes skill.
+
+The skill owns the entire pipeline:
+1. generate-release-notes.py --branch diffs against the semver-sorted
+   predecessor branch and writes raw PR data with YAML front-matter
+   directly to documentation/docfx/releases/{version}.md
+2. AI polishes the raw file using TEMPLATE.md
+3. TOC.yml and index.md are regenerated automatically
+
+Branch diff logic:
+- main: diffs against latest release/{minor}.* branch
+- release/X.Y.x: diffs against latest release/X.Y.* versioned branch
+- release/X.Y.Z[-preview.N]: diffs against previous branch in semver order
+
+The script emits three-state status (unreleased/preview/stable) so the
+AI selects the correct header format. Includes safety checks: fatal on
+git fetch failure, warning+abort when >50% of PR fetches fail, refusal
+to diff entire history when no release branches exist.
+
+Also adds polished release notes for 3.119.0-3.119.4 and 4.147.0, and
+removes stale 4.133.0.md (version was never released).
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+```
+
+</details>
+
+
+
+",closed,mattleibow,User,[],dev/automated-release-notes,main,2026-04-28T15:12:41Z,2026-04-28T20:53:55Z,https://github.com/mono/SkiaSharp/pull/3787,2026-11-25T01:55:34Z
+mono/SkiaSharp,b6513b1cbe40a821c1e401c76d255f10362e5c6a,ok,"[issue-triage] Rewrite skill in Python + add auto-triage agentic workflow (#3704)
+
+[issue-triage] Rewrite skill in Python + add auto-triage agentic workflow (#3704)
+
+The issue-triage skill relied on a cache branch for storing triage results and
+used PowerShell scripts that only ran on Windows. The report output was a single
+JSON file with no human-readable companion.
+
+~~ Skill rewrite ~~
+
+Replace all PowerShell scripts with Python equivalents and switch from the cache
+branch to direct `gh` CLI / GitHub MCP calls for fetching issue data:
+
+  * render-triage-report.py + Jinja2 template produce triple output: JSON,
+    Markdown, and a standalone HTML viewer (same pattern as security-audit and
+    review-skia-update skills)
+  * persist-triage.py writes artifacts to issue-triage-workspace/
+  * validate-triage.py gates persistence on schema conformance
+  * Renumber skill phases 1–6 with consistent sub-numbering; merge workaround
+    validation into Phase 4 instead of a separate phase
+
+Removed: issue-to-markdown.ps1, persist-triage.ps1, validate-triage.ps1
+
+~~ Auto-triage agentic workflow ~~
+
+Add `.github/workflows/auto-triage.md` — a gh-aw workflow with manual
+`workflow_dispatch` trigger (takes an issue number). The agent runs the
+issue-triage skill, then applies results through safe-outputs:
+
+  * Labels (classification, visible on issue): type/*, area/*, os/*,
+    backend/*, tenet/*, partner/*, triage/triaged
+  * Project fields (analytical, visible on board only): Severity,
+    Suggested Action, Confidence, Repro Quality, Error Type, Triage Summary
+
+Labels and project fields have zero overlap — classification goes to labels,
+analytical data goes to the SkiaSharp Backlog project board (mono/projects/1).
+
+Requires repo secret `GH_AW_WRITE_PROJECT_TOKEN` (fine-grained PAT with org
+project write scope) for the update-project safe-output.
+
+~~ Eval suite ~~
+
+Add evals/evals.json with 3 test cases (#3420, #3428, #3391) covering bug,
+enhancement, and regression paths — 9 assertions total.",mattleibow,User,2026-04-21T00:24:36Z,2026-04-21T00:24:36Z,1,18,2483,513,"["".agents/skills/issue-triage/SKILL.md"", "".agents/skills/issue-triage/evals/evals.json"", "".agents/skills/issue-triage/references/anti-patterns.md"", "".agents/skills/issue-triage/references/research-by-type.md"", "".agents/skills/issue-triage/references/triage-examples.md"", "".agents/skills/issue-triage/references/workaround-search.md"", "".agents/skills/issue-triage/references/workaround-validation.md"", "".agents/skills/issue-triage/scripts/issue-to-markdown.ps1"", "".agents/skills/issue-triage/scripts/persist-triage.ps1"", "".agents/skills/issue-triage/scripts/persist-triage.py"", "".agents/skills/issue-triage/scripts/render-triage-report.py"", "".agents/skills/issue-triage/scripts/requirements.txt"", "".agents/skills/issue-triage/scripts/triage-report.md.jinja2"", "".agents/skills/issue-triage/scripts/validate-triage.ps1"", "".agents/skills/issue-triage/scripts/viewer.html"", "".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md"", "".gitignore""]",3704,Clean up issue-triage skill + add auto-triage workflow,"## Summary
+
+Overhauls the issue-triage skill and adds a GitHub Agentic Workflow for automated triage.
+
+### Issue-triage skill cleanup
+- **Removed cache branch** — all GitHub data now fetched via `gh` CLI / GitHub MCP (no more `git fetch`/`git push` to a cache branch)
+- **Converted scripts to Python** — replaced PowerShell with Python + Jinja2 templates for cross-platform consistency
+- **Triple output format** — produces JSON, Markdown, and HTML reports
+- **Added validation gate** — `validate-triage.py` checks JSON against schema before persisting
+- **Viewer HTML** — standalone interactive report viewer (similar to security-audit and review-skia-update skills)
+- **Renumbered phases** 1–6 with consistent sub-numbering
+- **Added eval test suite** — `evals/evals.json` with 3 test cases and 9 assertions
+
+### Auto-triage agentic workflow
+- `workflow_dispatch` trigger with `issue_number` input (manual for safety while iterating)
+- Runs the issue-triage skill, then applies results via safe-outputs:
+  - **Labels** (classification): `type/*`, `area/*`, `os/*`, `backend/*`, `tenet/*`, `partner/*`, `triage/triaged`
+  - **Project fields** (analytical): Severity, Suggested Action, Confidence, Repro Quality, Error Type, Triage Summary
+- Zero overlap between labels and project fields
+
+### Setup required
+- Repo secret `GH_AW_WRITE_PROJECT_TOKEN` — a fine-grained PAT with org project write scope
+- Custom fields already created on [SkiaSharp Backlog](https://github.com/orgs/mono/projects/1)
+
+### Security review
+New secret `GH_AW_WRITE_PROJECT_TOKEN` is used only by the `update-project` safe-output to write triage metadata to the org project board. The agent job remains read-only — all mutations go through the gh-aw safe-output firewall.",closed,mattleibow,User,[],mattleibow/cleanup-issue-triage-skill,main,2026-04-20T23:31:27Z,2026-04-21T00:24:36Z,https://github.com/mono/SkiaSharp/pull/3704,2026-11-25T01:55:35Z
+mono/SkiaSharp,bc46b5364a0a21a3785f118b3b37ed91b8528dfe,ok,"[docs] Unify API-diff + release-notes into one agentic workflow (#4184)
+
+[docs] Unify API-diff + release-notes into one agentic workflow (#4184)
+
+The API changelogs and the website release notes were two disconnected
+systems. Each had its own version-comparison logic and lived in a different
+place (changelogs/ vs documentation/docfx/releases/), driven by a separate
+workflow. They drifted: a line could get release notes but no matching API
+diff, or be diffed against the wrong baseline, because the Cake side and the
+Python side each guessed at ""what is the previous version"" independently.
+
+The 4.147/4.148 cycle made the cost concrete. 4.147 shipped preview-only and
+never went stable, and the old auto-detection handled that supersession case
+inconsistently across the two engines. Fixing it once, shared, was the
+trigger for this change.
+
+This unifies both systems onto one versioning model, one engine pair, and one
+workflow that opens a single PR, with all output living in the in-site
+documentation/docfx/releases/ tree so changelogs and notes stay consistent.
+
+Versioning model:
+  * scripts/infra/docs/versions.json is now the single source of truth for
+    both engines. It is override-only and family-bucketed (skiasharp /
+    harfbuzzsharp): the default baseline for a line is the previous emitted
+    line, and an entry is added only to declare a non-default compare_to or
+    to mark a line superseded. The old per-engine auto-detection is gone.
+  * Superseded preview lines still emit pages: 4.147 and 4.148 both diff
+    against the last stable 3.119.4.
+
+HarfBuzzSharp peer family:
+  * HarfBuzzSharp versions independently of SkiaSharp, so it now has its own
+    hub pages and API-diff folders, linked to the SkiaSharp line it ships
+    with via a generated co-release map, and grouped by major.minor.x in the
+    TOC. Both engines and the spec treat it as a first-class peer rather than
+    a special case.
+
+Workflow and layout:
+  * A deterministic Prepare host step (full SDK + network) runs Cake API-diff
+    then Python release-notes and emits a clean ""files to polish"" list; the AI
+    Polish step rewrites prose only, copying script-owned content verbatim. A
+    no-op run produces no PR.
+  * The API-changelog engine was extracted out of docs.cake into the skill's
+    api-diff.cake plus shared helpers; docs.cake now owns only the mdoc/XML
+    framework-docs pipeline, which was verified to still run end to end.
+  * The standalone api-diff.yml workflow and the top-level changelogs/ tree
+    are removed; CI callers point at the in-site releases/ tree.
+  * documentation/dev/release-notes-and-changelogs.md is the durable spec for
+    the versioning model, orchestration, on-disk layout, both engines, and
+    editing rules.
+
+This PR also deletes the newest generated lines (SkiaSharp 4.147.0/4.148.0/
+4.150.0 and their HarfBuzz peers 14.2.0 and 8.3.1.6) on purpose, so the
+post-merge scheduled workflow regenerates them and opens its own PR — an
+end-to-end dogfood of the automation.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-18T14:47:55Z,2026-06-18T14:47:55Z,1,300,12852,4394,"["".agents/skills/ci-status/scripts/ci-status.py"", "".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/api-diff.cake"", "".agents/skills/release-notes/scripts/generate-release-notes.py"", "".agents/skills/release-notes/scripts/generate.sh"", "".github/workflows/api-diff.yml"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""AGENTS.md"", ""build.cake"", ""changelogs/HarfBuzzSharp/2.8.2.1/HarfBuzzSharp.breaking.md"", ""changelogs/README.md"", ""changelogs/SkiaSharp.Views.Blazor/3.0.0/SkiaSharp.Views.Blazor.md"", ""changelogs/SkiaSharp.Views.WinUI/3.0.0/SkiaSharp.Views.Windows.breaking.md"", ""changelogs/SkiaSharp.Views/1.68.1/SkiaSharp.Views.Gtk.md"", ""changelogs/SkiaSharp/2.88.1/SkiaSharp.breaking.md"", ""documentation/dev/release-notes-and-changelogs.md"", ""documentation/dev/writing-docs.md"", ""documentation/docfx/releases/1.49.1.md"", ""documentation/docfx/releases/1.49.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.49.1/index.md"", ""documentation/docfx/releases/1.49.2.1.md"", ""documentation/docfx/releases/1.49.3.md"", ""documentation/docfx/releases/1.49.4.md"", ""documentation/docfx/releases/1.53.0.md"", ""documentation/docfx/releases/1.53.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.53.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.53.0/index.md"", ""documentation/docfx/releases/1.53.1.1.md"", ""documentation/docfx/releases/1.53.1.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.53.1.1/index.md"", ""documentation/docfx/releases/1.53.1.2.md"", ""documentation/docfx/releases/1.53.1.2/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.53.1.2/index.md"", ""documentation/docfx/releases/1.53.1.md"", ""documentation/docfx/releases/1.53.1/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.53.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.53.1/index.md"", ""documentation/docfx/releases/1.53.2.md"", ""documentation/docfx/releases/1.54.0.md"", ""documentation/docfx/releases/1.54.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.54.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.54.0/index.md"", ""documentation/docfx/releases/1.54.1.1.md"", ""documentation/docfx/releases/1.54.1.md"", ""documentation/docfx/releases/1.54.1/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.54.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.54.1/index.md"", ""documentation/docfx/releases/1.55.0.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.55.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.55.0/index.md"", ""documentation/docfx/releases/1.55.1.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.55.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.55.1/index.md"", ""documentation/docfx/releases/1.56.0.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.Mac.breaking.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.iOS.breaking.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.breaking.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.56.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.56.0/index.md"", ""documentation/docfx/releases/1.56.1.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.56.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.56.1/index.md"", ""documentation/docfx/releases/1.56.2.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.56.2/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.56.2/index.md"", ""documentation/docfx/releases/1.57.0.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.57.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.57.0/index.md"", ""documentation/docfx/releases/1.57.1.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.57.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.57.1/index.md"", ""documentation/docfx/releases/1.58.0.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.58.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.58.0/index.md"", ""documentation/docfx/releases/1.58.1.1.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.58.1.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.58.1.1/index.md"", ""documentation/docfx/releases/1.58.1.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.58.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.58.1/index.md"", ""documentation/docfx/releases/1.59.0.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.59.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.59.0/index.md"", ""documentation/docfx/releases/1.59.1.1.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.59.1.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.59.1.1/index.md"", ""documentation/docfx/releases/1.59.1.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.59.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.59.1/index.md"", ""documentation/docfx/releases/1.59.2.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.59.2/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.59.2/index.md"", ""documentation/docfx/releases/1.59.3.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.59.3/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.59.3/index.md"", ""documentation/docfx/releases/1.60.0.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.Gtk.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp.Views/SkiaSharp.Views.watchOS.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.60.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.60.0/index.md"", ""documentation/docfx/releases/1.60.1.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.Gtk.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.Tizen.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp.Views/SkiaSharp.Views.watchOS.md"", ""documentation/docfx/releases/1.60.1/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.60.1/index.md"", ""documentation/docfx/releases/1.60.2.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.Gtk.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.Tizen.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp.Views/SkiaSharp.Views.watchOS.md"", ""documentation/docfx/releases/1.60.2/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.60.2/index.md"", ""documentation/docfx/releases/1.60.3.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.Gtk.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.Tizen.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp.Views/SkiaSharp.Views.watchOS.md"", ""documentation/docfx/releases/1.60.3/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.60.3/index.md"", ""documentation/docfx/releases/1.68.0.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.Desktop.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.Gtk.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.Tizen.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.UWP.breaking.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp.Views/SkiaSharp.Views.watchOS.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/1.68.0/SkiaSharp/gpu-migration.md"", ""documentation/docfx/releases/1.68.0/index.md"", ""documentation/docfx/releases/1.68.1.1.md""]",4184,[docs] Unify API-diff + release-notes into one agentic workflow,"The API changelogs and the website release notes used to be two disconnected systems. Each had its own version-comparison logic and lived in a different place (`changelogs/` vs `documentation/docfx/releases/`), driven by a separate workflow — a plain `api-diff.yml` running a Cake target, and a separate agentic notes workflow running the Python engine plus AI polish. They drifted: a line could get release notes but no matching API diff, or be diffed against the wrong baseline, because the Cake side and the Python side each guessed at ""what is the previous version"" independently, with duplicated and inconsistent detection logic.
+
+The 4.147/4.148 cycle made the cost concrete. 4.147 shipped preview-only and never went stable, and the old auto-detection handled that supersession case inconsistently across the two engines — so the changelog and the notes could disagree about what a release was even being compared against. Getting supersession right is a prerequisite for the upcoming releases, and doing it once (shared) instead of twice (and wrong) is the point of this change.
+
+This PR collapses both systems onto **one deterministic versioning model, one engine pair, and one workflow that opens a single PR**, with all output moved into the in-site `documentation/docfx/releases/` tree so the API changelogs and the release notes are generated together, from the same source of truth, and can no longer drift apart.
+
+## What a reviewer should focus on
+
+- **The versioning model — `scripts/infra/docs/versions.json`.** It is now the single source of truth for *both* engines. It is **override-only** and **family-bucketed** (`skiasharp` / `harfbuzzsharp`): the default baseline for any line is simply the previous emitted line (no magic detection), and you only add an entry to declare a non-default `compare_to` or to mark a line `superseded` (the inverse `supersedes` back-link is derived, never hand-set). The case worth confirming is the superseded preview lines — e.g. `4.147` and `4.148` both diffing against the last stable `3.119.4` — reading correctly here.
+
+- **HarfBuzzSharp as a first-class peer family.** It versions independently of SkiaSharp, so it gets its own hub pages and API-diff folders, linked to the SkiaSharp line it ships with via a generated co-release map, and grouped by `major.minor.x` in the TOC like SkiaSharp. Check that the peer concept is modeled cleanly in both engines and the spec rather than special-cased.
+
+- **The two-phase boundary.** A deterministic **Prepare** host step (full SDK + network) runs the two generators in order and emits a clean ""files to polish"" list on stdout; an AI **Polish** step may only rewrite *prose*. The guarantees to verify: script-owned content (the `> **API changes**` callout, API-diff links, HarfBuzz links) is copied verbatim and the AI cannot author it, and a no-op run produces no PR.
+
+- **The behavior spec — `documentation/dev/release-notes-and-changelogs.md`.** This is the durable contract for all of the above (versioning model, skill orchestration, on-disk layout, both engines, editing rules). Review it as the spec, with the code and the regenerated tree as its implementation.
+
+## Intentional CI-regen dogfood
+
+This PR deliberately **deletes the newest generated lines** — SkiaSharp `4.147.0`, `4.148.0`, `4.150.0` and their HarfBuzz peers `14.2.0` and `8.3.1.6` — so the post-merge scheduled workflow regenerates them on push to `main` and opens its own PR, exercising the automation end to end. `TOC.yml`/`index.md` were regenerated with no dangling links; `co-release-map.json` is left as-is (Cake-owned, rewritten on the next run). If the automation works, that follow-up PR restores these pages identically.
+
+## Verification
+
+- `gh aw compile update-release-notes` → 0 errors; `.md` ↔ `.lock.yml` deterministic.
+- A full end-to-end dogfood run of the skill regenerated the entire tree and polished the changed pages; a fresh `generate-release-notes.py --all` afterward (and after merging `main`) reports **0 changes** with an empty `git status` — committed artifacts match the engines exactly.
+- Every published version page carries the `> **API changes**` callout and a matching API-diff folder; the only exceptions are `-unreleased` pages and old versions unlisted on nuget.org (nothing to diff against).
+- The frameworks (mdoc) docs pipeline still runs end-to-end after the API-diff engine was extracted out of `docs.cake`.
+- Branch is merged up to date with `main` and mergeable.
+",closed,mattleibow,User,[],mattleibow/api-diff-stable-rollup,main,2026-06-17T14:40:23Z,2026-06-18T14:47:55Z,https://github.com/mono/SkiaSharp/pull/4184,2026-11-25T01:55:37Z
+mono/SkiaSharp,c41b44312ce542f1accbbb8a61db9915c2c6291b,ok,"Support release-branch targeting in Skia upstream sync (+ Opus 4.7, libc++ build fix) (#4239)
+
+Support release-branch targeting in Skia upstream sync (#4239)
+
+The daily Skia upstream sync (`auto-skia-sync`) could only ever target
+`main`/`skiasharp`. Maintenance lines such as `release/4.148.x` still need
+ongoing bug-fix syncs from upstream Skia, and there was no way to drive one.
+This teaches the workflow to sync a `release/{major}.{milestone}.x` line and
+open PRs against it in both mono/SkiaSharp and mono/skia, while keeping the
+existing `main` behavior unchanged.
+
+~~ Release-line targeting ~~
+
+`skia-sync-detect.sh` becomes the single source of truth for milestone/branch
+resolution. It derives the target milestone from the trigger (cron
+current/next/latest, or an explicit `milestone` dispatch input) and only looks
+for a release line when the target is numerically older than main's milestone
+(the newest line is always served by `main`). A maintenance line shares the
+same branch name in both repos (`release/{major}.{milestone}.x`). It fails fast
+when the matching mono/skia release branch is missing — those branches are
+owned by the separate release process, not this sync — and hard-fails rather
+than guessing when a milestone matches multiple release branches.
+`skia-sync-align-submodule.sh` points `externals/skia` at the SHA the base
+branch records before the agent runs, since the agent checks out the workflow
+branch (usually `main`) rather than the target line.
+
+~~ Extract detection into committed scripts ~~
+
+The milestone/branch logic previously lived as two large, duplicated inline
+bash blocks in the workflow YAML. It is now extracted into committed,
+shellcheck-clean scripts, collapsing the `run:` blocks to ~1 and ~5 lines. The
+`pre_activation` gate runs the detector (`--gate`) and writes job outputs; the
+agent's align step re-runs the same detector without `--gate` and sources its
+output, because the agent job only `needs: activation` and cannot read
+`pre_activation`'s outputs in gh-aw. The extraction also folds in two review
+fixes: numeric `-lt` comparison (was `!=`) and a hard-fail on multi-match (was
+a silent `head -1`).
+
+~~ Resolve mode from cron in the workflow ~~
+
+The cron→mode mapping (7 AM → current, 5 PM → latest, else → next) was the only
+workflow-coupled knowledge left in the detector — it hardcoded the literal cron
+strings and read INPUT_MODE/INPUT_MILESTONE/SCHEDULE env vars. That mapping now
+lives in the workflow as a single GitHub Actions expression, next to where the
+crons are declared, and the detector takes real `--mode`/`--milestone`
+arguments. The script no longer knows anything about cron, so it is
+self-contained and unit-testable (`--mode latest` instead of faking
+`SCHEDULE='0 17 * * *'`). `mode` is staged into an env var rather than
+interpolated straight into `run:`, so the free-form `milestone` dispatch input
+cannot inject shell.
+
+~~ Run the agent on Claude Opus 4.7 ~~
+
+The engine is pinned to `claude-opus-4.7` (was the gh-aw default Sonnet). On
+this multi-repo, submodule-heavy task Opus produced materially cleaner runs —
+no failed commands, retries, or self-introduced build hacks. Opus 4.6 and 4.7
+share the same credit multiplier, so this is a free upgrade to the latest
+snapshot.
+
+~~ Fix the Linux native build (libc++) ~~
+
+The sync's native build started failing because #4062 (""Migrate Linux Docker
+builds to .NET official cross-compilation images"") moved the Linux build into
+the `mcr.microsoft.com/dotnet-buildtools/prereqs` cross images, which ship
+Clang + libc++. `native/linux/build.cake` now hardcodes `-stdlib=libc++` in
+its `extra_cflags`/`extra_ldflags`. The sync builds on a bare `ubuntu-latest`
+host — not inside that image — so libc++ was absent and `dotnet cake
+--target=externals-linux` failed to link. The agent could not self-remediate:
+there is no apt/sudo inside the AWF chroot and the firewall blocks OS package
+mirrors, so it got stuck trying to install it. The pre-agent ""Install native
+build dependencies"" step now installs `libc++-dev libc++abi-dev` on the host
+(visible to the chroot via the shared filesystem). The agent prompt is also
+hardened to forbid patching native build files or compiler/linker flags and
+attempting package installs; a genuinely missing host dependency must STOP and
+be reported for a human rather than worked around.
+
+Validated end-to-end against `release/4.148.x` with real upstream, native
+build, and tests: the skip, idempotent-rerun, and missing-upstream paths behave
+correctly, and a full sync produced a clean ~15 min native build with no
+build.cake hacks, 5544 tests passing (0 fail / 172 skip), and bug-fix-only PRs
+(cgmanifest hash + submodule pointer) on `release/4.148.x` in both repos. The
+detector arg interface and all three scripts were re-verified with stubs and
+shellcheck. The `release-branch` skill changes are intentionally out of scope
+and land separately.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-25T23:26:02Z,2026-06-25T23:26:02Z,1,6,495,281,"["".agents/skills/update-skia/SKILL.md"", "".github/scripts/skia-sync-align-submodule.sh"", "".github/scripts/skia-sync-detect.sh"", "".github/scripts/skia-sync-push-prs.sh"", "".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md""]",4239,"Support release-branch targeting in Skia upstream sync (+ Opus 4.7, libc++ build fix)","## What
+
+Extends the daily **Skia upstream sync** automation (`auto-skia-sync`) so it can target a maintenance line — `release/{major}.{milestone}.x` — instead of only `main`, refactors the milestone/branch resolution out of inline workflow YAML into committed, testable scripts, runs the agent on **Claude Opus 4.7**, and fixes a native-build regression that broke the sync's Linux build.
+
+Example: dispatching the workflow with milestone `148` now opens PRs against `release/4.148.x` in **both** mono/SkiaSharp and mono/skia, rather than `main`/`skiasharp`.
+
+## Why
+
+Release lines need ongoing bug-fix syncs from upstream Skia, but the sync workflow only knew how to target `main`. The branch-resolution logic also lived as two large duplicated inline bash blocks in the workflow source, which was hard to read, review, and test.
+
+## How it works
+
+**Branch-line resolution** (`skia-sync-detect.sh`, the single source of truth):
+- Picks the target milestone from the trigger mode (`current`/`next`/`latest` cron, or an explicit `milestone` dispatch input).
+- Only looks for a release line when the target is **numerically older** than `main`'s milestone (the newest line is always served by `main`).
+- A maintenance line uses the **same** branch name in both repos (`release/{major}.{milestone}.x`); `main` ⇄ mono/skia `skiasharp`.
+- **Fails fast** if the matching mono/skia release branch is missing — release branches are owned by the separate release process, not this sync.
+- **Hard-fails** (rather than guessing) if a milestone matches multiple release branches.
+
+**Submodule alignment** (`skia-sync-align-submodule.sh`): points `externals/skia` at the SHA the base branch records before the agent runs, since the agent checks out the workflow branch (usually `main`).
+
+## Refactor
+
+The milestone/branch logic was extracted from two inline YAML bash blocks into committed scripts, collapsing the workflow `run:` blocks to ~1 and ~5 lines and removing the duplicated derivation:
+
+- `pre_activation` (`--gate`) runs the detector and writes job outputs; it now sparse-checks-out `.github/scripts` so it can call the script.
+- The agent's align step re-runs the **same** detector (without `--gate`) and sources its output — necessary because the agent job can't read `pre_activation` outputs in gh-aw.
+
+The extraction also folds in two release-resolution review fixes: numeric `-lt` (was `!=`) and hard-fail on multi-match (was silent `head -1`).
+
+A follow-up moved the **cron→mode mapping out of the detector and into the workflow**: the 7 AM / 12 PM / 5 PM → `current` / `next` / `latest` decision is now a single GitHub Actions expression next to where the crons are declared, and `skia-sync-detect.sh` takes real `--mode`/`--milestone` **arguments** instead of reading `INPUT_MODE`/`INPUT_MILESTONE`/`SCHEDULE` env vars. The script no longer knows anything about cron, so it is self-contained and unit-testable (`--mode latest` instead of faking `SCHEDULE='0 17 * * *'`). The free-form `milestone` input is still staged via env (not interpolated into `run:`) to avoid shell injection.
+
+## Model: Claude Opus 4.7
+
+The workflow now pins the agent engine to `claude-opus-4.7` via the `engine.model` block (was the gh-aw default Sonnet). Opus is materially more reliable on this multi-repo, submodule-heavy task — across validation it produced cleaner runs with no failed commands, retries, or self-introduced build hacks. Opus 4.6 and 4.7 carry the same AI-credit multiplier, so 4.7 is a free upgrade to the latest snapshot.
+
+## Native build fix (libc++)
+
+The sync's pre-agent **""Install native build dependencies""** step now also installs `libc++-dev libc++abi-dev`.
+
+**Root cause:** PR #4062 (""Migrate Linux Docker builds to .NET official cross-compilation images"") moved the Linux native build into the `mcr.microsoft.com/dotnet-buildtools/prereqs` cross images, which ship Clang + libc++. `native/linux/build.cake` consequently hardcodes `-stdlib=libc++` in its `extra_cflags`/`extra_ldflags`. The sync workflow builds on a bare `ubuntu-latest` host (not inside that Docker image), so libc++ was absent and the agent's `dotnet cake --target=externals-linux` failed to link. The agent could not self-remediate — there is no apt/sudo inside the AWF chroot, and the firewall blocks OS package mirrors — so it got stuck. Installing libc++ on the host (visible to the chroot via the shared filesystem) resolves it.
+
+The agent prompt was also hardened to **forbid patching native build files or compiler/linker flags and attempting package installs**; if a host dependency is genuinely missing it must STOP and report it under ""items needing human attention"" rather than work around it.
+
+## Files
+
+- `.github/scripts/skia-sync-detect.sh` (new) — milestone/branch-line resolution + gate checks; takes `--mode`/`--milestone` args
+- `.github/scripts/skia-sync-align-submodule.sh` (new) — submodule alignment
+- `.github/scripts/skia-sync-push-prs.sh` — release-aware `--base` targeting and PR titles
+- `.github/workflows/auto-skia-sync.md` / `.lock.yml` — slimmed steps, new outputs, sparse checkout, cron→mode expression, `engine.model: claude-opus-4.7`, libc++ install, hardened prompt
+- `.agents/skills/update-skia/SKILL.md` — documents release-target mode
+
+> Note: `release-branch` skill changes are intentionally **out of scope** here and will land in a separate PR.
+
+## Validation
+
+**Static / unit:**
+- `gh aw compile auto-skia-sync` → 0 errors (4 pre-existing warnings); lock verified to reflect the source (model in all 4 places, libc++ in the apt line, `--mode`/`--milestone` at both call sites, no stale `INPUT_*`/`SCHEDULE`).
+- `bash -n` clean on all scripts.
+- `skia-sync-detect.sh` exercised against stubbed `gh`/`git`: `--mode current/next/latest`, the default, explicit `--milestone` override, empty `--milestone`, and unknown-arg rejection all resolve as before; plus main-line vs release-line resolution, mono/skia-branch-missing fail, ambiguous-match fail, and missing-upstream fail.
+- Reviewed by GPT-5.5 and Opus 4.7; design and `set -euo pipefail` hazards confirmed sound.
+
+**Live end-to-end** (dispatched against `release/4.148.x`, real upstream, real native build + tests):
+
+| Scenario | Trigger | Expected | Result |
+|---|---|---|---|
+| explicit milestone, up to date | `milestone=150` | skip | ✅ gate SKIP (already merged), workflow green |
+| latest cron mode | `mode=latest` | skip | ✅ gate SKIP, workflow green |
+| re-run same line | `milestone=148` (already synced) | idempotent | ✅ gate SKIP, existing PR untouched (no dup/close-reopen) |
+| missing upstream | `milestone=151` (no `chrome/m151` yet) | hard fail | ✅ pre_activation exits 1, nothing downstream runs, no PRs |
+| **full sync** | `milestone=148`, 2 commits behind | **PR to `release/4.148.x`** | ✅ libc++ installed (34s); native build clean in ~15 min with **no build.cake hacks**; **5544 tests pass / 0 fail / 172 skip**; bug-fix-only PRs (cgmanifest hash + submodule pointer) opened on `release/4.148.x` in both repos |
+
+The full-sync run (`28203686018`) transcript was audited line-by-line: 0 failed commands, 0 retries, 0 self-introduced build hacks — the agent built, regenerated bindings (no-op), ran the full test suite, and committed only `cgmanifest.json` + the submodule pointer. Validation PRs were closed and their branches deleted after verification.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",closed,mattleibow,User,[],mattleibow-skia-sync-release-branch,main,2026-06-25T01:13:54Z,2026-06-25T23:26:02Z,https://github.com/mono/SkiaSharp/pull/4239,2026-11-25T01:55:39Z
+mono/SkiaSharp,d1ad777f2e7218544618d2ab4e4d93ca24c23d3b,ok,"Skip Skia sync workflow when upstream is already merged (#3971)
+
+Add a pre-activation check using the GitHub Compare API to detect
+when the skia-sync branch already contains all upstream commits.
+When behind_by is 0, exit early to avoid spinning up the expensive
+agent job (~40 min) for no-op runs.
+
+Also strengthen the prompt's 'stop immediately' instruction so that
+if the agent does run and detects no new commits, it halts without
+doing further analysis, diffs, or builds.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-15T09:06:22Z,2026-05-15T09:06:22Z,1,2,63,21,"["".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md""]",3971,Skip Skia sync workflow when upstream is already merged,"## Problem
+
+The `Skia Upstream Sync` workflow runs 3×/day (7am, 12pm, 5pm UTC), targeting milestones m147 (current), m148 (next), and m149 (latest). Each run spins up an expensive agent job (~40 min) that:
+
+1. Checks out the repo + submodule
+2. Installs native build dependencies
+3. Starts the AI agent
+4. Agent detects ""no new upstream commits""
+5. **Agent continues running for ~40 more minutes** doing analysis, diffs, and verification instead of stopping
+
+All 3 milestones have been fully merged for days (`behind_by: 0` via GitHub Compare API), so every run is a no-op that wastes compute.
+
+## Fix
+
+### 1. Pre-activation early exit (the main fix)
+Added a check in the `detect` step that runs before the agent job:
+
+```bash
+UPSTREAM_SHA=$(git ls-remote ... chrome/m${TARGET})
+SYNC_SHA=$(git ls-remote ... skia-sync/m${TARGET})
+if [ -n ""$SYNC_SHA"" ]; then
+  BEHIND=$(gh api ""repos/mono/skia/compare/${UPSTREAM_SHA}...skia-sync/m${TARGET}"" --jq '.behind_by')
+  if [ ""$BEHIND"" = ""0"" ]; then
+    exit 1  # skip entire workflow
+  fi
+fi
+```
+
+This is a ~2 second API call that prevents the entire agent job from running when there's nothing to merge.
+
+### 2. Stronger prompt instructions (defense in depth)
+When the agent does run, the ""stop immediately"" instruction is now explicit:
+- Do NOT run any further analysis, builds, diffs, or verification
+- Final message should simply state ""No new upstream commits""
+- Every additional tool call after detecting no new commits is wasted compute
+
+## Verification
+
+Tested the Compare API against all 3 active milestones:
+| Milestone | Upstream HEAD | Sync branch | `behind_by` |
+|-----------|--------------|-------------|-------------|
+| m147 | `dcbd374c134...` | exists | **0** ✅ |
+| m148 | `a2888b27a98...` | exists | **0** ✅ |
+| m149 | `90b7dbfb670...` | exists | **0** ✅ |
+
+When `behind_by > 0` (new upstream commits exist), the workflow proceeds normally.",closed,mattleibow,User,[],mattleibow/fix-skia-sync-no-new-commits,main,2026-05-13T20:44:38Z,2026-05-15T09:06:23Z,https://github.com/mono/SkiaSharp/pull/3971,2026-11-25T01:55:40Z
+mono/SkiaSharp,d4ae5a9dde4fb577b8a8d9737cb55fc4edcb700e,ok,"Fix auto-triage: set min-integrity=none for public issue access (#3706)
+
+* Fix auto-triage: set min-integrity=none for public issue access
+
+On public repos, gh-aw automatically applies min-integrity=approved which
+filters out issue content authored by non-collaborators. Since the triage
+workflow needs to read issues from any community user, explicitly set
+min-integrity=none and allowed-repos=all in the GitHub MCP tools config.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Scope allowed-repos to mono/skiasharp and mono/skia
+
+Least-privilege: restrict the agent's GitHub MCP access to only the
+repos it needs instead of 'all'. Patterns must be lowercase per gh-aw
+guard policy validation.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add google/skia to allowed-repos for upstream issue lookup
+
+The triage skill checks upstream Skia for related bugs and C++ header
+capabilities. Adding google/skia lets the agent access those issues
+through GitHub MCP.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-21T00:43:46Z,2026-04-21T00:43:46Z,1,2,33,25,"["".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md""]",3706,Fix auto-triage: set min-integrity=none for public issue access,"On public repos, `gh-aw` automatically applies `min-integrity: approved` to the GitHub MCP guard policy. This filters out issue content authored by non-collaborators — exactly the people filing bugs.
+
+Since the triage workflow needs to read issues from **any** community user, explicitly set `min-integrity: none` and `allowed-repos: ""all""` in the `tools.github` config.
+
+**What changed:**
+- `.github/workflows/auto-triage.md` — added `allowed-repos` and `min-integrity` to frontmatter
+- `.github/workflows/auto-triage.lock.yml` — recompiled lock file
+
+Found during first live test of the auto-triage workflow (run 24697420801) where the agent couldn't read issue #3420 due to the integrity filter.",closed,mattleibow,User,[],mattleibow/cleanup-issue-triage-skill,main,2026-04-21T00:38:39Z,2026-04-21T00:43:47Z,https://github.com/mono/SkiaSharp/pull/3706,2026-11-25T01:55:42Z
+mono/SkiaSharp,d7256f3161b761e14d09fd49ec369f2fe1430794,ok,"Add automated Skia upstream sync workflow (#3825)
+
+Add automated Skia upstream sync workflow (#3825)
+
+SkiaSharp's Skia submodule has been updated manually — a multi-hour,
+error-prone process spanning two repos (mono/skia + mono/SkiaSharp),
+four code layers (C++ → C API → generated bindings → C# wrappers), and
+dozens of version files. This PR adds a GitHub Agentic Workflow that
+runs the full update-skia skill autonomously: merge upstream, resolve
+conflicts, build native, regenerate bindings, fix C# wrappers, run
+the full test suite, and create cross-linked draft PRs in both repos.
+
+~~ Workflow (auto-skia-sync) ~~
+
+Three daily cron triggers track current, next, and latest milestones.
+Manual dispatch supports mode selection (current/next/latest) and an
+explicit milestone number override for targeting a specific version.
+A pre-activation step detects the target, verifies the upstream branch
+exists, and gates the agent job. A post-step pushes branches and
+creates/updates draft PRs using a dedicated PAT — the agent never
+holds write credentials.
+
+Fonts, clang, ninja, and fontconfig are installed in pre-agent steps.
+The host /etc/fonts directory is bind-mounted into the AWF chroot so
+SKTypeface.Default resolves correctly (required for ~60 font tests).
+
+~~ update-skia skill restructure ~~
+
+The skill was restructured from 10 phases to 11 to fix a critical
+branching bug: the agent was creating its feature branch without
+specifying `origin/main` as the base, then working on the workflow
+file's branch instead. All subsequent work (build, regenerate, test)
+ran against the wrong tree, and the agent had to rebase mid-workflow.
+
+Phase 4 (previously merged with the upstream merge) is now a dedicated
+Branch Setup phase with numbered steps and a verification gate that
+confirms the branch is based on `origin/main`. The upstream merge is
+now Phase 5. All subsequent phases are renumbered (6–11).
+
+Other skill improvements:
+  * Consolidated branch naming to `skia-sync/m{TARGET}` everywhere
+  * Aligned all phases to numbered steps (removed Step A/B/C style)
+  * Added inter-section checklists between major phase groups (A–E)
+  * Added Phase 8 gate block (was the only phase without one)
+  * Added same-milestone bug-fix sync documentation to Phase 11
+  * Aligned Phase 11 PR titles with push script conventions
+  * Clarified test output must use two separate commands (tee then tail)
+  * Aligned test output path to /tmp/gh-aw/agent/test-output.txt
+  * Documented ""no work"" signal convention in workflow prompt
+  * Documented upstream fetch requirement when Phase 1 is skipped
+
+~~ Supporting files ~~
+
+  * .github/scripts/skia-sync-push-prs.sh — post-step script that
+    pushes branches and creates/updates draft PRs in both repos, with
+    same-milestone vs milestone-bump title variants
+  * .github/workflows/auto-skia-sync.md — agentic workflow definition
+  * tests/Dockerfile.linux — Linux test container for local repro
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-08T19:55:22Z,2026-05-08T19:55:22Z,1,12,1962,179,"["".agents/skills/update-skia/SKILL.md"", "".agents/skills/update-skia/references/known-gotchas.md"", "".agents/skills/update-skia/scripts/regenerate-bindings.ps1"", "".agents/skills/update-skia/scripts/update-versions.ps1"", "".github/scripts/skia-sync-push-prs.sh"", "".github/workflows/auto-skia-sync.lock.yml"", "".github/workflows/auto-skia-sync.md"", "".github/workflows/update-release-notes.lock.yml"", "".gitignore"", ""AGENTS.md"", ""tests/Dockerfile.linux"", ""tests/Dockerfile.linux.dockerignore""]",3825,Add automated Skia upstream sync workflow,"## Summary
+
+Adds a GitHub Agentic Workflow (`auto-skia-sync`) that autonomously syncs upstream Skia commits into SkiaSharp. It runs the full `update-skia` skill: merge upstream, resolve conflicts, build native, regenerate bindings, fix C# wrappers, run the test suite, and create cross-linked draft PRs in both repos (mono/skia + mono/SkiaSharp).
+
+Also restructures the `update-skia` skill to fix a critical branching bug and improve agent reliability.
+
+## Workflow (`auto-skia-sync`)
+
+- **Three daily crons** track current (7 AM), next (12 PM), and latest (5 PM UTC) milestones
+- **Manual dispatch** with mode selector (current/next/latest) and explicit milestone number override
+- **Pre-activation step** detects the target milestone, verifies the upstream branch exists, and gates the agent job
+- **Post-step** pushes branches and creates/updates draft PRs using a dedicated PAT — the agent never holds write credentials
+- **Fonts, clang, ninja, fontconfig** installed in pre-agent steps; host `/etc/fonts` bind-mounted into AWF chroot
+
+## Skill restructure (`update-skia`)
+
+The skill was restructured from 10 phases to 11 to fix a critical branching bug: the agent was creating its feature branch without `origin/main` as the base, then working on the workflow branch instead.
+
+**Key changes:**
+- **Split Phase 4** into Branch Setup (Phase 4) + Upstream Merge (Phase 5) — dedicated branch phase with verification gate
+- **Renumbered** all subsequent phases (6–11)
+- **Consolidated branch naming** to `skia-sync/m{TARGET}` everywhere
+- **Aligned step style** — all phases use numbered steps (no more Step A/B/C)
+- **Added inter-section checklists** between major phase groups (A–E)
+- **Added Phase 8 gate** (was the only phase without one)
+- **Same-milestone bug-fix sync** documentation added to Phase 11
+- **Test output** instructions: must use two separate commands (tee then tail), path aligned to `/tmp/gh-aw/agent/test-output.txt`
+- **""No work"" signal** convention documented in workflow prompt
+
+## Supporting files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/auto-skia-sync.md` | Agentic workflow definition |
+| `.github/scripts/skia-sync-push-prs.sh` | Post-step: push branches, create/update draft PRs |
+| `tests/Dockerfile.linux` | Linux test container for local repro |
+
+## Verified
+
+Successfully tested with multiple CI runs:
+- **Same-milestone sync** (m147→m147): 5471 tests passed, correct branch from `origin/main`, PRs created
+- **Milestone bump** (m147→m148): 5418 tests passed (61 pre-existing font failures on headless CI), merge conflicts resolved, new `kR16_float_SkColorType` added to C API + C# wrappers, PRs created",closed,mattleibow,User,[],mattleibow/auto-skia-update-workflow,main,2026-05-01T09:03:33Z,2026-05-08T19:55:22Z,https://github.com/mono/SkiaSharp/pull/3825,2026-11-25T01:55:43Z
+mono/SkiaSharp,dd1a5e74ab343cd7584718bfe7c8cf79cb2ffd91,ok,"fix: preserve branch name in release notes workflow to reuse PRs (#3822)
+
+The create-pull-request safe output adds a random salt suffix to branch
+names by default (preserve-branch-name defaults to false). This caused
+every workflow run to create a new branch and a new PR instead of
+updating the existing one for the same version.
+
+Setting preserve-branch-name: true ensures the agent-specified branch
+name (dev/release-notes-{VERSION}) is used exactly, so subsequent runs
+push to the same branch and update the same PR.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-30T17:18:30Z,2026-04-30T17:18:30Z,1,2,16,15,"["".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md""]",3822,fix: preserve branch name in release notes workflow to reuse PRs,"## Problem
+
+The `update-release-notes` agentic workflow creates **duplicate PRs** on every run instead of updating a single PR per version. For example, version 4.147.0 has 3 open PRs (#3818, #3819, #3820) and many more closed duplicates.
+
+## Root Cause
+
+The `create-pull-request` safe output in gh-aw appends a **random salt suffix** to agent-specified branch names by default (`preserve-branch-name` defaults to `false`). 
+
+The workflow instructs the agent to use `dev/release-notes-{VERSION}` as the branch name, but each run gets a unique branch like:
+- `dev/release-notes-4.147.0-2fddc6e409a25161` → PR #3818
+- `dev/release-notes-4.147.0-cd82989ab99ac49c` → PR #3819  
+- `dev/release-notes-4.147.0-e58102bf3e66254c` → PR #3820
+
+## Fix
+
+Add `preserve-branch-name: true` to the `create-pull-request` safe output configuration. This skips the random salt suffix so the exact branch name `dev/release-notes-{VERSION}` is used, and subsequent runs update the same PR.
+
+## After Merging
+
+The 3 duplicate open PRs (#3818, #3819, #3820) should be closed manually.",closed,mattleibow,User,[],mattleibow/fix-release-notes-preserve-branch,main,2026-04-30T17:16:43Z,2026-04-30T17:18:30Z,https://github.com/mono/SkiaSharp/pull/3822,2026-11-25T01:55:45Z
+mono/SkiaSharp,de3ef1655cdb14af267da7de1c797f46dc8bdc47,ok,"Fix release notes workflow to always checkout main (#4059)
+
+[Workflows] Fix release notes workflow to always checkout main (#4059)
+
+Context: https://github.com/mono/SkiaSharp/pull/4053
+
+When a push to a release branch (e.g. `release/4.147.0-preview.3`) triggered the
+`update-release-notes` agentic workflow, the agent checked out that release branch.
+Since the generated PR targets `main`, release-branch-specific files like
+`PREVIEW_LABEL` in `scripts/azure-templates-variables.yml` bled into the diff,
+producing a broken PR (#4053 was closed for this reason).
+
+A secondary issue: both release-branch and main-branch triggers used the same PR
+branch name (`dev/release-notes-{VERSION}`), so a main push shortly after a release
+push would force-push over the first PR's branch, closing it.
+
+Fix both problems:
+
+- Add `git checkout main` + `git fetch origin` in Step 2 so the working tree is
+  always based on main regardless of the triggering ref. The release-notes script
+  only uses `origin/` remote refs for git history queries, so this is safe.
+- Use distinct PR branch names per trigger type:
+  `dev/release-notes-{VERSION}-released` for release branches,
+  `dev/release-notes-{VERSION}-unreleased` for main.
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-05-24T21:20:03Z,2026-05-24T21:20:03Z,1,1,20,3,"["".github/workflows/update-release-notes.md""]",4059,Fix release notes workflow to always checkout main,"## Problem
+
+When a push to a release branch (e.g. `release/4.147.0-preview.3`) triggers the `update-release-notes` workflow, the agent checks out that release branch. Since the PR targets `main`, unrelated file diffs (like `PREVIEW_LABEL` in `scripts/azure-templates-variables.yml`) bleed into the PR.
+
+This happened in PR #4053 which was closed due to the extra diff.
+
+Additionally, both released and unreleased triggers used the same PR branch name (`dev/release-notes-{VERSION}`), causing collisions where a main push would force-push over a release-branch PR.
+
+## Fix
+
+1. **Always work from `main` checkout** — Added `git checkout main` + `git fetch origin` in Step 2 so the working tree is always based on main, regardless of the triggering ref. The script only uses `origin/` remote refs so this is safe.
+
+2. **Distinct PR branch names** — Changed Step 3 to use:
+   - `dev/release-notes-{VERSION}-released` for release branch triggers
+   - `dev/release-notes-{VERSION}-unreleased` for main triggers
+
+   This prevents branch collisions between release and main triggers.",closed,mattleibow,User,[],mattleibow/psychic-guide,main,2026-05-24T20:15:02Z,2026-05-24T21:20:03Z,https://github.com/mono/SkiaSharp/pull/4059,2026-11-25T01:55:46Z
+mono/SkiaSharp,ea12dbd1deb1b200f19f05b30aacaf0c06086ad7,ok,"[auto-triage] Upload triage reports (JSON/MD/HTML) to agent artifact (#3711)
+
+* Add Step 4 to copy triage reports into agent artifact
+
+The issue-triage skill produces .json, .md, and .html files in
+output/ai/repos/mono-SkiaSharp/ai-triage/. Add a step instructing the
+agent to copy all three into /tmp/gh-aw/agent/ so they are included
+in the workflow's agent artifact for downstream consumption.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Write triage markdown to step summary for in-UI viewing
+
+Append the rendered markdown report to $GITHUB_STEP_SUMMARY so the
+triage results are visible directly on the Actions run summary page
+without downloading artifacts.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use literal /tmp/gh-aw/agent-step-summary.md path for step summary
+
+The agent's bash resolves $GITHUB_STEP_SUMMARY to the runner's real
+path which is inaccessible from inside the sandbox. Use the literal
+/tmp/gh-aw/agent-step-summary.md path that gh-aw reads after the
+agent finishes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Use symlink redirect to write triage markdown to step summary
+
+The agent sandbox blocks direct writes to /tmp/gh-aw/agent-step-summary.md but
+allows writes to /tmp/gh-aw/agent/. Use a pre-agent step to redirect the step
+summary file: create a real file at /tmp/gh-aw/agent/step-summary.md and symlink
+/tmp/gh-aw/agent-step-summary.md to it. The agent writes to the agent-writable
+path, and the post-agent append_agent_step_summary.sh follows the symlink to
+pick up the content.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Run auto-triage every 10 minutes instead of 30
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-21T17:28:34Z,2026-04-21T17:28:34Z,1,2,43,14,"["".github/workflows/auto-triage.lock.yml"", "".github/workflows/auto-triage.md""]",3711,[auto-triage] Upload triage reports (JSON/MD/HTML) to agent artifact,"## Summary
+
+Add a Step 4 to the auto-triage workflow that copies the three triage output files (`.json`, `.md`, `.html`) into `/tmp/gh-aw/agent/` so they are included in the workflow's `agent` artifact.
+
+## Why
+
+The issue-triage skill already generates all three report files in `output/ai/repos/mono-SkiaSharp/ai-triage/`, but they weren't being uploaded as artifacts. This means downstream workflows and `gh aw logs` couldn't access the structured triage data.
+
+## Change
+
+Added Step 4 to `.github/workflows/auto-triage.md` instructing the agent to:
+```bash
+cp output/ai/repos/mono-SkiaSharp/ai-triage/{number}.json /tmp/gh-aw/agent/
+cp output/ai/repos/mono-SkiaSharp/ai-triage/{number}.md /tmp/gh-aw/agent/
+cp output/ai/repos/mono-SkiaSharp/ai-triage/{number}.html /tmp/gh-aw/agent/
+```
+
+Files in `/tmp/gh-aw/agent/` are automatically uploaded as part of the `agent` artifact by gh-aw.",closed,mattleibow,User,[],dev/auto-triage-artifact-upload,main,2026-04-21T04:12:25Z,2026-04-21T17:28:34Z,https://github.com/mono/SkiaSharp/pull/3711,2026-11-25T01:55:48Z
+mono/SkiaSharp,eb251ab24c96a32418b39db3c327b836d5c268f3,ok,"Make doc generation reproducible and Linux-only; unify ""API diff"" terminology (#4200)
+
+Make doc generation reproducible and Linux-only; unify ""API diff"" terminology (#4200)
+
+Context: https://github.com/mono/SkiaSharp/pull/4200
+Companion: mono/SkiaSharp-API-docs#147 (must merge after this)
+Supersedes the drifted releases/ baseline committed in #4184.
+
+The repo generates its release documentation through three independent paths,
+and two of them produced different output depending on the build host or the
+local NuGet-cache warmth. That non-determinism made the doc-bot's regenerated
+output ""wobble"" between runs and was nearly impossible to reproduce locally,
+so a reviewer could never tell an intended doc change from host noise. This
+PR makes all three paths deterministic, gives them one shared set of entry
+points that behave identically locally / in CI / in Docker (Linux), unifies
+the ""changelog"" vs ""release notes"" terminology onto ""API diff"", and commits a
+freshly regenerated, byte-reproducible baseline.
+
+~~ Path 1 — API diffs: deterministic and correct ~~
+
+Self-dependency resolution used a filesystem glob over the warm package cache,
+so the chosen baseline depended on what happened to be unpacked locally. Simply
+deleting the glob restored determinism but regressed correctness: ApiInfo must
+resolve SkiaSharp.dll to see that the two infrastructure interfaces SKObject
+implements (ISKReferenceCounted, ISKSkipObjectRegistration) are internal and
+collapse to the public System.IDisposable; without it those internal names
+leaked into the public diff (8 files). The fix stages each self-dependency
+per-diff at the exact version pinned in that package's own .nuspec
+(StageSelfDepsFromNuspecAsync) — contemporaneous, host- and cache-independent.
+Two more leaks are closed at the source: auto-generated resource designers
+(Android aapt R.*, Uno/WinUI GlobalStaticResources) are excluded via
+IgnoreMemberRegex, and the TFM selector now ranks candidates (newest plain
+.NET → netstandard → portable) instead of taking filesystem-enumeration order,
+so SkiaSharp is diffed from net10.0 and the choice is stable.
+
+~~ Path 3 — mdoc API docs: ref/ over lib/, on Mono/Linux ~~
+
+mdoc was fed the lib/ implementation assemblies, which still carry ABI-compat
+members marked [Obsolete(error: true)] (e.g. by-value SetMatrix(SKMatrix)).
+mdoc's comparer ignores the by-ref marker and sorts unstably, and because it
+runs in merge mode the pair swapped places every run — a 2-cycle with no fixed
+point. The C# compiler strips error-obsolete members from ref/, so docs.cake
+now prefers the ref/ surface (lib/ fallback) and invokes mdoc via Mono so the
+path runs on Linux.
+
+~~ One home, one set of entry points ~~
+
+The API-diff and release-notes engines moved out of the release-notes skill and
+scripts/infra/shared into scripts/infra/docs alongside docs.cake (git renames).
+local / CI / Docker now all call the same git-free shell entry points
+(generate-{api-diffs,release-notes,api-docs}.sh), and a reproducible Linux
+image (scripts/infra/docs/docker) matches CI exactly.
+
+~~ CI, terminology, and docs ~~
+
+A new workflow_dispatch source_branch input (default: main, every existing
+trigger byte-identical) lets a manual run validate a feature branch's doc-gen
+pipeline before merge, mirroring the docs repo's skiasharp_branch input. The
+""changelog"" vocabulary — which collided with ""release notes"" and GitHub's own
+""Full Changelog"" compare links — is unified onto ""API diff"" across scripts,
+Cake identifiers, log paths, the dev spec, and the recompiled workflow lock;
+GitHub's literal compare links are intentionally left as-is. The developer
+docs that describe the system are also added/restructured for readability — a
+new docs-overview.md map and a re-laid-out release-notes-and-api-diffs.md spec
+(both gain a TOC); the relayout is information-preserving and keeps the spec's
+numbered headings byte-identical, since ~120 code comments reference them.
+
+~~ Baseline ~~
+
+The regenerated releases/ tree replaces the drifted #4184 output; a full
+regeneration in the Linux Docker harness reproduced the committed API-diff
+baseline byte-for-byte. The 4.148.0/ and harfbuzzsharp/14.2.0/ API-diff trees
+are deliberately left deleted to prove CI's post-merge self-heal recreates
+exactly them (the PR description records the expected 33-file recreate set).
+
+Co-authored-by: Matthew Leibowitz <mattleibow@live.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-06-22T20:07:50Z,2026-06-22T20:07:50Z,1,76,1498,1467,"["".agents/skills/release-notes/SKILL.md"", "".agents/skills/release-notes/scripts/generate.sh"", "".github/workflows/update-release-notes.lock.yml"", "".github/workflows/update-release-notes.md"", ""AGENTS.md"", ""build.cake"", ""documentation/dev/README.md"", ""documentation/dev/docs-overview.md"", ""documentation/dev/maintaining.md"", ""documentation/dev/release-notes-and-api-diffs.md"", ""documentation/dev/writing-docs.md"", ""documentation/docfx/releases/1.68.2/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/2.80.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.breaking.md"", ""documentation/docfx/releases/2.80.1/SkiaSharp.Views.Uno/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/2.80.2/SkiaSharp.Views.Uno/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/2.80.3/SkiaSharp.Views.Uno/SkiaSharp.Views.UWP.md"", ""documentation/docfx/releases/2.88.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.breaking.md"", ""documentation/docfx/releases/2.88.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/2.88.0/index.md"", ""documentation/docfx/releases/2.88.1/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.md"", ""documentation/docfx/releases/3.0.0/SkiaSharp.Views.Maui.Controls/SkiaSharp.Views.Maui.Controls.md"", ""documentation/docfx/releases/3.0.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.breaking.md"", ""documentation/docfx/releases/3.0.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.md"", ""documentation/docfx/releases/3.0.0/SkiaSharp.Views/SkiaSharp.Views.Android.breaking.md"", ""documentation/docfx/releases/3.0.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views.Blazor/SkiaSharp.Views.Blazor.breaking.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views.Blazor/SkiaSharp.Views.Blazor.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views.Maui.Controls/SkiaSharp.Views.Maui.Controls.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.breaking.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views/SkiaSharp.Views.Android.breaking.md"", ""documentation/docfx/releases/3.116.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/3.116.0/index.md"", ""documentation/docfx/releases/3.119.0/SkiaSharp.Direct3D.Vortice/SkiaSharp.Direct3D.Vortice.md"", ""documentation/docfx/releases/3.119.3.md"", ""documentation/docfx/releases/4.148.0/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/4.148.0/SkiaSharp/SkiaSharp.breaking.md"", ""documentation/docfx/releases/4.148.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Direct3D.Vortice/SkiaSharp.Direct3D.Vortice.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Resources/SkiaSharp.Resources.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.SceneGraph/SkiaSharp.SceneGraph.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Skottie/SkiaSharp.Skottie.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Blazor/SkiaSharp.Views.Blazor.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Desktop.Common/SkiaSharp.Views.Desktop.Common.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Gtk3/SkiaSharp.Views.Gtk3.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Gtk4/SkiaSharp.Views.Gtk4.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Maui.Controls/SkiaSharp.Views.Maui.Controls.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Maui.Core/SkiaSharp.Views.Maui.Core.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.WPF/SkiaSharp.Views.WPF.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.WinUI/SkiaSharp.Views.Windows.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views.WindowsForms/SkiaSharp.Views.WindowsForms.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views/SkiaSharp.Views.Android.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views/SkiaSharp.Views.Tizen.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp.Vulkan.SharpVk/SkiaSharp.Vulkan.SharpVk.md"", ""documentation/docfx/releases/4.150.0/SkiaSharp/SkiaSharp.md"", ""documentation/docfx/releases/4.150.0/index.md"", ""documentation/docfx/releases/TOC.yml"", ""documentation/docfx/releases/harfbuzzsharp/14.2.0/HarfBuzzSharp/HarfBuzzSharp.md"", ""documentation/docfx/releases/harfbuzzsharp/14.2.0/index.md"", ""documentation/docfx/releases/index.md"", ""scripts/infra/docs/api-diff-tools.cake"", ""scripts/infra/docs/api-diff.cake"", ""scripts/infra/docs/docker/Dockerfile"", ""scripts/infra/docs/docker/run.sh"", ""scripts/infra/docs/docs.cake"", ""scripts/infra/docs/generate-api-diffs.sh"", ""scripts/infra/docs/generate-api-docs.sh"", ""scripts/infra/docs/generate-release-notes.py"", ""scripts/infra/docs/generate-release-notes.sh"", ""scripts/infra/docs/pr-authors.json"", ""scripts/infra/docs/versions.json""]",4200,"Make doc generation reproducible and Linux-only; unify ""API diff"" terminology","## Summary
+
+The repo generates its release documentation through three independent **paths**, and two of them produced **different output depending on the build host or local NuGet-cache warmth**. That is why the doc-bot's regenerated output kept ""wobbling"" between runs and was painful to reproduce locally. This PR makes all three paths **deterministic**, gives them **one shared set of entry points** that behave identically **locally, in CI, and in Docker (Linux)**, unifies the confusing **""changelog"" → ""API diff""** terminology, and commits a **freshly regenerated baseline** to replace the drifted one from #4184.
+
+## Background: the three doc paths
+
+Everything lives under `scripts/infra/docs/` and is regenerated by the `update-release-notes` CI workflow. The three paths share one versioning model (`versions.json`):
+
+| Path | Engine | Produces | Output location |
+|------|--------|----------|-----------------|
+| **1 — API diffs** | `api-diff.cake` + `api-diff-tools.cake` | per-release-line, per-package API-change markdown (`SkiaSharp.md`, `*.breaking.md`), by diffing each published NuGet against its baseline | `documentation/docfx/releases/<line>/<pkg>/…` |
+| **2 — Release notes** | `generate-release-notes.py` | the human `<line>.md` release-note pages — a **structured draft** the CI **AI-polish** pass rewrites | `documentation/docfx/releases/<line>.md` |
+| **3 — mdoc API docs** | `docs.cake` (mdoc) | the mdoc XML API reference consumed by the API-docs site repo | separate docs repo |
+
+The problems this PR fixes:
+
+- **Paths 1 and 3 were non-deterministic** — output depended on NuGet-cache state, filesystem enumeration order, or what was installed on the build host.
+- **Entry points were scattered** across the release-notes skill and `scripts/infra/shared`, so a local run never matched CI and was not reproducible.
+- **Some steps were not Linux** (mdoc ran on Windows/.NET), so ""local Docker == CI"" was not true.
+- **""changelog"" terminology** collided with ""release notes"" and with GitHub's own ""Full Changelog"" compare links.
+
+---
+
+## Path 1 — API diffs: now deterministic *and* correct
+
+**Self-dependency resolution.** `api-diff-tools.cake` resolved a package's own previous version with a filesystem glob over the warm package cache, so the chosen baseline depended on what happened to be unpacked locally — a cold machine and a warm machine produced different diffs. Simply deleting the glob fixed determinism but **regressed correctness**: ApiInfo must resolve `SkiaSharp.dll` to see that the two infrastructure interfaces `SKObject` implements (`ISKReferenceCounted`, `ISKSkipObjectRegistration`) are `internal` and surface the public base `System.IDisposable` instead. With no `SkiaSharp.dll` on the search paths those internal names **leaked** into the public diff (8 files, e.g. `SkiaSharp.Resources`, the Vortice `GR*` types, Skottie/SceneGraph). The fix (`AddSelfDep`) stages **exactly one** build per self-dependency, chosen deterministically from each diff's own nuspec dependency closure — the same answer on every host and cache state, stable enough that one recent build resolves these long-lived infra types identically for every historical diff.
+
+**Exclude auto-generated resource designers.** The platform build tooling compiles non-API helpers into the public ""Views"" assemblies — the Android aapt `Resource`/`R.*` tables and the Uno/WinUI `GlobalStaticResources` — and they leaked into the diff as enormous ""New Type"" blocks of nothing but resource-id constants (a single Forms designer is 2600+ lines). They are excluded at the source via `Mono.ApiTools.NuGetDiff.IgnoreMemberRegex`, anchored under `SkiaSharp.Views.` so real API lookalikes (`SkiaSharp.Resources.*`, `SkiaSharp.GR*TextureResourceInfo`) still diff normally.
+
+**Document the newest plain .NET TFM, not netstandard.** `GetPlatformDirectories` returned the *first* cross-platform folder the filesystem enumerated (in practice `netstandard2.0`), hiding the `#if NET` members (Span overloads) and describing a surface no real app targets. It now **ranks** candidates — newest plain .NET (e.g. `net10.0`) → highest netstandard → portable → per-platform heads — so SkiaSharp is documented and diffed from `net10.0`. (This selection is shared with Path 3.) Ranking also removes the enumeration-order nondeterminism.
+
+**Proven:** consecutive full runs are byte-identical; **0** internal-interface leaks (was 8); `3.116.0/SkiaSharp.Resources` is byte-identical to the committed baseline again.
+
+## Path 2 — release notes: logic unchanged, now co-located
+
+Path 2's engine logic is unchanged in this PR. It moves into `scripts/infra/docs/` with the other two and keeps its **structure-then-polish** split: the Python script emits a structured draft and a CI **AI pass** polishes the prose. The raw draft is therefore **intentionally non-deterministic** (the AI rewrites it), which is why this PR does not commit raw note prose — see *What changed vs `main`*.
+
+## Path 3 — mdoc API docs: `ref/` over `lib/`, on Mono/Linux
+
+mdoc was fed the `lib/` assemblies (the implementation surface). For SkiaSharp that includes ABI-compat members marked `[Obsolete(..., error: true)]` — e.g. the by-value `SetMatrix(SKMatrix)` next to `SetMatrix(in SKMatrix)`. mdoc's member comparer ignores the by-ref marker, treats the pair as equal, and its sort is unstable, so the two members swapped places every run. Because mdoc runs in **merge mode** (the previous output is part of the next run's input), this showed up as a 2-cycle oscillation with no fixed point.
+
+The C# compiler strips error-obsolete members from `ref/` assemblies, so the `ref/` surface is the canonical public API and is stable. `docs.cake` now prefers `ref/` and falls back to `lib/`. Only `SkiaSharp.nupkg` ships `ref/`; every other package is lib-only and unaffected.
+
+**Proven:** three consecutive runs produce the identical output hash; the obsolete by-value `SetMatrix(SKMatrix)` no longer appears in the docs. mdoc.exe is invoked via **Mono** so Path 3 runs on Linux. The managed GTK# reference assemblies it needs come from NuGet (fed to mdoc as `--lib` by the cake comparer), so no system GTK# install is required.
+
+---
+
+## Cross-cutting changes
+
+**One home, one set of entry points.** The API-diff and release-notes engines lived under the release-notes skill and `scripts/infra/shared`; mdoc lived in `scripts/infra/docs`. They are all the same concern, so `api-diff.cake`, `generate-release-notes.py`, and `api-diff-tools.cake` move into `scripts/infra/docs` alongside `docs.cake` (git renames). The skill is now just `SKILL.md` plus a thin `generate.sh` that delegates here. local / CI / Docker now all call the same three entry points:
+
+```
+scripts/infra/docs/generate-{api-diffs,release-notes,api-docs}.sh
+```
+
+They are git-free (REPO_ROOT derived from the script dir) so they work for a worktree mounted inside Docker.
+
+**Linux-only via Docker.** A reproducible image lives in `scripts/infra/docs/docker` (dotnet10 + mono + python3 + gh), so a local run in the container matches CI exactly.
+
+**CI: validate a feature branch before merge.** The `update-release-notes` workflow always regenerated from `main`. A new `workflow_dispatch` `source_branch` input (default: `main`) threads through both ""start from a clean tree"" steps so a **manual** run can exercise a feature branch's doc-gen pipeline on CI before merging. The default keeps every existing trigger byte-for-byte identical; this mirrors the docs repo's `skiasharp_branch` input.
+
+**Terminology: ""changelog"" → ""API diff"".** The repo used ""changelog"" for the machine-generated API-diff trees, which collided with ""release notes"" and with GitHub's own ""Full Changelog"" compare links. This unifies the vocabulary onto **API diff**: renamed `generate-changelogs.sh` → `generate-api-diffs.sh` and the dev spec `release-notes-and-changelogs.md` → `release-notes-and-api-diffs.md`; renamed Cake identifiers, the `output/logs/api-diffs` log path, and prose across docs / skill / workflow; recompiled the `update-release-notes` lock via `gh aw compile`. **Intentionally kept:** GitHub's literal `[Full Changelog](compare/…)` links (their own convention), the `release-notes` skill's legacy ""changelog"" trigger synonym, and unrelated third-party ""changelog"" vocabulary in other skills.
+
+**Developer docs.** The `documentation/dev/` guides that describe this system are added and restructured for readability: a new `docs-overview.md` map (what each engine, skill, and workflow does and where its output lives) and a re-laid-out `release-notes-and-api-diffs.md` spec — both gain a table of contents, and the spec's worst walls of text are broken into subheads, lists, and tables. The relayout is information-preserving: the spec's numbered headings (referenced ~120× from code comments and skills) are byte-identical to before, so no `§N.M` cross-reference breaks.
+
+---
+
+## What changed vs `main`
+
+`76 files changed (+1498 / −1467)`. The script / workflow / doc changes above are the engine of the PR; the rest is the **regenerated `releases/` baseline** replacing the drifted #4184 output. Measured against `main`, the `releases/` tree changes are:
+
+- **23 historical API-diff files corrected** by the determinism fixes (the self-dep and TFM-ranking changes re-resolve old diffs), plus `TOC.yml` and `index.md`.
+- **The active development line advanced `4.148.0` → `4.150.0`.** git renders most of this as **renames** of `4.148.0/<pkg>/…` to `4.150.0/<pkg>/…` (a few files differ enough to show as add/delete). So `4.150.0/` is **new** here — it is *not* a pre-existing tree being ""kept"".
+- **Two deliberate deletions are left in place to exercise CI's self-heal after merge** (see *Expected recreate PR*): the `4.148.0/` and `harfbuzzsharp/14.2.0/` API-diff trees. CI must regenerate exactly these after merge.
+- **Release-note prose is deliberately not committed** — it is owned by the CI AI-polish pass. Net of the regeneration, the only release-note page that is a true deletion vs `main` is `3.119.3.md`; the newer note pages (`4.147.0.md`, `4.148.0.md`, `4.150.0.md`, `4.150.0-unreleased.md`, harfbuzz `8.3.1.6.md` / `14.2.0.md`) never existed on `main`, so they simply do not appear yet.
+- **One stale file pruned:** `2.88.0/SkiaSharp.Views.Forms/SkiaSharp.Views.Forms.breaking.md` — a leak the resource-exclusion fix means should no longer be generated.
+
+**Determinism evidence.** A full regeneration in the Linux Docker harness reproduced the committed API-diff baseline **byte-for-byte** — 1204 of 1211 `releases/` files identical, the 7 differing files being exactly the raw release-note prose pages the AI-polish pass owns. So Path 1 output is fully reproducible and `main` starts from a correct, stable tree.
+
+## Companion PR
+
+mono/SkiaSharp-API-docs#147 flips the mdoc stub job to Linux to match. **This PR must merge first** — it adds `scripts/infra/docs/generate-api-docs.sh`, which that workflow calls.
+
+## Expected recreate PR after merge (hard record)
+
+For an audit trail: once this PR merges, the `update-release-notes` workflow's recreate PR **must** touch exactly these 33 files under `documentation/docfx/releases/` and nothing else (`TOC.yml` / `index.md` stay at zero diff).
+
+**26 API-diff files — regenerated byte-for-byte identical** (the deleted `4.148.0/` + `harfbuzzsharp/14.2.0/` trees, proven deterministic):
+
+```
+documentation/docfx/releases/4.148.0/SkiaSharp.Direct3D.Vortice/SkiaSharp.Direct3D.Vortice.md
+documentation/docfx/releases/4.148.0/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Resources/SkiaSharp.Resources.md
+documentation/docfx/releases/4.148.0/SkiaSharp.SceneGraph/SkiaSharp.SceneGraph.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Skottie/SkiaSharp.Skottie.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Blazor/SkiaSharp.Views.Blazor.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Desktop.Common/SkiaSharp.Views.Desktop.Common.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Gtk3/SkiaSharp.Views.Gtk3.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Gtk4/SkiaSharp.Views.Gtk4.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Maui.Controls/SkiaSharp.Views.Maui.Controls.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Maui.Core/SkiaSharp.Views.Maui.Core.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.Uno.WinUI/SkiaSharp.Views.Windows.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.WPF/SkiaSharp.Views.WPF.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.WinUI/SkiaSharp.Views.Windows.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views.WindowsForms/SkiaSharp.Views.WindowsForms.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views/SkiaSharp.Views.Android.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views/SkiaSharp.Views.Mac.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views/SkiaSharp.Views.Tizen.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views/SkiaSharp.Views.iOS.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Views/SkiaSharp.Views.tvOS.md
+documentation/docfx/releases/4.148.0/SkiaSharp.Vulkan.SharpVk/SkiaSharp.Vulkan.SharpVk.md
+documentation/docfx/releases/4.148.0/SkiaSharp/SkiaSharp.breaking.md
+documentation/docfx/releases/4.148.0/SkiaSharp/SkiaSharp.md
+documentation/docfx/releases/4.148.0/index.md
+documentation/docfx/releases/harfbuzzsharp/14.2.0/HarfBuzzSharp/HarfBuzzSharp.md
+documentation/docfx/releases/harfbuzzsharp/14.2.0/index.md
+```
+
+**7 release-note pages — generated and AI-polished** (content will differ from the raw generator output; that is expected):
+
+```
+documentation/docfx/releases/3.119.3.md
+documentation/docfx/releases/4.147.0.md
+documentation/docfx/releases/4.148.0.md
+documentation/docfx/releases/4.150.0.md
+documentation/docfx/releases/4.150.0-unreleased.md
+documentation/docfx/releases/harfbuzzsharp/8.3.1.6.md
+documentation/docfx/releases/harfbuzzsharp/14.2.0.md
+```
+
+**Red flags** (would mean the pipeline is not yet deterministic): any file *other* than these 33 appearing; any of the 26 API-diff files coming back with a content diff; or `TOC.yml` / `index.md` showing changes.
+
+
+",closed,mattleibow,User,"[""backport/release/4.148.x""]",mattleibow/api-diff-windows-runner,main,2026-06-19T22:49:12Z,2026-06-22T20:07:51Z,https://github.com/mono/SkiaSharp/pull/4200,2026-11-25T01:55:49Z
+mono/SkiaSharp,f36fdd42871bf5749edda3b7f153edd41204c858,ok,"Add Suggested Repro Platform to auto-triage workflow (#3729)
+
+The triage JSON already produces suggestedReproPlatform in
+output.actionability, but the workflow instructions didn't include
+it in the project board update table. Future triage runs will now
+write this field.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",mattleibow,User,2026-04-24T03:58:47Z,2026-04-24T03:58:47Z,1,1,1,0,"["".github/workflows/auto-triage.md""]",3729,Add Suggested Repro Platform to auto-triage workflow,"## Summary
+
+The auto-triage workflow already produces `suggestedReproPlatform` in the triage JSON (`output.actionability.suggestedReproPlatform`), but the workflow instructions didn't include it in the Step 3 project board update table. This means triaged issues were missing the ""Suggested Repro Platform"" field on the project board.
+
+## Changes
+
+- Added `Suggested Repro Platform` row to the project-fields table in `.github/workflows/auto-triage.md`
+- Maps `output.actionability.suggestedReproPlatform` → SINGLE_SELECT: `linux`, `macos`, `windows`
+- Future triage runs will now write this field automatically
+
+## Backfill
+
+Existing ~199 triaged issues will be backfilled separately using a script that downloads artifacts from past workflow runs and updates the project field via GraphQL.",closed,mattleibow,User,[],mattleibow/backfill-triage-repro-platform,main,2026-04-24T03:58:22Z,2026-04-24T03:58:47Z,https://github.com/mono/SkiaSharp/pull/3729,2026-11-25T01:55:51Z

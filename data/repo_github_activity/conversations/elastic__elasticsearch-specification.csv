@@ -1,0 +1,151 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+elastic/elasticsearch-specification,6278,issue_comment,4499341057,github-actions[bot],Bot,2026-05-20T14:21:08Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:01Z
+elastic/elasticsearch-specification,6278,review,4331277935,JoshMock,User,2026-05-20T18:44:10Z,COMMENTED,,,2026-11-25T02:30:01Z
+elastic/elasticsearch-specification,6278,review,4348055064,JoshMock,User,2026-05-22T18:30:48Z,APPROVED,,very cool. :clap: ,2026-11-25T02:30:01Z
+elastic/elasticsearch-specification,6278,review_comment,3276344342,JoshMock,User,2026-05-20T18:42:28Z,,.github/workflows/kibana-type-check-analysis.yml,"Would it be possible to run this as part of the `.buildkite/kibana.yml` pipeline instead of a GitHub action? That way it's all guaranteed to run sequentially and ensures analysis results are tied to a specific run. It'll be slightly more friction to get the initial setup working, unfortunately, but more stable in the long run.",2026-11-25T02:30:01Z
+elastic/elasticsearch-specification,6295,issue_comment,4501730905,github-actions[bot],Bot,2026-05-20T19:07:25Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:03Z
+elastic/elasticsearch-specification,6295,review,4335131460,flobernd,User,2026-05-21T08:10:49Z,APPROVED,,,2026-11-25T02:30:03Z
+elastic/elasticsearch-specification,6299,issue_comment,4506863327,github-actions[bot],Bot,2026-05-21T09:44:50Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:05Z
+elastic/elasticsearch-specification,6299,review,4335764741,flobernd,User,2026-05-21T09:40:15Z,APPROVED,,,2026-11-25T02:30:05Z
+elastic/elasticsearch-specification,6315,issue_comment,4553261911,github-actions[bot],Bot,2026-05-27T09:27:41Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:07Z
+elastic/elasticsearch-specification,6315,review,4366628988,JoshMock,User,2026-05-26T18:56:32Z,APPROVED,,,2026-11-25T02:30:07Z
+elastic/elasticsearch-specification,6319,issue_comment,4557832374,github-actions[bot],Bot,2026-05-27T19:09:44Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:09Z
+elastic/elasticsearch-specification,6325,issue_comment,4568527825,github-actions[bot],Bot,2026-05-28T21:32:49Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:12Z
+elastic/elasticsearch-specification,6325,review,4388258662,l-trotta,User,2026-05-29T09:15:47Z,APPROVED,,,2026-11-25T02:30:12Z
+elastic/elasticsearch-specification,6331,issue_comment,4577957067,github-actions[bot],Bot,2026-05-29T17:26:12Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:14Z
+elastic/elasticsearch-specification,6355,issue_comment,4613657243,github-actions[bot],Bot,2026-06-03T14:50:58Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6355,issue_comment,4723599543,elastic-vault-github-plugin-prod[bot],Bot,2026-06-16T20:59:12Z,,,"The backport to `9.3` failed:
+```
+The process '/usr/bin/git' failed with exit code 1
+```
+To backport manually, run these commands in your terminal:
+```bash
+# Fetch latest updates from GitHub
+git fetch
+# Create a new working tree
+git worktree add .worktrees/backport-9.3 9.3
+# Navigate to the new working tree
+cd .worktrees/backport-9.3
+# Create a new branch
+git switch --create backport-6355-to-9.3
+# Cherry-pick the merged commit of this pull request and resolve the conflicts
+git cherry-pick -x --mainline 1 35e3670f27f84ca03dfd8274f4922123ea818221
+# Push it to GitHub
+git push --set-upstream origin backport-6355-to-9.3
+# Go back to the original working tree
+cd ../..
+# Delete the working tree
+git worktree remove .worktrees/backport-9.3
+```
+Then, create a pull request where the `base` branch is `9.3` and the `compare`/`head` branch is `backport-6355-to-9.3`.",2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6355,issue_comment,4723633784,elastic-vault-github-plugin-prod[bot],Bot,2026-06-16T21:04:14Z,,,"The backport to `9.4` failed:
+```
+The process '/usr/bin/git' failed with exit code 1
+```
+To backport manually, run these commands in your terminal:
+```bash
+# Fetch latest updates from GitHub
+git fetch
+# Create a new working tree
+git worktree add .worktrees/backport-9.4 9.4
+# Navigate to the new working tree
+cd .worktrees/backport-9.4
+# Create a new branch
+git switch --create backport-6355-to-9.4
+# Cherry-pick the merged commit of this pull request and resolve the conflicts
+git cherry-pick -x --mainline 1 35e3670f27f84ca03dfd8274f4922123ea818221
+# Push it to GitHub
+git push --set-upstream origin backport-6355-to-9.4
+# Go back to the original working tree
+cd ../..
+# Delete the working tree
+git worktree remove .worktrees/backport-9.4
+```
+Then, create a pull request where the `base` branch is `9.4` and the `compare`/`head` branch is `backport-6355-to-9.4`.",2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6355,issue_comment,4723739840,elastic-vault-github-plugin-prod[bot],Bot,2026-06-16T21:19:17Z,,,"The backport to `9.2` failed:
+```
+The process '/usr/bin/git' failed with exit code 1
+```
+To backport manually, run these commands in your terminal:
+```bash
+# Fetch latest updates from GitHub
+git fetch
+# Create a new working tree
+git worktree add .worktrees/backport-9.2 9.2
+# Navigate to the new working tree
+cd .worktrees/backport-9.2
+# Create a new branch
+git switch --create backport-6355-to-9.2
+# Cherry-pick the merged commit of this pull request and resolve the conflicts
+git cherry-pick -x --mainline 1 35e3670f27f84ca03dfd8274f4922123ea818221
+# Push it to GitHub
+git push --set-upstream origin backport-6355-to-9.2
+# Go back to the original working tree
+cd ../..
+# Delete the working tree
+git worktree remove .worktrees/backport-9.2
+```
+Then, create a pull request where the `base` branch is `9.2` and the `compare`/`head` branch is `backport-6355-to-9.2`.",2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6355,issue_comment,4723794640,elastic-vault-github-plugin-prod[bot],Bot,2026-06-16T21:27:43Z,,,"The backport to `9.3` failed:
+```
+The process '/usr/bin/git' failed with exit code 1
+```
+To backport manually, run these commands in your terminal:
+```bash
+# Fetch latest updates from GitHub
+git fetch
+# Create a new working tree
+git worktree add .worktrees/backport-9.3 9.3
+# Navigate to the new working tree
+cd .worktrees/backport-9.3
+# Create a new branch
+git switch --create backport-6355-to-9.3
+# Cherry-pick the merged commit of this pull request and resolve the conflicts
+git cherry-pick -x --mainline 1 35e3670f27f84ca03dfd8274f4922123ea818221
+# Push it to GitHub
+git push --set-upstream origin backport-6355-to-9.3
+# Go back to the original working tree
+cd ../..
+# Delete the working tree
+git worktree remove .worktrees/backport-9.3
+```
+Then, create a pull request where the `base` branch is `9.3` and the `compare`/`head` branch is `backport-6355-to-9.3`.",2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6355,review,4421128000,JoshMock,User,2026-06-03T17:34:36Z,APPROVED,,,2026-11-25T02:30:16Z
+elastic/elasticsearch-specification,6378,issue_comment,4790424389,github-actions[bot],Bot,2026-06-24T14:38:43Z,,,"Following you can find the validation changes against the target branch for the APIs.
+
+**No changes detected**.
+
+You can validate these APIs yourself by using the `make validate` target.",2026-11-25T02:30:19Z
+elastic/elasticsearch-specification,6378,review,4569311747,l-trotta,User,2026-06-25T08:44:21Z,APPROVED,,,2026-11-25T02:30:19Z

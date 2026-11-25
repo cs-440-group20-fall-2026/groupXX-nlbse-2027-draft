@@ -1,0 +1,64 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+erigontech/erigon,19085,review,3779557301,copilot-pull-request-reviewer[bot],Bot,2026-02-10T15:03:06Z,COMMENTED,,"## Pull request overview
+
+Adds a new GitHub Agentic Workflow that runs daily to generate a repository status report and publish it as a GitHub issue.
+
+**Changes:**
+- Added an agentic workflow definition (`daily-repo-status.md`) describing the daily repo status report prompt and safe outputs.
+- Added the compiled GitHub Actions workflow (`daily-repo-status.lock.yml`) that runs on a cron schedule and uses gh-aw + Copilot CLI to generate the report and create an issue.
+- Updated `.gitattributes` to mark workflow lock files as generated and resolve merges with `merge=ours`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-repo-status.md | Agentic workflow source (frontmatter + prompt) for daily repo status issue generation. |
+| .github/workflows/daily-repo-status.lock.yml | Compiled GitHub Actions workflow implementing the scheduled agent run + safe-outputs issue creation. |
+| .gitattributes | Marks `*.lock.yml` as generated and configures merge strategy for lock files. |
+
+
+
+
+
+---
+
+💡 <a href=""/erigontech/erigon/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:33:55Z
+erigontech/erigon,19085,review,3791413271,Giulio2002,User,2026-02-12T14:39:13Z,APPROVED,,,2026-11-25T02:33:55Z
+erigontech/erigon,19085,review,3794787595,AskAlexSharov,User,2026-02-13T02:59:47Z,APPROVED,,,2026-11-25T02:33:55Z
+erigontech/erigon,19085,review_comment,2788496477,Copilot,Bot,2026-02-10T15:03:05Z,,.github/workflows/daily-repo-status.lock.yml,"The agent execution enables `--allow-all-tools` and `--allow-all-paths`, which is a very broad capability surface compared to the threat-detection job (which uses an explicit `--allow-tool` allowlist). For defense-in-depth, restrict the agent to only the minimal required tools/paths (and rely on MCP safe outputs for GitHub writes) to reduce the impact of prompt injection or unexpected tool invocation.
+```suggestion
+            -- '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --add-dir ""${GITHUB_WORKSPACE}"" --disable-builtin-mcps --share /tmp/gh-aw/sandbox/agent/logs/conversation.md --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""${GH_AW_MODEL_AGENT_COPILOT:+ --model ""$GH_AW_MODEL_AGENT_COPILOT""}' \
+```",2026-11-25T02:33:55Z
+erigontech/erigon,19085,review_comment,2788496525,Copilot,Bot,2026-02-10T15:03:05Z,,.github/workflows/daily-repo-status.lock.yml,"The `conclusion` job grants `discussions: write` and `pull-requests: write`. This workflow’s configured safe outputs only create issues, so these extra write permissions appear unnecessary and increase blast radius. Consider reducing job permissions to the minimum required (likely `issues: write` and `contents: read`), or gating elevated permissions behind conditions when the workflow is triggered from PR/discussion events.
+```suggestion
+      issues: write
+```",2026-11-25T02:33:55Z
+erigontech/erigon,19085,review_comment,2788496545,Copilot,Bot,2026-02-10T15:03:06Z,,.github/workflows/daily-repo-status.lock.yml,"`runs-on: ubuntu-slim` is the only occurrence of this runner label in the repo; unless a self-hosted runner with this label exists, this job will never start. Consider switching to an existing runner label used elsewhere (e.g. `ubuntu-latest`, `ubuntu-24.04`, or an established `self-hosted` label) so the scheduled workflow can actually run.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:33:55Z
+erigontech/erigon,19085,review_comment,2788496584,Copilot,Bot,2026-02-10T15:03:06Z,,.github/workflows/daily-repo-status.lock.yml,"`runs-on: ubuntu-slim` doesn’t appear to be used anywhere else in this repository’s workflows. If this isn’t a defined runner label in this org, the conclusion job will be permanently queued and the workflow will never complete; align it with an existing runner label used in other workflows.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:33:55Z
+erigontech/erigon,19085,review_comment,2788496617,Copilot,Bot,2026-02-10T15:03:07Z,,.github/workflows/daily-repo-status.lock.yml,"`runs-on: ubuntu-slim` is not referenced elsewhere in the repo. If it’s not a valid runner label, safe-outputs processing (issue creation) will never execute; consider using a known runner label to ensure reports get published.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:33:55Z
+erigontech/erigon,19869,review,3942776303,copilot-pull-request-reviewer[bot],Bot,2026-03-13T09:38:43Z,COMMENTED,,"## Pull request overview
+
+Adds test results as a data source for the daily repository status report workflow.
+
+**Changes:**
+- Updates the daily status report prompt to include test results in the report content and study process.
+
+
+
+
+
+---
+
+💡 <a href=""/erigontech/erigon/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:33:57Z
+erigontech/erigon,19869,review,3973657344,AskAlexSharov,User,2026-03-19T08:52:09Z,APPROVED,,,2026-11-25T02:33:57Z

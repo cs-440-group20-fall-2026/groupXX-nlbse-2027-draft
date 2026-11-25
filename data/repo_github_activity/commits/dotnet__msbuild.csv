@@ -1,0 +1,1070 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/msbuild,01decbea338f3793b4c845a284751eb0cc42f6f9,ok,Tighten the pr review agent,JanKrivanek,User,2026-06-02T13:15:42Z,2026-06-02T13:15:42Z,1,1,3,0,"["".github/workflows/review-on-open.agent.md""]",13921,Tighten the pr review agent,"
+Removes an unnecessary default checkout that can pose security concerns
+
+Thanks to @ViktorHofer for pointing this out!",closed,JanKrivanek,User,[],dev/jankrivanek/tighten-review-pr,main,2026-06-02T13:16:52Z,2026-06-02T14:21:32Z,https://github.com/dotnet/msbuild/pull/13921,2026-11-25T01:26:11Z
+dotnet/msbuild,074b84ba2cf01cefed9f13459d98e19c93a19d12,ok,"Introduce Copilot PAT rotation to agentic workflows
+
+Add a Copilot PAT pool so the agentic workflows select a random PAT from a
+numbered pool of secrets instead of all sharing a single token, avoiding
+rate-limiting. Uses the shared-import pattern from dotnet/runtime#127946 (also
+adopted in dotnet/skills#743).
+
+- Add .github/workflows/shared/pat_pool.md: a gh aw import that defines a
+  pat_pool job (inline bash, no extra action) exposing a pat_number output,
+  with an import-schema mapping COPILOT_PAT_0..7 to the repo's pool secrets
+  (COPILOT_GITHUB_TOKEN, COPILOT_GITHUB_TOKEN_2..8).
+- Add .github/workflows/shared/pat_pool.README.md documenting the pattern.
+- Apply the rotation to all 5 agentic workflows (close-stale-prs,
+  flaky-test-detector, flaky-test-fixer, review, review-on-open): each declares
+  on.needs:[pat_pool], imports shared/pat_pool.md, and overrides
+  engine.env.COPILOT_GITHUB_TOKEN with a case(needs.pat_pool.outputs.pat_number
+  ...) expression. on.needs wires pat_pool ahead of the activation gate so the
+  selected PAT is validated by the activation job and used by the agent (and it
+  works with the roles:-gated review workflows).
+- Add .github/workflows/validate-pat-pool.yml: a daily standalone workflow that
+  validates each pool PAT via a Copilot CLI probe and summarizes pool health.
+
+Compiled with gh-aw v0.77.5. The mechanism was validated with a temporary
+test workflow (removed): a run selected a pool token and the agent job observed
+the non-empty pat_number, confirming the rotated PAT reaches the agent.",JanKrivanek,User,2026-06-10T09:02:03Z,2026-06-10T09:02:03Z,1,13,1273,104,"["".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/flaky-test-fixer.agent.lock.yml"", "".github/workflows/flaky-test-fixer.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/pat_pool.README.md"", "".github/workflows/shared/pat_pool.md"", "".github/workflows/validate-pat-pool.yml""]",14013,Introduce Copilot PAT rotation to agentic workflows,"## Copilot PAT rotation for agentic workflows
+
+Introduces a Copilot **PAT pool** so the agentic workflows select a random PAT from a numbered pool of secrets instead of all sharing a single token, avoiding rate-limiting. Uses the shared-import pattern from [dotnet/runtime#127946](https://github.com/dotnet/runtime/pull/127946) (also adopted in [dotnet/skills#743](https://github.com/dotnet/skills/pull/743)).
+
+### Changes
+- **`shared/pat_pool.md`** — a `gh aw` import defining a `pat_pool` job (inline bash, no extra action) that exposes a `pat_number` output, with an `import-schema` mapping `COPILOT_PAT_0..7` to this repo's pool secrets (`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_2..8`).
+- **`shared/pat_pool.README.md`** — documents the pattern.
+- **All 5 agentic workflows** (`close-stale-prs`, `flaky-test-detector`, `flaky-test-fixer`, `review`, `review-on-open`) now declare `on.needs: [pat_pool]`, import `shared/pat_pool.md`, and override `engine.env.COPILOT_GITHUB_TOKEN` with a `case(needs.pat_pool.outputs.pat_number ...)` expression. `on.needs` wires `pat_pool` ahead of the activation gate so the selected PAT is validated by the activation job and used by the agent (and it works with the `roles:`-gated review workflows).
+- **`validate-pat-pool.yml`** — a daily standalone workflow that validates each pool PAT via a Copilot CLI probe and summarizes pool health.
+
+### Notes
+- Defines 8 pool slots but only selects from **non-empty** secrets, so it works today with just `COPILOT_GITHUB_TOKEN` configured and is forward-compatible as more `COPILOT_GITHUB_TOKEN_#` secrets are added.
+- Compiled with gh-aw **v0.77.5**. Action `uses:` lines keep the repo's existing pins (`actions/checkout` v6.0.3, `gh-aw-actions/setup` v0.78.3) so the lock diffs show only the PAT-rotation wiring.
+
+### Validation ✅
+Validated on this branch with a temporary `test-pat-rotation` workflow (since removed). A pull_request-triggered run:
+- `pat_pool` logged `Pool size: 1 · Selected PAT number 0 (index: 0)`,
+- the **agent** job logged `Agent job sees pat_number = '0'` — i.e. the rotated number reached the agent (the verify step `exit 1`s if it is empty).
+
+> [!NOTE]
+> Draft for review. The rotation is validated end-to-end; the temporary test workflow has been removed.
+",closed,JanKrivanek,User,[],dev/jankrivanek/pat-pool-import,main,2026-06-10T08:35:34Z,2026-06-10T11:08:15Z,https://github.com/dotnet/msbuild/pull/14013,2026-11-25T01:26:12Z
+dotnet/msbuild,0bd8bb358d86af024d4adfed592014343f21968b,ok,"Add agentic workflow to auto-close PRs older than 180 days (#13400)
+
+### Context
+
+Stale pull requests accumulate over time. This adds a GitHub Agentic
+Workflow (`gh-aw`) to automatically close PRs that have been open for
+more than 180 days.
+
+### Changes Made
+
+- Added `.github/workflows/close-stale-prs.agent.md` — a `gh-aw` agentic
+workflow that:
+  - Runs weekly (Monday 08:00 UTC) and supports `workflow_dispatch`
+- Identifies open PRs older than 180 days and closes them with a comment
+- Uses `safe-outputs` to constrain the agent to `close-pull-request`
+(max 25/run) and `add-comment` only
+- Exempts PRs labeled `no-stale` and PRs authored by
+`dotnet-maestro[bot]`
+
+### Testing
+
+This is a declarative agentic workflow file — no build/test impact.
+Requires `gh aw compile` to generate the corresponding `.lock.yml`
+before activation.
+
+### Notes
+
+This uses the [GitHub Agentic
+Workflows](https://github.com/github/gh-aw) format (`.agent.md` with
+YAML frontmatter + natural language instructions), not a traditional
+GitHub Actions YAML workflow.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+Co-authored-by: Viktor Hofer <viktor.hofer@microsoft.com>
+Co-authored-by: Jan Provazník <janprovaznik@microsoft.com>",Copilot,Bot,2026-03-17T11:02:00Z,2026-03-17T11:02:00Z,1,4,1182,1,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md""]",13400,Add agentic workflow to auto-close PRs older than 180 days,"### Context
+
+Stale pull requests accumulate over time. This adds a GitHub Agentic Workflow (`gh-aw`) to automatically close PRs that have been open for more than 180 days.
+
+### Changes Made
+
+- Added `.github/workflows/close-stale-prs.agent.md` — a `gh-aw` agentic workflow that:
+  - Runs weekly (Monday 08:00 UTC) and supports `workflow_dispatch`
+  - Identifies open PRs older than 180 days and closes them with a comment
+  - Uses `safe-outputs` to constrain the agent to `close-pull-request` (max 25/run) and `add-comment` only
+  - Exempts PRs labeled `no-stale` and PRs authored by `dotnet-maestro[bot]`
+
+### Testing
+
+This is a declarative agentic workflow file — no build/test impact. Requires `gh aw compile` to generate the corresponding `.lock.yml` before activation.
+
+### Notes
+
+This uses the [GitHub Agentic Workflows](https://github.com/github/gh-aw) format (`.agent.md` with YAML frontmatter + natural language instructions), not a traditional GitHub Actions YAML workflow.",closed,Copilot,Bot,[],copilot/create-auto-close-pr-workflow,main,2026-03-17T10:22:29Z,2026-03-17T11:02:01Z,https://github.com/dotnet/msbuild/pull/13400,2026-11-25T01:26:14Z
+dotnet/msbuild,10799a70e0802f0cf1ef0b2ae1df59289cbd780d,ok,"Fix flaky detector: unblock dnceng feed, fail fast, and defer quarantine to a second run (#13936)
+
+## Problem
+
+Workflow run
+[26877237491](https://github.com/dotnet/msbuild/actions/runs/26877237491)
+failed (`agent` job, exit 1). Investigation found three compounding
+causes — one network/infra and two behavioral design flaws.
+
+### 1. Network restriction — legacy AzDO feed host was firewall-blocked
+
+The AWF firewall denied **all 432** requests to
+`dnceng.pkgs.visualstudio.com:443` (the only blocked domain in the run):
+
+```
+[WARN] Firewall blocked domains:
+[WARN]   - Blocked: dnceng.pkgs.visualstudio.com:443
+| dnceng.pkgs.visualstudio.com | 0 allowed | 432 denied |
+```
+
+`NuGet.config` splits feeds across two AzDO hosts. `pkgs.dev.azure.com`
+is covered by the `dotnet` ecosystem allowlist, but the
+`dotnet8`/`dotnet9`/**`dotnet10`** feeds live on the legacy
+`dnceng.pkgs.visualstudio.com` host, which was **not** allowlisted. With
+the runtime-pack feed blocked, NuGet restore (and therefore the
+whole-repo build) failed.
+
+### 2. Token-budget exhaustion: chasing the number of an issue it just
+created
+
+The deeper root cause was **not** the build loop. After fast-failing the
+build, the agent created 4 tracking issues via `create_issue`, then
+spent 20+ tool calls trying to discover their **issue numbers** so it
+could write `[ActiveIssue(.../issues/NNNN)]` in the *same* run. That is
+architecturally impossible: `create_issue` is a gh-aw safe output filed
+by a **post-run** job — the tool returns only `{""result"":""success""}`
+with no number during the agent run. The flailing ballooned context into
+the 25M effective-token hard rail:
+
+```
+attempt 1 failed: ... isMaxEffectiveTokensExceededError=true
+done: exitCode=1 totalDuration=22m 5s
+```
+
+It was hard-railed before writing any safe output → no PR, exit 1.
+**This wall is latent even on a green build**, so the fast-fail fix
+below is necessary but not sufficient on its own.
+
+### 3. Dedup-marker drift
+
+The agent wrote `<!-- flaky-test: … -->` markers while every dedup
+search looks for `<!-- flaky-test-id: … -->`, and it re-filed
+pre-existing issue #13762 (which predates the marker convention).
+
+## Fix
+
+- **`network.allowed`**: add `dnceng.pkgs.visualstudio.com` so restore
+can reach the dotnet8/9/10 feeds. Recompiled the lock (the firewall
+allowlist is frontmatter-derived).
+- **Step 6 (fail fast)**: a single environmental/network build failure
+goes straight to the Step 7d quarantine fallback instead of retrying or
+attempting a fix.
+- **Step 5 (two-run quarantine model)**: a flake is quarantine-eligible
+only if its tracking issue was **already OPEN before this run** with a
+readable number. A just-created issue does not count this run and
+becomes eligible next run. Explicitly forbids polling/guessing the
+number of an issue created this run — the exact behavior that exhausted
+the budget.
+- **Step 4 (dedup hardening)**: note that `create_issue` returns no
+number during the run; stress the marker must be copied exactly as `<!--
+flaky-test-id: … -->`; add a title-search fallback for legacy issues
+lacking the marker; note the benign `Malformed version:` gh stderr
+warning so it is not misread as a failure.
+
+The workflow body is runtime-imported (`{{#runtime-import …}}`), so the
+Step 4/5 prose edits take effect without regenerating the lock; only the
+network allowlist required a recompile.
+
+
+
+---
+
+### Also in this PR: merge the detector skill into the workflow
+
+The separate `.github/skills/flaky-test-detector/SKILL.md` duplicated
+guidance the workflow already states in its own steps; its only unique
+content (the evidence-source model + detector JSON field glosses) is now
+a compact **Background** section in `flaky-test-detector.agent.md`. The
+detector script moved to `.github/workflows/scripts/Get-FlakyTests.ps1`
+(next to the workflow that calls it), and `SKILL.md` was deleted. Net
+−241 lines, one fewer moving part. No other workflow or pipeline
+referenced the skill/script; body is runtime-imported so no lock
+recompile is needed.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-03T11:53:24Z,2026-06-03T11:53:24Z,1,4,93,279,"["".github/skills/flaky-test-detector/SKILL.md"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/scripts/Get-FlakyTests.ps1""]",13936,"Fix flaky detector: unblock dnceng feed, fail fast, and defer quarantine to a second run","## Problem
+
+Workflow run [26877237491](https://github.com/dotnet/msbuild/actions/runs/26877237491) failed (`agent` job, exit 1). Investigation found three compounding causes — one network/infra and two behavioral design flaws.
+
+### 1. Network restriction — legacy AzDO feed host was firewall-blocked
+
+The AWF firewall denied **all 432** requests to `dnceng.pkgs.visualstudio.com:443` (the only blocked domain in the run):
+
+```
+[WARN] Firewall blocked domains:
+[WARN]   - Blocked: dnceng.pkgs.visualstudio.com:443
+| dnceng.pkgs.visualstudio.com | 0 allowed | 432 denied |
+```
+
+`NuGet.config` splits feeds across two AzDO hosts. `pkgs.dev.azure.com` is covered by the `dotnet` ecosystem allowlist, but the `dotnet8`/`dotnet9`/**`dotnet10`** feeds live on the legacy `dnceng.pkgs.visualstudio.com` host, which was **not** allowlisted. With the runtime-pack feed blocked, NuGet restore (and therefore the whole-repo build) failed.
+
+### 2. Token-budget exhaustion: chasing the number of an issue it just created
+
+The deeper root cause was **not** the build loop. After fast-failing the build, the agent created 4 tracking issues via `create_issue`, then spent 20+ tool calls trying to discover their **issue numbers** so it could write `[ActiveIssue(.../issues/NNNN)]` in the *same* run. That is architecturally impossible: `create_issue` is a gh-aw safe output filed by a **post-run** job — the tool returns only `{""result"":""success""}` with no number during the agent run. The flailing ballooned context into the 25M effective-token hard rail:
+
+```
+attempt 1 failed: ... isMaxEffectiveTokensExceededError=true
+done: exitCode=1 totalDuration=22m 5s
+```
+
+It was hard-railed before writing any safe output → no PR, exit 1. **This wall is latent even on a green build**, so the fast-fail fix below is necessary but not sufficient on its own.
+
+### 3. Dedup-marker drift
+
+The agent wrote `<!-- flaky-test: … -->` markers while every dedup search looks for `<!-- flaky-test-id: … -->`, and it re-filed pre-existing issue #13762 (which predates the marker convention).
+
+## Fix
+
+- **`network.allowed`**: add `dnceng.pkgs.visualstudio.com` so restore can reach the dotnet8/9/10 feeds. Recompiled the lock (the firewall allowlist is frontmatter-derived).
+- **Step 6 (fail fast)**: a single environmental/network build failure goes straight to the Step 7d quarantine fallback instead of retrying or attempting a fix.
+- **Step 5 (two-run quarantine model)**: a flake is quarantine-eligible only if its tracking issue was **already OPEN before this run** with a readable number. A just-created issue does not count this run and becomes eligible next run. Explicitly forbids polling/guessing the number of an issue created this run — the exact behavior that exhausted the budget.
+- **Step 4 (dedup hardening)**: note that `create_issue` returns no number during the run; stress the marker must be copied exactly as `<!-- flaky-test-id: … -->`; add a title-search fallback for legacy issues lacking the marker; note the benign `Malformed version:` gh stderr warning so it is not misread as a failure.
+
+The workflow body is runtime-imported (`{{#runtime-import …}}`), so the Step 4/5 prose edits take effect without regenerating the lock; only the network allowlist required a recompile.
+
+
+
+---
+
+### Also in this PR: merge the detector skill into the workflow
+
+The separate `.github/skills/flaky-test-detector/SKILL.md` duplicated guidance the workflow already states in its own steps; its only unique content (the evidence-source model + detector JSON field glosses) is now a compact **Background** section in `flaky-test-detector.agent.md`. The detector script moved to `.github/workflows/scripts/Get-FlakyTests.ps1` (next to the workflow that calls it), and `SKILL.md` was deleted. Net −241 lines, one fewer moving part. No other workflow or pipeline referenced the skill/script; body is runtime-imported so no lock recompile is needed.
+",closed,ViktorHofer,User,[],flaky-detector-nuget-firewall,main,2026-06-03T10:27:47Z,2026-06-03T11:53:25Z,https://github.com/dotnet/msbuild/pull/13936,2026-11-25T01:26:16Z
+dotnet/msbuild,17e89c7e6a534e2ae5331232782d09b00bbc7ae9,ok,"Fix stale PR workflow: enable close_pull_request tool and add 30+7 day inactivity grace period (#13402)
+
+### Context
+
+The stale PR agentic workflow ([run
+23191024469](https://github.com/dotnet/msbuild/actions/runs/23191024469/job/67386926740))
+found 26 stale PRs but couldn't act on them. The agent reported: *""the
+close_pull_request tool is not available in my function set.""*
+
+Root cause: `close_pull_request` was defined in `tools.json` (schema)
+and the safe_outputs handler config, but **missing from `config.json`**
+— the MCP server enforcement config that controls which tools are
+actually exposed to the agent. Additionally, `add_comment` max was 1,
+insufficient for multi-PR workflows.
+
+### Changes Made
+
+**Agent prompt** (`close-stale-prs.agent.md`):
+- New two-phase staleness logic: PRs older than 180 days with **30–37
+days** of inactivity get a stale warning; PRs with **>37 days** of
+inactivity get closed
+- Explicit instructions to use `close_pull_request` / `add_comment`
+tools (not just report missing)
+- Warning comment template: *""This PR has been automatically marked as
+stale because it has no activity for 30 days. It will be closed if no
+further activity occurs within another 7 days...""*
+- `add-comment` max raised to 30
+
+**Compiled workflow** (`close-stale-prs.agent.lock.yml`):
+- Added `close_pull_request` with `max: 25` to `config.json` — the
+critical missing piece
+- Updated `add_comment` max from 1 → 30 across config.json, tool
+description, validation schema, and handler config
+
+### Testing
+
+Workflow changes — verified config consistency across all four locations
+in the lock.yml where tool limits appear. Will validate on next
+scheduled run or manual dispatch.
+
+### Notes
+
+The lock.yml is normally auto-generated by `gh aw compile`. These manual
+edits fix a likely compiler bug where `close-pull-request` from
+frontmatter was compiled into tools.json and handler config but not into
+config.json. A recompile should be run when the tooling is next updated
+to ensure the lock file stays in sync.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: ViktorHofer <7412651+ViktorHofer@users.noreply.github.com>
+Co-authored-by: Viktor Hofer <viktor.hofer@microsoft.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Copilot,Bot,2026-03-17T12:51:25Z,2026-03-17T12:51:25Z,1,3,115,76,"["".github/aw/actions-lock.json"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md""]",13402,Fix stale PR workflow: enable close_pull_request tool and add 30+7 day inactivity grace period,"### Context
+
+The stale PR agentic workflow ([run 23191024469](https://github.com/dotnet/msbuild/actions/runs/23191024469/job/67386926740)) found 26 stale PRs but couldn't act on them. The agent reported: *""the close_pull_request tool is not available in my function set.""*
+
+Root cause: `close_pull_request` was defined in `tools.json` (schema) and the safe_outputs handler config, but **missing from `config.json`** — the MCP server enforcement config that controls which tools are actually exposed to the agent. Additionally, `add_comment` max was 1, insufficient for multi-PR workflows.
+
+### Changes Made
+
+**Agent prompt** (`close-stale-prs.agent.md`):
+- New two-phase staleness logic: PRs older than 180 days with **30–37 days** of inactivity get a stale warning; PRs with **>37 days** of inactivity get closed
+- Explicit instructions to use `close_pull_request` / `add_comment` tools (not just report missing)
+- Warning comment template: *""This PR has been automatically marked as stale because it has no activity for 30 days. It will be closed if no further activity occurs within another 7 days...""*
+- `add-comment` max raised to 30
+
+**Compiled workflow** (`close-stale-prs.agent.lock.yml`):
+- Added `close_pull_request` with `max: 25` to `config.json` — the critical missing piece
+- Updated `add_comment` max from 1 → 30 across config.json, tool description, validation schema, and handler config
+
+### Testing
+
+Workflow changes — verified config consistency across all four locations in the lock.yml where tool limits appear. Will validate on next scheduled run or manual dispatch.
+
+### Notes
+
+The lock.yml is normally auto-generated by `gh aw compile`. These manual edits fix a likely compiler bug where `close-pull-request` from frontmatter was compiled into tools.json and handler config but not into config.json. A recompile should be run when the tooling is next updated to ensure the lock file stays in sync.",closed,Copilot,Bot,[],copilot/update-stale-pr-workflow,main,2026-03-17T11:51:38Z,2026-03-17T12:51:25Z,https://github.com/dotnet/msbuild/pull/13402,2026-11-25T01:26:17Z
+dotnet/msbuild,2dbbf980d5013999ec5a1d807f4950e6ed13a0bb,ok,Upgrade gh-aw to v0.79.8 and use copilot-pat-pool agentic environment (#14158),jeffhandley,User,2026-06-25T10:58:39Z,2026-06-25T10:58:39Z,1,15,1371,884,"["".github/aw/actions-lock.json"", "".github/labeler.README.md"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/flaky-test-fixer.agent.lock.yml"", "".github/workflows/flaky-test-fixer.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/pat_pool.README.md"", "".github/workflows/shared/pat_pool.md"", "".github/workflows/validate-pat-pool.yml""]",14158,Upgrade gh-aw to v0.79.8 and use copilot-pat-pool agentic environment,"- Upgrading to this version fixes the on.needs: pat_pool issue (no workaround needed for that anymore)
+- Update the PAT pool shared workflow to latest version across repos
+- Update validate-pat-pool workflow to use org-standard secret names
+- Update all agentic workflows to use the updated PAT pool template
+- Refine the flaky-test-detector schedule to be an approximate time
+- Refresh the flaky-test-fixer schedule to match the detector's time+1h
+- Move the labeler README up a folder so gh aw compile doesn't treat it as an agentic workflow
+- Prevent scheduled workflows from running on forks (unless manually dispatched)",closed,jeffhandley,User,[],jeffhandley/agentic-environment,main,2026-06-25T06:56:36Z,2026-06-25T10:58:39Z,https://github.com/dotnet/msbuild/pull/14158,2026-11-25T01:26:19Z
+dotnet/msbuild,30c28401cd8a1ab4555c202709ced733bece9524,ok,"Flaky-test: fix duplicate-issue bug by switching dedup key to a visible code-block key (#13963)
+
+## Problem
+
+The flaky-test detector and auto-fixer used a **hidden HTML comment**
+marker (`<!-- flaky-test-id: <FQN> -->`) in filed issue/PR bodies as the
+cross-run de-duplication key. gh-aw's safe-output sanitizer **strips
+agent-authored HTML comments**, so the marker never survived in the
+published body. The dedup search therefore always came up empty and the
+same flaky test was re-filed as a brand-new issue on consecutive daily
+runs (e.g. #13922 / #13948 / #13949 / #13950 / #13951 were duplicates of
+the canonical Jun-3 issues).
+
+This was proven empirically: the bot-authored `flaky-test-id` comment is
+absent from every filed body, while gh-aw's *own* `gh-aw-workflow-id`
+footer comment survives (it is appended **after** sanitization).
+
+## Fix
+
+Switch the dedup key from a hidden comment to a **visible**
+`flaky-test-id: <testName>` token, rendered in a fenced code block in
+every filed issue body and every per-test PR section. A visible token
+survives sanitization, and it matches what `Get-FlakyTests.ps1`
+**already** searches for (`--search ""flaky-test-id: <name>
+in:body,title""`), so no scan-engine logic change is required.
+
+De-dup rule at every site (issue filing, in-flight-PR checks, fixer
+selection, pre-PR re-check):
+- match `flaky-test-id: <testName>` as a **complete line** (not a
+substring — avoids `MyTest` spuriously matching `MyTestExtended`) in the
+body, **or**
+- match the normalized fully-qualified `<testName>` in the title,
+- in **either** field, so a human editing one field cannot reintroduce a
+duplicate.
+
+Also:
+- Scope the issue **title** fallback search to `flaky-test`-labeled
+issues, so an unrelated issue that merely mentions a method name can't
+suppress a real new flake.
+- Drop two hidden status markers (`flaky-test-fix` /
+`flaky-test-unquarantine`) that nothing ever read.
+
+## Scope
+
+Instruction-only (`.md` bodies are runtime-imported) plus a one-line
+comment in `Get-FlakyTests.ps1` — **no frontmatter change, so no lock
+recompile**. The duplicate issues this addresses were already closed
+manually.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-05T15:53:42Z,2026-06-05T15:53:42Z,1,3,93,43,"["".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/flaky-test-fixer.agent.md"", "".github/workflows/scripts/Get-FlakyTests.ps1""]",13963,Flaky-test: fix duplicate-issue bug by switching dedup key to a visible code-block key,"## Problem
+
+The flaky-test detector and auto-fixer used a **hidden HTML comment** marker (`<!-- flaky-test-id: <FQN> -->`) in filed issue/PR bodies as the cross-run de-duplication key. gh-aw's safe-output sanitizer **strips agent-authored HTML comments**, so the marker never survived in the published body. The dedup search therefore always came up empty and the same flaky test was re-filed as a brand-new issue on consecutive daily runs (e.g. #13922 / #13948 / #13949 / #13950 / #13951 were duplicates of the canonical Jun-3 issues).
+
+This was proven empirically: the bot-authored `flaky-test-id` comment is absent from every filed body, while gh-aw's *own* `gh-aw-workflow-id` footer comment survives (it is appended **after** sanitization).
+
+## Fix
+
+Switch the dedup key from a hidden comment to a **visible** `flaky-test-id: <testName>` token, rendered in a fenced code block in every filed issue body and every per-test PR section. A visible token survives sanitization, and it matches what `Get-FlakyTests.ps1` **already** searches for (`--search ""flaky-test-id: <name> in:body,title""`), so no scan-engine logic change is required.
+
+De-dup rule at every site (issue filing, in-flight-PR checks, fixer selection, pre-PR re-check):
+- match `flaky-test-id: <testName>` as a **complete line** (not a substring — avoids `MyTest` spuriously matching `MyTestExtended`) in the body, **or**
+- match the normalized fully-qualified `<testName>` in the title,
+- in **either** field, so a human editing one field cannot reintroduce a duplicate.
+
+Also:
+- Scope the issue **title** fallback search to `flaky-test`-labeled issues, so an unrelated issue that merely mentions a method name can't suppress a real new flake.
+- Drop two hidden status markers (`flaky-test-fix` / `flaky-test-unquarantine`) that nothing ever read.
+
+## Scope
+
+Instruction-only (`.md` bodies are runtime-imported) plus a one-line comment in `Get-FlakyTests.ps1` — **no frontmatter change, so no lock recompile**. The duplicate issues this addresses were already closed manually.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",closed,ViktorHofer,User,[],flaky-dedup-visible-key,main,2026-06-05T14:55:43Z,2026-06-05T15:53:43Z,https://github.com/dotnet/msbuild/pull/13963,2026-11-25T01:26:21Z
+dotnet/msbuild,707006a1f1ed3bc8843ab07b6183ee5e2d039415,ok,"Add flaky-test detection and auto-fix agentic workflows (#13915)
+
+## Summary
+
+Adds a flaky-test detection and auto-fix system for msbuild's public CI,
+built on [GitHub Agentic Workflows
+(gh-aw)](https://github.github.com/gh-aw/). The design ports the
+approach used by dotnet/fsharp, adapted to msbuild's
+anonymous-accessible `dnceng-public` pipeline.
+
+Three pieces:
+
+### 1. Detector skill — `.github/skills/flaky-test-detector/`
+`Get-FlakyTests.ps1` scans recent **failed** builds on the public
+`msbuild-pr` pipeline (definition 75) using only anonymous Azure DevOps
+APIs (build list, timeline, artifact zip). It uses an
+**evidence-source** model: a test is flagged flaky when it fails across
+>= `MinSources` (default 3) **distinct** sources, where a source is
+either:
+- an **approved, non-draft PR** whose base is `main` (all its failed
+validation builds collapse to one source), or
+- a single **rolling/CI build on `main`** (each is independent evidence,
+since `main` should be green).
+
+It parses TRX results, aggregates by normalized test name, and emits an
+evidence-grade JSON report with a `scanComplete` flag. Smoke-tested
+against live CI.
+
+### 2. Daily triage-and-fix workflow —
+`.github/workflows/flaky-test-detector.agent.md`
+A single workflow runs **daily** (+ manual dispatch) and does the whole
+job end to end:
+
+1. Runs the detector and applies guard rails (a truncated/biased scan
+does nothing).
+2. Classifies each flagged test as a **likely flake** vs. a **likely
+regression** (see safety properties) and never quarantines a regression.
+3. Files/updates one `flaky-test` tracking issue per likely-flake,
+deduped via a hidden `<!-- flaky-test-id: -->` marker.
+4. Selects the day's candidates, **builds the repo once**, and **screens
+all of them for reproducibility in parallel** — each candidate's
+prebuilt test assembly is run directly (not via `dotnet test`), which
+avoids the non-Windows `--coverage` injection so the loops don't
+contend. Reproduced tests then get a **minimal determinism fix**
+(authored sequentially and time-boxed, for up to the 5 strongest,
+test-only where possible); everything not fixed gets a **quarantine**
+with `[ActiveIssue(""<issue url>"")]` (from
+`Microsoft.DotNet.XUnitV3Extensions`) — never `[Fact(Skip=...)]`.
+5. Accumulates **all** of the day's edits and opens **exactly one
+combined draft PR** containing every quarantine and determinism fix for
+that run, then comments the outcome on each tracking issue.
+
+**Quarantine backlog (def 344 as a data source):** the same daily
+workflow also consumes the quarantine re-validation pipeline (AzDO
+definition **344**, see §3) to work down the existing backlog. It
+re-runs the **same detector** against def 344 with a new
+`-IncludePassed` mode (no separate script — the quarantine pipeline
+mirrors the build pipeline, so the detector's failing-set aggregation
+already yields the ""still-flaky in 344"" signal; `-IncludePassed` adds
+the passing-test signal). From that it (a) **un-quarantines** tests that
+have gone consistently green — removing `[ActiveIssue]` only when
+`scanComplete`, the test is green across `>= 4` distinct quarantine
+builds spanning `>= 3` days on every platform it's quarantined for, and
+it never failed in the window — and (b) re-attempts **determinism
+fixes** on tests still flaking there (when reproducible on the runner).
+Both fold into the **same** combined draft PR under **independent caps**
+(`<= 5` un-quarantines, `<= 3` backlog fixes per run). Un-quarantining
+relies on def 344's real-CI evidence, not a local pass.
+
+Caps per run: <= 5 new issues, <= 12 comments, **exactly one** combined
+draft PR. The PR patch is restricted to `src/**/*.cs` (`allowed-files`)
+and **never touches `.github/**`** (`excluded-files` + a pre-PR `git
+diff` check). `Fixes #` is used only for real determinism fixes
+(auto-closes the issue on merge); quarantines use `Tracked by #` so the
+tracking issue stays open.
+
+**Cross-run dedup:** if a previous run's combined PR is still open and
+unmerged, the next run fetches the open `flaky-test` PR bodies and does
+an **exact local marker match**, so already-in-flight tests are skipped
+rather than re-quarantined (their quarantine lives on the open PR's
+branch, not yet on `main`).
+
+### 3. Quarantine re-validation pipeline —
+`azure-pipelines/quarantine.yml`
+`[ActiveIssue]` stamps the `Category=failing` trait, which normal CI
+**excludes** — so a quarantined test stops producing pass/fail signal.
+This scheduled AzDO pipeline runs **only** the quarantined tests
+(`RunQuarantinedTests=true` flips the filter to `--filter-trait
+Category=failing`) **twice daily on `main`**, across **Windows, Linux
+and macOS** (mirroring the per-OS test legs of `.vsts-dotnet-ci.yml`),
+so quarantines — including platform-scoped ones — keep producing data.
+Quarantined-test failures don't fail the pipeline (`--ignore-exit-code
+8;2`); the per-test signal lives in the published test results, so a red
+run means a real infra problem. A test that goes consistently green
+there is a candidate to un-quarantine — and the daily workflow now acts
+on that signal automatically (see §2, ""Quarantine backlog""). These
+quarantine-only runs also **skip code coverage** —
+`Directory.Build.targets` gates the non-Windows `--coverage` args off
+`RunQuarantinedTests`, since coverage instrumentation adds overhead and
+can perturb the timing-sensitive flakes being measured.
+
+## Safety properties
+- **Only the `main` branch** is considered (detector, the agentic
+workflow, and the quarantine pipeline schedule).
+- **Regression vs. flake guard**: a single stable error signature
+dominated by rolling-`main` failures (or PR failures that only began
+after `main` went red), or an N/N deterministic local repro, is treated
+as a likely **regression** — not quarantined or auto-fixed, flagged for
+human triage instead. This avoids masking real bugs.
+- Determinism fixes prefer test-only changes; non-trivial product-code
+changes are deferred to humans (the test is quarantined instead).
+Quarantine is the safe default when reproduction isn't achievable.
+- The accumulated patch is validated before the PR opens (allowed-path
+`git diff` check + compiling the changed test projects).
+- Tight issue/comment/PR caps; one combined draft PR per run for human
+review.
+- Uses the same mandatory PAT-rotation frontmatter convention as the
+existing `close-stale-prs` workflow.
+
+## Notes
+- Lock file compiled with gh-aw v0.68.1 (schema v3), matching the repo's
+existing `*.agent.lock.yml`.
+- This is **opt-in automation** that only creates issues and **draft**
+PRs for human review — it does not change any product or build behavior.
+(The quarantine pipeline runs existing tests on a schedule.)
+- **Rollout:** committing `quarantine.yml` does not by itself create a
+scheduled run — an Azure DevOps pipeline definition pointing at it must
+be created/enabled once.
+
+### Security review (new secrets/actions introduced)
+The workflow uses the established PAT-pool secrets
+(`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_1..9`) and the
+`github/gh-aw-actions/setup` action — identical to the already-approved
+`close-stale-prs.agent.md` workflow. No new external actions or secrets
+beyond that approved set.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-02T10:25:29Z,2026-06-02T10:25:29Z,1,6,3061,2,"["".github/skills/flaky-test-detector/SKILL.md"", "".github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", ""azure-pipelines/quarantine.yml"", ""src/Directory.Build.targets""]",13915,Add flaky-test detection and auto-fix agentic workflows,"## Summary
+
+Adds a flaky-test detection and auto-fix system for msbuild's public CI, built on [GitHub Agentic Workflows (gh-aw)](https://github.github.com/gh-aw/). The design ports the approach used by dotnet/fsharp, adapted to msbuild's anonymous-accessible `dnceng-public` pipeline.
+
+Three pieces:
+
+### 1. Detector skill — `.github/skills/flaky-test-detector/`
+`Get-FlakyTests.ps1` scans recent **failed** builds on the public `msbuild-pr` pipeline (definition 75) using only anonymous Azure DevOps APIs (build list, timeline, artifact zip). It uses an **evidence-source** model: a test is flagged flaky when it fails across >= `MinSources` (default 3) **distinct** sources, where a source is either:
+- an **approved, non-draft PR** whose base is `main` (all its failed validation builds collapse to one source), or
+- a single **rolling/CI build on `main`** (each is independent evidence, since `main` should be green).
+
+It parses TRX results, aggregates by normalized test name, and emits an evidence-grade JSON report with a `scanComplete` flag. Smoke-tested against live CI.
+
+### 2. Daily triage-and-fix workflow — `.github/workflows/flaky-test-detector.agent.md`
+A single workflow runs **daily** (+ manual dispatch) and does the whole job end to end:
+
+1. Runs the detector and applies guard rails (a truncated/biased scan does nothing).
+2. Classifies each flagged test as a **likely flake** vs. a **likely regression** (see safety properties) and never quarantines a regression.
+3. Files/updates one `flaky-test` tracking issue per likely-flake, deduped via a hidden `<!-- flaky-test-id: -->` marker.
+4. Selects the day's candidates, **builds the repo once**, and **screens all of them for reproducibility in parallel** — each candidate's prebuilt test assembly is run directly (not via `dotnet test`), which avoids the non-Windows `--coverage` injection so the loops don't contend. Reproduced tests then get a **minimal determinism fix** (authored sequentially and time-boxed, for up to the 5 strongest, test-only where possible); everything not fixed gets a **quarantine** with `[ActiveIssue(""<issue url>"")]` (from `Microsoft.DotNet.XUnitV3Extensions`) — never `[Fact(Skip=...)]`.
+5. Accumulates **all** of the day's edits and opens **exactly one combined draft PR** containing every quarantine and determinism fix for that run, then comments the outcome on each tracking issue.
+
+**Quarantine backlog (def 344 as a data source):** the same daily workflow also consumes the quarantine re-validation pipeline (AzDO definition **344**, see §3) to work down the existing backlog. It re-runs the **same detector** against def 344 with a new `-IncludePassed` mode (no separate script — the quarantine pipeline mirrors the build pipeline, so the detector's failing-set aggregation already yields the ""still-flaky in 344"" signal; `-IncludePassed` adds the passing-test signal). From that it (a) **un-quarantines** tests that have gone consistently green — removing `[ActiveIssue]` only when `scanComplete`, the test is green across `>= 4` distinct quarantine builds spanning `>= 3` days on every platform it's quarantined for, and it never failed in the window — and (b) re-attempts **determinism fixes** on tests still flaking there (when reproducible on the runner). Both fold into the **same** combined draft PR under **independent caps** (`<= 5` un-quarantines, `<= 3` backlog fixes per run). Un-quarantining relies on def 344's real-CI evidence, not a local pass.
+
+Caps per run: <= 5 new issues, <= 12 comments, **exactly one** combined draft PR. The PR patch is restricted to `src/**/*.cs` (`allowed-files`) and **never touches `.github/**`** (`excluded-files` + a pre-PR `git diff` check). `Fixes #` is used only for real determinism fixes (auto-closes the issue on merge); quarantines use `Tracked by #` so the tracking issue stays open.
+
+**Cross-run dedup:** if a previous run's combined PR is still open and unmerged, the next run fetches the open `flaky-test` PR bodies and does an **exact local marker match**, so already-in-flight tests are skipped rather than re-quarantined (their quarantine lives on the open PR's branch, not yet on `main`).
+
+### 3. Quarantine re-validation pipeline — `azure-pipelines/quarantine.yml`
+`[ActiveIssue]` stamps the `Category=failing` trait, which normal CI **excludes** — so a quarantined test stops producing pass/fail signal. This scheduled AzDO pipeline runs **only** the quarantined tests (`RunQuarantinedTests=true` flips the filter to `--filter-trait Category=failing`) **twice daily on `main`**, across **Windows, Linux and macOS** (mirroring the per-OS test legs of `.vsts-dotnet-ci.yml`), so quarantines — including platform-scoped ones — keep producing data. Quarantined-test failures don't fail the pipeline (`--ignore-exit-code 8;2`); the per-test signal lives in the published test results, so a red run means a real infra problem. A test that goes consistently green there is a candidate to un-quarantine — and the daily workflow now acts on that signal automatically (see §2, ""Quarantine backlog""). These quarantine-only runs also **skip code coverage** — `Directory.Build.targets` gates the non-Windows `--coverage` args off `RunQuarantinedTests`, since coverage instrumentation adds overhead and can perturb the timing-sensitive flakes being measured.
+
+## Safety properties
+- **Only the `main` branch** is considered (detector, the agentic workflow, and the quarantine pipeline schedule).
+- **Regression vs. flake guard**: a single stable error signature dominated by rolling-`main` failures (or PR failures that only began after `main` went red), or an N/N deterministic local repro, is treated as a likely **regression** — not quarantined or auto-fixed, flagged for human triage instead. This avoids masking real bugs.
+- Determinism fixes prefer test-only changes; non-trivial product-code changes are deferred to humans (the test is quarantined instead). Quarantine is the safe default when reproduction isn't achievable.
+- The accumulated patch is validated before the PR opens (allowed-path `git diff` check + compiling the changed test projects).
+- Tight issue/comment/PR caps; one combined draft PR per run for human review.
+- Uses the same mandatory PAT-rotation frontmatter convention as the existing `close-stale-prs` workflow.
+
+## Notes
+- Lock file compiled with gh-aw v0.68.1 (schema v3), matching the repo's existing `*.agent.lock.yml`.
+- This is **opt-in automation** that only creates issues and **draft** PRs for human review — it does not change any product or build behavior. (The quarantine pipeline runs existing tests on a schedule.)
+- **Rollout:** committing `quarantine.yml` does not by itself create a scheduled run — an Azure DevOps pipeline definition pointing at it must be created/enabled once.
+
+### Security review (new secrets/actions introduced)
+The workflow uses the established PAT-pool secrets (`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_1..9`) and the `github/gh-aw-actions/setup` action — identical to the already-approved `close-stale-prs.agent.md` workflow. No new external actions or secrets beyond that approved set.
+
+
+",closed,ViktorHofer,User,[],flaky-test-agentic-workflows,main,2026-06-01T12:57:20Z,2026-06-02T10:25:30Z,https://github.com/dotnet/msbuild/pull/13915,2026-11-25T01:26:22Z
+dotnet/msbuild,707505375682f0679f53d944e794b6c401abf85c,ok,"Make flaky detector verify recurrence postdates the fix before commenting (#13930)
+
+Makes the flaky-test detector's closed-issue handling timing-aware so it
+stops mislabeling stale, pre-fix failures as recurrences.
+
+## Problem
+
+When the detector finds a flaky test that maps to a recently-closed
+tracking issue, it commented ""recurred"" on that issue without checking
+*when* the failures occurred. Because the look-back window (`-DaysBack`)
+routinely spans the date a fix merged, failures from **before** the fix
+were treated as evidence of recurrence. For example, issue #13734 was
+fixed via a merged PR the day before, yet the detector commented that it
+had recurred based on pre-fix builds.
+
+## Change
+
+- `.github/workflows/flaky-test-detector.agent.md` (Step 4): before
+posting a recurrence comment on a closed issue, the agent must now
+confirm that **at least one failure's build start time is strictly after
+the fixing PR merged** (using the closing PR's merge-commit time and
+actual build start times, not the date-only `lastSeen`). If every
+failure predates the fix/close, the evidence is treated as stale: no
+comment, no reopen, skip the test for the run.
+- `.github/skills/flaky-test-detector/SKILL.md`: companion note in the
+""Interpreting Results"" section documenting the same rule.
+
+Body/prose-only edits to the agent workflow and skill — no lock
+recompile required.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-03T09:51:05Z,2026-06-03T09:51:05Z,1,2,23,2,"["".github/skills/flaky-test-detector/SKILL.md"", "".github/workflows/flaky-test-detector.agent.md""]",13930,Make flaky detector verify recurrence postdates the fix before commenting,"Makes the flaky-test detector's closed-issue handling timing-aware so it stops mislabeling stale, pre-fix failures as recurrences.
+
+## Problem
+
+When the detector finds a flaky test that maps to a recently-closed tracking issue, it commented ""recurred"" on that issue without checking *when* the failures occurred. Because the look-back window (`-DaysBack`) routinely spans the date a fix merged, failures from **before** the fix were treated as evidence of recurrence. For example, issue #13734 was fixed via a merged PR the day before, yet the detector commented that it had recurred based on pre-fix builds.
+
+## Change
+
+- `.github/workflows/flaky-test-detector.agent.md` (Step 4): before posting a recurrence comment on a closed issue, the agent must now confirm that **at least one failure's build start time is strictly after the fixing PR merged** (using the closing PR's merge-commit time and actual build start times, not the date-only `lastSeen`). If every failure predates the fix/close, the evidence is treated as stale: no comment, no reopen, skip the test for the run.
+- `.github/skills/flaky-test-detector/SKILL.md`: companion note in the ""Interpreting Results"" section documenting the same rule.
+
+Body/prose-only edits to the agent workflow and skill — no lock recompile required.
+",closed,ViktorHofer,User,[],flaky-detector-recurrence-timing,main,2026-06-03T08:48:02Z,2026-06-03T09:51:06Z,https://github.com/dotnet/msbuild/pull/13930,2026-11-25T01:26:24Z
+dotnet/msbuild,73ee6dd76caa7668e2687191ea82bf5ec93b23e8,ok,"Flaky-test workflow: reassure on empty PR list + drop local reproduction (quarantine-first) (#13938)
+
+Improvements to the scheduled **Flaky Test Triage and Fix** agentic
+workflow, batched onto one PR.
+
+### 1. Empty open-flaky-PR list is normal (original)
+Reassure the agent that `gh pr list --label flaky-test` returning `[]`
+is the expected case (no flaky-test PR in flight), not a tool failure to
+re-investigate.
+
+### 2. Stop local flaky-test reproduction — quarantine-first
+Local reproduction on the single Linux/.NET agent runner is structurally
+unreliable: it cannot run Windows-only or `net472`-only tests, and
+isolated single-method loops miss the
+ordering/shared-state/parallel-contention flakes that dominate. The
+scheduled quarantine pipeline (AzDO definition 344,
+`azure-pipelines/quarantine.yml`) already re-runs quarantined tests on
+Windows/Linux/macOS twice daily to gather repeat-failure signal over
+time, so in-workflow reproduction is redundant.
+
+- Remove the up-front whole-repo build, the parallel 25× reproduction
+screening, and the determinism-fix authoring (old Steps 6 / 7a / 7b /
+7c).
+- New flakes are now simply **quarantined** with `[ActiveIssue]`.
+Backlog tests still flaking in def 344 **stay quarantined** (no local
+fix attempt). Only consistently-green backlog tests are
+**un-quarantined**.
+- `./build.sh` moves to a **post-edit validation** step that only
+confirms the `[ActiveIssue]` edits compile. On an environmental/network
+build failure the mechanical edits are low-risk, so the draft PR is
+opened anyway (its CI is the first real compile); a genuine `error
+CS...` reverts the offending edit.
+- Strengthen the diff gate so every changed path must be a *selected
+test's* source file (the workflow never edits product code now).
+- Lower `timeout-minutes` 120 → 60, refresh the frontmatter
+description/comments, and recompile the lock.
+
+
+
+### 3. Add a separate evidence-based auto-fixer workflow
+
+A new scheduled workflow `.github/workflows/flaky-test-fixer.agent.md`
+(compiled to `…/flaky-test-fixer.agent.lock.yml`) complements the
+detector. Where the detector quarantines/un-quarantines, the fixer
+**proposes test-only fixes** for tests that are already
+`[ActiveIssue]`-quarantined but **still flaking** in def 344.
+
+- It diagnoses each candidate **from the accumulated def-344 failure
+evidence** (consistent error signatures + stack traces over many
+builds/days) — **no local reproduction**.
+- It **keeps the `[ActiveIssue]` in place** (the PR is a *candidate*
+fix; def 344 validates it on `main` over the following days, then the
+detector un-quarantines once green). It never closes the tracking issue
+(`Tracked by #N`, never `Fixes`).
+- It opens **one individual draft PR per fixed test** (not a combined
+PR), capped at 3/run, each editing **only that test's own `.cs` file**.
+`allowed-files` is scoped to test projects (`*UnitTests*` / `*.Tests`)
+and `.github/**` is excluded, so product code can never be touched. A
+forbidden-changes list blocks weakening assertions,
+sleep/retry/timeout-bump-only fixes, swallowing exceptions, etc.
+- It dedups against open `flaky-test` PRs (marker + issue number +
+edited file) so it never collides with the detector or its own prior
+runs. The whole repo is built once (`./build.sh`) to validate the fixes
+compile before opening PRs.
+
+Supporting change: `Get-FlakyTests.ps1` gains a gated, default-off
+`-IncludeErrorDetails` switch that emits per-test `errorSamples`
+(distinct failure signatures with truncated message +
+source-frame-preferring stack excerpt) for diagnosis. Additive only —
+the detector's output shape is unchanged.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-05T12:02:21Z,2026-06-05T12:02:21Z,1,6,2210,298,"["".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/flaky-test-fixer.agent.lock.yml"", "".github/workflows/flaky-test-fixer.agent.md"", "".github/workflows/scripts/Get-FlakyTests.ps1"", ""azure-pipelines/quarantine.yml""]",13938,Flaky-test workflow: reassure on empty PR list + drop local reproduction (quarantine-first),"Improvements to the scheduled **Flaky Test Triage and Fix** agentic workflow, batched onto one PR.
+
+### 1. Empty open-flaky-PR list is normal (original)
+Reassure the agent that `gh pr list --label flaky-test` returning `[]` is the expected case (no flaky-test PR in flight), not a tool failure to re-investigate.
+
+### 2. Stop local flaky-test reproduction — quarantine-first
+Local reproduction on the single Linux/.NET agent runner is structurally unreliable: it cannot run Windows-only or `net472`-only tests, and isolated single-method loops miss the ordering/shared-state/parallel-contention flakes that dominate. The scheduled quarantine pipeline (AzDO definition 344, `azure-pipelines/quarantine.yml`) already re-runs quarantined tests on Windows/Linux/macOS twice daily to gather repeat-failure signal over time, so in-workflow reproduction is redundant.
+
+- Remove the up-front whole-repo build, the parallel 25× reproduction screening, and the determinism-fix authoring (old Steps 6 / 7a / 7b / 7c).
+- New flakes are now simply **quarantined** with `[ActiveIssue]`. Backlog tests still flaking in def 344 **stay quarantined** (no local fix attempt). Only consistently-green backlog tests are **un-quarantined**.
+- `./build.sh` moves to a **post-edit validation** step that only confirms the `[ActiveIssue]` edits compile. On an environmental/network build failure the mechanical edits are low-risk, so the draft PR is opened anyway (its CI is the first real compile); a genuine `error CS...` reverts the offending edit.
+- Strengthen the diff gate so every changed path must be a *selected test's* source file (the workflow never edits product code now).
+- Lower `timeout-minutes` 120 → 60, refresh the frontmatter description/comments, and recompile the lock.
+
+
+
+### 3. Add a separate evidence-based auto-fixer workflow
+
+A new scheduled workflow `.github/workflows/flaky-test-fixer.agent.md` (compiled to `…/flaky-test-fixer.agent.lock.yml`) complements the detector. Where the detector quarantines/un-quarantines, the fixer **proposes test-only fixes** for tests that are already `[ActiveIssue]`-quarantined but **still flaking** in def 344.
+
+- It diagnoses each candidate **from the accumulated def-344 failure evidence** (consistent error signatures + stack traces over many builds/days) — **no local reproduction**.
+- It **keeps the `[ActiveIssue]` in place** (the PR is a *candidate* fix; def 344 validates it on `main` over the following days, then the detector un-quarantines once green). It never closes the tracking issue (`Tracked by #N`, never `Fixes`).
+- It opens **one individual draft PR per fixed test** (not a combined PR), capped at 3/run, each editing **only that test's own `.cs` file**. `allowed-files` is scoped to test projects (`*UnitTests*` / `*.Tests`) and `.github/**` is excluded, so product code can never be touched. A forbidden-changes list blocks weakening assertions, sleep/retry/timeout-bump-only fixes, swallowing exceptions, etc.
+- It dedups against open `flaky-test` PRs (marker + issue number + edited file) so it never collides with the detector or its own prior runs. The whole repo is built once (`./build.sh`) to validate the fixes compile before opening PRs.
+
+Supporting change: `Get-FlakyTests.ps1` gains a gated, default-off `-IncludeErrorDetails` switch that emits per-test `errorSamples` (distinct failure signatures with truncated message + source-frame-preferring stack excerpt) for diagnosis. Additive only — the detector's output shape is unchanged.
+",closed,ViktorHofer,User,[],flaky-detector-empty-pr-list,main,2026-06-03T12:36:41Z,2026-06-05T12:02:22Z,https://github.com/dotnet/msbuild/pull/13938,2026-11-25T01:26:25Z
+dotnet/msbuild,8229230e8abf297d74533af9747fc2ce765b9e20,ok,"Fix ""Expert Code Review (on open)"" failing with git checkout error
+
+The review-on-open workflow set `checkout: false`, but gh-aw still injects a
+""Checkout PR branch"" step whenever the workflow has `contents: read`. With no
+repository checked out, that step ran `git fetch` against a non-existent repo
+and failed with `fatal: not a git repository` (exit 128), so every
+human-opened PR review failed (bot PRs only appeared to pass because the
+role gate skipped the agent job).
+
+Replace `checkout: false` with the gh-aw compiler's recommended safe pattern
+for pull_request_target: check out only the trusted base repository (never the
+untrusted PR head). This initializes the repo so the framework's git
+operations succeed, while avoiding the ""pwn request"" risk that enabling the
+default checkout would introduce. (Dropping `contents: read` to suppress the
+step entirely is rejected by the compiler because the `repos` toolset
+requires it.)
+
+Recompiled the lock with gh-aw v0.78.3 to match the gh-aw-actions/setup
+version already pinned in the lock, which also realigns the previously
+mismatched compiler version (the lock was compiled by v0.77.5 but dependabot
+had bumped the setup action to v0.78.3). Added a dependabot ignore rule for
+github/gh-aw-actions so its version stays managed by the gh-aw compiler.
+
+Note: the v0.78.3 recompile pins actions/checkout to its bundled v6.0.2;
+dependabot will re-bump it to v6.0.3 as before.",JanKrivanek,User,2026-06-10T11:44:44Z,2026-06-10T11:44:44Z,1,4,217,66,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md""]",14018,Fix Expert Code Review (on open) failing with git checkout error,"## Problem
+
+Every human-opened PR review from **Expert Code Review (on open)** has been failing since `checkout: false` was added (2026-06-02). The `agent` job dies at the **Checkout PR branch** step:
+
+```
+/usr/bin/git fetch origin +refs/pull/NNN/head:... --depth=4
+fatal: not a git repository (or any of the parent directories): .git
+##[error]ERR_API: Failed to checkout PR branch: git failed with exit code 128
+```
+
+(Bot PRs only *appeared* to pass — the `roles` gate skips the agent job for them, so they never reach the failing step. See the run history: human PRs fail at ~1 min, bot PRs ""succeed"" at ~15 s.)
+
+## Root cause
+
+gh-aw **always** injects a `Checkout PR branch` step for a PR-triggered workflow that has `contents: read` (gated by `ShouldGeneratePRCheckoutStep` → `HasContentsReadAccess()` in `pkg/workflow/pr.go`). It is **not** controlled by `checkout:`. So `checkout: false` removed the `actions/checkout` that initializes the repo, but the PR-checkout step still ran `git fetch` against a non-existent `.git` → exit 128.
+
+I verified the fix options by compiling each with gh-aw v0.78.3:
+
+| Option | Result |
+|---|---|
+| Remove `checkout: false` | Compiles, but gh-aw warns **""pull_request_target + checkout is extremely insecure (pwn request)""** — checks out untrusted PR head with secret access |
+| Drop `contents: read` | **Compiler rejects it** — the `repos` toolset requires `contents: read` |
+| **Base-only checkout** (this PR) | Compiles **clean, 0 warnings**; gh-aw's recommended safe pattern |
+
+## Fix
+
+Replace `checkout: false` with a **base-only checkout** — gh-aw's recommended safe pattern for `pull_request_target`:
+
+```yaml
+checkout:
+  repository: ${{ github.repository }}
+  ref: ${{ github.event.pull_request.base.sha }}
+```
+
+This initializes the repository (so the framework's git operations succeed) while pinning the checkout to the **trusted base** rather than the untrusted PR head. The agent continues to review the diff via the GitHub MCP tools and never executes PR code; the existing *""Restore agent config folders from base branch""* step plus the sandbox and the `roles:[admin,maintainer,write]` gate provide the usual gh-aw reviewer protections.",closed,JanKrivanek,User,[],dev/jankrivanek/fix-review-pr-checkout,main,2026-06-10T11:45:29Z,2026-06-10T15:54:17Z,https://github.com/dotnet/msbuild/pull/14018,2026-11-25T01:26:27Z
+dotnet/msbuild,8495fd2373f2f0075f12eb0e3efab30c1719bfd8,ok,"Add Copilot PAT pool rotation to close-stale-prs workflow
+
+Use the select-copilot-pat action to randomly select from a pool of
+COPILOT_GITHUB_TOKEN / COPILOT_GITHUB_TOKEN_1..9 secrets, distributing
+Copilot API load across multiple PATs.
+
+Currently only COPILOT_GITHUB_TOKEN is configured; additional secrets
+can be added as COPILOT_GITHUB_TOKEN_1 through COPILOT_GITHUB_TOKEN_9.",JanKrivanek,User,2026-04-07T10:33:45Z,2026-04-07T10:33:45Z,1,2,165,20,"["".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md""]",13496,Add PATs rotation to agentic workflow(s),"### Context
+
+Using a single PAT shared across all agentic workflows can lead to rate-limiting. This PR introduces a PAT-rotation mechanism to randomly select from a pool of Copilot PAT secrets.
+
+### Changes Made
+
+- Recompiled the agentic workflows with gh-aw v0.67.1 (cron schedule time may differ as a side effect of recompilation)
+- Copied the relevant reusable files from https://github.com/dotnet/skills/tree/main/.github/actions/select-copilot-pat
+- Added the PATs rotation to our agentic workflow(s) using the `COPILOT_GITHUB_TOKEN` / `COPILOT_GITHUB_TOKEN_1..9` naming convention
+- Updated `README.md` in `.github/actions/select-copilot-pat` to document the `COPILOT_GITHUB_TOKEN(_#)` naming convention used in this repo (replacing the generic `COPILOT_PAT_#` placeholder examples)
+
+### Testing
+
+- Verified that the compiled workflow correctly references `COPILOT_GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN_1` through `COPILOT_GITHUB_TOKEN_9` in both the `select-copilot-pat` step env bindings and the `case(...)` expression
+
+### Notes
+
+The PAT pool uses `COPILOT_GITHUB_TOKEN` as the base secret (index 0) and `COPILOT_GITHUB_TOKEN_1` through `COPILOT_GITHUB_TOKEN_9` for additional pool entries. This is a stop-gap workaround until organization/enterprise billing is offered for agentic workflows.",closed,JanKrivanek,User,[],dev/jankrivanek/add-pats-rotation,main,2026-04-07T10:38:10Z,2026-04-08T09:41:11Z,https://github.com/dotnet/msbuild/pull/13496,2026-11-25T01:26:28Z
+dotnet/msbuild,8bbee621aba0acf6cfb97912ceb855ec8be1e586,ok,Improve the triggering of review workflow,JanKrivanek,User,2026-04-09T05:28:36Z,2026-04-09T05:28:36Z,1,4,49,38,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md""]",13510,Improve review aw,"### Context
+
+followup of https://github.com/dotnet/msbuild/pull/13503
+
+Improvements:
+ - let the workflow autotrigger even for fork PRs - from the users with >= contributor permissions to the repo
+ - allow posting code inlined comments as well
+ - guide the agent to use the gh-aw dedicated tools if available
+ 
+**Note:**
+- temporarily removed `ready_for_review` trigger till https://github.com/github/gh-aw/issues/25436 is fixed and deployed
+
+
+",closed,JanKrivanek,User,[],dev/jankrivanek/improve-review-aw-trigger,main,2026-04-09T05:48:11Z,2026-04-09T08:37:32Z,https://github.com/dotnet/msbuild/pull/13510,2026-11-25T01:26:30Z
+dotnet/msbuild,8d2c7a6ce195fc766c2791a8170af5c5a8f9fd08,ok,"Fix flaky-test detector PR-evidence loss and raise scan limits (#13919)
+
+## Problem
+
+The daily flaky-test detector workflow (`flaky-test-detector.agent.md`)
+has been producing no-op runs since it merged. Investigating the first
+real runs surfaced two independent root causes.
+
+### 1. The PR approval filter never had a GitHub token (lost ~2/3 of
+evidence)
+
+The detector flags a test as flaky only when it fails across multiple
+independent **sources** — approved PRs **and** rolling `main` builds.
+The approved-PR half was always empty (`prSources: 0`).
+
+Cause: the detector's `gh pr view` approval/draft/base filter runs as a
+bash subprocess inside the gh-aw agent container. The gh-aw agent
+entrypoint **deliberately strips `GH_TOKEN`/`COPILOT_GITHUB_TOKEN`**
+from the agent process (the documented ""no secrets in agent runtime""
+guarantee), so the `GH_TOKEN` we injected via `engine.env` never reached
+`gh`. Every PR was dropped as ""metadata-unavailable"", leaving only
+rolling-`main` evidence.
+
+Fix: set `tools.github.mode: gh-proxy`, the documented mechanism that
+mounts a **pre-authenticated `gh` CLI** inside the agent container
+(token provided via the trusted proxy, not as a readable env var). The
+detector's `gh` calls now authenticate with the workflow's existing
+read-only token. The ineffective `GH_TOKEN` injection is removed.
+
+### 2. `-MaxBuilds` sat at/below real build volume -> permanent
+`scanComplete: false`
+
+Definition 75 produces ~60 failed builds per 14-day window. With
+`-MaxBuilds 60`, the build-list query returned a **full page**, which
+the detector treats as possibly-truncated (`scanComplete: false`)
+because the AzDO API exposes no reliable total count — and a truncated
+scan is a hard no-op by design.
+
+Fix: raise the PR-pipeline scan to `-MaxBuilds 200` and the quarantine
+scan (def 344) to `-MaxBuilds 150`, both with `-MaxArtifactDownloads
+400` so the larger build set does not re-trip the artifact-download cap.
+The heuristic is documented inline so the values stay above real volume.
+
+### 3. Remove the Copilot PAT-rotation stop-gap from all agentic
+workflows
+
+The `select-copilot-pat` shared action and its frontmatter wiring (a
+`pre-activation` job, a PAT-pool checkout/select step, and an
+`engine.env` `COPILOT_GITHUB_TOKEN` `case(...)` expression) are removed
+from all four agentic workflows (`flaky-test-detector`,
+`close-stale-prs`, `review`, `review-on-open`). They now use the default
+`COPILOT_GITHUB_TOKEN` secret directly, and the
+`.github/actions/select-copilot-pat/` folder is deleted.
+
+This also resolves the gh-aw compile warning about `engine.env`
+referencing the built-in `pre_activation` job in a `needs` expression.
+
+## Other changes
+
+- Move the parallel-repro workspace from `/tmp/repro` to
+`/tmp/gh-aw/agent/repro` so its contents are captured as a run artifact
+(clears a gh-aw compile lint).
+- Recompile the `.lock.yml` files with the upgraded gh-aw compiler (this
+accounts for the large lock diff: new firewall/proxy container versions
++ cli-proxy plumbing for gh-proxy mode).
+
+## Validation
+
+- `gh aw compile` succeeds with no errors or warnings.
+- Lock confirms gh-proxy wiring: the `cli-proxy` container is pulled and
+`start_cli_proxy.sh` runs, so a pre-authenticated `gh` is available in
+the agent container.
+- No remaining references to `select-copilot-pat`, `copilot_pat_number`,
+or `COPILOT_GITHUB_TOKEN_<n>` in `.github/`.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-02T13:27:13Z,2026-06-02T13:27:13Z,1,11,1654,1300,"["".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/aw/actions-lock.json"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md""]",13919,Fix flaky-test detector PR-evidence loss and raise scan limits,"## Problem
+
+The daily flaky-test detector workflow (`flaky-test-detector.agent.md`) has been producing no-op runs since it merged. Investigating the first real runs surfaced two independent root causes.
+
+### 1. The PR approval filter never had a GitHub token (lost ~2/3 of evidence)
+
+The detector flags a test as flaky only when it fails across multiple independent **sources** — approved PRs **and** rolling `main` builds. The approved-PR half was always empty (`prSources: 0`).
+
+Cause: the detector's `gh pr view` approval/draft/base filter runs as a bash subprocess inside the gh-aw agent container. The gh-aw agent entrypoint **deliberately strips `GH_TOKEN`/`COPILOT_GITHUB_TOKEN`** from the agent process (the documented ""no secrets in agent runtime"" guarantee), so the `GH_TOKEN` we injected via `engine.env` never reached `gh`. Every PR was dropped as ""metadata-unavailable"", leaving only rolling-`main` evidence.
+
+Fix: set `tools.github.mode: gh-proxy`, the documented mechanism that mounts a **pre-authenticated `gh` CLI** inside the agent container (token provided via the trusted proxy, not as a readable env var). The detector's `gh` calls now authenticate with the workflow's existing read-only token. The ineffective `GH_TOKEN` injection is removed.
+
+### 2. `-MaxBuilds` sat at/below real build volume -> permanent `scanComplete: false`
+
+Definition 75 produces ~60 failed builds per 14-day window. With `-MaxBuilds 60`, the build-list query returned a **full page**, which the detector treats as possibly-truncated (`scanComplete: false`) because the AzDO API exposes no reliable total count — and a truncated scan is a hard no-op by design.
+
+Fix: raise the PR-pipeline scan to `-MaxBuilds 200` and the quarantine scan (def 344) to `-MaxBuilds 150`, both with `-MaxArtifactDownloads 400` so the larger build set does not re-trip the artifact-download cap. The heuristic is documented inline so the values stay above real volume.
+
+### 3. Remove the Copilot PAT-rotation stop-gap from all agentic workflows
+
+The `select-copilot-pat` shared action and its frontmatter wiring (a `pre-activation` job, a PAT-pool checkout/select step, and an `engine.env` `COPILOT_GITHUB_TOKEN` `case(...)` expression) are removed from all four agentic workflows (`flaky-test-detector`, `close-stale-prs`, `review`, `review-on-open`). They now use the default `COPILOT_GITHUB_TOKEN` secret directly, and the `.github/actions/select-copilot-pat/` folder is deleted.
+
+This also resolves the gh-aw compile warning about `engine.env` referencing the built-in `pre_activation` job in a `needs` expression.
+
+## Other changes
+
+- Move the parallel-repro workspace from `/tmp/repro` to `/tmp/gh-aw/agent/repro` so its contents are captured as a run artifact (clears a gh-aw compile lint).
+- Recompile the `.lock.yml` files with the upgraded gh-aw compiler (this accounts for the large lock diff: new firewall/proxy container versions + cli-proxy plumbing for gh-proxy mode).
+
+## Validation
+
+- `gh aw compile` succeeds with no errors or warnings.
+- Lock confirms gh-proxy wiring: the `cli-proxy` container is pulled and `start_cli_proxy.sh` runs, so a pre-authenticated `gh` is available in the agent container.
+- No remaining references to `select-copilot-pat`, `copilot_pat_number`, or `COPILOT_GITHUB_TOKEN_<n>` in `.github/`.
+",closed,ViktorHofer,User,[],flaky-detector-tuning,main,2026-06-02T12:26:09Z,2026-06-02T13:27:14Z,https://github.com/dotnet/msbuild/pull/13919,2026-11-25T01:26:31Z
+dotnet/msbuild,ada82291ce1cdada4d774ff8992dc3cc76193fa4,ok,"Raise un-quarantine bar to 50 distinct builds / 14 days (#14009)
+
+The flaky-test detector's evidence-based un-quarantine path previously
+cleared an [ActiveIssue] after just 4 distinct green def-344 builds
+across 3 days, which is too low a bar to be confident a quarantined test
+is genuinely stable.
+
+Raise the bar to 50 distinct main-branch builds across 14 days, and
+widen the def-344 quarantine-health scan window from 21 to 30 days (with
+-MaxArtifactDownloads 400 to 600) so 50 distinct builds is reachable and
+not truncated.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-09T17:48:58Z,2026-06-09T17:48:58Z,1,1,4,3,"["".github/workflows/flaky-test-detector.agent.md""]",14009,Raise un-quarantine bar to 50 distinct builds / 14 days,"The flaky-test detector's evidence-based un-quarantine path previously cleared an [ActiveIssue] after just 4 distinct green def-344 builds across 3 days, which is too low a bar to be confident a quarantined test is genuinely stable.
+
+Raise the bar to 50 distinct main-branch builds across 14 days, and widen the def-344 quarantine-health scan window from 21 to 30 days (with -MaxArtifactDownloads 400 to 600) so 50 distinct builds is reachable and not truncated.",closed,ViktorHofer,User,[],raise-unquarantine-min-builds,main,2026-06-09T13:17:45Z,2026-06-09T17:48:59Z,https://github.com/dotnet/msbuild/pull/14009,2026-11-25T01:26:33Z
+dotnet/msbuild,af0395444bc8b7fa11414d5ba1fa9ecc661be49b,ok,Add review workflow,JanKrivanek,User,2026-04-08T10:47:10Z,2026-04-08T10:47:10Z,1,5,2585,0,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",13503,Add review workflow,"### Motivation
+
+Mount the expert-reviewer agent into PR process - triggered on PR open (for contributors only) and on `/review` slash command (by contributors only)
+
+This PR intends to only mount the pre-existing reviewing logic (not to change it in any way)",closed,JanKrivanek,User,[],dev/jankrivanek/add-aw-review,main,2026-04-08T11:04:09Z,2026-04-08T15:47:59Z,https://github.com/dotnet/msbuild/pull/13503,2026-11-25T01:26:34Z
+dotnet/msbuild,bfaba39a088e75152a9c8067976f15c1f1c38a3d,ok,Merge remote-tracking branch 'origin/main' into dev/jankrivanek/tighten-review-pr,ViktorHofer,User,2026-06-02T13:28:34Z,2026-06-02T13:28:34Z,2,11,1654,1300,"["".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/aw/actions-lock.json"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md""]",13921,Tighten the pr review agent,"
+Removes an unnecessary default checkout that can pose security concerns
+
+Thanks to @ViktorHofer for pointing this out!",closed,JanKrivanek,User,[],dev/jankrivanek/tighten-review-pr,main,2026-06-02T13:16:52Z,2026-06-02T14:21:32Z,https://github.com/dotnet/msbuild/pull/13921,2026-11-25T01:26:36Z
+dotnet/msbuild,c2425b0d22fa1cada97edf1ca930ae427dad1950,ok,"Switch to pull_request_target for fork secret access
+
+pull_request from forks does not have access to repo secrets, causing
+the activation job to fail at COPILOT_GITHUB_TOKEN validation.
+
+Switch to pull_request_target which runs in the base repo context with
+full secret access. This is safe because:
+- The agent reads diffs via GitHub MCP tools, not by executing PR code
+- roles: [admin, maintainer, write] restricts to trusted contributors
+- Checkout is only for .github and .agents folders from the base branch
+
+Also drops ready_for_review type (not supported by gh-aw compiler for
+pull_request_target). Draft-to-ready PRs can use /review command.
+
+Addresses Copilot review comment about misleading roles comment.",JanKrivanek,User,2026-04-09T05:58:07Z,2026-04-09T05:58:07Z,1,2,46,38,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md""]",13510,Improve review aw,"### Context
+
+followup of https://github.com/dotnet/msbuild/pull/13503
+
+Improvements:
+ - let the workflow autotrigger even for fork PRs - from the users with >= contributor permissions to the repo
+ - allow posting code inlined comments as well
+ - guide the agent to use the gh-aw dedicated tools if available
+ 
+**Note:**
+- temporarily removed `ready_for_review` trigger till https://github.com/github/gh-aw/issues/25436 is fixed and deployed
+
+
+",closed,JanKrivanek,User,[],dev/jankrivanek/improve-review-aw-trigger,main,2026-04-09T05:48:11Z,2026-04-09T08:37:32Z,https://github.com/dotnet/msbuild/pull/13510,2026-11-25T01:26:40Z
+dotnet/msbuild,c999ca90ac9481f234010f8039273d5fed053df0,ok,"Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",JanKrivanek,User,2026-06-02T13:21:30Z,2026-06-02T13:21:30Z,1,1,1,1,"["".github/workflows/review-on-open.agent.md""]",13921,Tighten the pr review agent,"
+Removes an unnecessary default checkout that can pose security concerns
+
+Thanks to @ViktorHofer for pointing this out!",closed,JanKrivanek,User,[],dev/jankrivanek/tighten-review-pr,main,2026-06-02T13:16:52Z,2026-06-02T14:21:32Z,https://github.com/dotnet/msbuild/pull/13921,2026-11-25T01:26:42Z
+dotnet/msbuild,dcae7be5c68a93a629de2571d8feff613b895342,ok,PR review fixing,JanKrivanek,User,2026-04-08T12:10:12Z,2026-04-08T12:10:12Z,1,5,264,139,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",13503,Add review workflow,"### Motivation
+
+Mount the expert-reviewer agent into PR process - triggered on PR open (for contributors only) and on `/review` slash command (by contributors only)
+
+This PR intends to only mount the pre-existing reviewing logic (not to change it in any way)",closed,JanKrivanek,User,[],dev/jankrivanek/add-aw-review,main,2026-04-08T11:04:09Z,2026-04-08T15:47:59Z,https://github.com/dotnet/msbuild/pull/13503,2026-11-25T01:26:43Z
+dotnet/msbuild,dd4940779e6b74af936836e6bce7731b7c48a51e,ok,Add TODO for ready_for_review after gh-aw#25436,JanKrivanek,User,2026-04-09T07:35:02Z,2026-04-09T07:35:02Z,1,2,18,16,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md""]",13510,Improve review aw,"### Context
+
+followup of https://github.com/dotnet/msbuild/pull/13503
+
+Improvements:
+ - let the workflow autotrigger even for fork PRs - from the users with >= contributor permissions to the repo
+ - allow posting code inlined comments as well
+ - guide the agent to use the gh-aw dedicated tools if available
+ 
+**Note:**
+- temporarily removed `ready_for_review` trigger till https://github.com/github/gh-aw/issues/25436 is fixed and deployed
+
+
+",closed,JanKrivanek,User,[],dev/jankrivanek/improve-review-aw-trigger,main,2026-04-09T05:48:11Z,2026-04-09T08:37:32Z,https://github.com/dotnet/msbuild/pull/13510,2026-11-25T01:26:45Z
+dotnet/msbuild,fa755ca4bdedf30a83efa14be98b7a4262d20028,ok,"Flaky-test detector: open PRs ready-for-review; drop newly-filed-issues section from PR body (#13958)
+
+Follow-up to #13938, addressing two pieces of feedback on how the
+flaky-test **detector** opens its combined quarantine/un-quarantine PR.
+
+### 1. Open quarantine/un-quarantine PRs ready-for-review (not draft)
+The detector previously opened its PR as a draft (`draft: true`). dnceng
+AzDO build validation does not run on draft PRs, so CI only kicked in
+once a maintainer marked the PR ready for review (observed on #13952).
+Since these PRs are mechanical `[ActiveIssue]` add/removes that benefit
+from immediate CI validation, switch to `draft: false` so CI runs as
+soon as the PR is opened.
+
+### 2. Don't list newly-filed tracking issues in the PR body
+On an un-quarantine PR (#13952), the agent appended a ""New flaky test
+issues filed this run"" section referencing freshly-filed issues (e.g.
+#13949-#13951). Those issues are **not** acted on by the PR (they only
+become quarantine-eligible on a later run), so the `#number` references
+created a misleading issue<->PR cross-link. Step 8 now explicitly
+instructs the agent to reference only the issues for tests it actually
+quarantines or un-quarantines in that PR.
+
+Frontmatter changed (`draft` + `description`), so the lock file was
+regenerated; cron is preserved at `38 11`.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-06-05T13:26:06Z,2026-06-05T13:26:06Z,1,4,77,68,"["".github/workflows/flaky-test-detector.agent.lock.yml"", "".github/workflows/flaky-test-detector.agent.md"", "".github/workflows/flaky-test-fixer.agent.lock.yml"", "".github/workflows/flaky-test-fixer.agent.md""]",13958,Flaky-test detector: open PRs ready-for-review; drop newly-filed-issues section from PR body,"Follow-up to #13938, addressing two pieces of feedback on how the flaky-test **detector** opens its combined quarantine/un-quarantine PR.
+
+### 1. Open quarantine/un-quarantine PRs ready-for-review (not draft)
+The detector previously opened its PR as a draft (`draft: true`). dnceng AzDO build validation does not run on draft PRs, so CI only kicked in once a maintainer marked the PR ready for review (observed on #13952). Since these PRs are mechanical `[ActiveIssue]` add/removes that benefit from immediate CI validation, switch to `draft: false` so CI runs as soon as the PR is opened.
+
+### 2. Don't list newly-filed tracking issues in the PR body
+On an un-quarantine PR (#13952), the agent appended a ""New flaky test issues filed this run"" section referencing freshly-filed issues (e.g. #13949-#13951). Those issues are **not** acted on by the PR (they only become quarantine-eligible on a later run), so the `#number` references created a misleading issue<->PR cross-link. Step 8 now explicitly instructs the agent to reference only the issues for tests it actually quarantines or un-quarantines in that PR.
+
+Frontmatter changed (`draft` + `description`), so the lock file was regenerated; cron is preserved at `38 11`.",closed,ViktorHofer,User,[],flaky-detector-pr-nondraft,main,2026-06-05T12:15:42Z,2026-06-05T13:26:07Z,https://github.com/dotnet/msbuild/pull/13958,2026-11-25T01:26:46Z

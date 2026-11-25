@@ -1,0 +1,216 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+licensee/licensee,0443e441d24ad782c7e6c304cb23487c9a331c3b,ok,"directness
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",mlinksva,User,2026-03-19T04:40:43Z,2026-03-19T04:40:43Z,1,1,1,1,"["".github/workflows/repo-assist.md""]",953,Require Repo Assist to bootstrap and pass tests before opening PRs,"Require explicit test environment bootstrap commands before running tests in Repo Assist fix workflow guidance
+- Require that repository checks are actually executed and pass before creating a PR
+- Clarify that inability to execute tests for any reason must block PR creation
+ - Repo Assist previously had shell/network access but could still skip dependency bootstrap, resulting in untested PRs. This update makes the expected setup and gating explicit.",closed,mlinksva,User,[],repo-assist/require-tests-before-pr,main,2026-03-19T04:31:31Z,2026-03-19T04:42:08Z,https://github.com/licensee/licensee/pull/953,2026-11-25T01:47:43Z
+licensee/licensee,04e24bfc517681d1eda2b855b03e0aa3cd3a5f2b,no_pr,repo-assist: forbid merging main into PR branches to avoid polluting PR commit history,mlinksva,User,2026-05-06T15:58:42Z,2026-05-06T15:58:49Z,1,1,5,4,"["".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:45Z
+licensee/licensee,115c67af8e3a93c1359df2abac2d1b993ef8f147,no_pr,attempt adding a trusted user https://github.com/github/gh-aw/issues/22533#issuecomment-4159360176,mlinksva,User,2026-04-05T02:27:23Z,2026-04-05T02:27:23Z,1,2,20,17,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:46Z
+licensee/licensee,3c15dd4f0f3c73ede0d39e8830492057c10c0a76,ok,Add agentic workflow repo-assit,mlinksva,User,2026-03-02T03:15:28Z,2026-03-02T03:15:28Z,1,3,2035,0,"["".gitattributes"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",940,Add agentic workflow repo-assist,Install https://github.com/githubnext/agentics/blob/main/docs/repo-assist.md,closed,mlinksva,User,[],aw-repo-assit,main,2026-03-02T03:17:30Z,2026-03-02T03:20:10Z,https://github.com/licensee/licensee/pull/940,2026-11-25T01:47:48Z
+licensee/licensee,4f58c689acaf72ec9923848f0a069be870b532c7,ok,fix rubocop warnings and try to get repo-assist to run rubocop in the future,mlinksva,User,2026-04-06T23:57:08Z,2026-04-06T23:57:08Z,1,3,14,9,"["".github/workflows/repo-assist.md"", ""lib/licensee/content_helper.rb"", ""spec/licensee/content_helper_spec.rb""]",979,[Repo Assist] Add bigram similarity to reject adversarially scrambled content,"🤖 *This PR was created by Repo Assist, an automated AI assistant.*
+
+Closes #602
+
+## Root cause
+
+The Dice matcher computes similarity over **word sets** (Ruby `Set`). Sets are both order-agnostic and deduplication-insensitive, so a file that contains every unique word from a target licence—even in completely different order—achieves the same similarity score as the real licence. This is the attack described in #602: BSD-3-Clause's words sorted alphabetically score 99%+ wordset similarity.
+
+## Fix
+
+Add a **bigram Dice coefficient** (word-pair Dice) as a secondary guard:
+
+````ruby
+# ContentHelper#bigrams
+words.each_cons(2).map { |a, b| ""#{a} #{b}"" }.to_set
+
+# SimilarityMethods#bigram_similarity
+overlap = (my_bigrams & other_bigrams).size
+(overlap * 200.0) / (my_bigrams.size + other_bigrams.size)
+```
+
+The `Dice#matches` filter now requires **both**:
+1. `wordset_similarity >= confidence_threshold` (unchanged)
+2. `bigram_similarity >= confidence_threshold / 2.0` (new, default 49%)
+
+## Why this works
+
+| Content | Wordset sim | Bigram sim | Match? |
+|---|---|---|---|
+| GPL-3.0 (exact) | 100% | 99.8% | ✅ |
+| GPL-3.0 words sorted A→Z | ~100% | ~0.6% | ❌ now blocked |
+| Any legitimate licence | 90%+ | 90%+ | ✅ |
+
+Legitimate licence texts share their word pairs with the reference because they're in the same order. Scrambled/sorted text shares almost no word pairs.
+
+## Changes
+
+- `lib/licensee/content_helper.rb` — `ContentHelper#bigrams`
+- `lib/licensee/content_helper/similarity_methods.rb` — `SimilarityMethods#bigram_similarity`
+- `lib/licensee/matchers/dice.rb` — secondary bigram check + `minimum_bigram_confidence`
+- `spec/licensee/content_helper_spec.rb` — bigrams unit tests
+- `spec/licensee/matchers/dice_matcher_spec.rb` — scrambled-words regression test
+
+## Trade-offs
+
+- The bigram floor (49%) is conservative: any genuine match scores well above it.
+- The existing `confidence` score (wordset similarity) is **unchanged** — no impact on downstream consumers.
+- `matches_by_similarity` / `licenses_by_similarity` are also unchanged; only the final `matches` filter is tightened.
+
+## Test Status
+
+```
+bundle exec rspec spec/licensee/matchers/ spec/vendored_license_spec.rb spec/fixture_spec.rb
+827 examples, 0 failures
+````
+
+
+
+
+> [!NOTE]
+> <details>
+> <summary><b>🔒 Integrity filter blocked 6 items</b></summary>
+>
+> The following items were blocked because they don't meet the GitHub integrity level.
+>
+> - licensee/licensee#603 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+> - licensee/licensee#635 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+> - licensee/licensee#642 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+> - licensee/licensee#655 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+> - licensee/licensee#830 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+> - licensee/licensee#951 `list_issues`: has lower integrity than agent requires. The agent cannot read data with integrity below ""unapproved"".
+>
+> To allow these resources, lower `min-integrity` in your GitHub frontmatter:
+>
+> ```yaml
+> tools:
+>   github:
+>     min-integrity: approved  # merged | approved | unapproved | none
+> ```
+>
+> </details>
+
+
+> Generated by [Repo Assist](https://github.com/licensee/licensee/actions/runs/24055004137/agentic_workflow) · ● 5M · [◷](https://github.com/search?q=repo%3Alicensee%2Flicensee+%22gh-aw-workflow-id%3A+repo-assist%22&type=pullrequests)
+>
+> To install this [agentic workflow](https://github.com/githubnext/agentics/blob/da02dddebe71d9a937665abdcd1f5214dab852a7/workflows/repo-assist.md), run
+> ```
+> gh aw add githubnext/agentics/workflows/repo-assist.md@da02dddebe71d9a937665abdcd1f5214dab852a7
+> ```
+
+<!-- gh-aw-agentic-workflow: Repo Assist, engine: copilot, model: auto, id: 24055004137, workflow_id: repo-assist, run: https://github.com/licensee/licensee/actions/runs/24055004137 -->
+
+<!-- gh-aw-workflow-id: repo-assist -->",closed,github-actions[bot],Bot,"[""automation"", ""repo-assist""]",repo-assist/bigram-dice-602-f6c27da28425cf41,main,2026-04-06T23:03:20Z,2026-04-07T01:08:14Z,https://github.com/licensee/licensee/pull/979,2026-11-25T01:47:49Z
+licensee/licensee,5303c313a949c94b563867b84b5cf34dd7e59fc1,no_pr,upgrade gh-aw,mlinksva,User,2026-04-04T00:49:21Z,2026-04-04T00:49:21Z,1,4,507,291,"["".github/agents/agentic-workflows.agent.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:51Z
+licensee/licensee,536f93801b1c052a84cb52b2ff4565dbcb42038f,ok,"indentation
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",mlinksva,User,2026-03-19T04:39:57Z,2026-03-19T04:39:57Z,1,1,1,1,"["".github/workflows/repo-assist.md""]",953,Require Repo Assist to bootstrap and pass tests before opening PRs,"Require explicit test environment bootstrap commands before running tests in Repo Assist fix workflow guidance
+- Require that repository checks are actually executed and pass before creating a PR
+- Clarify that inability to execute tests for any reason must block PR creation
+ - Repo Assist previously had shell/network access but could still skip dependency bootstrap, resulting in untested PRs. This update makes the expected setup and gating explicit.",closed,mlinksva,User,[],repo-assist/require-tests-before-pr,main,2026-03-19T04:31:31Z,2026-03-19T04:42:08Z,https://github.com/licensee/licensee/pull/953,2026-11-25T01:47:52Z
+licensee/licensee,5c8c581dae51b22d26e7b873e092b8a8ad1fab3b,no_pr,repo-assist: address maintainer review comments before any other PR updates,mlinksva,User,2026-05-06T16:01:24Z,2026-05-06T16:01:24Z,1,1,10,6,"["".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:54Z
+licensee/licensee,96618b6dea94aba2e06c3256ab930702182bdaa1,ok,Add Ruby to the list of supported languages,mlinksva,User,2026-03-06T23:12:24Z,2026-03-06T23:12:24Z,1,1,2,1,"["".github/workflows/repo-assist.md""]",944,[Repo Assist] Handle SPDX -or-later/-only suffixes in Package matcher,"🤖 *This PR was created by Repo Assist, an automated AI assistant.*
+
+## Summary
+
+Fixes #631. When a package.json (or other package manager file) declares a license with an SPDX compatibility suffix like `LGPL-3.0-or-later` or `LGPL-3.0-only`, the `Package` matcher was returning `NOASSERTION` because the license database has no entry with that exact key — only `lgpl-3.0`.
+
+## Root Cause
+
+`Package#match` performs an exact key lookup:
+```ruby
+`@match` = Licensee.licenses(hidden: true).find { |license| license.key == license_property }
+`@match` ||= License.find('other')
+```
+
+`license_property` for `LGPL-3.0-or-later` (lowercased) is `""lgpl-3.0-or-later""`. No such key exists, so it falls through to `other` → NOASSERTION.
+
+## Fix
+
+After the initial lookup fails, strip any SPDX compatibility suffix (`-or-later`, `-only`) and retry:
+
+```ruby
+SPDX_SUFFIX_REGEX = /-or-later\z|-only\z/i
+
+# after initial lookup fails:
+base = license_property.sub(SPDX_SUFFIX_REGEX, '')
+unless base == license_property
+  `@match` = Licensee.licenses(hidden: true).find { |l| l.key == base }
+end
+```
+
+## Trade-offs
+
+`LGPL-3.0-or-later` and `LGPL-3.0` are legally distinct (the former permits upgrading to future LGPL versions). This fix returns the base license object for detection purposes, at the same 90% confidence as other package manager matches. The identifier was explicitly declared in a machine-readable file — this is clearly better than NOASSERTION. A fully correct solution would require adding synthetic SPDX variant entries to the license database, which is a larger change the maintainer has described as needing ""reworking"".
+
+## Test Status
+
+No CI infrastructure available in this environment (gems not installable due to network restrictions). Manual Ruby tests confirm the fix works correctly:
+
+- `LGPL-3.0-or-later` → matches `lgpl-3.0` ✓
+- `GPL-2.0-only` → matches `gpl-2.0` ✓  
+- `MIT` (no suffix) → still matches `mit` ✓
+- `totally-unknown` (unknown base) → still matches `other` ✓
+- NpmBower end-to-end: `""license"": ""LGPL-3.0-or-later""` → matches `lgpl-3.0` ✓
+
+Tests added to `package_matcher_spec.rb` and `npm_bower_matcher_spec.rb`.
+
+
+
+
+> Generated by [Repo Assist](https://github.com/licensee/licensee/actions/runs/22776382423)
+>
+> To install this [agentic workflow](https://github.com/githubnext/agentics/tree/da02dddebe71d9a937665abdcd1f5214dab852a7/workflows/repo-assist.md), run
+> ```
+> gh aw add githubnext/agentics/workflows/repo-assist.md@da02dddebe71d9a937665abdcd1f5214dab852a7
+> ```
+
+> [!WARNING]
+> <details>
+> <summary>⚠️ Firewall blocked 2 domains</summary>
+>
+> The following domains were blocked by the firewall during workflow execution:
+>
+> - `index.rubygems.org`
+> - `rubygems.org`
+>
+> To allow these domains, add them to the `network.allowed` list in your workflow frontmatter:
+>
+> ```yaml
+> network:
+>   allowed:
+>     - defaults
+>     - ""index.rubygems.org""
+>     - ""rubygems.org""
+> ```
+>
+> See [Network Configuration](https://github.github.com/gh-aw/reference/network/) for more information.
+>
+> </details>
+
+
+<!-- gh-aw-agentic-workflow: Repo Assist, engine: copilot, id: 22776382423, workflow_id: repo-assist, run: https://github.com/licensee/licensee/actions/runs/22776382423 -->
+
+<!-- gh-aw-workflow-id: repo-assist -->",closed,github-actions[bot],Bot,"[""bug"", ""automation"", ""repo-assist""]",repo-assist/fix-issue-631-spdx-suffix-2c30367735f1a03e,main,2026-03-06T18:34:05Z,2026-03-06T23:45:59Z,https://github.com/licensee/licensee/pull/944,2026-11-25T01:47:55Z
+licensee/licensee,a19512d5df8acb46c18b8ee60b2b5127ad2f564e,no_pr,repo-assist don't create an issue upon failure,mlinksva,User,2026-04-02T18:25:36Z,2026-04-02T18:25:36Z,1,1,2,1,"["".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:57Z
+licensee/licensee,a438cf0a9343790b0b323bc1ad72c0c1f145e609,no_pr,tweak repo-assist instructions,mlinksva,User,2026-04-24T23:25:29Z,2026-04-24T23:25:29Z,1,2,19,23,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:47:58Z
+licensee/licensee,a9529132732f7ed3f1f1c21d44c259856decd3d3,no_pr,Set Repo Assist MCP guard policy explicitly,mlinksva,User,2026-03-25T02:47:57Z,2026-03-25T02:47:57Z,1,2,5,15,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:48:00Z
+licensee/licensee,c1f213957997237f0e6d089c854e86a67f201b66,ok,Require Repo Assist to bootstrap and pass tests before PRs,mlinksva,User,2026-03-19T04:31:13Z,2026-03-19T04:31:13Z,1,1,2,2,"["".github/workflows/repo-assist.md""]",953,Require Repo Assist to bootstrap and pass tests before opening PRs,"Require explicit test environment bootstrap commands before running tests in Repo Assist fix workflow guidance
+- Require that repository checks are actually executed and pass before creating a PR
+- Clarify that inability to execute tests for any reason must block PR creation
+ - Repo Assist previously had shell/network access but could still skip dependency bootstrap, resulting in untested PRs. This update makes the expected setup and gating explicit.",closed,mlinksva,User,[],repo-assist/require-tests-before-pr,main,2026-03-19T04:31:31Z,2026-03-19T04:42:08Z,https://github.com/licensee/licensee/pull/953,2026-11-25T01:48:01Z
+licensee/licensee,d8ad0f8c86a41e6137c7b217b1df1321271c6a48,no_pr,repo-assist: increase patch limit and avoid rebases,mlinksva,User,2026-05-04T14:31:02Z,2026-05-04T14:31:02Z,1,2,57,54,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",,,,,,,,,,,,,2026-11-25T01:48:03Z
+licensee/licensee,fa5b0ab339dbac0dd3a3cec6aac509103f16fbba,ok,Prevent duplicate monthly activity issues,mlinksva,User,2026-03-23T21:56:24Z,2026-03-23T21:56:24Z,1,1,4,0,"["".github/workflows/repo-assist.md""]",961,Prevent duplicate monthly activity issues,"## Summary
+Add a conservative duplicate-prevention rule to Repo Assist Task 11 so it does not create a new monthly activity issue when search results conflict with memory or prior run history.
+
+## What changed
+- treat an empty search result as insufficient evidence when memory or prior run history suggests the current month issue already exists
+- require multiple checks before creating a new monthly issue
+- tell Repo Assist to treat conflicting evidence as uncertain state and skip issue creation for that run
+- require positive evidence before creating a current-month monthly issue
+
+## Notes
+This is a prompt-level mitigation intended to reduce duplicate issue creation while the underlying visibility/runtime behavior is being investigated upstream, see https://github.com/github/gh-aw/issues/22533",closed,mlinksva,User,[],repo-assist/prevent-monthly-duplicates,main,2026-03-23T21:56:35Z,2026-03-23T22:02:01Z,https://github.com/licensee/licensee/pull/961,2026-11-25T01:48:04Z
+licensee/licensee,fc835c15b9d7cb34cf5a913fd4361005450dcf0f,ok,"Revert ""Prevent duplicate monthly activity issues""
+
+This reverts commit fa5b0ab339dbac0dd3a3cec6aac509103f16fbba.",mlinksva,User,2026-03-24T16:24:11Z,2026-03-24T16:24:11Z,1,1,0,4,"["".github/workflows/repo-assist.md""]",962,Test dup monthly fix,https://github.com/github/gh-aw/issues/22533#issuecomment-4115285684,closed,mlinksva,User,[],test-dup-monthly-fix,main,2026-03-24T16:33:34Z,2026-03-24T16:35:12Z,https://github.com/licensee/licensee/pull/962,2026-11-25T01:48:06Z

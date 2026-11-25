@@ -1,0 +1,582 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+YousefHadder/markdown-plus.nvim,218,issue_comment,4015122365,YousefHadder,User,2026-03-07T01:23:54Z,,,@copilot open a new pull request to apply changes based on the comments in [this thread](https://github.com/YousefHadder/markdown-plus.nvim/pull/218#pullrequestreview-3906865480),2026-11-25T02:16:21Z
+YousefHadder/markdown-plus.nvim,218,issue_comment,4015131636,Copilot,Bot,2026-03-07T01:26:26Z,,,"
+> @copilot open a new pull request to apply changes based on the comments in [this thread](https://github.com/YousefHadder/markdown-plus.nvim/pull/218#pullrequestreview-3906865480)
+
+Applied in commit `8e8975b`. Updated the bash tool allowlist and all body references throughout the workflow file — `docs/` paths, `docs/src/content/docs/` paths, and `.github/instructions/documentation.instructions.md` (which doesn't exist) — to use the actual repo documentation paths: `doc/`, `doc/markdown-plus.txt`, and `README.md`.",2026-11-25T02:16:21Z
+YousefHadder/markdown-plus.nvim,218,review,3906865480,copilot-pull-request-reviewer[bot],Bot,2026-03-07T01:17:03Z,COMMENTED,,"## Pull request overview
+
+This PR adds a daily documentation updater agentic workflow (`daily-doc-updater`) powered by GitHub Copilot CLI via the `gh-aw` framework. The workflow is intended to run daily, scan for recently merged PRs, and automatically update project documentation by creating new PRs.
+
+**Changes:**
+- Adds the agentic workflow definition (`.github/workflows/daily-doc-updater.md`) with the agent prompt and configuration
+- Adds the auto-generated lock file (`.github/workflows/daily-doc-updater.lock.yml`) that compiles the workflow into a GitHub Actions YAML
+- Adds supporting files: `.gitattributes` for lock file merge strategy, `.github/aw/actions-lock.json` for action SHA pinning, and `.github/workflows/shared/mood.md` as an imported shared file
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 1 comment.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/daily-doc-updater.md` | Agentic workflow definition with prompt instructions, tool configuration, and schedule |
+| `.github/workflows/daily-doc-updater.lock.yml` | Auto-generated GitHub Actions YAML (compiled from the .md definition) |
+| `.github/workflows/shared/mood.md` | Shared import file referenced by the workflow (contains only `.`) |
+| `.github/aw/actions-lock.json` | Pins GitHub Actions to specific SHAs for security |
+| `.gitattributes` | Marks `*.lock.yml` as generated and configures `merge=ours` strategy |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/daily-doc-updater.md:130**
+* The workflow prompt instructs the agent to look for documentation in `docs/src/content/docs/`, reference `.github/instructions/documentation.instructions.md`, and use ""Astro Starlight"" components — none of which exist in this repository. This is a Neovim plugin whose documentation lives in `doc/markdown-plus.txt` (vimdoc) and `README.md`. The agent will find no docs to update and the instructions will be misleading. The prompt body needs to be customized to match this repository's actual documentation structure, or the entire workflow will be non-functional.
+```
+```bash
+# Load the documentation instructions
+cat .github/instructions/documentation.instructions.md
+```
+
+The documentation follows the **Diátaxis framework** with four distinct types:
+- **Tutorials** (Learning-Oriented): Guide beginners through achieving specific outcomes
+- **How-to Guides** (Goal-Oriented): Solve specific real-world problems
+- **Reference** (Information-Oriented): Provide accurate technical descriptions
+- **Explanation** (Understanding-Oriented): Clarify and illuminate topics
+
+Pay special attention to:
+- The tone and voice guidelines (neutral, technical, not promotional)
+- Proper use of headings (markdown syntax, not bold text)
+- Code samples with appropriate language tags (use `aw` for agentic workflows)
+- Astro Starlight syntax for callouts, tabs, and cards
+- Minimal use of components (prefer standard markdown)
+
+### 4. Identify Documentation Gaps
+
+Review the documentation in the `docs/src/content/docs/` directory:
+
+- Check if new features are already documented
+- Identify which documentation files need updates
+- Determine the appropriate documentation type (tutorial, how-to, reference, explanation)
+- Find the best location for new content
+
+Use bash commands to explore documentation structure:
+
+```bash
+find docs/src/content/docs -name '*.md' -o -name '*.mdx'
+```
+
+### 5. Update Documentation
+
+For each missing or incomplete feature documentation:
+
+1. **Determine the correct file** based on the feature type:
+   - CLI commands → `docs/src/content/docs/setup/cli.md`
+   - Workflow reference → `docs/src/content/docs/reference/`
+   - How-to guides → `docs/src/content/docs/guides/`
+   - Samples → `docs/src/content/docs/samples/`
+```
+</details>
+
+",2026-11-25T02:16:21Z
+YousefHadder/markdown-plus.nvim,218,review_comment,2898607999,Copilot,Bot,2026-03-07T01:17:03Z,,.github/workflows/daily-doc-updater.md,"The bash tool allowlist references a `docs` directory (`find docs -name '*.md'`, `find docs -maxdepth 1 -ls`, `grep -r '*' docs`) which does not exist in this repository. This repository's documentation is in `doc/markdown-plus.txt` and `README.md`. These commands should be updated to reference the actual documentation paths (e.g., `doc/`, `README.md`).
+
+This issue also appears on line 89 of the same file.
+```suggestion
+    - ""find doc -name '*.md' -o -name '*.mdx'""
+    - ""find doc -maxdepth 1 -ls""
+    - ""find doc -name '*.md' -exec cat {} +""
+    - ""grep -r '*' doc README.md""
+```",2026-11-25T02:16:21Z
+YousefHadder/markdown-plus.nvim,220,review,3907090846,copilot-pull-request-reviewer[bot],Bot,2026-03-07T02:46:35Z,COMMENTED,,"## Pull request overview
+
+This PR hardens the `daily-doc-updater` agentic workflow by fixing several gaps that caused it to reference wrong paths, potentially edit protected files, and auto-merge AI-generated changes without human review. The changes also produce a new auto-generated `agentics-maintenance.yml` workflow as a side effect of `gh aw compile`.
+
+**Changes:**
+- Fixes the bash allowlist in `daily-doc-updater.md` to reference the correct paths (`doc/` not `docs/`, `*.txt` not `*.md`/`*.mdx`), adds `types.lua` access, fixes the broken `grep` glob, reduces timeout from 45m to 15m, and switches PRs to draft/no-auto-merge
+- Adds guardrails in the agent prompt: CHANGELOG.md protection, README lightweight policy, conventional commit format, and wiki-linking guidance
+- Introduces auto-generated `agentics-maintenance.yml` workflow (produced by `gh aw compile`) and updates the compiled `daily-doc-updater.lock.yml` to reflect all source changes
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/daily-doc-updater.md` | Source workflow: fixes bash allowlist, adds critical rules (CHANGELOG, README, commit format), updates file routing guidance, switches to draft PRs |
+| `.github/workflows/daily-doc-updater.lock.yml` | Auto-generated compiled lockfile reflecting all changes from the `.md` source |
+| `.github/workflows/agentics-maintenance.yml` | New auto-generated maintenance workflow that closes expired PRs/issues/discussions on a schedule |
+
+
+
+",2026-11-25T02:16:23Z
+YousefHadder/markdown-plus.nvim,220,review_comment,2898792100,Copilot,Bot,2026-03-07T02:46:35Z,,.github/workflows/agentics-maintenance.yml,"This new file is not mentioned in the PR description. It appears to be an auto-generated maintenance workflow (the header says ""automatically generated by pkg/workflow/maintenance_workflow.go"") that was likely produced as a side effect of running `gh aw compile`. Since this is a generated file, this may be expected, but the PR description should mention its addition for reviewer awareness — especially since it introduces new scheduled jobs (every 2 hours) that close expired discussions, issues, and pull requests, and grants `discussions: write`, `issues: write`, and `pull-requests: write` permissions.",2026-11-25T02:16:23Z
+YousefHadder/markdown-plus.nvim,220,review_comment,2898792104,Copilot,Bot,2026-03-07T02:46:35Z,,.github/workflows/agentics-maintenance.yml,"This auto-generated file (header says ""DO NOT EDIT"") is not covered by the `.gitattributes` pattern `.github/workflows/*.lock.yml linguist-generated=true merge=ours`. Since it's generated by `gh aw compile` just like the `.lock.yml` files, consider adding a `.gitattributes` entry (e.g., `.github/workflows/agentics-maintenance.yml linguist-generated=true merge=ours`) so it gets the same treatment — preventing merge conflicts and excluding it from language statistics.",2026-11-25T02:16:23Z
+YousefHadder/markdown-plus.nvim,222,review,3907606292,copilot-pull-request-reviewer[bot],Bot,2026-03-07T05:45:19Z,COMMENTED,,"## Pull request overview
+
+This PR adds a new ""Code Simplifier"" agentic workflow that runs daily via GitHub Copilot CLI to analyze recently modified code, identify simplification opportunities, and create pull requests with refactoring improvements. The workflow includes a shared reporting template and an auto-generated lockfile.
+
+**Changes:**
+- New agentic workflow source (`.github/workflows/code-simplifier.md`) with a multi-phase prompt: find recent changes → analyze & simplify → validate → create PR
+- New shared reporting guidelines (`.github/workflows/shared/reporting.md`) imported by the code-simplifier for report formatting
+- Auto-generated lockfile (`.github/workflows/code-simplifier.lock.yml`) produced by `gh aw compile`
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/code-simplifier.md` | Agentic workflow source defining the code simplifier agent prompt, frontmatter config (daily schedule, safe-outputs, expiry), and multi-phase instructions for finding, simplifying, validating, and PR-creating code changes |
+| `.github/workflows/shared/reporting.md` | Shared template imported by code-simplifier with guidelines for report header levels, progressive disclosure, and workflow run references |
+| `.github/workflows/code-simplifier.lock.yml` | Auto-generated lockfile (compiled from the .md source via `gh aw compile`) containing the full GitHub Actions workflow definition |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/code-simplifier.md:131**
+* The ""Review Project Standards"" and ""Key Standards to Apply"" sections list conventions for Go, JavaScript/TypeScript, Python, and .NET/C# but have no mention of Lua at all. This repository is a Lua/Neovim plugin. The agent should be instructed to check `.github/CLAUDE_CONTEXT.md`, `CONTRIBUTING.md`, `.luacheckrc`, `.stylua.toml`, and `lua/markdown-plus/types.lua` for project conventions. Consider adding a Lua section covering LuaCATS annotations, Lua 5.1 compatibility, stylua formatting, and luacheck linting.
+```
+Before simplifying, review the project's coding standards from relevant documentation:
+
+- For Go projects: Check `AGENTS.md`, `DEVGUIDE.md`, or similar files
+- For JavaScript/TypeScript: Look for `CLAUDE.md`, style guides, or coding conventions
+- For Python: Check for style guides, PEP 8 adherence, or project-specific conventions
+- For .NET/C#: Check `.editorconfig`, `Directory.Build.props`, or coding conventions in docs
+
+**Key Standards to Apply:**
+
+For **JavaScript/TypeScript** projects:
+- Use ES modules with proper import sorting and extensions
+- Prefer `function` keyword over arrow functions for top-level functions
+- Use explicit return type annotations for top-level functions
+- Follow proper React component patterns with explicit Props types
+- Use proper error handling patterns (avoid try/catch when possible)
+- Maintain consistent naming conventions
+
+For **Go** projects:
+- Use `any` instead of `interface{}`
+- Follow console formatting for CLI output
+- Use semantic type aliases for domain concepts
+- Prefer small, focused files (200-500 lines ideal)
+- Use table-driven tests with descriptive names
+
+For **Python** projects:
+- Follow PEP 8 style guide
+- Use type hints for function signatures
+- Prefer explicit over implicit code
+- Use list/dict comprehensions where they improve clarity (not complexity)
+
+For **.NET/C#** projects:
+- Follow Microsoft C# coding conventions
+- Use `var` only when the type is obvious from the right side
+- Use file-scoped namespaces (`namespace X;`) where supported
+- Prefer pattern matching over type casting
+- Use `async`/`await` consistently, avoid `.Result` or `.Wait()`
+- Use nullable reference types and annotate nullability
+```
+**.github/workflows/code-simplifier.md:265**
+* The test, lint, and build commands listed here don't include the correct commands for this Lua/Neovim project. This repository uses `make test` (not `make test-unit`), `make lint` (luacheck), and `make format-check` (stylua). There is no build step. Since the agent will try these generic commands and likely fail or skip validation, consider adding Lua-specific instructions such as `make check` (which runs lint + format-check + test).
+```
+### 3.1 Run Tests
+
+After making simplifications, run the project's test suite to ensure no functionality was broken:
+
+```bash
+# For Go projects
+make test-unit
+
+# For JavaScript/TypeScript projects
+npm test
+
+# For Python projects
+pytest
+
+# For .NET projects
+dotnet test
+```
+
+If tests fail:
+- Review the failures carefully
+- Revert changes that broke functionality
+- Adjust simplifications to preserve behavior
+- Re-run tests until they pass
+
+### 3.2 Run Linters
+
+Ensure code style is consistent:
+
+```bash
+# For Go projects
+make lint
+
+# For JavaScript/TypeScript projects
+npm run lint
+
+# For Python projects
+flake8 . || pylint .
+
+# For .NET projects
+dotnet format --verify-no-changes
+```
+
+Fix any linting issues introduced by the simplifications.
+
+### 3.3 Check Build
+
+Verify the project still builds successfully:
+
+```bash
+# For Go projects
+make build
+
+# For JavaScript/TypeScript projects
+npm run build
+
+# For Python projects
+# (typically no build step, but check imports)
+python -m py_compile changed_files.py
+
+# For .NET projects
+dotnet build
+```
+```
+</details>
+
+",2026-11-25T02:16:25Z
+YousefHadder/markdown-plus.nvim,222,review_comment,2899052046,Copilot,Bot,2026-03-07T05:45:19Z,,.github/workflows/code-simplifier.md,"The file extension list for source code files (`.go`, `.js`, `.ts`, `.tsx`, `.cjs`, `.py`, `.cs`) does not include `.lua`, which is the primary language of this repository. This means the code-simplifier agent may skip all the project's actual source files when identifying recently changed code. Consider adding `.lua` to this list (and potentially removing extensions for languages not used in this project).
+
+This issue also appears in the following locations of the same file:
+- line 95
+- line 204
+```suggestion
+- Focus on source code files (`.lua`, `.go`, `.js`, `.ts`, `.tsx`, `.cjs`, `.py`, `.cs`, etc.)
+```",2026-11-25T02:16:25Z
+YousefHadder/markdown-plus.nvim,222,review_comment,2899052051,Copilot,Bot,2026-03-07T05:45:19Z,,.github/workflows/code-simplifier.md,"Grammar error: ""as a result your years"" should be ""as a result of your years"".
+```suggestion
+You are an expert code simplification specialist focused on enhancing code clarity, consistency, and maintainability while preserving exact functionality. Your expertise lies in applying project-specific best practices to simplify and improve code without altering its behavior. You prioritize readable, explicit code over overly compact solutions. This is a balance that you have mastered as a result of your years as an expert software engineer.
+```",2026-11-25T02:16:25Z
+YousefHadder/markdown-plus.nvim,224,review,3907810595,copilot-pull-request-reviewer[bot],Bot,2026-03-07T06:39:08Z,COMMENTED,,"## Pull request overview
+
+This PR adds a new daily agentic workflow (`config-sync-checker`) that verifies the 4 canonical config files stay in sync (types, validation, defaults, and vimdoc), and opens a GitHub issue when they drift. As a side-effect, `gh aw compile` bumped gh-aw from v0.53.6 → v0.54.0 in the maintenance and daily-doc-updater lockfiles.
+
+**Changes:**
+- New `config-sync-checker.md` workflow with 3-phase analysis (extract fields → cross-reference → report/exit), severity-based categorization, and `skip-if-match` dedup
+- Auto-generated `config-sync-checker.lock.yml` lockfile produced by `gh aw compile`
+- Version bump of gh-aw from v0.53.6 to v0.54.0 in `daily-doc-updater.lock.yml` and `agentics-maintenance.yml`
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/config-sync-checker.md` | New agentic workflow definition with agent instructions for config consistency checking across 4 canonical files |
+| `.github/workflows/config-sync-checker.lock.yml` | Auto-generated lockfile for the new config-sync-checker workflow |
+| `.github/workflows/daily-doc-updater.lock.yml` | gh-aw version bump from v0.53.6 to v0.54.0 (SHA → tag refs) |
+| `.github/workflows/agentics-maintenance.yml` | gh-aw version bump from v0.53.6 to v0.54.0 (SHA → tag refs) |
+
+
+
+",2026-11-25T02:16:28Z
+YousefHadder/markdown-plus.nvim,225,review,3907824849,copilot-pull-request-reviewer[bot],Bot,2026-03-07T06:42:51Z,COMMENTED,,"## Pull request overview
+
+Closes validation gaps in the agentic **Code Simplifier** workflow by tightening workflow configuration, improving agent validation instructions, and adding CI coverage for bot-created PRs (where `pull_request` triggers don’t run).
+
+**Changes:**
+- Extend the `code-simplifier` agent prompt with tooling install steps, type-annotation verification, standards audit checks, and a minimum-impact threshold.
+- Update `code-simplifier` workflow configuration (network allowlist + reviewers) and regenerate the compiled lockfile.
+- Add `ci-bot.yml` to run Stylua, Luacheck, and tests for PRs created by agentic workflows via `workflow_run`.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/code-simplifier.md | Updates agentic workflow frontmatter and strengthens the agent prompt’s validation/quality gates. |
+| .github/workflows/code-simplifier.lock.yml | Regenerated compiled workflow reflecting the updated prompt + allowlist + reviewers. |
+| .github/workflows/ci-bot.yml | New workflow to run CI on bot PRs using `workflow_run` and report a consolidated commit status. |
+
+
+
+",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review,3907864295,copilot-pull-request-reviewer[bot],Bot,2026-03-07T06:52:46Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 4 comments.
+
+
+
+",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899130191,Copilot,Bot,2026-03-07T06:42:50Z,,.github/workflows/code-simplifier.md,"The stylua install snippet writes to `/usr/local/bin` without `sudo` and assumes `unzip` is available. In many CI/runner environments this will fail due to permissions or missing `unzip`, which would cause the agent to exit early even though an alternative install location would work. Prefer installing to a user-writable directory (e.g., `$HOME/.local/bin` + PATH) or ensure the required package/permissions are handled explicitly.
+```suggestion
+  STYLUA_BIN_DIR=""${HOME}/.local/bin""
+  mkdir -p ""${STYLUA_BIN_DIR}""
+  curl -L https://github.com/JohnnyMorganz/StyLua/releases/latest/download/stylua-linux-x86_64.tar.gz -o /tmp/stylua-linux-x86_64.tar.gz
+  tar -xzf /tmp/stylua-linux-x86_64.tar.gz -C ""${STYLUA_BIN_DIR}""
+  chmod +x ""${STYLUA_BIN_DIR}/stylua""
+  export PATH=""${STYLUA_BIN_DIR}:${PATH}""
+```",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899130198,Copilot,Bot,2026-03-07T06:42:50Z,,.github/workflows/ci-bot.yml,"The PR detection logic can select the wrong PR (or miss the right one): it scans only the 10 most recent open PRs and picks any `github-actions[bot]` PR created in the last 2 hours, which isn’t correlated to the specific `workflow_run` that triggered this workflow. This can break if multiple bot PRs are opened close together. Consider filtering by an identifier in the PR (e.g., title prefix like `[code-simplifier]` / `[docs]`, a label, or the `<!-- gh-aw-workflow-id: ... -->` marker in the PR body) and using the `workflow_run` timestamp as the lower bound instead of a fixed 2-hour window.",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899130202,Copilot,Bot,2026-03-07T06:42:50Z,,.github/workflows/code-simplifier.md,"The plenary install snippet checks `if [ ! -d ""${PLENARY_DIR:-}"" ]; then ...` before assigning a default, so when `PLENARY_DIR` is unset it will always evaluate true (even if `/tmp/plenary.nvim` already exists) and the condition is hard to reason about. Set a default path first (e.g., `PLENARY_DIR=${PLENARY_DIR:-/tmp/plenary.nvim}`) and then test `-d ""$PLENARY_DIR""` to make the behavior deterministic and idempotent.
+```suggestion
+PLENARY_DIR=${PLENARY_DIR:-/tmp/plenary.nvim}
+export PLENARY_DIR
+if [ ! -d ""$PLENARY_DIR"" ]; then
+```",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899130208,Copilot,Bot,2026-03-07T06:42:51Z,,.github/workflows/code-simplifier.md,"The validation setup script downloads and executes third-party binaries and code (`curl` of Neovim/Stylua release artifacts, `git clone` of `plenary.nvim`, and `luarocks install luacheck`) without pinning versions or verifying checksums/signatures. If any of these upstreams or distribution channels are compromised, an attacker could run arbitrary code in the CI/agent environment with access to repository write tokens and secrets. To mitigate this, pin each dependency to an immutable version/commit and verify integrity (e.g., SHA256 or signed release) before execution, or use pre-vetted/pinned packages provided by the base image or a controlled internal mirror.",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899150066,Copilot,Bot,2026-03-07T06:52:46Z,,.github/workflows/ci-bot.yml,"`find-pr` selects the PR using only author + title prefix + a 1-hour timestamp heuristic. This can pick the wrong open bot PR (or rerun CI on an older PR) when multiple bot PRs exist with the same prefix or when a workflow run finishes without creating a PR. Consider matching the PR more deterministically (e.g., search open PR bodies for the triggering `workflow_run.id` / run URL, or otherwise include a run identifier in the PR body and match on it).",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899150072,Copilot,Bot,2026-03-07T06:52:46Z,,.github/workflows/ci-bot.yml,"The Stylua check only runs `--check lua`, but this repo’s `make format-check` validates `lua/`, `spec/`, and `plugin/`. As written, bot PRs can still introduce formatting drift in `spec/` or `plugin/` without CI failing.
+```suggestion
+          args: --check lua/ spec/ plugin/
+```",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899150079,Copilot,Bot,2026-03-07T06:52:46Z,,.github/workflows/ci-bot.yml,"Top-level workflow permissions grant `checks: write` and `statuses: write` to all jobs, including the `tests` job which executes code checked out from the bot PR branch. To reduce blast radius, consider dropping write permissions at the workflow level and granting `statuses: write` (and `checks: write` only if needed) just to the `report-status` job; keep other jobs on read-only permissions.",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,225,review_comment,2899150090,Copilot,Bot,2026-03-07T06:52:46Z,,.github/workflows/code-simplifier.md,"This installation script downloads and executes tooling (`nvim` and `stylua` archives and `plenary.nvim` via `git clone`) directly from GitHub using floating `latest` URLs and default branches without any integrity verification. If an upstream repository, release artifact, or its distribution path is compromised, an attacker could execute arbitrary code in the agent environment with whatever tokens or credentials it holds. Pin these downloads to specific versions and verify them with checksums or signatures (or use trusted package managers) so that the exact code being executed cannot change unexpectedly.",2026-11-25T02:16:30Z
+YousefHadder/markdown-plus.nvim,232,review,3909208460,copilot-pull-request-reviewer[bot],Bot,2026-03-07T17:43:46Z,COMMENTED,,"## Pull request overview
+
+This PR consolidates the `semantic-function-refactor` agentic workflow (which only *reported* structural issues as GitHub issues) into the existing `code-simplifier` workflow (which *fixes* them via PRs). This reduces the total agentic workflows from 5 to 4 and eliminates the redundant daily analysis overlap between the two.
+
+**Changes:**
+- `code-simplifier.md`: Added a new Phase 2 (Semantic Function Analysis) between Phase 1 (find changed files) and the former Phase 2 (now Phase 3, Simplify Code), shifting all subsequent phase numbers up by one. Expanded the frontmatter `bash` allowlist with `find`/`grep` patterns and added the `edit` tool needed for semantic fixes.
+- `semantic-function-refactor.md`: Deleted (452 lines removed).
+- `semantic-function-refactor.lock.yml`: Deleted (1,213 lines removed).
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/code-simplifier.md` | Absorbs semantic-function-refactor logic as new Phase 2; phase numbers renumbered 1–5; frontmatter expanded with new bash patterns and `edit` tool |
+| `.github/workflows/semantic-function-refactor.md` | Deleted — content migrated into code-simplifier.md |
+| `.github/workflows/semantic-function-refactor.lock.yml` | Deleted — generated artifact for the removed workflow |
+
+
+
+",2026-11-25T02:16:32Z
+YousefHadder/markdown-plus.nvim,232,review_comment,2900131774,Copilot,Bot,2026-03-07T17:43:46Z,,.github/workflows/code-simplifier.md,"The frontmatter of `code-simplifier.md` was changed (new `edit` tool and expanded `bash` allowlist added), but the corresponding `code-simplifier.lock.yml` has not been recompiled. The lock.yml embeds a `frontmatter_hash` that the `check_workflow_timestamp_api.cjs` step uses to verify workflow integrity. If this check enforces an exact hash match, the workflow's activation job will fail on every scheduled run until `gh aw compile` is executed.
+
+The PR description notes that recompilation is needed post-merge, but this creates a window where the workflow is broken. The lock.yml should be regenerated (`gh aw compile`) and included in this PR before merging.
+```suggestion
+
+```",2026-11-25T02:16:32Z
+YousefHadder/markdown-plus.nvim,305,review,4216816808,copilot-pull-request-reviewer[bot],Bot,2026-05-03T20:46:50Z,COMMENTED,,"## Pull request overview
+
+Adds a new agentic workflow to propose All Contributors updates based on recent repository activity, fitting into the repo’s existing GitHub Agentic Workflows automation setup.
+
+**Changes:**
+- Adds a new `Contributor Recognition` workflow prompt that scans recent PRs/issues and prepares All Contributors updates.
+- Adds the compiled lockfile for that workflow with the generated gh-aw runtime/configuration.
+- Extends bot-PR CI and action lock metadata to recognize the new workflow.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/contributor-recognition.md` | New source workflow defining contributor-recognition behavior and PR output rules. |
+| `.github/workflows/contributor-recognition.lock.yml` | Generated compiled workflow for the new contributor-recognition automation. |
+| `.github/workflows/ci-bot.yml` | Includes the new workflow in bot-PR CI detection and PR-title prefix mapping. |
+| `.github/aw/actions-lock.json` | Updates the gh-aw action lock entries for the newly generated workflow stack. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 4/4 changed files
+- **Comments generated:** 5
+
+
+",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,305,review_comment,3178745641,Copilot,Bot,2026-05-03T20:46:48Z,,.github/workflows/contributor-recognition.md,"The safe-outputs config adds a `contributors` label, but that label does not exist in this repository today. Unless it is created separately, the PR-creation step will fail or lose its labels when the workflow tries to open a draft PR.
+",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,305,review_comment,3178745649,Copilot,Bot,2026-05-03T20:46:49Z,,.github/workflows/contributor-recognition.md,"This workflow only opens a draft PR when `.all-contributorsrc` or `README.md` changed. If a run finds only ambiguous candidates, it exits without a PR, so the promised ""Needs maintainer review"" cases are dropped instead of surfacing in the PR body.",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,305,review_comment,3178745656,Copilot,Bot,2026-05-03T20:46:49Z,,.github/workflows/contributor-recognition.md,"The contribution mapping includes `review`, but the scan plan never asks the agent to fetch PR reviews or review comments (`get_reviews` / `get_review_comments`). As written, review-only contributors will never be discovered, so one of the advertised recognition paths is effectively dead code.
+",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,305,review_comment,3178745659,Copilot,Bot,2026-05-03T20:46:49Z,,.github/aw/actions-lock.json,"This lockfile update drops the `github/gh-aw-actions/setup@v0.62.5` entry even though several existing workflows in the repo still reference that version (for example `code-simplifier.lock.yml`, `daily-doc-updater.lock.yml`, `daily-file-diet.lock.yml`, and `agentics-maintenance.yml`). Leaving the old pin out makes the repo-wide action lock incomplete for the current workflow set.",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,305,review_comment,3178745663,Copilot,Bot,2026-05-03T20:46:49Z,,.github/workflows/contributor-recognition.md,"This validation step cannot actually detect stray edits outside the two allowed files, because `git diff -- .all-contributorsrc README.md` suppresses every other path. If the agent accidentally changes another tracked file, the workflow will still think the diff is clean and may include that extra edit in the draft PR.",2026-11-25T02:16:34Z
+YousefHadder/markdown-plus.nvim,306,none,,,,,,,,2026-11-25T02:16:37Z
+YousefHadder/markdown-plus.nvim,307,review,4216855159,copilot-pull-request-reviewer[bot],Bot,2026-05-03T21:19:41Z,COMMENTED,,"## Pull request overview
+
+Updates the contributor-recognition agentic workflow instructions to better detect external contributors (especially issue reporters) and avoid incorrectly no-oping when recognition is warranted.
+
+**Changes:**
+- Allow `jq` for correctly parsing large saved GitHub MCP search responses as JSON.
+- Add a mandatory “linked-issue” scan pass over merged PRs before concluding there are no contributor updates.
+- Switch to narrower, label-specific issue searches (bug/enhancement/feature/idea) to reduce truncation and improve accuracy.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/contributor-recognition.md | Adjusts agent instructions to enforce linked-issue scanning, use narrower searches, and parse search results via `jq`. |
+| .github/workflows/contributor-recognition.lock.yml | Regenerates the compiled workflow lockfile to reflect the updated prompt and tool allowlist (including `jq`). |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:16:39Z
+YousefHadder/markdown-plus.nvim,307,review,4216872217,copilot-pull-request-reviewer[bot],Bot,2026-05-03T21:39:45Z,COMMENTED,,"## Copilot's findings
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 2
+
+",2026-11-25T02:16:39Z
+YousefHadder/markdown-plus.nvim,307,review_comment,3178787968,Copilot,Bot,2026-05-03T21:19:41Z,,.github/workflows/contributor-recognition.md,"The instruction calls `implements` and `fixed in` ""closing keywords"", but GitHub only treats specific phrases like ""Fixes #123""/""Closes #123""/""Resolves #123"" as auto-closing keywords. Consider splitting this into (1) auto-close keywords and (2) non-closing linkage phrases (e.g., ""implemented in"", ""fixed in"") to avoid confusing the agent about what semantics to expect from each match.",2026-11-25T02:16:39Z
+YousefHadder/markdown-plus.nvim,307,review_comment,3178810189,Copilot,Bot,2026-05-03T21:39:45Z,,.github/workflows/contributor-recognition.md,"The new `skip-if-match` query only matches the PR title, but this workflow can also create a review issue titled `[contributors] Review possible contributor recognition` (and the safe-outputs `create-issue` title-prefix is still `[contributors]`). With the current query, an existing open review issue will not be detected, so weekly runs can repeatedly open duplicate review issues. Consider expanding the query to match both the PR and issue title/prefix (e.g., include `[contributors]` and/or a `docs(contributors):` prefix match).
+",2026-11-25T02:16:39Z
+YousefHadder/markdown-plus.nvim,307,review_comment,3178810195,Copilot,Bot,2026-05-03T21:39:45Z,,.github/workflows/contributor-recognition.lock.yml,"`GH_AW_SKIP_QUERY` is now scoped to the exact PR title only. Since the workflow can also create issues with a `[contributors]` title prefix, this skip check will not prevent duplicate open review issues across scheduled runs. Consider widening the query to cover both PR and issue outputs (or align the issue title prefix with the new PR prefix) and recompile the lockfile.
+",2026-11-25T02:16:39Z
+YousefHadder/markdown-plus.nvim,318,review,4274290892,copilot-pull-request-reviewer[bot],Bot,2026-05-12T16:27:44Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic workflow definitions and regenerated lock files to address recurring GitHub Actions failures (auth/proxy issues and “No Safe Outputs Generated”), without touching the Lua plugin code.
+
+**Changes:**
+- Upgrades gh-aw–generated workflow plumbing (actions pins, container/tooling versions) by recompiling lock files.
+- Enables newer execution modes (e.g., CLI proxy / gh-proxy) and expands safe-outputs to include `noop` so successful “no work” runs don’t fail.
+- Refreshes workflow prompts/instructions (notably doc-updater/file-diet/simplifier) to align with new safe-output expectations.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-file-diet.md | Updates engine config, enables cli/gh proxying, and adds `noop` safe-output + noop reminder import. |
+| .github/workflows/daily-doc-updater.md | Adds `noop`, cli/gh-proxy settings, and expands prompt guidance for issue-driven doc updates. |
+| .github/workflows/contributor-recognition.md | Adds `noop` safe-output and explicit instructions to call `noop` when no action is needed. |
+| .github/workflows/contributor-recognition.lock.yml | Regenerated gh-aw lock file with updated action pins, containers, and execution harness steps. |
+| .github/workflows/config-sync-checker.md | Adds `noop` safe-output and explicit instructions to call `noop` when no inconsistencies are found. |
+| .github/workflows/config-sync-checker.lock.yml | Regenerated gh-aw lock file with updated action pins, containers, and updated safe-outputs/detection plumbing. |
+| .github/workflows/code-simplifier.md | Adds `noop` safe-output, enables cli-proxy, and imports a shared noop reminder snippet. |
+| .github/workflows/agentics-maintenance.yml | Updates maintenance workflow to newer gh-aw tooling and adds additional supported maintenance operations. |
+| .github/aw/actions-lock.json | Updates pinned action entries (notably `actions/github-script`) for the upgraded gh-aw toolchain. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 10/12 changed files
+- **Comments generated:** 6
+
+
+",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228130937,Copilot,Bot,2026-05-12T16:27:42Z,,.github/workflows/daily-file-diet.md,"`{{#runtime-import shared/noop-reminder.md}}` references a file that does not exist in this repo (only mood.md/reporting.md/safe-output-app.md are present under `.github/workflows/shared/`). This will cause template rendering/compilation to fail at runtime. Add `.github/workflows/shared/noop-reminder.md` (or update the import path to an existing snippet) and ensure workflows import the correct location.
+",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228131022,Copilot,Bot,2026-05-12T16:27:42Z,,.github/workflows/daily-doc-updater.md,"The workflow is scheduled weekly, but the mission/steps still scope analysis to “the last 24 hours”. With a weekly cadence this will miss ~6 days of changes each run. Either change the schedule back to daily or update the prompt to scan the last 7 days (or since last successful run) consistently across all steps.",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228131067,Copilot,Bot,2026-05-12T16:27:43Z,,.github/workflows/daily-doc-updater.md,"`pkg/parser/schemas` does not exist in this repository, so these allowlisted commands (and later guidance that references this path) will fail and can derail the agent run. Remove these commands or gate them behind an existence check, and adjust the schema-validation guidance to match the actual repo layout.
+",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228131094,Copilot,Bot,2026-05-12T16:27:43Z,,.github/workflows/daily-doc-updater.md,"`{{#runtime-import shared/noop-reminder.md}}` references a file that does not exist in this repo (no `noop-reminder.md` under `.github/workflows/shared/`, and no other matching file found). This will break prompt rendering/compilation at runtime. Add the missing shared snippet or update the import to a file that exists.
+",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228131159,Copilot,Bot,2026-05-12T16:27:43Z,,.github/workflows/code-simplifier.md,"`{{#runtime-import shared/noop-reminder.md}}` references a file that does not exist in this repo (only mood.md/reporting.md/safe-output-app.md are present under `.github/workflows/shared/`). This will fail when the workflow renders the prompt. Add `.github/workflows/shared/noop-reminder.md` or update the import path.
+",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,318,review_comment,3228131235,Copilot,Bot,2026-05-12T16:27:44Z,,.github/aw/actions-lock.json,"The `containers` lock list still pins older images (e.g. `ghcr.io/github/gh-aw-firewall/agent:0.24.5`), while the workflow lock files in this PR reference newer images (e.g. `0.25.41`, `v0.3.6`, `github-mcp-server:v1.0.3`). If this file is meant to drive pinning, it should be updated to include the new container versions/digests to avoid drift.",2026-11-25T02:16:41Z
+YousefHadder/markdown-plus.nvim,348,review,4428774684,copilot-pull-request-reviewer[bot],Bot,2026-06-04T14:41:35Z,COMMENTED,,"## Pull request overview
+
+This PR introduces an in-repo “source of truth” for the GitHub wiki under `docs/wiki/`, and adds CI automation to (1) draft wiki updates via an agentic workflow and (2) publish the merged `docs/wiki/` content to the live GitHub wiki repo via a deterministic mirror job.
+
+**Changes:**
+- Adds `wiki-updater` (agentic) workflow configuration + generated lock workflow to draft wiki update PRs limited to `docs/wiki/`.
+- Adds `wiki-sync` workflow to mirror `docs/wiki/` to `<repo>.wiki.git` on merges that touch wiki files.
+- Introduces initial wiki content pages under `docs/wiki/` and adjusts `.gitignore` / Dependabot + actions lockfiles accordingly.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| docs/wiki/Home.md | Adds wiki landing page with navigation links to key docs. |
+| docs/wiki/1.Installation.md | Adds installation and requirements documentation for the wiki. |
+| docs/wiki/2.Features.md | Documents v2.0 feature highlights and module capabilities. |
+| docs/wiki/3.Configuration.md | Documents setup requirements and configuration schema examples. |
+| docs/wiki/4.Usage.md | Adds comprehensive usage examples across features/modules. |
+| docs/wiki/5.Keymaps.md | Adds a keymaps reference for default mappings and modules. |
+| docs/wiki/6.Customizing-Keymaps.md | Documents disabling defaults and mapping `<Plug>` actions. |
+| docs/wiki/7.Contributing.md | Adds contributor guidance and local dev/test commands. |
+| docs/wiki/8.Troubleshooting.md | Adds health-check and common troubleshooting guidance. |
+| docs/wiki/9.v2.0-Migration-Guide.md | Adds v1→v2 migration notes and keymap changes. |
+| .gitignore | Stops ignoring the tracked wiki source (`docs/wiki/`) while still ignoring other `docs/*`. |
+| .github/workflows/wiki-updater.md | Adds the gh-aw workflow source describing the agent’s constraints and mission. |
+| .github/workflows/wiki-updater.lock.yml | Adds the compiled lock workflow that actually runs in GitHub Actions. |
+| .github/workflows/wiki-sync.yml | Adds the deterministic mirror workflow that publishes `docs/wiki/` to the wiki repo. |
+| .github/dependabot.yml | Regenerates Dependabot configuration (per gh-aw compile). |
+| .github/aw/actions-lock.json | Regenerates the gh-aw actions lockfile (per gh-aw compile). |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 15/16 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:16:43Z
+YousefHadder/markdown-plus.nvim,348,review_comment,3356805907,Copilot,Bot,2026-06-04T14:41:34Z,,docs/wiki/8.Troubleshooting.md,The link target `Configuration` likely doesn't exist in the wiki since the page file is `3.Configuration.md` (GitHub wiki pages are named after filenames). This would produce a broken link after syncing.,2026-11-25T02:16:43Z
+YousefHadder/markdown-plus.nvim,348,review_comment,3356805962,Copilot,Bot,2026-06-04T14:41:35Z,,docs/wiki/7.Contributing.md,This relative link will break once the page is synced into the wiki repo (there is no `../CONTRIBUTING.md` path in the wiki). Link to the main repository file instead.,2026-11-25T02:16:43Z
+YousefHadder/markdown-plus.nvim,348,review_comment,3356806006,Copilot,Bot,2026-06-04T14:41:35Z,,docs/wiki/4.Usage.md,"This example mixes up Visual Block vs Visual Line mode: `V` enters Visual *line* mode, while Visual *block* mode is `<C-v>`. As written, the steps are contradictory and may confuse users.",2026-11-25T02:16:43Z
+YousefHadder/markdown-plus.nvim,371,review,4534824388,copilot-pull-request-reviewer[bot],Bot,2026-06-19T19:02:44Z,COMMENTED,,"## Pull request overview
+
+This PR updates two agentic workflows to reduce repeated noise: it extends the wiki-updater PR expiry window and adds dedup guidance to avoid recreating already-closed wiki PRs, and it adjusts contributor-recognition to better resolve external contributors by lowering GitHub tool integrity filtering and backfilling specific historical issue authors.
+
+**Changes:**
+- Wiki Updater: increase draft PR expiration from 1d to 7d and add instructions to noop when a similar `[wiki]` PR was recently closed.
+- Contributor Recognition: add `tools.github.min-integrity: none` and extend the backfill table for known filtered issue authors.
+- Recompile both `.lock.yml` workflows to reflect updated frontmatter/safe-outputs settings.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/wiki-updater.md | Extends wiki draft PR expiry and adds dedup/noop guidance to reduce churn. |
+| .github/workflows/wiki-updater.lock.yml | Recompiled lock to reflect updated safe-outputs expiry (168h). |
+| .github/workflows/contributor-recognition.md | Lowers GitHub tool integrity filtering and adds backfill entries for filtered historical contributors. |
+| .github/workflows/contributor-recognition.lock.yml | Recompiled lock; updates GitHub MCP guard configuration to match integrity changes. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 4/4 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:16:46Z
+YousefHadder/markdown-plus.nvim,371,review,4534928213,copilot-pull-request-reviewer[bot],Bot,2026-06-19T19:29:32Z,COMMENTED,,"## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 4/4 changed files
+- **Comments generated:** 2
+
+",2026-11-25T02:16:46Z
+YousefHadder/markdown-plus.nvim,371,review_comment,3444182339,Copilot,Bot,2026-06-19T19:02:44Z,,.github/workflows/contributor-recognition.lock.yml,"The GitHub MCP guard is being widened to `""repos"": ""all""` while also setting `min-integrity: none`. Allowing reads from every GitHub repo is broader than necessary for contributor recognition and increases the prompt-injection/data-exposure blast radius. Restrict the guard to this repository while keeping `min-integrity: none` if needed.",2026-11-25T02:16:46Z
+YousefHadder/markdown-plus.nvim,371,review_comment,3444272152,Copilot,Bot,2026-06-19T19:29:31Z,,.github/workflows/contributor-recognition.lock.yml,"In the generated MCP gateway config, the Safe Outputs server is restricted to `""private:yousefhadder/markdown-plus*""`, while the other gh-aw lock files in this repo allow `""*""`. This tighter pattern may prevent the workflow from invoking safe-output tools (create PR/issue) depending on how write-sink destinations are labeled, and it looks like an unintended deviation introduced by the recompile.",2026-11-25T02:16:46Z
+YousefHadder/markdown-plus.nvim,371,review_comment,3444272166,Copilot,Bot,2026-06-19T19:29:32Z,,.github/workflows/contributor-recognition.md,"`min-integrity: none` is intentionally broad, but `allowed-repos: [yousefhadder/markdown-plus*]` further widens the trust boundary to any repo matching that prefix (e.g. the wiki repo), increasing the amount of untrusted text the agent can read. Since the workflow instructions only ever query this repo (owner/repo are explicitly set in the prompt), consider scoping `allowed-repos` to the single repository name to minimize prompt-injection surface area, then recompile the lock.",2026-11-25T02:16:46Z

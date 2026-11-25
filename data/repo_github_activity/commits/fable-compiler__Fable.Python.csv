@@ -1,0 +1,64 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+fable-compiler/Fable.Python,18e0dd45194b0ec96c3c13365ef0929ad15f06fa,ok,"ci: add repo-assist agentic workflow, rename CLAUDE.md to AGENTS.md (#247)
+
+* ci: add repo-assist agentic workflow and rename CLAUDE.md to AGENTS.md
+
+Introduce the gh-aw repo-assist workflow adapted for Fable.Python so an
+automated assistant can triage, label, comment, and open draft PRs on a
+schedule and via /repo-assist slash commands. Also move project
+instructions into AGENTS.md (the emerging cross-tool convention) and
+leave CLAUDE.md as a one-line pointer so both ecosystems see the same
+source of truth.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+
+* docs: add BINDINGS_GUIDE.md
+
+Referenced from AGENTS.md and the repo-assist workflow but previously
+untracked; check it in so the links resolve.
+
+Co-Authored-By: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-04-16T01:12:27Z,2026-04-16T01:12:27Z,1,7,3014,66,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md"", ""AGENTS.md"", ""BINDINGS_GUIDE.md"", ""CLAUDE.md""]",247,"ci: add repo-assist agentic workflow, rename CLAUDE.md to AGENTS.md","## Summary
+- Add the gh-aw `repo-assist` agentic workflow (source `.md` + compiled `.lock.yml`) adapted for Fable.Python: single-target Python bindings scope, project-specific labels, `just`/Paket/Pydantic/Flask/FastAPI context, upstream-vs-bindings triage guidance, and scheduled + `/repo-assist` slash-command triggers.
+- Pin custom action SHAs in `.github/aw/actions-lock.json` and add `.gitattributes` marking the generated lock file as `linguist-generated`.
+- Rename `CLAUDE.md` → `AGENTS.md` so project instructions live under the emerging cross-tool convention; leave `CLAUDE.md` as a one-line pointer to `AGENTS.md` so Claude Code continues to pick them up.
+
+## Test plan
+- [ ] Configure required secrets (`COPILOT_GITHUB_TOKEN`, `GH_AW_GITHUB_TOKEN`, etc.) in repo settings before merge.
+- [ ] After merge, trigger the workflow via `workflow_dispatch` and confirm the run reads `/tmp/gh-aw/task_selection.json`, selects two tasks, and produces expected side effects (labels/comments/draft PRs).
+- [ ] Test on-demand mode by commenting `/repo-assist <instructions>` on an issue.
+- [ ] Verify Claude Code and agentic tools still find project guidance via both `AGENTS.md` and the `CLAUDE.md` pointer.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],ci/repo-assist,main,2026-04-16T01:07:11Z,2026-04-16T01:12:27Z,https://github.com/fable-compiler/Fable.Python/pull/247,2026-11-25T01:33:50Z
+fable-compiler/Fable.Python,3b4e2ccd191414d85a7be5f2c1c64515f0a2f4a8,ok,"ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule (#295)
+
+Bumps github/gh-aw-actions/setup from v0.68.3 to v0.71.5 and
+actions/github-script to v9.0.0, regenerating
+.github/workflows/repo-assist.lock.yml and adding the new
+.github/agents/agentic-workflows.agent.md and
+.github/workflows/copilot-setup-steps.yml emitted by the new
+gh-aw version.
+
+Also disables the daily schedule for repo-assist to reduce
+Copilot token consumption: the `schedule: every 24h` line in
+.github/workflows/repo-assist.md and the corresponding
+`schedule:` / `- cron: ""48 */24 * * *""` block in
+.github/workflows/repo-assist.lock.yml are commented out.
+The workflow can still be triggered via workflow_dispatch,
+slash_command (/repo-assist), and the ""eyes"" reaction.
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",dbrattli,User,2026-05-09T11:16:40Z,2026-05-09T11:16:40Z,1,5,469,107,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",295,ci: upgrade gh-aw to v0.71.5 and disable repo-assist schedule,"## Summary
+- Bumps `github/gh-aw-actions/setup` from **v0.68.3 → v0.71.5** and `actions/github-script` to **v9.0.0** (`.github/aw/actions-lock.json`); regenerates `.github/workflows/repo-assist.lock.yml` and lands the new `.github/agents/agentic-workflows.agent.md` and `.github/workflows/copilot-setup-steps.yml` files emitted by the new gh-aw version.
+- Disables the daily schedule for `repo-assist` to cut Copilot token usage: comments out `schedule: every 24h` in `.github/workflows/repo-assist.md` and the corresponding `schedule:` / `- cron: ""48 */24 * * *""` block in `.github/workflows/repo-assist.lock.yml`. The workflow remains triggerable via `workflow_dispatch`, the `/repo-assist` slash command, and the `eyes` reaction.
+
+## Test plan
+- [ ] Confirm CI passes on this branch.
+- [ ] Verify no scheduled `repo-assist` runs appear after merge (check Actions → repo-assist runs over the next ~24h).
+- [ ] Trigger `repo-assist` manually via `workflow_dispatch` to confirm the workflow still runs end-to-end on the new gh-aw version.
+- [ ] Test that `/repo-assist <instructions>` slash command still triggers the workflow from a comment.
+- [ ] Confirm the `eyes` reaction trigger still works.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dbrattli,User,[],ci/upgrade-gh-aw-v0.71.5,main,2026-05-09T11:11:59Z,2026-05-09T11:16:40Z,https://github.com/fable-compiler/Fable.Python/pull/295,2026-11-25T01:33:52Z

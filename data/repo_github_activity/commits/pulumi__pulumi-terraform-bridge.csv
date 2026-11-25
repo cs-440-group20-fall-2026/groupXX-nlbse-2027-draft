@@ -1,0 +1,99 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+pulumi/pulumi-terraform-bridge,6e2e240c7d7319e722692ed46b8a2b4a8727f3f6,ok,"Update workflows from source (#3468)
+
+This PR updates agentic workflows from their source repositories.
+
+---------
+
+Co-authored-by: Codex <codex@openai.com>",corymhall,User,2026-06-03T18:17:57Z,2026-06-03T18:17:57Z,1,7,459,76,"["".github/aw/actions-lock.json"", "".github/aw/imports/pulumi-labs/gh-aw-internal/242988150273951aad5f67b008256266bdff6112/.github_workflows_shared_plugins_code-review_code-review.md"", "".github/aw/imports/pulumi-labs/gh-aw-internal/242988150273951aad5f67b008256266bdff6112/.github_workflows_shared_review.md"", "".github/workflows/terraform-bridge-pr-rereview.lock.yml"", "".github/workflows/terraform-bridge-pr-rereview.md"", "".github/workflows/terraform-bridge-pr-review.lock.yml"", "".github/workflows/terraform-bridge-pr-review.md""]",3468,Update workflows from source,This PR updates agentic workflows from their source repositories.,closed,corymhall,User,[],update-workflows-2643,main,2026-06-03T17:23:20Z,2026-06-03T18:17:58Z,https://github.com/pulumi/pulumi-terraform-bridge/pull/3468,2026-11-25T02:00:40Z
+pulumi/pulumi-terraform-bridge,777817cdece8e3f17f02b378563308c26e75dbf7,ok,"[gh-aw-rollout] Set up GH-AW review workflows (#3372)
+
+## Summary
+- Roll out GH-AW initialization and shared PR review workflows for
+pulumi-terraform-bridge.
+- Pin `gh-aw` in `mise.toml` and add repository validation workflow.
+- Compile and validate generated workflows before opening this PR.
+
+## Commands Executed
+- `gh aw init`
+- `gh aw add
+pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@main
+--name terraform-bridge-pr-review --force`
+- `gh aw add
+pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-rereview.md@main
+--name terraform-bridge-pr-rereview --force`
+- `gh aw compile`
+- `gh aw validate`
+
+## Final AW Entrypoints
+- `terraform-bridge-pr-review`
+- `terraform-bridge-pr-rereview`
+
+## Resolved Values
+- `base_branch`: `main`
+- `prefix_stem`: `terraform-bridge`
+- `gh aw init`: ran
+
+## Changed Files
+- `.gitattributes`
+- `.github/agents/agentic-workflows.agent.md`
+- `.github/aw/actions-lock.json`
+- `.github/aw/imports/.gitattributes`
+-
+`.github/aw/imports/pulumi-labs/gh-aw-internal/99a309bf18258dbae98c8176ea10657e0b08deca/.github_snippets_code-review.md`
+- `.github/workflows/copilot-setup-steps.yml`
+- `.github/workflows/terraform-bridge-pr-rereview.lock.yml`
+- `.github/workflows/terraform-bridge-pr-rereview.md`
+- `.github/workflows/terraform-bridge-pr-review.lock.yml`
+- `.github/workflows/terraform-bridge-pr-review.md`
+- `.github/workflows/terraform-bridge-validate-agentic-workflows.yml`
+- `mise.toml`
+
+## Validation
+- `gh aw compile`: succeeded with `0 error(s), 2 warning(s)`
+- `gh aw validate`: succeeded with `0 error(s), 2 warning(s)`
+- warnings: shared review workflows request `id-token: write`",corymhall,User,2026-03-06T18:53:20Z,2026-03-06T18:53:20Z,1,12,3084,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/aw/imports/.gitattributes"", "".github/aw/imports/pulumi-labs/gh-aw-internal/99a309bf18258dbae98c8176ea10657e0b08deca/.github_snippets_code-review.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/terraform-bridge-pr-rereview.lock.yml"", "".github/workflows/terraform-bridge-pr-rereview.md"", "".github/workflows/terraform-bridge-pr-review.lock.yml"", "".github/workflows/terraform-bridge-pr-review.md"", "".github/workflows/terraform-bridge-validate-agentic-workflows.yml"", ""mise.toml""]",3372,[gh-aw-rollout] Set up GH-AW review workflows,"## Summary
+- Roll out GH-AW initialization and shared PR review workflows for pulumi-terraform-bridge.
+- Pin `gh-aw` in `mise.toml` and add repository validation workflow.
+- Compile and validate generated workflows before opening this PR.
+
+## Commands Executed
+- `gh aw init`
+- `gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@main --name terraform-bridge-pr-review --force`
+- `gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-rereview.md@main --name terraform-bridge-pr-rereview --force`
+- `gh aw compile`
+- `gh aw validate`
+
+## Final AW Entrypoints
+- `terraform-bridge-pr-review`
+- `terraform-bridge-pr-rereview`
+
+## Resolved Values
+- `base_branch`: `main`
+- `prefix_stem`: `terraform-bridge`
+- `gh aw init`: ran
+
+## Changed Files
+- `.gitattributes`
+- `.github/agents/agentic-workflows.agent.md`
+- `.github/aw/actions-lock.json`
+- `.github/aw/imports/.gitattributes`
+- `.github/aw/imports/pulumi-labs/gh-aw-internal/99a309bf18258dbae98c8176ea10657e0b08deca/.github_snippets_code-review.md`
+- `.github/workflows/copilot-setup-steps.yml`
+- `.github/workflows/terraform-bridge-pr-rereview.lock.yml`
+- `.github/workflows/terraform-bridge-pr-rereview.md`
+- `.github/workflows/terraform-bridge-pr-review.lock.yml`
+- `.github/workflows/terraform-bridge-pr-review.md`
+- `.github/workflows/terraform-bridge-validate-agentic-workflows.yml`
+- `mise.toml`
+
+## Validation
+- `gh aw compile`: succeeded with `0 error(s), 2 warning(s)`
+- `gh aw validate`: succeeded with `0 error(s), 2 warning(s)`
+- warnings: shared review workflows request `id-token: write`",closed,corymhall,User,[],codex/gh-aw-rollout,main,2026-03-06T11:54:35Z,2026-03-06T18:53:20Z,https://github.com/pulumi/pulumi-terraform-bridge/pull/3372,2026-11-25T02:00:41Z
+pulumi/pulumi-terraform-bridge,d0a9fed08f3ad898887bcc9681957059cab9d22d,ok,"Update workflows from source (#3400)
+
+This PR updates agentic workflows from their source repositories.",corymhall,User,2026-04-13T12:25:17Z,2026-04-13T12:25:17Z,1,9,985,1214,"["".github/aw/actions-lock.json"", "".github/aw/imports/pulumi-labs/gh-aw-internal/9a981e07d7134a447fac35073f0857f8512f16c4/.github_workflows_shared_plugins_code-review_code-review.md"", "".github/aw/imports/pulumi-labs/gh-aw-internal/9a981e07d7134a447fac35073f0857f8512f16c4/.github_workflows_shared_review.md"", "".github/workflows/terraform-bridge-pr-rereview.lock.yml"", "".github/workflows/terraform-bridge-pr-rereview.md"", "".github/workflows/terraform-bridge-pr-review.lock.yml"", "".github/workflows/terraform-bridge-pr-review.md"", "".github/workflows/terraform-bridge-validate-agentic-workflows.yml"", ""mise.toml""]",3400,Update workflows from source,This PR updates agentic workflows from their source repositories.,closed,corymhall,User,[],update-workflows-4897,main,2026-04-03T17:47:39Z,2026-04-13T12:25:17Z,https://github.com/pulumi/pulumi-terraform-bridge/pull/3400,2026-11-25T02:00:43Z
+pulumi/pulumi-terraform-bridge,e6115fc49287641f87103c4826086623e2aa3a4a,ok,"Update workflows from source (#3439)
+
+This PR updates agentic workflows from their source repositories.",corymhall,User,2026-05-11T17:58:56Z,2026-05-11T17:58:56Z,1,7,1226,545,"["".github/aw/actions-lock.json"", "".github/aw/imports/pulumi-labs/gh-aw-internal/8a92f53fac170563f7727cacab2dbedb5d5b9e29/.github_workflows_shared_plugins_code-review_code-review.md"", "".github/aw/imports/pulumi-labs/gh-aw-internal/8a92f53fac170563f7727cacab2dbedb5d5b9e29/.github_workflows_shared_review.md"", "".github/workflows/terraform-bridge-pr-rereview.lock.yml"", "".github/workflows/terraform-bridge-pr-rereview.md"", "".github/workflows/terraform-bridge-pr-review.lock.yml"", "".github/workflows/terraform-bridge-pr-review.md""]",3439,Update workflows from source,This PR updates agentic workflows from their source repositories.,closed,corymhall,User,[],update-workflows-5089,main,2026-05-11T13:20:19Z,2026-05-11T17:58:56Z,https://github.com/pulumi/pulumi-terraform-bridge/pull/3439,2026-11-25T02:00:44Z

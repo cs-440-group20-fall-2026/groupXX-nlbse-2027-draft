@@ -1,0 +1,249 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+dotnet/android-tools,346,issue_comment,4328359411,jonathanpeppers,User,2026-04-27T15:41:53Z,,,"We'll have to merge to test, I believe.",2026-11-25T02:21:13Z
+dotnet/android-tools,346,issue_comment,4333298978,simonrozsival,User,2026-04-28T07:46:16Z,,,"I do not really understand why we added `.github/agents/agentic-workflows.agent.md`. This is an _agent_ that we would use to create _more_ agentic workflows, but it's not necessary for this workflow, right? Anyway, this PR was good to merge and we can choose to remove this agent definition later.",2026-11-25T02:21:13Z
+dotnet/android-tools,346,issue_comment,4335808657,jonathanpeppers,User,2026-04-28T13:47:25Z,,,"I think the `gh aw` command creates this file, I must have manually removed when I did this for dotnet/android.",2026-11-25T02:21:13Z
+dotnet/android-tools,346,review,4182299074,copilot-pull-request-reviewer[bot],Bot,2026-04-27T15:46:19Z,COMMENTED,,"## Pull request overview
+
+Ports `android-tools-reviewer` from a script-based Copilot CLI skill to a GitHub Agentic Workflow triggered by the `/review` slash command, using safe-outputs to publish inline comments and the final review directly.
+
+**Changes:**
+- Add the `/review` agentic workflow source (`.md`) plus compiled `.lock.yml`, and introduce an agentic-workflows dispatcher agent.
+- Update CI/setup to install the `gh-aw` CLI extension and bump `actions/checkout`.
+- Remove the old `submit_review.cs` submission script and update skill/docs to reflect direct review posting.
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/copilot-setup-steps.yml | Updates setup workflow to use newer checkout and install `gh-aw` CLI extension. |
+| .github/workflows/android-tools-reviewer.md | Defines the `/review` slash-command agentic workflow prompt/instructions and safe-outputs limits. |
+| .github/workflows/android-tools-reviewer.lock.yml | Adds the compiled workflow that runs the agent, threat detection, and safe-outputs submission pipeline. |
+| .github/skills/android-tools-reviewer/scripts/submit_review.cs | Removes the old `gh api`-based batched review submission script. |
+| .github/skills/android-tools-reviewer/SKILL.md | Updates reviewer methodology to post reviews directly and adds CI-status checking guidance. |
+| .github/copilot-instructions.md | Removes the now-stale reference to running the removed submission script. |
+| .github/aw/actions-lock.json | Introduces pinned SHAs for agentic workflow actions (gh-aw setup). |
+| .github/agents/agentic-workflows.agent.md | Adds a dispatcher agent for creating/updating/debugging gh-aw workflows. |
+| .gitattributes | Marks workflow lock files as generated and configures merges accordingly. |
+</details>
+
+
+
+
+",2026-11-25T02:21:13Z
+dotnet/android-tools,346,review,4182371376,jonathanpeppers,User,2026-04-27T15:57:44Z,COMMENTED,,,2026-11-25T02:21:13Z
+dotnet/android-tools,346,review,4182372348,jonathanpeppers,User,2026-04-27T15:57:53Z,COMMENTED,,,2026-11-25T02:21:13Z
+dotnet/android-tools,346,review,4186749064,simonrozsival,User,2026-04-28T07:44:57Z,APPROVED,,,2026-11-25T02:21:13Z
+dotnet/android-tools,346,review_comment,3148527825,Copilot,Bot,2026-04-27T15:46:18Z,,.github/workflows/android-tools-reviewer.lock.yml,"The workflow sets top-level `permissions: {}` and the `pre_activation` job does not define its own `permissions`. That means the `GITHUB_TOKEN` used by `actions/github-script` in `check_membership` will have no scopes, so role/membership checks are likely to fail and the workflow may never activate. Add an explicit `permissions:` block to `pre_activation` (at least whatever is required for the membership/command-position API calls, e.g. `contents: read` and repo metadata access), or avoid setting an empty top-level permissions map if pre-activation needs the token.",2026-11-25T02:21:13Z
+dotnet/android-tools,346,review_comment,3148527875,Copilot,Bot,2026-04-27T15:46:19Z,,.github/skills/android-tools-reviewer/SKILL.md,"This new step instructs reviewers to run `gh pr checks`, but the agentic workflow’s `agent` job only requests `contents: read` + `pull-requests: read` (no `checks: read`/`statuses: read`). In the `/review` workflow environment this may cause CI status retrieval to fail unless a higher-privilege token is used. Consider updating the instructions to use the GitHub tools/MCP API for checks, or update the workflow permissions/token setup so `gh pr checks` reliably works.
+```suggestion
+Use the GitHub tools/MCP API available in the review environment to inspect the PR's check runs and commit statuses for the head SHA. Do **not** rely on `gh pr checks` here, because the workflow token used for `/review` may not have permission to read checks/statuses.
+```",2026-11-25T02:21:13Z
+dotnet/android-tools,346,review_comment,3148595432,jonathanpeppers,User,2026-04-27T15:57:44Z,,.github/workflows/android-tools-reviewer.lock.yml,"The `.lock.yml` is auto-generated by `gh aw compile` -- we don't control its contents. The `permissions: {}` and `pre_activation` job structure are part of the gh-aw framework's own scaffolding. Every compiled agentic workflow looks like this, including dotnet/android's.",2026-11-25T02:21:13Z
+dotnet/android-tools,346,review_comment,3148596326,jonathanpeppers,User,2026-04-27T15:57:53Z,,.github/skills/android-tools-reviewer/SKILL.md,"The SKILL.md is read by the agent as instructional guidance, not executed directly in the locked-down workflow environment. The agentic workflow provides GitHub MCP tools (including check/status tools) that the agent uses at runtime. The `gh pr checks` snippet is illustrative -- the same pattern exists in dotnet/android's SKILL.md.",2026-11-25T02:21:13Z
+dotnet/android-tools,352,review,4205774357,copilot-pull-request-reviewer[bot],Bot,2026-04-30T14:02:40Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the android-tools reviewer guidance to avoid `gh-aw` safe_outputs failing to submit body-only PR reviews by requiring at least one inline review comment per run.
+
+**Changes:**
+- Add a workflow constraint requiring at least one inline review comment, even for clean PRs
+- Update the reviewer SKILL guidance to require at least one inline comment on key lines even when CI is green
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/android-tools-reviewer.md | Adds a constraint to force at least one inline comment so review submission has required context |
+| .github/skills/android-tools-reviewer/SKILL.md | Updates reviewer instructions to ensure at least one inline comment is always created |
+
+
+
+",2026-11-25T02:21:15Z
+dotnet/android-tools,352,review,4205941503,jonathanpeppers,User,2026-04-30T14:25:13Z,COMMENTED,,,2026-11-25T02:21:15Z
+dotnet/android-tools,352,review,4205943002,jonathanpeppers,User,2026-04-30T14:25:25Z,COMMENTED,,,2026-11-25T02:21:15Z
+dotnet/android-tools,352,review,4205943258,jonathanpeppers,User,2026-04-30T14:25:27Z,COMMENTED,,,2026-11-25T02:21:15Z
+dotnet/android-tools,352,review,4205971898,simonrozsival,User,2026-04-30T14:29:21Z,APPROVED,,,2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168480669,Copilot,Bot,2026-04-30T14:02:39Z,,.github/workflows/android-tools-reviewer.md,"This new requirement conflicts with the nearby constraint “One issue per inline comment.” For clean PRs, the required inline comment is explicitly *not* an issue, so the rules become inconsistent. Consider updating the wording to allow a single inline comment to be a non-blocking note/suggestion (and optionally recommend marking it as `nit`) so reviewers aren’t forced to invent an “issue.” Also consider replacing/augmenting the 💡 emoji with a textual label (e.g., “non-blocking suggestion”) for clarity in environments where emoji are stripped or read aloud.
+",2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168480728,Copilot,Bot,2026-04-30T14:02:40Z,,.github/skills/android-tools-reviewer/SKILL.md,"To avoid confusion for reviewers/automation, it would help to explicitly state how to classify the required inline comment when there are no issues (e.g., ‘leave a single non-blocking inline suggestion marked as nit’). As written, ‘Always post at least one inline comment’ can be interpreted as requiring an issue-level finding, which contradicts the ‘no issues found’ condition.
+",2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168480756,Copilot,Bot,2026-04-30T14:02:40Z,,.github/workflows/android-tools-reviewer.md,"This doc workaround prevents one known failure mode, but the PR description highlights a broader operational problem: review submission failures are currently non-fatal, so the workflow can still report success while failing to post a review for other reasons. Consider additionally adjusting the workflow/run logic to fail the job when `submit_pull_request_review` fails (or when safe-outputs reports no review context), so regressions are surfaced even if the prompt is not followed.",2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168630728,jonathanpeppers,User,2026-04-30T14:25:13Z,,.github/workflows/android-tools-reviewer.md,"The reviewer is an LLM that understands context — ""one issue per inline comment"" and ""always leave at least one inline comment"" are not contradictory when the reviewer knows to use a brief observation on a key line. Not going to over-engineer the wording here.",2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168631923,jonathanpeppers,User,2026-04-30T14:25:25Z,,.github/skills/android-tools-reviewer/SKILL.md,The SKILL.md already says to use brief observations on key implementation lines. The LLM reviewer understands this context without needing rigid classification rules.,2026-11-25T02:21:15Z
+dotnet/android-tools,352,review_comment,3168632143,jonathanpeppers,User,2026-04-30T14:25:27Z,,.github/workflows/android-tools-reviewer.md,"Agreed that silent failures are bad, but the lock file and `safe_output_handler_manager.cjs` are owned by the `gh-aw` framework — we do not control that code. This is a workaround for a platform bug.",2026-11-25T02:21:15Z
+dotnet/android-tools,355,issue_comment,4361745142,jonathanpeppers,User,2026-05-01T21:32:39Z,,,/review,2026-11-25T02:21:17Z
+dotnet/android-tools,355,issue_comment,4361747558,github-actions[bot],Bot,2026-05-01T21:33:18Z,,,✅ [Android Tools PR Reviewer](https://github.com/dotnet/android-tools/actions/runs/25234101582) completed successfully!,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213526367,copilot-pull-request-reviewer[bot],Bot,2026-05-01T21:35:16Z,COMMENTED,,"## Pull request overview
+
+Refactors the android-tools reviewer skill guidance by splitting the previously monolithic `review-rules.md` into smaller rule reference files that can be loaded selectively based on what a PR changes, reducing token usage for non-code PRs while adding new C# review rules.
+
+**Changes:**
+- Replaced `references/review-rules.md` with 6 focused rule files (`repo-conventions`, `ai-pitfalls`, `security`, plus conditional `csharp`, `msbuild`, `testing`).
+- Updated `SKILL.md` to instruct conditional loading of the new rule files based on changed paths/extensions.
+- Added the new C# rule set content (async/error-handling/performance/organization additions aligned with dotnet/android#11266).
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/skills/android-tools-reviewer/SKILL.md` | Updates the skill workflow to load the new split rule files conditionally. |
+| `.github/skills/android-tools-reviewer/references/repo-conventions.md` | Adds always-loaded repo-specific conventions (ProcessUtils/FileUtil/logging/style). |
+| `.github/skills/android-tools-reviewer/references/ai-pitfalls.md` | Adds always-loaded checklist of common AI-generated code pitfalls. |
+| `.github/skills/android-tools-reviewer/references/security-rules.md` | Adds always-loaded security checklist for archives/paths/process execution. |
+| `.github/skills/android-tools-reviewer/references/csharp-rules.md` | Adds conditionally-loaded general C#/.NET review guidance plus new rules from dotnet/android alignment. |
+| `.github/skills/android-tools-reviewer/references/msbuild-rules.md` | Adds conditionally-loaded MSBuild task/targets guidance. |
+| `.github/skills/android-tools-reviewer/references/testing-rules.md` | Adds conditionally-loaded test review guidance. |
+| `.github/skills/android-tools-reviewer/references/review-rules.md` | Removes the old monolithic rules file in favor of the split structure. |
+</details>
+
+
+
+
+",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213533190,jonathanpeppers,User,2026-05-01T21:37:51Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213533250,jonathanpeppers,User,2026-05-01T21:37:52Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213533305,jonathanpeppers,User,2026-05-01T21:37:53Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213539246,github-actions[bot],Bot,2026-05-01T21:40:11Z,COMMENTED,,"## ✅ LGTM
+
+**Verified:** All 82 original rules are present in the new split files. 14 new rules from dotnet/android`#11266` confirmed added (3 async, 4 error handling, 5 performance, 2 code organization). The new file total (100 table rows) is slightly higher than 96 due to a few editorial additions in `msbuild-rules.md` (explicit log-level guidance, stdout-in-diagnostics) that complement the reorganization.
+
+**CI:** All checks passing.
+
+### What works well
+- **Clean separation**: repo-specific rules (`repo-conventions.md`) vs. reusable rules (`csharp-rules.md`, `security-rules.md`, etc.) is a good design for sharing across repos
+- **Conditional loading** in SKILL.md is well-documented and will save significant context for non-C# PRs (43-54% reduction)
+- **New rules are high-quality**: double-checked locking → `Lazy<T>`, `HashSet.Add()` duplicate check, throw helper extraction — all target real patterns
+- **No regressions**: the evaluation against 3 merged PRs is a solid validation approach
+
+### Summary
+
+| Severity | Count |
+|----------|-------|
+| 💡 Suggestion | 3 |
+
+All suggestions are minor documentation improvements — no blocking issues found.
+
+> Generated by [Android Tools PR Reviewer](https://github.com/dotnet/android-tools/actions/runs/25234101582/agentic_workflow) for issue #355 · ● 3M
+
+<!-- gh-aw-agentic-workflow: Android Tools PR Reviewer, engine: copilot, model: claude-opus-4.6, id: 25234101582, workflow_id: android-tools-reviewer, run: https://github.com/dotnet/android-tools/actions/runs/25234101582 -->
+",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213549727,jonathanpeppers,User,2026-05-01T21:44:17Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213549771,jonathanpeppers,User,2026-05-01T21:44:18Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4213549817,jonathanpeppers,User,2026-05-01T21:44:19Z,COMMENTED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review,4220803926,simonrozsival,User,2026-05-04T14:18:11Z,APPROVED,,,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175311659,Copilot,Bot,2026-05-01T21:35:15Z,,.github/skills/android-tools-reviewer/references/security-rules.md,"`security-rules.md` is always loaded, but this rule suggests using `Process.Start`/`ProcessStartInfo.ArgumentList`. In this repo, process creation is required to go through `ProcessUtils.CreateProcessStartInfo()` / `ProcessUtils.StartProcess()` (see `repo-conventions.md`). Consider rewriting this guidance to reference `ProcessUtils` and the “args as separate strings” pattern so the always-loaded security checklist doesn’t contradict repo conventions.
+",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175311676,Copilot,Bot,2026-05-01T21:35:15Z,,.github/skills/android-tools-reviewer/SKILL.md,"This section removed `references/review-rules.md`, but `.github/workflows/android-tools-reviewer.md` still instructs the agent to read that file. With the new split structure, the workflow instructions need to be updated as well or the /review automation will reference a missing file.",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175311685,Copilot,Bot,2026-05-01T21:35:16Z,,.github/skills/android-tools-reviewer/SKILL.md,"The condition “or if changed `.cs` files are MSBuild task implementations” is ambiguous/underspecified for an automated reviewer. Consider defining a concrete heuristic (e.g., path under `src/Microsoft.Android.Build.BaseTasks/`, types deriving from `AndroidTask`/`AndroidToolTask`, or projects referencing `Microsoft.Build.Utilities`) so rule loading is deterministic and consistent.
+",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175318953,jonathanpeppers,User,2026-05-01T21:37:51Z,,.github/skills/android-tools-reviewer/references/security-rules.md,"Fixed — removed the `Process.Start`/`ProcessStartInfo.ArgumentList` references since this is a shareable file. Now says ""pass arguments as separate strings (not a single interpolated string) so they are never parsed by a shell."" The repo-specific `ProcessUtils` guidance stays in `repo-conventions.md` where it belongs.",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175319027,jonathanpeppers,User,2026-05-01T21:37:52Z,,.github/skills/android-tools-reviewer/SKILL.md,Good catch — updated `android-tools-reviewer.md` workflow to point to `SKILL.md` (which now contains the conditional loading logic in step 5) instead of the deleted `review-rules.md`. The workflow no longer references individual rule files directly.,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175319078,jonathanpeppers,User,2026-05-01T21:37:53Z,,.github/skills/android-tools-reviewer/SKILL.md,"Fixed — replaced the vague ""MSBuild task implementations"" with a concrete path check: `src/Microsoft.Android.Build.BaseTasks/`. The condition now reads: ""if changed `.cs` files are under `src/Microsoft.Android.Build.BaseTasks/`"".",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175325314,github-actions[bot],Bot,2026-05-01T21:40:12Z,,.github/skills/android-tools-reviewer/references/repo-conventions.md,"🤖 💡 **Documentation** — The old `review-rules.md` had a header linking back to `CODE_REVIEW_POSTMORTEM.md` and postmortem references (`#N`) at the end of each section, providing traceability to the original findings. Since `repo-conventions.md` is repo-specific (not shared across repos), it could retain a brief header like:
+
+```markdown
+<!-- Derived from docs/CODE_REVIEW_POSTMORTEM.md — see that file for the original 56 findings. -->
+```
+
+This preserves provenance for future maintainers without bloating the rule text. The other files (`csharp-rules.md`, `security-rules.md`, etc.) are intentionally generic — omitting postmortem refs there is the right call.
+
+_Rule: Documentation traceability_",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175325318,github-actions[bot],Bot,2026-05-01T21:40:12Z,,.github/skills/android-tools-reviewer/SKILL.md,"🤖 💡 **Documentation** — The condition ""if changed `.cs` files are MSBuild task implementations"" requires the reviewer to inspect class hierarchies. Consider adding a parenthetical hint, e.g.:
+
+```
+- `references/msbuild-rules.md` — if any `.targets`, `.props`, or `.projitems` files changed, or if changed `.cs` files are MSBuild task implementations (classes inheriting from `Task`, `ToolTask`, `AndroidTask`, or `AsyncTask`)
+```
+
+This makes the heuristic concrete and reduces judgment calls during review.
+
+_Rule: Actionable guidance_",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175325320,github-actions[bot],Bot,2026-05-01T21:40:12Z,,.github/skills/android-tools-reviewer/references/csharp-rules.md,"🤖 💡 **Pattern** — Good addition. The `Lazy<T>` recommendation aligns well with the existing codebase — `JdkInfo` already uses `Lazy<T>` for expensive parsing (noted in `copilot-instructions.md`). This rule will catch a real pattern the old rules missed.
+
+_Rule: New rule validation_",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175336485,jonathanpeppers,User,2026-05-01T21:44:16Z,,.github/skills/android-tools-reviewer/references/repo-conventions.md,Done — added `<!-- Derived from docs/CODE_REVIEW_POSTMORTEM.md -->` comment to the top of repo-conventions.md.,2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175336522,jonathanpeppers,User,2026-05-01T21:44:18Z,,.github/skills/android-tools-reviewer/SKILL.md,"Already addressed in the previous commit — replaced the vague ""MSBuild task implementations"" with a concrete path check: `src/Microsoft.Android.Build.BaseTasks/`. No class hierarchy inspection needed.",2026-11-25T02:21:17Z
+dotnet/android-tools,355,review_comment,3175336587,jonathanpeppers,User,2026-05-01T21:44:19Z,,.github/skills/android-tools-reviewer/references/csharp-rules.md,"Thanks — no action needed, just a positive callout.",2026-11-25T02:21:17Z
+dotnet/android-tools,389,review,4488778886,copilot-pull-request-reviewer[bot],Bot,2026-06-12T19:55:22Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic PR reviewer workflow configuration to use a supported Copilot model (`claude-opus-4.8`) so CI runs no longer fail due to the retirement of `claude-opus-4.6`.
+
+**Changes:**
+- Updated the workflow source (`android-tools-reviewer.md`) to use `claude-opus-4.8`.
+- Regenerated the compiled workflow lock file (`android-tools-reviewer.lock.yml`) so embedded metadata/env values reference `claude-opus-4.8`.
+- Verified there are no remaining `claude-opus-4.6` references in the repo.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/android-tools-reviewer.md | Switches the agentic workflow engine model to `claude-opus-4.8`. |
+| .github/workflows/android-tools-reviewer.lock.yml | Updates compiled workflow metadata/env to match the new model setting. |
+
+
+
+
+",2026-11-25T02:21:20Z
+dotnet/android-tools,389,review,4496023545,simonrozsival,User,2026-06-15T09:15:16Z,APPROVED,,,2026-11-25T02:21:20Z
+dotnet/android-tools,390,review,4501690292,copilot-pull-request-reviewer[bot],Bot,2026-06-15T22:26:18Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s gh-aw Copilot PR reviewer workflow to use GitHub’s built-in `GITHUB_TOKEN` (via `${{ github.token }}`) for Copilot CLI inference, aligning with the new agentic workflows auth model and removing reliance on a stored PAT/secret for inference.
+
+**Changes:**
+- Added `copilot-requests: write` permission to the reviewer workflow skill definition.
+- Regenerated the compiled workflow lock file with `gh aw v0.79.8`, switching Copilot inference auth from `secrets.COPILOT_GITHUB_TOKEN` to `${{ github.token }}` and updating related generated wiring.
+- Bumped gh-aw action pins/versions to `v0.79.8` in maintenance and action lock metadata.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/android-tools-reviewer.md | Adds `copilot-requests: write` to enable Copilot inference calls using the built-in token. |
+| .github/workflows/android-tools-reviewer.lock.yml | Regenerated compiled workflow: uses `${{ github.token }}` for `COPILOT_GITHUB_TOKEN`, removes `secrets.COPILOT_GITHUB_TOKEN` references, updates gh-aw version/pins and generated env wiring. |
+| .github/workflows/agentics-maintenance.yml | Updates generated header and bumps gh-aw action references to `v0.79.8`. |
+| .github/aw/actions-lock.json | Updates locked gh-aw action entries to `v0.79.8` SHAs. |
+
+
+
+
+",2026-11-25T02:21:22Z
+dotnet/android-tools,390,review,4516638896,simonrozsival,User,2026-06-17T14:35:00Z,APPROVED,,,2026-11-25T02:21:22Z
+dotnet/android-tools,391,review,4517600651,copilot-pull-request-reviewer[bot],Bot,2026-06-17T16:25:23Z,COMMENTED,,"## Pull request overview
+
+This PR updates the gh-aw workflow frontmatter so the compiler resolves the GitHub token explicitly and stops emitting optional “magic fallback” secret names (`GH_AW_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`) into the generated lock file’s `Secrets used:` block, avoiding false positives in secret-audit tooling.
+
+**Changes:**
+- Added explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` configuration to the workflow’s `tools.github` and `safe-outputs` frontmatter.
+- Regenerated the `.lock.yml` so token expressions no longer include the fallback secret chain and the manifest `secrets` list only includes `COPILOT_GITHUB_TOKEN` and `GITHUB_TOKEN`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/android-tools-reviewer.md` | Adds explicit `github-token` entries so gh-aw doesn’t rely on/emit fallback secret names. |
+| `.github/workflows/android-tools-reviewer.lock.yml` | Regenerated output reflecting the explicit token configuration; removes fallback secret references from manifest/comments and runtime env/inputs. |
+
+
+
+
+",2026-11-25T02:21:24Z
+dotnet/android-tools,391,review,4518726831,simonrozsival,User,2026-06-17T18:56:08Z,APPROVED,,,2026-11-25T02:21:24Z

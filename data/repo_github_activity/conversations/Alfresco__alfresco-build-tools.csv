@@ -1,0 +1,157 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Alfresco/alfresco-build-tools,1414,review,4373026370,copilot-pull-request-reviewer[bot],Bot,2026-05-27T14:08:07Z,COMMENTED,,"## Pull request overview
+
+Adds a new reusable workflow for posting/updating PR comments and a GitHub Agentic Workflow (gh-aw) for supply chain security review of dependency changes, including its compiled `.lock.yml`, action-lock metadata, and supporting tooling adjustments (pre-commit exclusion, Dependabot ignore, `.gitattributes`).
+
+**Changes:**
+- New reusable workflow `add-pr-comment.yml` with optional identifier-based idempotent comment updates.
+- New Agentic Workflow source `supply-chain-review.md` (+ generated `.lock.yml` and `actions-lock.json`) triggered via `/supply-chain-review`.
+- Tooling: exclude `*.lock.yml` from actionlint, Dependabot ignore for `github/gh-aw-actions/**`, `.gitattributes` marking lock files as generated with `merge=ours`, and `docs/README.md` updates.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/add-pr-comment.yml | New reusable workflow wrapping find/create-or-update-comment with optional identifier-based deduplication. |
+| .github/workflows/supply-chain-review.md | Agentic Workflow source defining engine, tools, network allowlist, safe-outputs, and the analyst prompt. |
+| .github/workflows/supply-chain-review.lock.yml | Auto-generated compiled lock workflow produced by `gh aw compile`. |
+| .github/aw/actions-lock.json | Pinning info for gh-aw managed actions. |
+| .github/dependabot.yml | Adds ignore rule for `github/gh-aw-actions/**` (managed by gh-aw compiler). |
+| .pre-commit-config.yaml | Excludes `*.lock.yml` workflows from actionlint. |
+| .gitattributes | Marks workflow lock files as generated and uses `merge=ours`. |
+| docs/README.md | TOC + new sections documenting `add-pr-comment` and the Agentic Workflows area including `supply-chain-review`. |
+</details>
+
+
+
+
+
+",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4373584342,atchertchian,User,2026-05-27T15:46:04Z,COMMENTED,,"(LGTM, mostly nitpicks)",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4378820386,dsibilio,User,2026-05-28T07:30:19Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4378823909,dsibilio,User,2026-05-28T07:30:40Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4378850462,dsibilio,User,2026-05-28T07:34:29Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4378913556,dsibilio,User,2026-05-28T07:43:16Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4378947488,dsibilio,User,2026-05-28T07:47:31Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4379724683,dsibilio,User,2026-05-28T09:34:08Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4379728603,dsibilio,User,2026-05-28T09:34:33Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4379739506,dsibilio,User,2026-05-28T09:35:45Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4380208768,katarzynakita,User,2026-05-28T10:35:27Z,APPROVED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4380332732,mikolajbrzezinski,User,2026-05-28T10:57:01Z,APPROVED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4381076656,pmacius,User,2026-05-28T12:55:15Z,APPROVED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review,4381569734,dsibilio,User,2026-05-28T13:55:41Z,COMMENTED,,,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3311796827,atchertchian,User,2026-05-27T15:15:28Z,,.pre-commit-config.yaml,"(just a question, I understand and agree with adding this exclude) Is this check actually failing on actual lock wotkflows?",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3311871334,atchertchian,User,2026-05-27T15:26:56Z,,docs/README.md,"I'd prefer ""create-or-update"" to ""add"", and I would find it more useful to have this exposed as an action than workflow for reusability 🤔 ",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3311951655,atchertchian,User,2026-05-27T15:38:54Z,,.github/workflows/supply-chain-review.md,"Do we need instructions here for more registries, or do we have specific instructions here because they differ from standard? (thinking about terraform, github-actions, .python libs ..)",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3311968310,atchertchian,User,2026-05-27T15:41:19Z,,.github/workflows/supply-chain-review.md,"Said differently, we do not perform transitive analysis, and this will not detect any issues in internal dependencies, we assume that those should be covered by a similar automated detection process, right?",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3311988707,atchertchian,User,2026-05-27T15:44:20Z,,.github/workflows/supply-chain-review.md,why not have the previous comment deleted and a new one created? (just a wonder for where comment feedback will be in PR timeline/history),2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316061324,dsibilio,User,2026-05-28T07:30:19Z,,.pre-commit-config.yaml,"Yes, it would. I limited myself at the minimum number of possible exclusions that would have otherwise made `pre-commit run --all-files` fail when running against the `.lock.yml` files which do not follow all the conventions of traditional flows.",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316063968,dsibilio,User,2026-05-28T07:30:40Z,,docs/README.md,"Sure, we can do that.",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316083959,dsibilio,User,2026-05-28T07:34:28Z,,.github/workflows/supply-chain-review.md,"We would likely need additional instructions and firewall rules to check also for Terraform/GHA/Python lib bumps.
+
+My initial intention was to have a first release supporting NPM/Maven ecosystems only.",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316129589,dsibilio,User,2026-05-28T07:43:16Z,,.github/workflows/supply-chain-review.md,"To have an internal dependency bumped you can imagine that someone else made a PR in the provider repo that produces the artifact for the internal dependency, likely changing the `pom.xml` e.g. bumping/refactoring libraries there, and that would be the phase where we expect the reminder to perform a `/supply-chain-review` would appear to the developer.
+
+The flow tries to sometimes investigate autonomously transitive dependencies when it makes sense already (e.g. adding a new version of a library may provide older versions of transitive deps causing more CVEs to pop up in case they're closer to the root/not governed by dependencyManagement) FYI, see e.g.: https://github.com/HylandSoftware/supply-chain-guardian-demo/pull/10#issuecomment-4553351299.
+
+```txt
+The upstream POM does pin very old transitive versions (jackson-databind:2.4.1 with 48 OSV advisories; httpclient:4.2.6 with 3 advisories), but Maven resolution in this application does not keep those versions. The effective tree for this PR resolves:
+
+    com.fasterxml.jackson.core:jackson-databind:2.13.4.2
+    org.apache.httpcomponents:httpclient:4.5.13
+    org.apache.httpcomponents:httpmime:4.5.13
+    org.codehaus.woodstox:woodstox-core-asl:4.2.0
+
+That materially lowers the immediate vulnerability risk versus the package's own published POM.
+```
+
+In general I wouldn't enhance the instructions here to force the flow to always analyze transitive dependencies as some libraries have so many it would likely make the flow very slow and much more expensive.",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316155842,dsibilio,User,2026-05-28T07:47:31Z,,.github/workflows/supply-chain-review.md,"I forgot we even had this instruction in the prompt as it does not work, I'll reword it.
+
+I don't want to give this flow the permission to delete PR comments, but I want to test the option to `hide-older-comments: true` on `add-comments` outputs to see if that works for us!",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316767283,dsibilio,User,2026-05-28T09:34:08Z,,docs/README.md,Moved to internal action `github-upsert-comment` @atchertchian ,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316769906,dsibilio,User,2026-05-28T09:34:33Z,,.github/workflows/supply-chain-review.md,Agreed offline to start supporting these ecosystems initially and see if worth expanding later on 👍 ,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3316777638,dsibilio,User,2026-05-28T09:35:44Z,,.github/workflows/supply-chain-review.md,"Removed from the instructions and added the hint to hide older comments, seems to work great, see e.g.:
+- https://github.com/HylandSoftware/supply-chain-guardian-demo/pull/33
+- https://github.com/HylandSoftware/supply-chain-guardian-demo/pull/9",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3317874723,pmacius,User,2026-05-28T12:50:54Z,,docs/README.md,Not sure if possible and for sure not something for this PR but maybe in the future we can introduce some pre-commit hook for this,2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1414,review_comment,3318271540,dsibilio,User,2026-05-28T13:55:41Z,,docs/README.md,"Thanks for the review @pmacius, I agree that this might be worth exploring as we add more GitHub Agentic Workflows to this repo. Will keep it in mind 🙏 ",2026-11-25T02:05:41Z
+Alfresco/alfresco-build-tools,1419,review,4388879947,copilot-pull-request-reviewer[bot],Bot,2026-05-29T10:54:03Z,COMMENTED,,"## Pull request overview
+
+This PR makes small Markdown formatting adjustments in a GitHub Agentic Workflow document to be more compatible with pre-commit/markdownlint style checks, without changing the workflow’s intended guidance.
+
+**Changes:**
+- Normalizes the Step 4 risk scoring table header separator row to standard Markdown table formatting.
+- Replaces a 4-backtick fenced example block with a standard 3-backtick fenced block for the Step 5 report template.
+
+
+
+
+",2026-11-25T02:05:43Z
+Alfresco/alfresco-build-tools,1420,review,4389807138,copilot-pull-request-reviewer[bot],Bot,2026-05-29T13:13:30Z,COMMENTED,,"## Pull request overview
+
+Updates the Supply Chain Review agentic workflow guidance to treat the `@hylandsoftware/` npm scope as an internal dependency namespace, so the workflow skips external lookups for those packages (similar to `@hyland/` and `@alfresco/`).
+
+**Changes:**
+- Expand the internal npm scope allowlist to include `@hylandsoftware/` in the dependency filtering step.
+
+
+
+
+",2026-11-25T02:05:45Z
+Alfresco/alfresco-build-tools,1424,review,4419922252,copilot-pull-request-reviewer[bot],Bot,2026-06-03T15:11:03Z,COMMENTED,,"## Pull request overview
+
+Updates the **Supply Chain Review** agentic workflow guidance so that dependencies under `org.activiti.` are treated as internal and skipped during external supply-chain lookups (OSV/Scorecard/registries), and regenerates the compiled lock artifacts produced by `gh aw compile`.
+
+**Changes:**
+- Extend the Maven internal dependency namespace skip list to include `org.activiti.`.
+- Regenerate `supply-chain-review.lock.yml`, updating gh-aw compiler/runtime metadata and related pinned references.
+- Update `.github/aw/actions-lock.json` to reflect the regenerated gh-aw setup action version/SHA.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/supply-chain-review.md` | Adds `org.activiti.` to the internal Maven groupId prefixes to skip. |
+| `.github/workflows/supply-chain-review.lock.yml` | Recompiled lock file with updated gh-aw metadata/runtime and container/action references. |
+| `.github/aw/actions-lock.json` | Updates the gh-aw setup action entry to match the recompiled workflow. |
+
+
+
+
+",2026-11-25T02:05:48Z
+Alfresco/alfresco-build-tools,1424,review,4419924483,erdemedeiros,User,2026-06-03T15:11:19Z,APPROVED,,,2026-11-25T02:05:48Z
+Alfresco/alfresco-build-tools,1424,review_comment,3349646406,Copilot,Bot,2026-06-03T15:11:02Z,,.github/workflows/supply-chain-review.lock.yml,"The PR description indicates only adding `org.activiti.` to the internal-dependency skip list, but the compiled lock file also upgrades the gh-aw compiler/runtime versions (and associated pinned action/container references). If the version bump is not intentional, consider recompiling with the previously used gh-aw version to keep this PR scoped to the prompt change; otherwise, please call out the toolchain upgrade explicitly in the PR description.",2026-11-25T02:05:48Z
+Alfresco/alfresco-build-tools,1424,review_comment,3349646484,Copilot,Bot,2026-06-03T15:11:03Z,,.github/workflows/supply-chain-review.lock.yml,"The GitHub MCP Server container is referenced by a mutable tag (`ghcr.io/github/github-mcp-server:v1.1.0`). For supply-chain/security workflows, using a digest-pinned image improves reproducibility and reduces the risk of tag retargeting. If gh-aw supports it, prefer a digest-pinned reference (e.g., `...@sha256:...`) and recompile so the lock file captures the immutable image.",2026-11-25T02:05:48Z
+Alfresco/alfresco-build-tools,1428,review,4467085019,copilot-pull-request-reviewer[bot],Bot,2026-06-10T10:55:54Z,COMMENTED,,"## Pull request overview
+
+Updates the Supply Chain Review agentic workflow prompt to prevent GitHub comment-post failures caused by `@`-prefixed package names being parsed as mentions (and hitting the 10-mentions-per-comment limit).
+
+**Changes:**
+- Instructs the workflow to sanitize `@` in package names to `(at)` when recording/reporting dependency changes.
+- Adds explicit Step 5 guidance to sanitize all occurrences of `@` in package names before generating the PR comment, with an updated example report format.
+- Regenerates the compiled `.lock.yml` to reflect the updated `.md` workflow body.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/supply-chain-review.md` | Adds explicit sanitization instructions and updates the sample report template to avoid GitHub mention limits. |
+| `.github/workflows/supply-chain-review.lock.yml` | Updates generated metadata/body hash from recompiling the workflow after the prompt change. |
+
+
+
+
+",2026-11-25T02:05:50Z
+Alfresco/alfresco-build-tools,1428,review,4467157120,mikolajbrzezinski,User,2026-06-10T11:06:50Z,APPROVED,,,2026-11-25T02:05:50Z
+Alfresco/alfresco-build-tools,1428,review,4467162129,aonych,User,2026-06-10T11:07:41Z,APPROVED,,,2026-11-25T02:05:50Z
+Alfresco/alfresco-build-tools,1428,review,4467305828,gionn,User,2026-06-10T11:29:31Z,APPROVED,,,2026-11-25T02:05:50Z

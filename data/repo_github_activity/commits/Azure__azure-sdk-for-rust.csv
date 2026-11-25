@@ -1,0 +1,1313 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Azure/azure-sdk-for-rust,08c22c4c76041948d63cb08c9ade80c823d3d8d9,ok,"No-op runs still reported after #4033 — gh-aw compiler bug (#4050)
+
+PR #4033 correctly set `report-as-issue: false` in the `.md` source and
+the compiled JSON config blobs picked it up. However, `gh aw compile`
+hardcodes `GH_AW_NOOP_REPORT_AS_ISSUE: ""true""` in the ""Handle No-Op
+Message"" step env (line 1003 of the lock file) regardless of the
+frontmatter setting. The `handle_noop_message.cjs` script reads this env
+var, so no-op runs continued to be reported.
+
+This is a bug in `gh-aw`'s compiler — the env var does not reflect the
+`safe-outputs.noop.report-as-issue` config from the source `.md`. The
+lock file should not be manually edited; this needs to be fixed upstream
+in `gh-aw`.
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 Send tasks to Copilot coding agent from
+[Slack](https://gh.io/cca-slack-docs) and
+[Teams](https://gh.io/cca-teams-docs) to turn conversations into code.
+Copilot posts an update in your thread when it's finished.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>
+Co-authored-by: Heath Stewart <heaths@microsoft.com>",Copilot,Bot,2026-03-26T20:54:26Z,2026-03-26T20:54:26Z,1,5,252,190,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4050,No-op runs still reported after #4033 — gh-aw compiler bug,"PR #4033 correctly set `report-as-issue: false` in the `.md` source and the compiled JSON config blobs picked it up. However, `gh aw compile` hardcodes `GH_AW_NOOP_REPORT_AS_ISSUE: ""true""` in the ""Handle No-Op Message"" step env (line 1003 of the lock file) regardless of the frontmatter setting. The `handle_noop_message.cjs` script reads this env var, so no-op runs continued to be reported.
+
+This is a bug in `gh-aw`'s compiler — the env var does not reflect the `safe-outputs.noop.report-as-issue` config from the source `.md`. The lock file should not be manually edited; this needs to be fixed upstream in `gh-aw`.
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 Send tasks to Copilot coding agent from [Slack](https://gh.io/cca-slack-docs) and [Teams](https://gh.io/cca-teams-docs) to turn conversations into code. Copilot posts an update in your thread when it's finished.",closed,Copilot,Bot,[],copilot/aw-no-op-runs-tracking,main,2026-03-26T17:46:00Z,2026-03-26T20:54:26Z,https://github.com/Azure/azure-sdk-for-rust/pull/4050,2026-11-25T01:11:39Z
+Azure/azure-sdk-for-rust,0951436d85e81a7759d43af661819f1e38e1a3cb,ok,"Fix issue-triage: disable web-fetch, handle pre-assigned issues (#4257)
+
+Two bugs caused the agentic issue triage to silently fail. `web-fetch`
+being enabled registered a `web` network connector that isn't in
+`network.allowed`, causing the policy engine to block the agent at
+initialization (before any TCP connection — hence no firewall denials in
+the log). Separately, issues opened with an assignee triggered an early
+exit before any labels were applied.
+
+## Changes
+
+**`issue-triage.md`**
+- Remove `web-fetch:` from `tools:` — omitting it disables the connector
+entirely, resolving the network policy conflict
+- Step 1: remove ""is already assigned"" from the early-exit condition —
+pre-assigned issues still need labels
+- Step 5: skip `customer-reported`, `needs-triage`, and
+`needs-team-triage` when already assigned; update CODEOWNERS routing to
+add `Service Attention` instead of calling `assign_to_user` when already
+assigned
+- Step 6: enforce the same `needs-triage`/`needs-team-triage`
+suppression at apply time
+
+**`issue-triage.lock.yml`** — regenerated via `gh aw compile
+issue-triage`; `--allow-tool web_fetch` no longer appears in the
+compiled output
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+
+## Problem
+
+Two issues remain in `.github/workflows/issue-triage.md` that were not
+fixed in PR #4243:
+
+### 1. `web-fetch` is enabled, causing a silent network policy block
+
+`tools.web-fetch:` is currently set to an empty/null value (enabled). In
+gh-aw, enabling `web-fetch` registers a `web` network connector at tool
+initialization time. Because `web` is not in the `network.allowed` list
+(only `github` and `threat-detection` are), the policy engine blocks it
+before any connection is attempted — which is why the firewall activity
+log shows **no denied connections** even though the run reports ""network
+access was blocked"".
+
+**Fix:** Set `web-fetch: false`.
+
+### 2. Early-exit on ""already assigned"" prevents labeling
+
+Step 1 of the triage instructions reads:
+> If the issue is already assigned, has labels, or has a parent issue,
+exit
+
+Issues opened with an assignee (e.g. self-assigned by the author or
+assigned via the issue template) are skipped before any labels are
+applied, leaving them without service/type labels. This breaks triage
+for any issue where someone assigns themselves on open.
+
+**Fix:** Remove ""is already assigned"" from the early-exit condition.
+However, when an issue **is** already assigned, the agent should:
+- Still apply type and service labels as normal
+- **NOT** call `assign_to_user` (do not change/add the assignee)
+- **NOT** apply `needs-triage`, `needs-team-triage`, or
+`customer-reported` labels
+- The assignee being set implies a team member is already handling it —
+`needs-triage`/`needs-team-triage` are redundant
+- `customer-reported` should not be applied because only users with
+write permissions can directly assign an issue, so an existing assignee
+indicates it is a team-opened or team-assigned issue, not an external
+customer report
+
+## Files to change
+
+**`.github/workflows/issue-triage.md`** — make the following edits:
+
+1. In the `tools:` block, change:
+   ```yaml
+   web-fetch:
+   ```
+   to:
+   ```yaml
+   web-fetch: false
+   ```
+
+2. In step 1, change the exit condition from:
+   ```
+- If the issue is already assigned, has labels, or has a parent issue,
+exit
+   ```
+   to:
+   ```
+   - If the issue has labels or has a parent issue, exit
+   ```
+
+3. In step 5 (label selection), after the existing instruction about
+`customer-reported` and `needs-team-attention`, add a note:
+   ```
+- If the issue is already assigned, do not apply `customer-reported`,
+`needs-triage`, or `needs-team-triage` labels
+   ```
+
+4. In the CODEOWNERS routing section of step 5, update the assignee
+instruction from:
+   ```
+- If `Client` is applicable and there are `AzureSDKOwners`, use
+`assign_to_user` to assign a random owner; if only `ServiceOwners`
+exist, add `Service Attention`
+   ```
+   to:
+   ```
+- If `Client` is applicable and there are `AzureSDKOwners`, and the
+issue is not already assigned, use `assign_to_user` to assign a random
+owner; if only `ServiceOwners` exist, or the issue is already assigned,
+add `Service Attention` instead
+   ```
+
+5. In step 6 (apply labels), add:
+   ```
+- If the issue is already assigned, do not apply `needs-triage` or
+`needs-team-triage`
+   ```
+
+After editing `.github/workflows/issue-triage.md`, regenerate the lock
+file by running:
+```bash
+gh aw compile issue-triage
+```
+
+Commit both `.github/workflows/issue-triage.md` and
+`.github/workflows/issue-triage.lock.yml` together.
+
+
+The following is the prior conversation context from the user's chat
+exploration (may be truncated):
+
+User: Analyze
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/24801507115 to
+determine what changes need to be made or what we need to investigate
+and do manually e.g., repo configuration. According to the error,
+network access was blocked but the firewall activity shows no denied
+connections. If we need to make further changes to the agentic issue
+triage that weren't already made in pull request #4243, open a new pull
+request. If we need to check and possibly change repo configuration,
+tell me.
+
+Assistant: Now I have a clear picture of the situation. Let me check the
+exact YAML structure for `web-fetch` and look at the issue that likely
+triggered this run.
+
+Assistant: Now I have a clear picture. Let me confirm my diagnosis
+before opening a PR.
+
+**Root cause of run 24801507115:** Issue #4253 (opened ~53 minutes ago)
+triggered the triage, which still has zero labels and zero comments —
+confirming the run silently failed again. Here's what's happening:
+
+### Diagnosis
+
+**Problem 1 — `web-fetch` tool conflicts with the network allowlist (the
+""network access was blocked"" error)**
+
+In the current `issue-triage.md`, `web-fetch:` is set to an empty/null
+value (enabled), but the `network.allowed` list only has `github` and
+`threat-detection`. In gh-aw, enabling `web-fetch` causes the runtime to
+register a ""web"" network connector at tool initialization time. Because
+`web` isn't in the allowlist, the policy engine blocks it **before any
+TCP connection is even attempted** — which is exactly why the ...
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>",Copilot,Bot,2026-04-23T00:17:21Z,2026-04-23T00:17:21Z,1,2,22,22,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4257,"Fix issue-triage: disable web-fetch, handle pre-assigned issues","Two bugs caused the agentic issue triage to silently fail. `web-fetch` being enabled registered a `web` network connector that isn't in `network.allowed`, causing the policy engine to block the agent at initialization (before any TCP connection — hence no firewall denials in the log). Separately, issues opened with an assignee triggered an early exit before any labels were applied.
+
+## Changes
+
+**`issue-triage.md`**
+- Remove `web-fetch:` from `tools:` — omitting it disables the connector entirely, resolving the network policy conflict
+- Step 1: remove ""is already assigned"" from the early-exit condition — pre-assigned issues still need labels
+- Step 5: skip `customer-reported`, `needs-triage`, and `needs-team-triage` when already assigned; update CODEOWNERS routing to add `Service Attention` instead of calling `assign_to_user` when already assigned
+- Step 6: enforce the same `needs-triage`/`needs-team-triage` suppression at apply time
+
+**`issue-triage.lock.yml`** — regenerated via `gh aw compile issue-triage`; `--allow-tool web_fetch` no longer appears in the compiled output
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+
+## Problem
+
+Two issues remain in `.github/workflows/issue-triage.md` that were not fixed in PR #4243:
+
+### 1. `web-fetch` is enabled, causing a silent network policy block
+
+`tools.web-fetch:` is currently set to an empty/null value (enabled). In gh-aw, enabling `web-fetch` registers a `web` network connector at tool initialization time. Because `web` is not in the `network.allowed` list (only `github` and `threat-detection` are), the policy engine blocks it before any connection is attempted — which is why the firewall activity log shows **no denied connections** even though the run reports ""network access was blocked"".
+
+**Fix:** Set `web-fetch: false`.
+
+### 2. Early-exit on ""already assigned"" prevents labeling
+
+Step 1 of the triage instructions reads:
+> If the issue is already assigned, has labels, or has a parent issue, exit
+
+Issues opened with an assignee (e.g. self-assigned by the author or assigned via the issue template) are skipped before any labels are applied, leaving them without service/type labels. This breaks triage for any issue where someone assigns themselves on open.
+
+**Fix:** Remove ""is already assigned"" from the early-exit condition. However, when an issue **is** already assigned, the agent should:
+- Still apply type and service labels as normal
+- **NOT** call `assign_to_user` (do not change/add the assignee)
+- **NOT** apply `needs-triage`, `needs-team-triage`, or `customer-reported` labels
+  - The assignee being set implies a team member is already handling it — `needs-triage`/`needs-team-triage` are redundant
+  - `customer-reported` should not be applied because only users with write permissions can directly assign an issue, so an existing assignee indicates it is a team-opened or team-assigned issue, not an external customer report
+
+## Files to change
+
+**`.github/workflows/issue-triage.md`** — make the following edits:
+
+1. In the `tools:` block, change:
+   ```yaml
+   web-fetch:
+   ```
+   to:
+   ```yaml
+   web-fetch: false
+   ```
+
+2. In step 1, change the exit condition from:
+   ```
+   - If the issue is already assigned, has labels, or has a parent issue, exit
+   ```
+   to:
+   ```
+   - If the issue has labels or has a parent issue, exit
+   ```
+
+3. In step 5 (label selection), after the existing instruction about `customer-reported` and `needs-team-attention`, add a note:
+   ```
+   - If the issue is already assigned, do not apply `customer-reported`, `needs-triage`, or `needs-team-triage` labels
+   ```
+
+4. In the CODEOWNERS routing section of step 5, update the assignee instruction from:
+   ```
+   - If `Client` is applicable and there are `AzureSDKOwners`, use `assign_to_user` to assign a random owner; if only `ServiceOwners` exist, add `Service Attention`
+   ```
+   to:
+   ```
+   - If `Client` is applicable and there are `AzureSDKOwners`, and the issue is not already assigned, use `assign_to_user` to assign a random owner; if only `ServiceOwners` exist, or the issue is already assigned, add `Service Attention` instead
+   ```
+
+5. In step 6 (apply labels), add:
+   ```
+   - If the issue is already assigned, do not apply `needs-triage` or `needs-team-triage`
+   ```
+
+After editing `.github/workflows/issue-triage.md`, regenerate the lock file by running:
+```bash
+gh aw compile issue-triage
+```
+
+Commit both `.github/workflows/issue-triage.md` and `.github/workflows/issue-triage.lock.yml` together.
+
+
+The following is the prior conversation context from the user's chat exploration (may be truncated):
+
+User: Analyze https://github.com/Azure/azure-sdk-for-rust/actions/runs/24801507115 to determine what changes need to be made or what we need to investigate and do manually e.g., repo configuration. According to the error, network access was blocked but the firewall activity shows no denied connections. If we need to make further changes to the agentic issue triage that weren't already made in pull request #4243, open a new pull request. If we need to check and possibly change repo configuration, tell me.
+
+Assistant: Now I have a clear picture of the situation. Let me check the exact YAML structure for `web-fetch` and look at the issue that likely triggered this run.
+
+Assistant: Now I have a clear picture. Let me confirm my diagnosis before opening a PR.
+
+**Root cause of run 24801507115:** Issue #4253 (opened ~53 minutes ago) triggered the triage, which still has zero labels and zero comments — confirming the run silently failed again. Here's what's happening:
+
+### Diagnosis
+
+**Problem 1 — `web-fetch` tool conflicts with the network allowlist (the ""network access was blocked"" error)**
+
+In the current `issue-triage.md`, `web-fetch:` is set to an empty/null value (enabled), but the `network.allowed` list only has `github` and `threat-detection`. In gh-aw, enabling `web-fetch` causes the runtime to register a ""web"" network connector at tool initialization time. Because `web` isn't in the allowlist, the policy engine blocks it **before any TCP connection is even attempted** — which is exactly why the ...
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>",closed,Copilot,Bot,[],copilot/fix-issue-triage-workflow,main,2026-04-22T22:02:59Z,2026-04-23T00:17:22Z,https://github.com/Azure/azure-sdk-for-rust/pull/4257,2026-11-25T01:11:40Z
+Azure/azure-sdk-for-rust,1a1bd3f41a6dce1c20b1544f0bfd67907df9515f,ok,"Disable no-op issue reporting in issue-triage workflow (#4033)
+
+No-op runs from the issue-triage agentic workflow were continuously
+posting comments to a tracking issue, adding noise with no actionable
+signal.
+
+- **`.github/workflows/issue-triage.md`**: Added `noop.report-as-issue:
+false` under `safe-outputs`
+- **`.github/workflows/issue-triage.lock.yml`**: Updated both compiled
+occurrences of `""report-as-issue"":""true""` → `""false""` to reflect the
+change in the generated workflow
+
+```yaml
+safe-outputs:
+  add-labels:
+    max: 5
+  add-comment:
+  noop:
+    report-as-issue: false
+```
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] No-Op Runs</issue_title>
+> <issue_description>This issue tracks all no-op runs from agentic
+workflows in this repository. Each workflow run that completes with a
+no-op message (indicating no action was needed) posts a comment here.
+> 
+> <details>
+> <summary><b>📘 What is a No-Op?</b></summary>
+> 
+> A no-op (no operation) occurs when an agentic workflow runs
+successfully but determines that no action is required. For example:
+> - A security scanner that finds no issues
+> - An update checker that finds nothing to update
+> - A monitoring workflow that finds everything is healthy
+> 
+> These are successful outcomes, not failures, and help provide
+transparency into workflow behavior.
+> 
+> </details>
+> 
+> <details>
+> <summary><b>🎯 How This Helps</b></summary>
+> 
+> This issue helps you:
+> - Track workflows that ran but determined no action was needed
+> - Distinguish between failures and intentional no-ops
+> - Monitor workflow health by seeing when workflows decide not to act
+> 
+> </details>
+> 
+> <details>
+> <summary><b>📚 Resources</b></summary>
+> 
+> - [GitHub Agentic Workflows
+Documentation](https://github.com/github/gh-aw)
+> 
+> </details>
+> 
+> > [!TIP]
+> > To stop a workflow from posting here, set `report-as-issue: false`
+in its frontmatter:
+> > ```yaml
+> > safe-outputs:
+> >   noop:
+> >     report-as-issue: false
+> > ```
+> 
+> ---
+> 
+> > This issue is automatically managed by GitHub Agentic Workflows. Do
+not close this issue manually.
+> > 
+> > **No action to take** - Do not assign to an agent.
+> 
+> <!-- gh-aw-noop-runs -->
+> 
+> > - [x] expires <!-- gh-aw-expires: 2026-04-12T13:02:39.328Z --> on
+Apr 12, 2026, 1:02 PM UTC</issue_description>
+> 
+> <agent_instructions>Open a PR to set:
+> 
+> ```yaml
+> safe-outputs:
+>   noop:
+>     report-as-issue: false
+> ```
+> 
+> In the agentic workflow. We don't need to keep populating this issue.
+Reference this issue to close it when the PR is
+merged.</agent_instructions>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> <comment_new><author>@heaths</author><body>
+> @copilot open a PR to set:
+> 
+> ```yaml
+> safe-outputs:
+>   noop:
+>     report-as-issue: false
+> ```
+> 
+> In the agentic workflow. We don't need to keep populating this issue.
+Reference this issue to close it when the PR is
+merged.</body></comment_new>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade
+AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes Azure/azure-sdk-for-rust#3949
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 Send tasks to Copilot coding agent from
+[Slack](https://gh.io/cca-slack-docs) and
+[Teams](https://gh.io/cca-teams-docs) to turn conversations into code.
+Copilot posts an update in your thread when it's finished.
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>",Copilot,Bot,2026-03-25T23:09:23Z,2026-03-25T23:09:23Z,1,2,4,2,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4033,Disable no-op issue reporting in issue-triage workflow,"No-op runs from the issue-triage agentic workflow were continuously posting comments to a tracking issue, adding noise with no actionable signal.
+
+- **`.github/workflows/issue-triage.md`**: Added `noop.report-as-issue: false` under `safe-outputs`
+- **`.github/workflows/issue-triage.lock.yml`**: Updated both compiled occurrences of `""report-as-issue"":""true""` → `""false""` to reflect the change in the generated workflow
+
+```yaml
+safe-outputs:
+  add-labels:
+    max: 5
+  add-comment:
+  noop:
+    report-as-issue: false
+```
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] No-Op Runs</issue_title>
+> <issue_description>This issue tracks all no-op runs from agentic workflows in this repository. Each workflow run that completes with a no-op message (indicating no action was needed) posts a comment here.
+> 
+> <details>
+> <summary><b>📘 What is a No-Op?</b></summary>
+> 
+> A no-op (no operation) occurs when an agentic workflow runs successfully but determines that no action is required. For example:
+> - A security scanner that finds no issues
+> - An update checker that finds nothing to update
+> - A monitoring workflow that finds everything is healthy
+> 
+> These are successful outcomes, not failures, and help provide transparency into workflow behavior.
+> 
+> </details>
+> 
+> <details>
+> <summary><b>🎯 How This Helps</b></summary>
+> 
+> This issue helps you:
+> - Track workflows that ran but determined no action was needed
+> - Distinguish between failures and intentional no-ops
+> - Monitor workflow health by seeing when workflows decide not to act
+> 
+> </details>
+> 
+> <details>
+> <summary><b>📚 Resources</b></summary>
+> 
+> - [GitHub Agentic Workflows Documentation](https://github.com/github/gh-aw)
+> 
+> </details>
+> 
+> > [!TIP]
+> > To stop a workflow from posting here, set `report-as-issue: false` in its frontmatter:
+> > ```yaml
+> > safe-outputs:
+> >   noop:
+> >     report-as-issue: false
+> > ```
+> 
+> ---
+> 
+> > This issue is automatically managed by GitHub Agentic Workflows. Do not close this issue manually.
+> > 
+> > **No action to take** - Do not assign to an agent.
+> 
+> <!-- gh-aw-noop-runs -->
+> 
+> > - [x] expires <!-- gh-aw-expires: 2026-04-12T13:02:39.328Z --> on Apr 12, 2026, 1:02 PM UTC</issue_description>
+> 
+> <agent_instructions>Open a PR to set:
+> 
+> ```yaml
+> safe-outputs:
+>   noop:
+>     report-as-issue: false
+> ```
+> 
+> In the agentic workflow. We don't need to keep populating this issue. Reference this issue to close it when the PR is merged.</agent_instructions>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> <comment_new><author>@heaths</author><body>
+> @copilot open a PR to set:
+> 
+> ```yaml
+> safe-outputs:
+>   noop:
+>     report-as-issue: false
+> ```
+> 
+> In the agentic workflow. We don't need to keep populating this issue. Reference this issue to close it when the PR is merged.</body></comment_new>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes Azure/azure-sdk-for-rust#3949
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 Send tasks to Copilot coding agent from [Slack](https://gh.io/cca-slack-docs) and [Teams](https://gh.io/cca-teams-docs) to turn conversations into code. Copilot posts an update in your thread when it's finished.",closed,Copilot,Bot,[],copilot/aw-no-op-runs-tracking,main,2026-03-25T20:38:07Z,2026-03-25T23:09:24Z,https://github.com/Azure/azure-sdk-for-rust/pull/4033,2026-11-25T01:11:42Z
+Azure/azure-sdk-for-rust,771d8d45a9b7070268831daaa08f738d798d7fcd,ok,"Fix issue-triage firewall: allow release-assets.githubusercontent.com, block github.com (#3968)
+
+The issue-triage agentic workflow was failing because
+`release-assets.githubusercontent.com` was blocked by the AWF firewall.
+The `web-fetch` tool follows links to GitHub release assets in issue
+bodies, but this domain was absent from `network: defaults`.
+
+## Changes
+
+- **`issue-triage.md`**: Replace `network: defaults` with an explicit
+allowlist
+- Adds `release-assets.githubusercontent.com` (the blocked domain
+causing failures)
+- Explicitly blocks `github.com` and `registry.npmjs.org` — the compiler
+auto-injects these for GitHub MCP server compatibility, but
+`--block-domains` overrides that; `github.com` is too broad and is a
+prompt-injection vector via `web-fetch`
+- Drops the ~30 unnecessary domains `defaults` was pulling in (Ubuntu
+repos, CRL/OCSP cert servers, package managers)
+
+- **`issue-triage.lock.yml`**: Recompiled with gh-aw v0.59.0 (was
+v0.57.2); firewall image bumped `0.23.0 → 0.24.2`
+
+```yaml
+network:
+  allowed:
+    - api.business.githubcopilot.com
+    - api.enterprise.githubcopilot.com
+    - api.github.com
+    - api.githubcopilot.com
+    - api.individual.githubcopilot.com
+    - host.docker.internal
+    - raw.githubusercontent.com
+    - release-assets.githubusercontent.com      # was blocked — fixes the failure
+    - telemetry.enterprise.githubcopilot.com
+  blocked:
+    - github.com        # compiler auto-injects; block to prevent web-fetch prompt injection
+    - registry.npmjs.org  # compiler auto-injects; not needed for issue triage
+```
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>",Copilot,Bot,2026-03-16T23:16:13Z,2026-03-16T23:16:13Z,1,2,68,63,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",3968,"Fix issue-triage firewall: allow release-assets.githubusercontent.com, block github.com","The issue-triage agentic workflow was failing because `release-assets.githubusercontent.com` was blocked by the AWF firewall. The `web-fetch` tool follows links to GitHub release assets in issue bodies, but this domain was absent from `network: defaults`.
+
+## Changes
+
+- **`issue-triage.md`**: Replace `network: defaults` with an explicit allowlist
+  - Adds `release-assets.githubusercontent.com` (the blocked domain causing failures)
+  - Explicitly blocks `github.com` and `registry.npmjs.org` — the compiler auto-injects these for GitHub MCP server compatibility, but `--block-domains` overrides that; `github.com` is too broad and is a prompt-injection vector via `web-fetch`
+  - Drops the ~30 unnecessary domains `defaults` was pulling in (Ubuntu repos, CRL/OCSP cert servers, package managers)
+
+- **`issue-triage.lock.yml`**: Recompiled with gh-aw v0.59.0 (was v0.57.2); firewall image bumped `0.23.0 → 0.24.2`
+
+```yaml
+network:
+  allowed:
+    - api.business.githubcopilot.com
+    - api.enterprise.githubcopilot.com
+    - api.github.com
+    - api.githubcopilot.com
+    - api.individual.githubcopilot.com
+    - host.docker.internal
+    - raw.githubusercontent.com
+    - release-assets.githubusercontent.com      # was blocked — fixes the failure
+    - telemetry.enterprise.githubcopilot.com
+  blocked:
+    - github.com        # compiler auto-injects; block to prevent web-fetch prompt injection
+    - registry.npmjs.org  # compiler auto-injects; not needed for issue triage
+```",closed,Copilot,Bot,[],copilot/debug-agentic-workflow-failure,main,2026-03-16T22:46:41Z,2026-03-16T23:16:13Z,https://github.com/Azure/azure-sdk-for-rust/pull/3968,2026-11-25T01:11:43Z
+Azure/azure-sdk-for-rust,9820d6f70dabe85177351d87e304888c6b8b8454,ok,"fix: unblock agentic triage MCP servers blocked by policy (#4243)
+
+`permissions: read-all` caused the gh-aw policy engine to block both the
+`github` and `safeoutputs` MCP servers, leaving the agent with no tools
+and timing out after 10 minutes. Because `safeoutputs` was also blocked,
+failures were silent (no tracking issue created).
+
+### Changes
+
+- **`issue-triage.md`**
+- Replace `permissions: read-all` with explicit minimal scopes (`issues:
+read`, `pull-requests: read`, `contents: read`) — gh-aw strict mode
+disallows `issues: write` in frontmatter; `safe-outputs` handles all
+writes through its own trusted mechanism
+  - `reaction: eyes` trigger confirmed present, left as-is
+  - `noop: report-as-issue` left as `false`
+- Updated triage instructions to use Safe Outputs functions for all
+write actions (`add_labels`/`remove_labels` for labels, `assign_to_user`
+for user assignment, `add_comment` for issue comments) instead of the
+GitHub MCP `update_issue` call, which is unavailable in read-only mode
+(`GITHUB_READ_ONLY=1`)
+
+- **`issue-triage.lock.yml`** — regenerated via `gh aw compile
+issue-triage` (0 errors, 0 warnings)
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+
+## Problem
+
+The agentic triage workflow (`.github/workflows/issue-triage.md`) is
+failing for new issues (e.g. issue #4227, run
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/24690417920)
+with the following error at startup:
+
+```
+! 2 MCP servers were blocked by policy: 'github', 'safeoutputs'
+```
+
+The MCP servers register at the Docker/infrastructure level but are
+**not surfaced to the agent's function schema**, so the agent cannot
+call `get_issue`, apply labels, add comments, or use any safeoutputs
+tools. The workflow then spins for 10 minutes and times out. Because the
+safeoutputs server is also blocked, it cannot even write a failure
+report issue — so failures are silent.
+
+**Root cause:** The workflow declares `permissions: read-all`, and the
+gh-aw policy engine blocks the `safeoutputs` MCP server (which performs
+write operations like adding labels and comments) when only read
+permissions are declared.
+
+**Note:** Issue #4019 is the existing open failure tracking issue for a
+prior (different) failure.
+
+## Required Changes
+
+Edit `.github/workflows/issue-triage.md` with the following three
+changes:
+
+### 1. Fix permissions
+
+Replace:
+```yaml
+permissions: read-all
+```
+
+With:
+```yaml
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+```
+
+This allows the safeoutputs MCP server to apply labels, add comments,
+and assign users (all on issues), while keeping read-only access to PRs
+and repo content.
+
+### 2. Add `reaction: eyes` trigger
+
+The `on:` block currently has:
+```yaml
+on:
+  issues:
+    types: [opened]
+  reaction: eyes
+  roles: all
+```
+
+The `reaction: eyes` is already present — confirm it is there and leave
+it as-is. If it is missing, add it.
+
+### 3. Ensure failure reporting is enabled
+
+The `safe-outputs` block currently has:
+```yaml
+safe-outputs:
+  add-labels:
+    max: 7
+  remove-labels:
+    max: 7
+  add-comment:
+    max: 1
+  assign-to-user:
+    max: 1
+  noop:
+    report-as-issue: false
+```
+
+Change `noop: report-as-issue: false` to `noop: report-as-issue: true`
+so that when the agent takes no action (e.g. because an issue is already
+triaged), it still creates a tracking entry. More importantly, confirm
+that workflow failure reporting (separate from noop) is **not**
+suppressed — there should be no `report-failure-as-issue: false`
+anywhere in the frontmatter. If it exists, remove it.
+
+## After editing the .md file
+
+After making these changes to `.github/workflows/issue-triage.md`, you
+**must** recompile the lock file by running:
+
+```bash
+gh aw compile issue-triage
+```
+
+This regenerates `.github/workflows/issue-triage.lock.yml` from the
+updated source. Commit both files together.
+
+## Files to change
+
+- `.github/workflows/issue-triage.md` — source workflow definition (make
+the edits here)
+- `.github/workflows/issue-triage.lock.yml` — compiled lock file
+(regenerate via `gh aw compile issue-triage`)
+
+
+The following is the prior conversation context from the user's chat
+exploration (may be truncated):
+
+User: The agentic triage did not assign labels. The issue was opened
+without labels, but did have a type. We still want to triage and add
+labels if a type (Bug, Feature, etc.) was specified (via issue templates
+or otherwise). Figure out why agentic triage didn't triage this properly
+and propose actions I can review.
+
+Assistant: Here's what I found. There are **two distinct root causes**
+working together to explain why agentic triage didn't label issue #4227.
+
+---
+
+## Root Cause 1: Early-Exit Triggered by Assignees
+
+The triage workflow (`issue-triage.md`, step 1) has this rule:
+
+> **If the issue is already assigned, has labels, or has a parent issue,
+exit**
+
+Issue #4227 was opened with assignees already set (`LarryOsterman`,
+`j7nw4r`). This would have caused the agent to retrieve the issue via
+`get_issue`, see the existing assignees, and immediately exit — **before
+applying any labels** — even though the issue had no service/type labels
+at all.
+
+**Proposed fix**: Narrow the early-exit condition. Having assignees
+shouldn't block labeling. The intent is presumably to avoid re-triaging
+issues that are already fully processed. A more precise check would be:
+
+```markdown
+- If the issue is spam, bot-generated, or not actionable, add a one-sentence analysis comment and exit
+- If the issue already has both a #ffeb77 type label AND at least one #e99695 service label, exit
+```
+
+This would allow triage to still apply missing labels even when someone
+is already assigned.
+
+---
+
+## Root Cause 2: MCP Tools Blocked by Policy (Intermittent
+Infrastructure Failure)
+
+The most recent `issue-triage.lock.yml` run logs show a critical early
+warning:
+
+```
+! 2 MCP servers were blocked by policy: 'github', 'safeoutputs'
+```
+
+Despite the servers eventually registering 17 tools at the
+infrastructure level, the agent reported that **GitHub MCP tools were
+not in its function schema** — meaning they weren't surfaced to the
+model. The agent was then unable to call `get_issue`, `update_issue`, or
+any `safeoutputs` tools (...
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>",Copilot,Bot,2026-04-22T00:17:42Z,2026-04-22T00:17:42Z,1,2,28,22,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4243,fix: unblock agentic triage MCP servers blocked by policy,"`permissions: read-all` caused the gh-aw policy engine to block both the `github` and `safeoutputs` MCP servers, leaving the agent with no tools and timing out after 10 minutes. Because `safeoutputs` was also blocked, failures were silent (no tracking issue created).
+
+### Changes
+
+- **`issue-triage.md`**
+  - Replace `permissions: read-all` with explicit minimal scopes (`issues: read`, `pull-requests: read`, `contents: read`) — gh-aw strict mode disallows `issues: write` in frontmatter; `safe-outputs` handles all writes through its own trusted mechanism
+  - `reaction: eyes` trigger confirmed present, left as-is
+  - `noop: report-as-issue` left as `false`
+  - Updated triage instructions to use Safe Outputs functions for all write actions (`add_labels`/`remove_labels` for labels, `assign_to_user` for user assignment, `add_comment` for issue comments) instead of the GitHub MCP `update_issue` call, which is unavailable in read-only mode (`GITHUB_READ_ONLY=1`)
+
+- **`issue-triage.lock.yml`** — regenerated via `gh aw compile issue-triage` (0 errors, 0 warnings)
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+
+## Problem
+
+The agentic triage workflow (`.github/workflows/issue-triage.md`) is failing for new issues (e.g. issue #4227, run https://github.com/Azure/azure-sdk-for-rust/actions/runs/24690417920) with the following error at startup:
+
+```
+! 2 MCP servers were blocked by policy: 'github', 'safeoutputs'
+```
+
+The MCP servers register at the Docker/infrastructure level but are **not surfaced to the agent's function schema**, so the agent cannot call `get_issue`, apply labels, add comments, or use any safeoutputs tools. The workflow then spins for 10 minutes and times out. Because the safeoutputs server is also blocked, it cannot even write a failure report issue — so failures are silent.
+
+**Root cause:** The workflow declares `permissions: read-all`, and the gh-aw policy engine blocks the `safeoutputs` MCP server (which performs write operations like adding labels and comments) when only read permissions are declared.
+
+**Note:** Issue #4019 is the existing open failure tracking issue for a prior (different) failure.
+
+## Required Changes
+
+Edit `.github/workflows/issue-triage.md` with the following three changes:
+
+### 1. Fix permissions
+
+Replace:
+```yaml
+permissions: read-all
+```
+
+With:
+```yaml
+permissions:
+  issues: write
+  pull-requests: read
+  contents: read
+```
+
+This allows the safeoutputs MCP server to apply labels, add comments, and assign users (all on issues), while keeping read-only access to PRs and repo content.
+
+### 2. Add `reaction: eyes` trigger
+
+The `on:` block currently has:
+```yaml
+on:
+  issues:
+    types: [opened]
+  reaction: eyes
+  roles: all
+```
+
+The `reaction: eyes` is already present — confirm it is there and leave it as-is. If it is missing, add it.
+
+### 3. Ensure failure reporting is enabled
+
+The `safe-outputs` block currently has:
+```yaml
+safe-outputs:
+  add-labels:
+    max: 7
+  remove-labels:
+    max: 7
+  add-comment:
+    max: 1
+  assign-to-user:
+    max: 1
+  noop:
+    report-as-issue: false
+```
+
+Change `noop: report-as-issue: false` to `noop: report-as-issue: true` so that when the agent takes no action (e.g. because an issue is already triaged), it still creates a tracking entry. More importantly, confirm that workflow failure reporting (separate from noop) is **not** suppressed — there should be no `report-failure-as-issue: false` anywhere in the frontmatter. If it exists, remove it.
+
+## After editing the .md file
+
+After making these changes to `.github/workflows/issue-triage.md`, you **must** recompile the lock file by running:
+
+```bash
+gh aw compile issue-triage
+```
+
+This regenerates `.github/workflows/issue-triage.lock.yml` from the updated source. Commit both files together.
+
+## Files to change
+
+- `.github/workflows/issue-triage.md` — source workflow definition (make the edits here)
+- `.github/workflows/issue-triage.lock.yml` — compiled lock file (regenerate via `gh aw compile issue-triage`)
+
+
+The following is the prior conversation context from the user's chat exploration (may be truncated):
+
+User: The agentic triage did not assign labels. The issue was opened without labels, but did have a type. We still want to triage and add labels if a type (Bug, Feature, etc.) was specified (via issue templates or otherwise). Figure out why agentic triage didn't triage this properly and propose actions I can review.
+
+Assistant: Here's what I found. There are **two distinct root causes** working together to explain why agentic triage didn't label issue #4227.
+
+---
+
+## Root Cause 1: Early-Exit Triggered by Assignees
+
+The triage workflow (`issue-triage.md`, step 1) has this rule:
+
+> **If the issue is already assigned, has labels, or has a parent issue, exit**
+
+Issue #4227 was opened with assignees already set (`LarryOsterman`, `j7nw4r`). This would have caused the agent to retrieve the issue via `get_issue`, see the existing assignees, and immediately exit — **before applying any labels** — even though the issue had no service/type labels at all.
+
+**Proposed fix**: Narrow the early-exit condition. Having assignees shouldn't block labeling. The intent is presumably to avoid re-triaging issues that are already fully processed. A more precise check would be:
+
+```markdown
+- If the issue is spam, bot-generated, or not actionable, add a one-sentence analysis comment and exit
+- If the issue already has both a #ffeb77 type label AND at least one #e99695 service label, exit
+```
+
+This would allow triage to still apply missing labels even when someone is already assigned.
+
+---
+
+## Root Cause 2: MCP Tools Blocked by Policy (Intermittent Infrastructure Failure)
+
+The most recent `issue-triage.lock.yml` run logs show a critical early warning:
+
+```
+! 2 MCP servers were blocked by policy: 'github', 'safeoutputs'
+```
+
+Despite the servers eventually registering 17 tools at the infrastructure level, the agent reported that **GitHub MCP tools were not in its function schema** — meaning they weren't surfaced to the model. The agent was then unable to call `get_issue`, `update_issue`, or any `safeoutputs` tools (...
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+*This pull request was created from Copilot chat.*
+>",closed,Copilot,Bot,[],copilot/fix-agentic-triage-workflow,main,2026-04-21T21:30:55Z,2026-04-22T00:17:43Z,https://github.com/Azure/azure-sdk-for-rust/pull/4243,2026-11-25T01:11:45Z
+Azure/azure-sdk-for-rust,bda1eb54aa0ff425998b98978c9935d0bb6180b1,ok,Allow issue-triage workflow to triage external user issues (#4021),heaths,User,2026-03-24T21:55:00Z,2026-03-24T21:55:00Z,1,4,252,350,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4021,Allow issue-triage workflow to triage external user issues,,closed,heaths,User,[],fix-agentic-triage,main,2026-03-24T21:08:08Z,2026-03-24T21:55:00Z,https://github.com/Azure/azure-sdk-for-rust/pull/4021,2026-11-25T01:11:46Z
+Azure/azure-sdk-for-rust,c6319ab26a93297dbc5d20466e555d802047f24b,ok,"Tweak issue triage for initial triage, correct rules (#3938)
+
+I want to merge this to stem the tide of triaging already-triaged issues.",heaths,User,2026-03-13T00:25:09Z,2026-03-13T00:25:09Z,1,6,110,82,"["".github/CODEOWNERS"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".vscode/mcp.json"", "".vscode/settings.json""]",3938,"Tweak issue triage for initial triage, correct rules",,closed,heaths,User,[],only-triage-labeless-issues,main,2026-03-11T22:59:56Z,2026-03-13T00:25:09Z,https://github.com/Azure/azure-sdk-for-rust/pull/3938,2026-11-25T01:11:48Z
+Azure/azure-sdk-for-rust,caea026c259ff25ccc8db7f15b6bf4e4c2da3b24,ok,"Add agentic workflow to triage issues (#3881)
+
+See
+<https://github.com/githubnext/agentics/blob/main/docs/issue-triage.md>.",heaths,User,2026-03-10T03:21:00Z,2026-03-10T03:21:00Z,1,9,1515,6,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/event-processor.config"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".vscode/cspell.json"", "".vscode/mcp.json""]",3881,Add agentic workflow to triage issues,"See <https://github.com/githubnext/agentics/blob/main/docs/issue-triage.md>.
+",closed,heaths,User,[],aw-issue-triage,main,2026-03-07T01:41:56Z,2026-03-10T03:21:01Z,https://github.com/Azure/azure-sdk-for-rust/pull/3881,2026-11-25T01:11:49Z
+Azure/azure-sdk-for-rust,e08671a5c53947232eb8bb477515ff99651a245c,ok,"Updated triage flows (#4274)
+
+Co-authored-by: Heath Stewart <heaths@microsoft.com>",RickWinter,User,2026-05-18T19:22:49Z,2026-05-18T19:22:49Z,1,3,1014,468,"["".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4274,Updated triage flows,,closed,RickWinter,User,"[""EngSys""]",aw_triage,main,2026-04-24T19:15:46Z,2026-05-18T19:22:50Z,https://github.com/Azure/azure-sdk-for-rust/pull/4274,2026-11-25T01:11:51Z
+Azure/azure-sdk-for-rust,e4a485b2c89bc56620e88e506a10749224f1a1bb,ok,"Fix Agentic Triage workflow failure caused by blocked domain conflict (#3997)
+
+The Agentic Triage workflow was failing because blocking `github.com` in
+the network config also blocked `api.github.com` via Squid's subdomain
+wildcard matching (`.github.com`), preventing the Copilot CLI from
+making its own direct API calls.
+
+## Changes
+
+- **`issue-triage.md`**: Remove `github.com` from `network.blocked`
+- **`issue-triage.lock.yml`**: Update `--block-domains` argument from
+`""github.com,registry.npmjs.org""` → `""registry.npmjs.org""` in the main
+agent execution step
+
+The `registry.npmjs.org` block is preserved. The `api.github.com` entry
+in `network.allowed` was always correct — it was the Squid wildcard
+expansion of the `github.com` block rule that silently overrode it.
+
+Firewall log from the failed run confirmed the conflict: `api.github.com
+| 0 allowed | 1 blocked`.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more
+addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by
+firewall rules:
+>
+> - `https://api.github.com/repos/github/gh-aw/releases/latest`
+> - Triggering command: `/usr/bin/gh gh extension upgrade aw` (http
+block)
+>
+> If you need me to access, download, or install something from one of
+these locations, you can either:
+>
+> - Configure [Actions setup
+steps](https://gh.io/copilot/actions-setup-steps) to set up my
+environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this
+repository's [Copilot coding agent
+settings](https://github.com/Azure/azure-sdk-for-rust/settings/copilot/coding_agent)
+(admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Agentic Triage failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Agentic
+Triage](https://github.com/githubnext/agentics/tree/8e6d7c86bba37371d2d0eee1a23563db3e561eb5/workflows/issue-triage.md)
+> **Branch:** main  
+> **Run:**
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Debug using any coding agent**
+> 
+> Use this prompt with any coding agent (GitHub Copilot, Claude, Gemini,
+etc.):
+> 
+> ````
+> Debug the agentic workflow failure using
+https://raw.githubusercontent.com/github/gh-aw/main/debug.md
+> 
+> The failed workflow run is at
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343
+> ````
+> 
+> **Option 2: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent
+to automatically debug and fix the workflow failure.
+> 
+> **Option 3: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the
+`agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from
+`.github/agents/agentic-workflows.agent.md` or
+<https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow issue-triage failure in
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343`
+> 
+> > [!TIP]
+> > To stop a workflow from creating failure issues, set
+`report-failure-as-issue: false` in its frontmatter:
+> > ```yaml
+> > safe-outputs:
+> >   report-failure-as-issue: false
+> > ```
+> 
+> 
+> > Generated from [Agentic
+Triage](https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343)
+·
+[◷](https://github.com/search?q=repo%3AAzure%2Fazure-sdk-for-rust+is%3Aissue+%22gh-aw-workflow-id%3A+issue-triage%22&type=issues)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-25T20:46:24.481Z --> on
+Mar 25, 2026, 8:46 PM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Agentic Triage, id: 23266061343,
+workflow_id: issue-triage, run:
+https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343
+--></issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade
+AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes Azure/azure-sdk-for-rust#3985
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent
+pull requests. You can protect all pull requests by enabling Advanced
+Security for your repositories. [Learn more about Advanced
+Security.](https://gh.io/cca-advanced-security)
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: heaths <1532486+heaths@users.noreply.github.com>",Copilot,Bot,2026-03-20T01:42:35Z,2026-03-20T01:42:35Z,1,2,1,2,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",3997,Fix Agentic Triage workflow failure caused by blocked domain conflict,"The Agentic Triage workflow was failing because blocking `github.com` in the network config also blocked `api.github.com` via Squid's subdomain wildcard matching (`.github.com`), preventing the Copilot CLI from making its own direct API calls.
+
+## Changes
+
+- **`issue-triage.md`**: Remove `github.com` from `network.blocked`
+- **`issue-triage.lock.yml`**: Update `--block-domains` argument from `""github.com,registry.npmjs.org""` → `""registry.npmjs.org""` in the main agent execution step
+
+The `registry.npmjs.org` block is preserved. The `api.github.com` entry in `network.allowed` was always correct — it was the Squid wildcard expansion of the `github.com` block rule that silently overrode it.
+
+Firewall log from the failed run confirmed the conflict: `api.github.com | 0 allowed | 1 blocked`.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/github/gh-aw/releases/latest`
+>   - Triggering command: `/usr/bin/gh gh extension upgrade aw` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/Azure/azure-sdk-for-rust/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Agentic Triage failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Agentic Triage](https://github.com/githubnext/agentics/tree/8e6d7c86bba37371d2d0eee1a23563db3e561eb5/workflows/issue-triage.md)  
+> **Branch:** main  
+> **Run:** https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Debug using any coding agent**
+> 
+> Use this prompt with any coding agent (GitHub Copilot, Claude, Gemini, etc.):
+> 
+> ````
+> Debug the agentic workflow failure using https://raw.githubusercontent.com/github/gh-aw/main/debug.md
+> 
+> The failed workflow run is at https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343
+> ````
+> 
+> **Option 2: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent to automatically debug and fix the workflow failure.
+> 
+> **Option 3: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the `agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from `.github/agents/agentic-workflows.agent.md` or <https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow issue-triage failure in https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343`
+> 
+> > [!TIP]
+> > To stop a workflow from creating failure issues, set `report-failure-as-issue: false` in its frontmatter:
+> > ```yaml
+> > safe-outputs:
+> >   report-failure-as-issue: false
+> > ```
+> 
+> 
+> > Generated from [Agentic Triage](https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343) · [◷](https://github.com/search?q=repo%3AAzure%2Fazure-sdk-for-rust+is%3Aissue+%22gh-aw-workflow-id%3A+issue-triage%22&type=issues)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-25T20:46:24.481Z --> on Mar 25, 2026, 8:46 PM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Agentic Triage, id: 23266061343, workflow_id: issue-triage, run: https://github.com/Azure/azure-sdk-for-rust/actions/runs/23266061343 --></issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes Azure/azure-sdk-for-rust#3985
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/debug-agentic-workflow-failure,main,2026-03-20T00:12:34Z,2026-03-20T01:42:36Z,https://github.com/Azure/azure-sdk-for-rust/pull/3997,2026-11-25T01:11:52Z

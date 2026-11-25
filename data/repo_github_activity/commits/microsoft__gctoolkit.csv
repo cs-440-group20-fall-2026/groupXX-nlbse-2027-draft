@@ -1,0 +1,34 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/gctoolkit,208f51a87dd2d4eb4dd71cd7c869c632a6dc76bb,ok,"Enable Agentic Workflows (#486)
+
+* Enable Agentic Workflows
+
+* Add relevance-check slash command workflow
+
+Adds an agentic workflow triggered by /relevance-check on issues and PRs.
+The agent evaluates whether the item is still relevant, citing evidence
+from the codebase, recent commits, and related issues.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-02-26T14:16:58Z,2026-02-26T14:16:58Z,1,5,1443,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/relevance-check.lock.yml"", "".github/workflows/relevance-check.md""]",486,Enable Agentic Workflows,,closed,brunoborges,User,[],enable-agentic-workflows,main,2026-02-26T04:57:18Z,2026-02-26T14:16:58Z,https://github.com/microsoft/gctoolkit/pull/486,2026-11-25T01:51:02Z
+microsoft/gctoolkit,6cea1b4d3772827f51e6ce19922b0fd229eeebad,ok,"Add relevance-summary workflow (#491)
+
+Manually triggered workflow that summarizes all open issues and PRs
+that have received a /relevance-check response into a single issue
+with a table showing assessment and recommended action.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-02-26T18:10:59Z,2026-02-26T18:10:59Z,1,2,1149,0,"["".github/workflows/relevance-summary.lock.yml"", "".github/workflows/relevance-summary.md""]",491,Add relevance-summary workflow,"Adds a manually triggered agentic workflow that:
+
+- Scans all open issues and PRs for `/relevance-check` responses
+- Extracts the assessment verdict and recommended action from each
+- Creates a single summary issue with a table (sorted by actionability)
+- Auto-closes older summary issues via `close-older-issues`
+
+Trigger manually via **Actions → Relevance Summary → Run workflow**.",closed,brunoborges,User,[],add-relevance-summary-workflow,main,2026-02-26T16:58:36Z,2026-02-26T18:10:59Z,https://github.com/microsoft/gctoolkit/pull/491,2026-11-25T01:51:03Z
+microsoft/gctoolkit,7e86099416fa4f071e284d59e176c020f258c800,ok,fix workflow (#487),brunoborges,User,2026-02-26T14:38:07Z,2026-02-26T14:38:07Z,1,2,15,1,"["".github/aw/actions-lock.json"", "".github/workflows/relevance-check.md""]",487,Fix workflow,,closed,brunoborges,User,[],fix/agentic-workflow,main,2026-02-26T14:30:36Z,2026-02-26T14:38:07Z,https://github.com/microsoft/gctoolkit/pull/487,2026-11-25T01:51:05Z
+microsoft/gctoolkit,edaf4c27f290c7444fe4487113e637a5a25dff47,ok,"Restrict /relevance-check slash command to admin, maintainer, and write roles (#489)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-02-26T15:50:07Z,2026-02-26T15:50:07Z,1,2,18,5,"["".github/workflows/relevance-check.lock.yml"", "".github/workflows/relevance-check.md""]",489,Restrict /relevance-check slash command to authorized roles,"Adds explicit `roles: [admin, maintainer, write]` to the `/relevance-check` agentic workflow so only users with admin, maintainer, or write permissions can trigger it. This prevents unauthorized users from invoking the command in public issues/PRs.",closed,brunoborges,User,[],restrict-relevance-check-roles,main,2026-02-26T15:38:47Z,2026-02-26T15:50:08Z,https://github.com/microsoft/gctoolkit/pull/489,2026-11-25T01:51:06Z

@@ -1,0 +1,261 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+czlonkowski/n8n-mcp,745,issue_comment,4304931389,codecov[bot],Bot,2026-04-23T13:49:16Z,,,"## [Codecov](https://app.codecov.io/gh/czlonkowski/n8n-mcp/pull/745?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=czlonkowski) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+
+:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,issue_comment,4304933130,github-actions[bot],Bot,2026-04-23T13:49:29Z,,,"## Test Results Summary
+
+### 📊 Artifacts
+
+- 📄 [Test Results](https://github.com/czlonkowski/n8n-mcp/actions/runs/24997695460)
+- 📊 [Coverage Report](https://github.com/czlonkowski/n8n-mcp/actions/runs/24997695460)
+- ⚡ [Benchmark Results](https://github.com/czlonkowski/n8n-mcp/actions/runs/24997695460)
+
+---
+*Generated at Mon, 27 Apr 2026 13:31:31 GMT*
+*Commit: 6c2cf01*
+*Run: #1011*
+",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,issue_comment,4326670231,czlonkowski,User,2026-04-27T11:43:19Z,,,"Round 2 follow-up — addressed all four:
+
+1. **`.gitattributes` `merge=ours` driver** → dropped (`a3fa09f`). The compiler re-adds it on every `gh aw compile`; we strip it back out before commits since it's not honored by GitHub server-side merges and creates friction for contributors who haven't configured the local driver.
+
+2. **Step 7/8 prompt contradiction** → rewritten (`a3fa09f`). Removed ""DO NOT communicate directly with users""; step 8 now explicitly states the comment is addressed to maintainers in third person and does not direct the reporter to do anything.
+
+3. **PR description claim about write scopes** → corrected. Now includes a per-job permissions table that accurately reflects `safe_outputs` and `conclusion` also having write scopes. See updated description.
+
+4. **Over-broad permissions on `activation`/`safe_outputs`/`conclusion`** → not changed. The gh-aw compiler emits these from the `safe-outputs:` block and exposes no per-job knob to tighten without forking compiler behavior. Effective blast radius is bounded by `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` (only `add_comment` + `add_labels` are reachable) and the read-only GitHub MCP server. `contents: write` is never granted. Worth an upstream gh-aw issue, not a blocker.
+
+@copilot-pull-request-reviewer ready for another pass when you have a moment.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,issue_comment,4326914172,czlonkowski,User,2026-04-27T12:22:00Z,,,"Round 3 follow-up — `f215f80`:
+
+1. **`min-integrity: none` inline comment** → reworded to describe the actual permission model (read-only MCP + safe-outputs writes).
+2. **Step 2 spam early-exit** → now explicitly routes through `add_comment` and tells the agent not to call `update_issue` / other write tools.
+3. **Step 8 main analysis** → same explicit `add_comment` instruction.
+4. **Multi-job environment approvals** → not changed in code. `gh-aw` applies the top-level `environment:` to four jobs (`agent`, `pre_activation`, `safe_outputs`, `conclusion`) via its compiler, with no per-job knob. The clean alternative is a dual-environment split (gated `agentic-triage` for `agent`, ungated `agentic-triage-passthrough` for the other three) — that's two environments for one workflow, which felt like more setup overhead than the problem warrants given GitHub's ""Review deployments"" UI batches per-environment approvals into a single click in practice. If multi-click materializes in real usage, the dual-env split is a one-line change in `safe-outputs.environment:`.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,issue_comment,4327327990,czlonkowski,User,2026-04-27T13:25:06Z,,,"Round 4 follow-up — \`558bdda\`:
+
+**Applied:**
+
+1. **`permissions: read-all` narrowed** to `contents:read`, `issues:read`, `pull-requests:read`. Agent + detection jobs (which inherit workflow-level perms) now have minimal scope.
+2. **`web-fetch:` removed** from tools. Triage doesn't need outbound HTTP; reduces exfiltration surface.
+3. **Step 1 ordering bug fixed** — deleted the redundant teaser step that asked the agent to select labels before \`list_labels\` was called in step 3. Renumbered remaining steps.
+
+**Not changed:**
+
+4. **`runs-on: ubuntu-slim`** (4 instances flagged): false positive. \`ubuntu-slim\` is a standard GitHub-hosted runner label, emitted by \`gh aw compile\` v0.68.3 by design for cold-start speed. Every gh-aw workflow uses it; not self-hosted.
+
+5. **Handler config doesn't show \`create-issue: false\`**: verified at commit \`773fe11\`. When source has \`create-issue: false\`, the gh-aw compiler omits the corresponding \`GH_AW_*_CREATE_ISSUE\` env var entirely — only \`GH_AW_MISSING_TOOL_TITLE_PREFIX\` and \`GH_AW_REPORT_INCOMPLETE_TITLE_PREFIX\` remain in the lock. Runtime enforcement is via env-var absence, not via JSON content. Empty \`{}\` in \`GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG\` is correct.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,issue_comment,4327429330,czlonkowski,User,2026-04-27T13:39:20Z,,,"Round 5 follow-up — PR description only, no code change:
+
+- Workflow-level perms now correctly described as `permissions: {}` (gh-aw strict mode default), with all effective scopes per-job.
+- Updated `agent` row to reflect the round-4 narrowing (`contents:read`, `issues:read`, `pull-requests:read`).
+- Updated `detection` row to `contents:read` (compiler-emitted minimum).
+- Updated `pre_activation` row to ""(none)"" — it has no permissions block in the compiled lock.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review,4162979842,copilot-pull-request-reviewer[bot],Bot,2026-04-23T13:49:09Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic “issue triage” workflow (via `gh aw compile`) to automatically label newly opened/reopened issues and post a structured triage comment, along with lock/pinning metadata for reproducible runs.
+
+**Changes:**
+- Added the stock agentic workflow source definition for issue triage.
+- Added the compiled, SHA-pinned GitHub Actions workflow lock file.
+- Added action pin metadata and git attributes to treat lock workflows as generated.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 13 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Agentic workflow source prompt/instructions and safe-output configuration. |
+| .github/workflows/issue-triage.lock.yml | Compiled GitHub Actions workflow (pinned actions/containers, jobs, permissions, guardrails). |
+| .github/aw/actions-lock.json | Pins `github/gh-aw-actions/setup@v0.68.3` to a specific SHA. |
+| .gitattributes | Marks `*.lock.yml` as generated and uses `merge=ours` to avoid lock-file merge conflicts. |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review,4180536750,copilot-pull-request-reviewer[bot],Bot,2026-04-27T11:37:38Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Actions workflow (via `gh-aw`) to automatically triage newly opened/reopened issues by generating a structured triage comment and applying labels.
+
+**Changes:**
+- Added the upstream `githubnext/agentics` issue-triage workflow source (`issue-triage.md`).
+- Added the compiled, SHA-pinned workflow (`issue-triage.lock.yml`) and an `actions-lock.json` entry to pin the `gh-aw` setup action.
+- Added a `.gitattributes` rule to mark `*.lock.yml` workflows as generated.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Source workflow/prompt used by `gh aw compile` for issue triage behavior. |
+| .github/workflows/issue-triage.lock.yml | Compiled GitHub Actions workflow that runs the agent, threat detection, and safe-outputs application. |
+| .github/aw/actions-lock.json | Pins `github/gh-aw-actions/setup` to a specific version/SHA. |
+| .gitattributes | Marks compiled `*.lock.yml` workflow files as generated (and sets merge attributes). |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review,4180805193,copilot-pull-request-reviewer[bot],Bot,2026-04-27T12:17:35Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Actions workflow to automatically triage newly opened/reopened issues (comment + labels), with a compiled/locked workflow committed for reproducibility and supply-chain hardening.
+
+**Changes:**
+- Introduces an agentic workflow source (`issue-triage.md`) configured for OSS triage (external reporters, skip bots, read-only GitHub MCP, safe-outputs).
+- Commits the compiled, SHA-pinned GitHub Actions workflow (`issue-triage.lock.yml`) generated by `gh aw compile`.
+- Adds lock metadata files and marks `*.lock.yml` as generated for GitHub Linguist.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Agentic workflow source + triage prompt and safe-outputs/tooling configuration. |
+| .github/workflows/issue-triage.lock.yml | Compiled GitHub Actions workflow (SHA-pinned actions/containers, job graph, permissions, safe-outputs handler). |
+| .github/aw/actions-lock.json | Pins `github/gh-aw-actions/setup@v0.68.3` by SHA for compilation/runtime. |
+| .gitattributes | Marks `*.lock.yml` as generated for cleaner diffs. |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review,4180990957,copilot-pull-request-reviewer[bot],Bot,2026-04-27T12:46:29Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic GitHub Actions workflow to automatically triage newly opened/reopened issues by generating a structured maintainer-facing comment and applying labels, with execution gated behind a manual environment approval to avoid unintended spend/automation.
+
+**Changes:**
+- Add the agentic workflow source definition for issue triage (prompt + hardened safe-outputs configuration).
+- Commit the compiled, SHA-pinned workflow lockfile produced by `gh aw compile`.
+- Add gh-aw action pinning metadata and mark lock workflows as generated for collapsed diffs.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 8 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Agentic workflow source (frontmatter + triage prompt + safe-outputs usage). |
+| `.github/workflows/issue-triage.lock.yml` | Generated compiled workflow implementing the triage pipeline (agent + safe outputs + conclusion). |
+| `.github/aw/actions-lock.json` | Pins `github/gh-aw-actions/setup@v0.68.3` to a specific SHA. |
+| `.gitattributes` | Marks `*.lock.yml` as generated to reduce review noise. |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review,4181289004,copilot-pull-request-reviewer[bot],Bot,2026-04-27T13:29:38Z,COMMENTED,,"## Pull request overview
+
+Adds an agentic “issue triage” GitHub Actions workflow to automatically analyze newly opened/reopened issues (after manual environment approval), apply labels, and post a structured triage comment—using a read-only GitHub MCP server plus a tightly-scoped safe-outputs write channel.
+
+**Changes:**
+- Added the agentic workflow source (`issue-triage.md`) with hardened OSS settings (manual approval environment, read-only MCP, safe-outputs constrained to comments/labels).
+- Added the compiled, SHA-pinned workflow artifact (`issue-triage.lock.yml`) generated by `gh aw compile`.
+- Added gh-aw action pinning (`.github/aw/actions-lock.json`) and marked lock workflows as generated in `.gitattributes`.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Agentic workflow source + prompt/instructions tuned for read-only MCP + safe-outputs labels/comments. |
+| .github/workflows/issue-triage.lock.yml | Generated compiled workflow (jobs, pinned actions/containers, safe-outputs handler wiring). |
+| .github/aw/actions-lock.json | Pins `github/gh-aw-actions/setup@v0.68.3` to a specific SHA for reproducibility. |
+| .gitattributes | Marks `*.lock.yml` as generated to reduce review noise/collapsed diffs. |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272483,Copilot,Bot,2026-04-23T13:49:05Z,,.github/workflows/issue-triage.lock.yml,The `safe_outputs` job also requests `discussions: write` and `pull-requests: write` even though this workflow only handles `issues`. Reducing this job’s permissions to the minimum required (typically `issues: write` to add labels/comments) will better align with least-privilege and the PR’s stated intent.,2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272543,Copilot,Bot,2026-04-23T13:49:05Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is used for the conclusion job too. Unless `ubuntu-slim` is a registered self-hosted runner label in this repo/org, the workflow won’t complete its conclusion/safe-output processing. Consider using a supported GitHub-hosted runner label (e.g., `ubuntu-latest`).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272585,Copilot,Bot,2026-04-23T13:49:06Z,,.github/workflows/issue-triage.lock.yml,"The conclusion job requests `discussions: write` and `pull-requests: write`, but for an issue-only workflow it should generally only need `issues: write` to post the triage comment / apply labels (plus minimal reads). Tightening these permissions reduces risk and better matches the stated workflow scope.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272633,Copilot,Bot,2026-04-23T13:49:06Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is used for `safe_outputs` as well. If the repo doesn’t have a self-hosted runner with that label, labels/comments won’t be applied because safe outputs won’t run. Consider switching to a supported GitHub-hosted runner label.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272686,Copilot,Bot,2026-04-23T13:49:06Z,,.github/workflows/issue-triage.md,"The instructions tell the agent to use `update_issue` to apply labels, but this compiled workflow is set up for Safe Outputs (`add_labels` / `add_comment`) and the GitHub MCP server is configured read-only (`GITHUB_READ_ONLY: ""1""` in the lock workflow). As written, the agent may try a write tool that will be blocked and end up not labeling/commenting. Consider updating the prompt to explicitly use Safe Output tools (`add_labels` + `add_comment`) instead of `update_issue`.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272727,Copilot,Bot,2026-04-23T13:49:07Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (this repo’s other workflows use `ubuntu-latest`). Unless there is a self-hosted runner registered with the `ubuntu-slim` label, this job will never start. Consider switching to a supported label (e.g., `ubuntu-latest` / `ubuntu-24.04`) or documenting/provisioning the required self-hosted runner label.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272768,Copilot,Bot,2026-04-23T13:49:07Z,,.github/workflows/issue-triage.lock.yml,"The workflow is gated on `needs.pre_activation.outputs.activated == 'true'` which is set by a team-membership check requiring `admin,maintainer,write`. That means issues opened/reopened by external users won’t be triaged at all, which conflicts with the PR description (“On every opened or reopened issue…”). If external triage is intended, remove/relax the membership gate or make it configurable via repo vars.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272805,Copilot,Bot,2026-04-23T13:49:07Z,,.github/workflows/issue-triage.lock.yml,"This job requests `discussions: write` and `pull-requests: write`, but the workflow only triggers on `issues` and (per the PR intent) only needs to label/comment on issues. Consider reducing permissions to least privilege (e.g., `issues: write` plus the minimum reads) to limit blast radius if the workflow is compromised.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272851,Copilot,Bot,2026-04-23T13:49:07Z,,.github/workflows/issue-triage.lock.yml,"`GH_AW_NOOP_REPORT_AS_ISSUE: ""true""` (and related handlers below) indicates the workflow may open new issues on failures/no-op conditions. That goes beyond the stated Stage 1 scope (labels + comment only) and can create repo noise if secrets are missing or tools are unavailable. Consider disabling “report as issue” behavior (or routing it to logs only) so the workflow never creates new issues automatically.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272883,Copilot,Bot,2026-04-23T13:49:08Z,,.github/workflows/issue-triage.lock.yml,"This handler is configured with `GH_AW_MISSING_TOOL_CREATE_ISSUE: ""true""`, which means tool-mismatch situations can open new issues. If Stage 1 should only label/comment on the triggering issue, disable issue creation here and prefer logging or commenting on the original issue instead.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272922,Copilot,Bot,2026-04-23T13:49:08Z,,.github/workflows/issue-triage.lock.yml,"This handler is configured with `GH_AW_REPORT_INCOMPLETE_CREATE_ISSUE: ""true""`, so “incomplete” runs can open new issues in the repo. If the intended behavior is only labels + a triage comment on the triggering issue, consider disabling this automatic issue creation and emitting diagnostics elsewhere (job summary or a comment on the same issue).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272956,Copilot,Bot,2026-04-23T13:49:08Z,,.github/workflows/issue-triage.lock.yml,"`GH_AW_FAILURE_REPORT_AS_ISSUE: ""true""` suggests workflow failures can result in new issues being created. That conflicts with the “triage only” scope and can create noise during initial rollout (e.g., missing secrets). Consider turning this off and relying on Actions logs/notifications instead.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3131272987,Copilot,Bot,2026-04-23T13:49:09Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is used here as well. If this repo doesn’t have a self-hosted runner with that label, the pre-activation gate won’t run and the whole workflow will be blocked. Consider switching to a supported GitHub-hosted runner label.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3146959493,Copilot,Bot,2026-04-27T11:37:37Z,,.gitattributes,"`merge=ours` in `.gitattributes` relies on a custom merge driver named `ours`. Unless contributors/CI are configured with `merge.ours.driver=true`, merges/cherry-picks can error with “unknown merge driver: ours”, and GitHub’s server-side merges typically won’t honor local merge drivers anyway. Consider dropping `merge=ours` (keeping only `linguist-generated=true`), or document/enforce the merge driver setup explicitly if you really want this behavior.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3146959539,Copilot,Bot,2026-04-27T11:37:38Z,,.github/workflows/issue-triage.md,"The prompt instructs “DO NOT communicate directly with users” but then immediately instructs adding an issue comment. Since posting a comment is user-visible, these instructions conflict and can cause the agent to skip commenting or produce inconsistent behavior. Clarify the intent (e.g., allow a single triage comment addressed to maintainers, but don’t request actions from the reporter).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3146959579,Copilot,Bot,2026-04-27T11:37:38Z,,.github/workflows/issue-triage.lock.yml,"PR description says write scopes are limited to the activation job, but this workflow grants write permissions in later jobs too (e.g. `safe_outputs` and `conclusion` include `issues: write`, `pull-requests: write`, `discussions: write`). Either update the PR description to match the actual permission model, or adjust the workflow so only the intended job(s) request write scopes.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3146959608,Copilot,Bot,2026-04-27T11:37:38Z,,.github/workflows/issue-triage.lock.yml,"This workflow triggers only on `issues`, but the `activation` job requests `pull-requests: write` and `discussions: write` in addition to `issues: write`. If the workflow never needs to mutate PRs or discussions, these permissions are broader than necessary; consider tightening to the minimum required scopes to reduce blast radius.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147201321,Copilot,Bot,2026-04-27T12:17:34Z,,.github/workflows/issue-triage.lock.yml,"This compiled workflow assigns the protected `agentic-triage` environment to multiple jobs (`pre_activation`, `agent`, `safe_outputs`, `conclusion`). On GitHub Actions, environment protection approvals are evaluated per job, which can require multiple separate approvals per issue. If the intent is a single approval gate per run, consider gating only the first job (e.g., `pre_activation`) and removing `environment:` from downstream jobs.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147201374,Copilot,Bot,2026-04-27T12:17:35Z,,.github/workflows/issue-triage.md,"In the spam/irrelevant-issue early-exit path, the prompt asks the agent to “add an issue comment”, but doesn’t specify that comments must be emitted via the `add_comment` safe-output (since the GitHub MCP server is configured read-only). To avoid the agent attempting a blocked GitHub write tool, explicitly instruct it to use `add_comment` (and to stop after emitting it).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147201397,Copilot,Bot,2026-04-27T12:17:35Z,,.github/workflows/issue-triage.md,"Step 8 instructs the agent to “Add an issue comment” but doesn’t explicitly tie this to the `add_comment` safe-output. Since GitHub MCP is read-only in this workflow, consider explicitly requiring the final triage response to be emitted through `add_comment` to prevent the agent from attempting a blocked write tool.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147201414,Copilot,Bot,2026-04-27T12:17:35Z,,.github/workflows/issue-triage.md,"The inline comment says this workflow is allowed to “examine and comment on any issues”, but the `github` tool is configured as `read-only: true` and comments/labels are applied via safe-outputs. Consider rewording this comment to reflect the actual permission model (read-only GitHub MCP + safe-output writes) to avoid confusion during future edits.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147369875,Copilot,Bot,2026-04-27T12:46:27Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is also used for `safe_outputs`. If `ubuntu-slim` isn't an available runner label, labels/comments will never be applied even after the agent runs. Consider switching to a standard GitHub-hosted runner label.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147369912,Copilot,Bot,2026-04-27T12:46:27Z,,.github/workflows/issue-triage.lock.yml,"The source workflow frontmatter sets `missing-tool/create-issue: false`, `report-incomplete/create-issue: false`, and `missing-data/create-issue: false`, but the compiled `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` only includes explicit options for `noop` (and just `{}` for `missing_tool`/`report_incomplete`/`missing_data`). Please confirm these “do not create an issue on trouble” settings are actually enforced at runtime; if the handler supports it, propagate the relevant flags into this config (or bump/adjust the compiler so the lock file reflects the intended hardening).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147369940,Copilot,Bot,2026-04-27T12:46:28Z,,.github/workflows/issue-triage.md,"`permissions: read-all` grants broader repository read access than this workflow appears to need (the GitHub MCP toolset is restricted to `issues` and read-only). To reduce token blast radius if the agent environment variables leak/exfiltrate, consider narrowing this to only the required scopes (e.g., `issues: read` (+ `metadata: read`/`contents: read` only if truly needed)).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147369966,Copilot,Bot,2026-04-27T12:46:28Z,,.github/workflows/issue-triage.md,"`web-fetch` is enabled, which (combined with `network: defaults`) expands outbound network access for the agent. If external fetching isn't required for Stage 1 triage, consider removing `web-fetch` to reduce exfiltration surface and keep runs more deterministic.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147369998,Copilot,Bot,2026-04-27T12:46:28Z,,.github/workflows/issue-triage.md,Step 1 says to “Select appropriate labels … from the provided list” before the workflow instructs the agent to call `list_labels` (Step 3) to obtain that list. Reordering so label selection happens after fetching available labels should reduce prompt ambiguity and improve agent consistency.,2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147370035,Copilot,Bot,2026-04-27T12:46:29Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (the rest of this repo uses `ubuntu-latest`). If the repo doesn't have a self-hosted runner with the `ubuntu-slim` label, this job will never start. Consider switching to `ubuntu-latest`/`ubuntu-24.04` (or adding an explicit `self-hosted` runner label setup if intentional).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147370065,Copilot,Bot,2026-04-27T12:46:29Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is used here as well. If `ubuntu-slim` isn't an available runner label in this repo/org, the conclusion job will not run (and failures/cleanup handling may not happen). Align this with the runner labels used elsewhere (e.g. `ubuntu-latest`).",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147370086,Copilot,Bot,2026-04-27T12:46:29Z,,.github/workflows/issue-triage.lock.yml,"`runs-on: ubuntu-slim` is used for `pre_activation`. If this runner label isn't available, the workflow will stay stuck and never reach the environment approval/skip-bots logic. Consider using a known runner label (`ubuntu-latest`/`ubuntu-24.04`) unless `ubuntu-slim` is intentionally provided via self-hosted runners.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,745,review_comment,3147635434,Copilot,Bot,2026-04-27T13:29:37Z,,.github/workflows/issue-triage.md,"The PR description states the workflow-level permissions are `read-all`, but the compiled workflow sets `permissions: {}` and relies on job-level permissions instead. Please align the PR description (and/or the source frontmatter) with the actual permission model so reviewers/maintainers don't misunderstand what’s granted by default.",2026-11-25T02:20:08Z
+czlonkowski/n8n-mcp,748,issue_comment,4327822102,github-actions[bot],Bot,2026-04-27T14:32:58Z,,,"## Test Results Summary
+
+### 📊 Artifacts
+
+- 📄 [Test Results](https://github.com/czlonkowski/n8n-mcp/actions/runs/25000840688)
+- 📊 [Coverage Report](https://github.com/czlonkowski/n8n-mcp/actions/runs/25000840688)
+- ⚡ [Benchmark Results](https://github.com/czlonkowski/n8n-mcp/actions/runs/25000840688)
+
+---
+*Generated at Mon, 27 Apr 2026 14:32:22 GMT*
+*Commit: 9277f24*
+*Run: #1013*
+",2026-11-25T02:20:11Z
+czlonkowski/n8n-mcp,748,issue_comment,4327827987,codecov[bot],Bot,2026-04-27T14:33:46Z,,,"## [Codecov](https://app.codecov.io/gh/czlonkowski/n8n-mcp/pull/748?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=czlonkowski) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+
+:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",2026-11-25T02:20:11Z
+czlonkowski/n8n-mcp,748,review,4181734717,copilot-pull-request-reviewer[bot],Bot,2026-04-27T14:29:43Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic issue-triage workflow so only the expensive `agent` job is gated by the required-reviewer environment, eliminating repeated approval prompts for other jobs in the same run.
+
+**Changes:**
+- Add `safe-outputs.environment: agentic-triage-passthrough` to route non-agent jobs through an ungated environment.
+- Recompile the workflow lock file so `pre_activation`, `safe_outputs`, and `conclusion` use `agentic-triage-passthrough` while `agent` remains on `agentic-triage`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Introduces the passthrough environment for safe-outputs so only the agent job remains behind the approval gate. |
+| `.github/workflows/issue-triage.lock.yml` | Updates compiled job `environment:` assignments to match the new single-approval flow. |
+
+
+
+
+
+---
+
+💡 <a href=""/czlonkowski/n8n-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:20:11Z
+czlonkowski/n8n-mcp,748,review,4216248491,zmvs9spnq6-maker,User,2026-05-03T11:35:06Z,COMMENTED,,Cool@,2026-11-25T02:20:11Z

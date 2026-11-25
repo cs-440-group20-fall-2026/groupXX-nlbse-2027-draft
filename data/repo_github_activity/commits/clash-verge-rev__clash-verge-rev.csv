@@ -1,0 +1,91 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+clash-verge-rev/clash-verge-rev,165cc685bb06bef912096bc70a1a4b97b21a0ba9,no_pr,chore: flag report-style PR bodies in AI review,Tunglies,User,2026-05-10T09:17:43Z,2026-05-10T09:17:43Z,1,1,2,0,"["".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:05Z
+clash-verge-rev/clash-verge-rev,20aa773339ef600ea529471d5fbaa8fac32d4174,no_pr,fix: allow pr ai review on unapproved PRs,Tunglies,User,2026-03-23T16:19:59Z,2026-03-23T16:19:59Z,1,2,8,19,"["".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:06Z
+clash-verge-rev/clash-verge-rev,2c7877a5741ad37b7c921249f21ce60eb0627cff,no_pr,fix: add condition to prevent bot-triggered PR AI slop review,Tunglies,User,2026-05-22T11:08:40Z,2026-05-22T11:08:40Z,1,2,2,26,"["".github/workflows/copilot-setup-steps.yml"", "".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:08Z
+clash-verge-rev/clash-verge-rev,42a6bc3be34a2d95de864acbb9fea83f7d13743a,ok,"Improves AI slop reviewer aw based on feedback (#6635)
+
+* chore(ci): improves AI slop reviewer aw based on feedback
+
+* chore(ci): update agent workflow pull request trigger types to include reopened state
+
+---------
+
+Co-authored-by: Tunglies <77394545+Tunglies@users.noreply.github.com>",szabta89,User,2026-03-26T14:00:56Z,2026-03-26T14:00:56Z,1,3,314,176,"["".github/aw/actions-lock.json"", "".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",6635,Improves AI slop reviewer aw based on feedback,"This PR updates the workflow to rerun on PR open and new commits, replace older workflow comments with a fresh one, avoid telling maintainers to ignore bot-authored PRs, and allow maintainer status as a private signal without exposing it in public comments. It also introduces shorter confidence labels, ai-slop:med and ai-slop:high, and keeps label assignment aligned with the workflow’s confidence decision. These changes are all based on feedback from @Tunglies.",closed,szabta89,User,[],szabta89/pr-ai-slop-review-improvement,dev,2026-03-26T13:43:35Z,2026-03-26T14:11:44Z,https://github.com/clash-verge-rev/clash-verge-rev/pull/6635,2026-11-25T01:21:09Z
+clash-verge-rev/clash-verge-rev,466079c264077511f790ea944d80079cf1841855,ok,"Disable failure issue creation for PR AI Slop Review workflow (#6810)
+
+* Initial plan
+
+* Fix: Disable failure issue creation for PR AI Slop Review workflow
+
+Add `report-failure-as-issue: false` to the frontmatter of the
+pr-ai-slop-review agentic workflow to prevent noisy failure issues
+when COPILOT_GITHUB_TOKEN lacks inference access.
+
+Recompiled with `gh aw compile pr-ai-slop-review`.
+
+Agent-Logs-Url: https://github.com/clash-verge-rev/clash-verge-rev/sessions/d2bccb72-a435-49f5-bbf1-6aa47ccf72c8
+
+Co-authored-by: Tunglies <77394545+Tunglies@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Tunglies <77394545+Tunglies@users.noreply.github.com>",Copilot,Bot,2026-04-14T09:46:21Z,2026-04-14T09:46:21Z,1,2,13,12,"["".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",6810,Disable failure issue creation for PR AI Slop Review workflow,"The `pr-ai-slop-review` agentic workflow was creating a GitHub issue on every run failure caused by `COPILOT_GITHUB_TOKEN` lacking Copilot inference access — a token/subscription constraint that can't be resolved in the repo.
+
+## Changes
+
+- **`.github/workflows/pr-ai-slop-review.md`**: Added `report-failure-as-issue: false` to the `safe-outputs` frontmatter block
+- **`.github/workflows/pr-ai-slop-review.lock.yml`**: Recompiled via `gh aw compile pr-ai-slop-review`; key effect is `GH_AW_FAILURE_REPORT_AS_ISSUE` flipping from `""true""` → `""false""` in the `conclusion` job
+
+```yaml
+safe-outputs:
+  report-failure-as-issue: false  # added
+  mentions: false
+  ...
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/clash-verge-rev/clash-verge-rev/actions/runs/23886294942`
+>   - Triggering command: `/usr/bin/gh gh api repos/{owner}/{repo}/actions/runs/23886294942 --jq {databaseId: .id, number: .run_number, url: .html_url, status: .status, conclusion: .conclusion, workflowName: .name, workflowPath: .path, createdAt: .created_at, startedAt: .run_started_at, updatedAt: .updated_at, event: .event, headBranch: .head_branch,` (http block)
+> - `https://api.github.com/repos/clash-verge-rev/clash-verge-rev/actions/workflows`
+>   - Triggering command: `/usr/bin/gh gh workflow list --all --json id,name,path,state` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/clash-verge-rev/clash-verge-rev/settings/copilot/coding_agent) (admins only)
+>
+> </details>",closed,Copilot,Bot,[],copilot/fix-ai-sop-review-failure,dev,2026-04-14T09:32:58Z,2026-04-14T09:57:11Z,https://github.com/clash-verge-rev/clash-verge-rev/pull/6810,2026-11-25T01:21:11Z
+clash-verge-rev/clash-verge-rev,595f28d4284f701265ff38dbd3bcdd1a39efe0d5,no_pr,ci: harden AI slop review heuristics,Tunglies,User,2026-06-02T13:18:17Z,2026-06-02T13:19:30Z,1,1,18,2,"["".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:12Z
+clash-verge-rev/clash-verge-rev,9321f0facbea8d39792b63a1a9151d29cb01ffb8,no_pr,chore(ci): adds aw for AI slop detection in PRs (#6531),szabta89,User,2026-03-17T18:07:27Z,2026-03-17T18:30:45Z,1,4,1233,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:14Z
+clash-verge-rev/clash-verge-rev,a08d625712d915ca42fa20b2d0cb5d949f4f96fd,ok,"fix(ci): avoid generated PR checkout in AI slop workflow (#7076)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",szabta89,User,2026-05-21T10:35:59Z,2026-05-21T10:35:59Z,1,2,16,41,"["".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",7076,fix(ci): avoid PR checkout in AI slop workflow,"## Summary
+- keep checkout: false and remove contents: read so gh-aw v0.74.8 does not generate the failing PR branch checkout step
+- switch GitHub access to gh-proxy with issues/pull_requests permissions and a narrow gh CLI shell allowance for API reads that do not require checking out PR code
+- recompile the lock workflow from source and instruct the agent to use gh for PR commit history/authors
+
+## Validation
+- gh aw compile --no-emit pr-ai-slop-review
+- verified pr-ai-slop-review.lock.yml no longer contains Checkout PR branch / checkout_pr_branch
+- git diff --check
+- ruby -e 'require ""yaml""; YAML.load_file("".github/workflows/pr-ai-slop-review.lock.yml"")'",closed,szabta89,User,[],szabta89/fix-pr-ai-slop-checkout,dev,2026-05-21T10:23:11Z,2026-05-21T10:35:59Z,https://github.com/clash-verge-rev/clash-verge-rev/pull/7076,2026-11-25T01:21:15Z
+clash-verge-rev/clash-verge-rev,d3bb018ab72bb5b8d054d13ed9b49e0f1b7a9209,no_pr,fix: ai-slop setup,Tunglies,User,2026-05-23T04:50:15Z,2026-05-23T04:50:15Z,1,2,6,7,"["".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:17Z
+clash-verge-rev/clash-verge-rev,de438aadf8866818c9511f6a3828f729ddd17681,no_pr,fix(ci): skip bot PRs in AI slop review,Tunglies,User,2026-06-19T16:23:48Z,2026-06-19T16:23:48Z,1,2,64,22,"["".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:18Z
+clash-verge-rev/clash-verge-rev,e48e24bb7e68dff30ea2a6e8d78821acd842fd45,no_pr,fix: enhance PR AI slop review criteria for clearer evaluation,Tunglies,User,2026-05-22T11:00:42Z,2026-05-22T11:00:42Z,1,1,12,2,"["".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:20Z
+clash-verge-rev/clash-verge-rev,f7c9e36891e0d38a12d040e653eefc6074ab3a40,ok,"chore(ci): update gh-aw workflow tooling (#7072)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",szabta89,User,2026-05-21T09:01:58Z,2026-05-21T09:01:58Z,1,5,477,184,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/pr-ai-slop-review.lock.yml"", "".github/workflows/pr-ai-slop-review.md""]",7072,chore(ci): update gh-aw workflow tooling,"It has been a while since we set up the AI slop reviewer agentic workflow. The underlying framework has evolved a lot in the meantime, so it was time to upgrade to the latest version. Please note that the AI slop reviewer is failing right now on the various PRs exactly because an upgrade is needed. CC @Tunglies
+
+Summary of changes:
+- update gh-aw references and setup steps to v0.74.8
+- refresh agentic workflow guidance with new gh-aw docs and command references
+- regenerate the PR AI slop review lock workflow and action/container pins",closed,szabta89,User,[],szabta89/update-gh-aw-0-74-8,dev,2026-05-21T08:14:51Z,2026-05-21T09:12:48Z,https://github.com/clash-verge-rev/clash-verge-rev/pull/7072,2026-11-25T01:21:21Z
+clash-verge-rev/clash-verge-rev,f9ffe0af8e35fda7c0e54e02e9a7c2194594b23d,no_pr,chore: update pr-ai-slop-review,Tunglies,User,2026-05-26T08:46:44Z,2026-05-26T08:46:44Z,1,1,7,0,"["".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:23Z
+clash-verge-rev/clash-verge-rev,ff4204a1a45bb77baaf8465211fad540938998cc,no_pr,fix(workflow): enhance AI slop review criteria and clarify assessment focus,Tunglies,User,2026-04-21T16:11:44Z,2026-04-21T16:11:44Z,1,1,5,2,"["".github/workflows/pr-ai-slop-review.md""]",,,,,,,,,,,,,2026-11-25T01:21:24Z

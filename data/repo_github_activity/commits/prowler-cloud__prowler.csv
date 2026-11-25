@@ -1,0 +1,77 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+prowler-cloud/prowler,cd12a9451fd1af73a3224667bc271d5a59b081f9,ok,feat(ci): add AI-powered issue triage agentic workflow (#10073),jfagoagas,User,2026-02-23T15:09:35Z,2026-02-23T15:09:35Z,1,8,2131,0,"["".gitattributes"", "".github/agents/issue-triage.md"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", ""AGENTS.md"", ""skills/gh-aw/SKILL.md"", ""skills/gh-aw/references/docs.md""]",10073,feat(ci): add AI-powered issue triage agentic workflow,"### Context
+
+Adds the first GitHub Agentic Workflow ([gh-aw](https://github.com/github/gh-aw)) to Prowler for automated issue triage. When the `ai-issue-review` label is applied to an issue that already has `status/needs-triage`, a Copilot agent analyzes the issue using Prowler MCP tools and produces a coding-agent-ready fix plan as a comment.
+
+### Description
+
+**Agentic Workflow** (`.github/workflows/issue-triage.md`):
+- LabelOps trigger: `ai-issue-review` label + `status/needs-triage` gate
+- Read-only permissions with `add-comment` safe output
+- Prowler MCP (12 tools) and Context7 MCP for check code analysis and library docs
+- Sanitized context via `needs.activation.outputs.text` to prevent prompt injection
+- Rate limited (5/60s), 12min timeout, custom footer template
+- `[Experimental]` badge on all output
+
+**Copilot Custom Agent** (`.github/agents/issue-triage.md`):
+- Senior QA Engineer persona that classifies issues into 4 categories
+- Produces structured output: root cause analysis + coding agent plan with required skills, test specs, fix specs, and acceptance criteria
+- References Prowler AI Skills system — tells downstream agents WHICH skills to load
+- Label automation intentionally deferred to a later stage
+
+**AI Skill** (`skills/prowler-gh-aw/`):
+- New `prowler-gh-aw` skill for creating and maintaining gh-aw workflows
+- Covers two-file architecture, import path resolution, safe-outputs, MCP config, trigger patterns
+- Registered in AGENTS.md with 5 auto-invoke entries
+
+### Steps to review
+
+1. Review workflow frontmatter in `.github/workflows/issue-triage.md` — permissions, triggers, safe-outputs, network config
+2. Review agent persona in `.github/agents/issue-triage.md` — rules, triage workflow, output format
+3. Review skill at `skills/prowler-gh-aw/SKILL.md` — follows skill-creator patterns
+4. Verify `.gitattributes` has lock file merge strategy
+5. Lock file (`.lock.yml`) is auto-generated — no need to review line by line
+
+### Checklist
+
+<details>
+
+<summary><b>Community Checklist</b></summary>
+
+- [ ] This feature/issue is listed in [here](https://github.com/prowler-cloud/prowler/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen) or roadmap.prowler.com
+- [ ] Is it assigned to me, if not, request it via the issue/feature in [here](https://github.com/prowler-cloud/prowler/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen) or [Prowler Community Slack](goto.prowler.com/slack)
+
+</details>
+
+
+- [ ] Review if the code is being covered by tests.
+- [ ] Review if code is being documented following this specification https://github.com/google/styleguide/blob/gh-pages/pyguide.md#38-comments-and-docstrings
+- [ ] Review if backport is needed.
+- [ ] Review if is needed to change the [Readme.md](https://github.com/prowler-cloud/prowler/blob/master/README.md)
+- [ ] Ensure new entries are added to [CHANGELOG.md](https://github.com/prowler-cloud/prowler/blob/master/prowler/CHANGELOG.md), if applicable.
+
+#### SDK/CLI
+- Are there new checks included in this PR? Yes / No
+    - If so, do we need to update permissions for the provider? Please review this carefully.
+
+#### UI
+- [ ] All issue/task requirements work as expected on the UI
+- [ ] Screenshots/Video of the functionality flow (if applicable) - Mobile (X < 640px)
+- [ ] Screenshots/Video of the functionality flow (if applicable) - Table (640px > X < 1024px)
+- [ ] Screenshots/Video of the functionality flow (if applicable) - Desktop (X > 1024px)
+- [ ] Ensure new entries are added to [CHANGELOG.md](https://github.com/prowler-cloud/prowler/blob/master/ui/CHANGELOG.md), if applicable.
+
+#### API
+- [ ] All issue/task requirements work as expected on the API
+- [ ] Endpoint response output (if applicable)
+- [ ] EXPLAIN ANALYZE output for new/modified queries or indexes (if applicable)
+- [ ] Performance test results (if applicable)
+- [ ] Any other relevant evidence of the implementation (if applicable)
+- [ ] Verify if API specs need to be regenerated.
+- [ ] Check if version updates are required (e.g., specs, Poetry, etc.).
+- [ ] Ensure new entries are added to [CHANGELOG.md](https://github.com/prowler-cloud/prowler/blob/master/api/CHANGELOG.md), if applicable.
+
+### License
+
+By submitting this pull request, I confirm that my contribution is made under the terms of the Apache 2.0 license.
+",closed,jfagoagas,User,"[""github_actions""]",github-agentic-workflows,master,2026-02-14T20:30:01Z,2026-02-23T15:09:36Z,https://github.com/prowler-cloud/prowler/pull/10073,2026-11-25T01:58:24Z

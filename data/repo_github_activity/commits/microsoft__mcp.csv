@@ -1,0 +1,104 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/mcp,579e73ffc0945484b9655c472881ae4232d7237f,ok,"Cleanup follow-ups for testing pattern migration (#2668)
+
+* Cleanup follow-ups for testing pattern migration
+
+* Fix --filter
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",alzimmermsft,User,2026-05-19T20:57:49Z,2026-05-19T20:57:49Z,1,6,11,31,"["".github/copilot-instructions.md"", "".github/workflows/doc-gap-detector.md"", ""core/Microsoft.Mcp.Core/tests/Microsoft.Mcp.Tests/Client/Helpers/RecordingPathResolver.cs"", ""eng/scripts/New-BuildInfo.ps1"", ""eng/scripts/Test-Code.ps1"", ""tools/Azure.Mcp.Tools.Communication/tests/Azure.Mcp.Tools.Communication.Tests/Azure.Mcp.Tools.Communication.UnitTests.sln""]",2668,Cleanup follow-ups for testing pattern migration,"## What does this PR do?
+
+Follow-up to the series of PRs migrating testing form having separate LiveTests and UnitTests projects to a single Tests project.
+
+## GitHub issue number?
+`[Link to the GitHub issue this PR addresses]`
+
+## Pre-merge Checklist
+- [x] Required for All PRs
+    - [x] **Read [contribution guidelines](https://github.com/microsoft/mcp/blob/main/CONTRIBUTING.md)**
+    - [x] PR title clearly describes the change
+    - [x] Commit history is clean with descriptive messages ([cleanup guide](https://github.com/Azure/azure-powershell/blob/master/documentation/development-docs/cleaning-up-commits.md))
+    - [ ] Added comprehensive tests for new/modified functionality
+    - [ ] Created a changelog entry if the change falls among the following: new feature, bug fix, UI/UX update, breaking change, or updated dependencies. Follow [the changelog entry guide](https://github.com/microsoft/mcp/blob/main/docs/changelog-entries.md)
+- [ ] For MCP tool changes:
+    - [ ] **One tool per PR**: This PR adds or modifies only one MCP tool for faster review cycles
+    - [ ] Updated `servers/Azure.Mcp.Server/README.md` and/or `servers/Fabric.Mcp.Server/README.md` documentation
+    - [ ] Validate `README.md` changes running the script `./eng/scripts/Process-PackageReadMe.ps1`. See [Package README](https://github.com/microsoft/mcp/blob/main/CONTRIBUTING.md#package-readme)
+    - [ ] For new or modified tool descriptions, ran [`ToolDescriptionEvaluator`](https://github.com/microsoft/mcp/blob/main/eng/tools/ToolDescriptionEvaluator/Quickstart.md) and obtained a score of `0.4` or more and a top 3 ranking for all related test prompts
+    - [ ] For tools with new names, including new tools or renamed tools, update [`consolidated-tools.json`](https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/src/Resources/consolidated-tools.json)
+    - [ ] For **renamed** tools, follow the [Tool Rename Checklist](https://github.com/microsoft/mcp/blob/main/docs/tool-rename-checklist.md) and tag the PR with the `breaking-change` label
+    - [ ] For new tools associated with Azure services or publicly available tools/APIs/products, add URL to documentation in the PR description
+- [ ] Extra steps for **Azure MCP Server** tool changes:
+    - [ ] Updated command list in [`servers/Azure.Mcp.Server/docs/azmcp-commands.md`](https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/docs/azmcp-commands.md)
+    - [ ] Ran `./eng/scripts/Update-AzCommandsMetadata.ps1` to update tool metadata in [`azmcp-commands.md`](https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/docs/azmcp-commands.md) (required for CI)
+    - [ ] Updated test prompts in [`servers/Azure.Mcp.Server/docs/e2eTestPrompts.md`](https://github.com/microsoft/mcp/blob/main/servers/Azure.Mcp.Server/docs/e2eTestPrompts.md)
+    - [ ] 👉 For Community (non-Microsoft team member) PRs:
+        - [ ] **Security review**: Reviewed code for security vulnerabilities, malicious code, or suspicious activities before running tests (`crypto mining, spam, data exfiltration, etc.`)
+        - [ ] **Manual tests run**: added comment `/azp run mcp - pullrequest - live` to run *Live Test Pipeline*
+    
+",closed,alzimmermsft,User,"[""tools-Communication""]",TestingPatternMigrationFollowups,main,2026-05-19T18:17:49Z,2026-05-19T20:57:50Z,https://github.com/microsoft/mcp/pull/2668,2026-11-25T01:51:09Z
+microsoft/mcp,61ae407bcd714a954281e99372d0558a093f6002,ok,"Agent workflow to update Documentation (#2550)
+
+* Add issue triage agentic workflow
+
+Creates a GitHub Agentic Workflow that automatically triages new issues by:
+- Analyzing issue content to determine the relevant service area
+- Applying the correct service labels based on CODEOWNERS mapping
+- Assigning the appropriate codeowners to the issue
+- Posting a brief triage comment explaining the decision
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add documentation gap detector agentic workflow
+
+Creates a GitHub Agentic Workflow triggered on push to main that:
+- Analyzes diffs for MCP tool name, metadata, or functionality changes
+- Cross-references changes against azmcp-commands.md, e2eTestPrompts.md, and README.md
+- Files GitHub issues for documentation gaps found
+- Assigns issues to Copilot coding agent for implementation
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Changes to yaml and md
+
+* documentation update agent
+
+* trailing newline
+
+* Addresses feedback
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",anannya03,User,2026-05-06T21:16:07Z,2026-05-06T21:16:07Z,1,5,1657,1,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/doc-gap-detector.lock.yml"", "".github/workflows/doc-gap-detector.md""]",2550,Agent workflow to update Documentation,"## What does this PR do?
+
+Adds a GitHub Agentic Workflow (doc-gap-detector.md) that automatically detects documentation gaps when code is
+pushed to main. It analyzes diffs for tool changes and files a focused GitHub issue describing what documentation
+needs updating — assignable to @copilot for automated implementation.
+
+### What it does
+
+ - Triggers on every push to main (or manual dispatch)
+ - Analyzes the push diff to identify MCP tool additions, renames, removals, or parameter changes
+ - Cross-references against three documentation files:
+    -  servers/Azure.Mcp.Server/README.md
+    - servers/Azure.Mcp.Server/docs/azmcp-commands.md
+    - servers/Azure.Mcp.Server/docs/e2eTestPrompts.md
+ - Files a single [Doc Gap] issue with structured context, gaps found, and an embedded Implementation Guide for the 
+coding agent
+ - No-ops when no documentation updates are needed
+
+### Key design decisions
+
+ - Max 1 issue per run to prevent spam
+ - Scoped strictly to gaps caused by the triggering push (not pre-existing debt)
+ - Checks for duplicate issues before filing
+ - Implementation Guide in the issue body includes exact file structure expectations and validation steps (dotnet 
+build, dotnet test, spell check)
+
+## GitHub issue number?
+https://github.com/microsoft/mcp/issues/2483
+Should partly fix this as well- https://github.com/microsoft/mcp/issues/2496
+",closed,anannya03,User,[],agent_workflow_mcp_issue_labeler,main,2026-04-30T17:47:39Z,2026-05-06T21:16:08Z,https://github.com/microsoft/mcp/pull/2550,2026-11-25T01:51:10Z

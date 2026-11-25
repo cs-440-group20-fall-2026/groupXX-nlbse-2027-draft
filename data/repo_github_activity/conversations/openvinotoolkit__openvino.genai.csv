@@ -1,0 +1,369 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+openvinotoolkit/openvino.genai,3379,review,3840780216,copilot-pull-request-reviewer[bot],Bot,2026-02-23T12:26:16Z,COMMENTED,,"## Pull request overview
+
+This pull request adds an AI-powered CI failure investigation system to the OpenVINO GenAI repository using GitHub Agentic Workflows (gh-aw). The system uses GitHub Copilot to automatically analyze failed CI runs, identify root causes, and create actionable investigation reports.
+
+**Changes:**
+- Introduces GitHub Agentic Workflows infrastructure for automated CI failure investigation
+- Adds configuration files for GitHub Copilot Agent integration with the gh-aw MCP server
+- Implements a CI Doctor workflow that analyzes failed workflow runs and creates detailed investigation reports
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 8 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/copilot-setup-steps.yml | Configures the GitHub Copilot Agent environment with gh-aw MCP server setup |
+| .github/workflows/ci-doctor.md | Markdown-based workflow definition for automated CI failure investigation with detailed investigation protocols |
+| .github/workflows/ci-doctor.lock.yml | Auto-generated compiled GitHub Actions workflow file (1233 lines) implementing the CI Doctor functionality |
+| .github/aw/actions-lock.json | Version and SHA pinning for GitHub Actions dependencies used in agentic workflows |
+| .github/agents/agentic-workflows.agent.md | Agent configuration and routing logic for creating, updating, debugging, and upgrading agentic workflows |
+| .gitattributes | Git attributes configuration marking .lock.yml files as linguist-generated with 'ours' merge strategy |
+</details>
+
+
+
+
+",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review,3840830597,as-suvorov,User,2026-02-23T12:37:50Z,COMMENTED,,,2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review,3846447235,Wovchena,User,2026-02-24T09:56:04Z,APPROVED,,,2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597208,Copilot,Bot,2026-02-23T12:26:14Z,,.github/workflows/ci-doctor.md,"This workflow requires several repository secrets to be configured (COPILOT_GITHUB_TOKEN, GH_AW_GITHUB_MCP_SERVER_TOKEN, GH_AW_GITHUB_TOKEN) but there is no documentation in the PR description or README about how to set these up. Consider adding documentation or a setup guide that explains which secrets are required and how to obtain them.",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597245,Copilot,Bot,2026-02-23T12:26:14Z,,.gitattributes,"The merge strategy 'ours' for .lock.yml files means that during a merge conflict, the current branch's version will always be kept. This could be problematic if the lock file needs to be updated based on changes from another branch. Consider using a more careful merge strategy or documenting this behavior, as .lock.yml files are auto-generated and should typically be regenerated rather than merged.
+```suggestion
+# GitHub Actions workflow lock files are auto-generated and should be regenerated on conflicts.
+.github/workflows/*.lock.yml linguist-generated=true
+```",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597280,Copilot,Bot,2026-02-23T12:26:15Z,,.github/workflows/ci-doctor.lock.yml,"The lock file header references an external source at 'githubnext/agentics/workflows/ci-doctor.md@0aa94a6e40aeaf131118476bc6a07e55c4ceb147' but this workflow is being added to the local repository. This appears to be a template reference that should probably be updated to reflect that this is now a local workflow, or at minimum documented that this is the upstream source template that was used to create the local version.",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597304,Copilot,Bot,2026-02-23T12:26:15Z,,.github/workflows/ci-doctor.md,"The workflow_run trigger is commented out (lines 15-19) for manual testing, but the workflow name reference ""Linux (Ubuntu 22.04, Python 3.11)"" should be verified against the actual workflow name in linux.yml. When this is uncommented for production use, ensure this name matches exactly.
+```suggestion
+#       - ""REPLACE_WITH_EXACT_WORKFLOW_NAME_FROM_linux_yml"" # Must exactly match the `name:` in linux.yml when enabling
+```",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597321,Copilot,Bot,2026-02-23T12:26:15Z,,.github/workflows/ci-doctor.md,"The workflow references an external repository 'githubnext/agentics' which may not be publicly accessible or may change over time. Consider copying and maintaining the workflow definition locally, or at minimum document the dependency on this external repository and ensure it's accessible to all team members who might need to maintain this workflow.
+```suggestion
+# Original source (vendored):
+# githubnext/agentics/workflows/ci-doctor.md@0aa94a6e40aeaf131118476bc6a07e55c4ceb147
+```",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597349,Copilot,Bot,2026-02-23T12:26:15Z,,.github/workflows/ci-doctor.md,"The workflow_run trigger is commented out for manual testing, which is appropriate. However, the `if` condition on line 27 still references `github.event.workflow_run` properties that will not be available when only `workflow_dispatch` is active. This condition should be updated to handle the case when workflow_dispatch is used without a workflow_run event, or the condition should be moved inside the workflow after determining the trigger type.
+```suggestion
+if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run && github.event.workflow_run.conclusion == 'failure' && (github.event.workflow_run.head_branch == 'master' || github.event.workflow_run.event == 'pull_request')) }}
+```",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597373,Copilot,Bot,2026-02-23T12:26:16Z,,.github/workflows/ci-doctor.lock.yml,"The lock file contains references to a workflow_run event condition on line 52-53 that conflicts with the workflow_dispatch-only setup in the source markdown file. Since the workflow_run trigger is commented out in ci-doctor.md (lines 15-19), this if condition will fail when the workflow is triggered by workflow_run because the trigger isn't actually configured. The condition needs to be consistent with the actual triggers defined.
+```suggestion
+      (needs.pre_activation.outputs.activated == 'true') && (github.event_name == 'workflow_dispatch')
+```",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840597403,Copilot,Bot,2026-02-23T12:26:16Z,,.github/workflows/ci-doctor.md,"The PR description is incomplete with placeholder text ""CVS-###"" for the Jira ticket and ""#(issue)"" for the issue number. These should be filled in with actual values or removed if not applicable. The checklist items are also unchecked, indicating the PR may not be ready for review.",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3379,review_comment,2840648370,as-suvorov,User,2026-02-23T12:37:49Z,,.github/workflows/ci-doctor.md,"@Wovchena pr template check works, fyi",2026-11-25T02:51:18Z
+openvinotoolkit/openvino.genai,3504,review,3955123047,copilot-pull-request-reviewer[bot],Bot,2026-03-16T16:24:12Z,COMMENTED,,"## Pull request overview
+
+This PR updates the CI Doctor agentic workflow to use additional GitHub MCP toolsets (including Actions/log access) and adds a pre-analysis step that downloads failed job logs for offline/fast inspection by the agent.
+
+**Changes:**
+- Extend CI Doctor workflow tool configuration to include GitHub MCP `actions` toolset.
+- Add Python-based pre-analysis step to download failed job logs and generate summary/hint files under `/tmp/ci-doctor/`.
+- Regenerate `ci-doctor.lock.yml` with newer `gh-aw` tooling and update the `actions-lock.json` pin.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 10 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/copilot-setup-steps.yml | Workflow formatting changes for Copilot setup steps. |
+| .github/workflows/ci-doctor.md | Adds GitHub MCP toolsets and pre-analysis log download step; updates investigation instructions. |
+| .github/workflows/ci-doctor.lock.yml | Regenerated compiled workflow with updated gh-aw version and new steps/toolsets. |
+| .github/scripts/ci-doctor/requirements.txt | Adds Python dependencies for CI Doctor pre-analysis script. |
+| .github/scripts/ci-doctor/ci_doctor_prepare.py | New script to download workflow logs, filter noise, extract hints, and write summary. |
+| .github/aw/actions-lock.json | Updates pinned gh-aw setup action version/sha. |
+</details>
+
+
+
+
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review,3955277702,copilot-pull-request-reviewer[bot],Bot,2026-03-16T16:49:11Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s “CI Failure Doctor” agentic workflow to use newer `gh-aw` tooling, expands available GitHub MCP toolsets (including Actions/log access), and pre-downloads failed job logs for faster/cheaper analysis during the agent run.
+
+**Changes:**
+- Bump `gh-aw` CLI / compiled workflow to `v0.58.3` and refresh the generated lock workflow.
+- Add a Python pre-analysis step that downloads failed job logs, extracts hint lines, and writes a summary under `/tmp/ci-doctor/run_<run-id>/`.
+- Extend CI Doctor workflow instructions to reference pre-downloaded logs and updated investigation/reporting guidance.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 6 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/copilot-setup-steps.yml` | Updates `gh-aw` setup-cli action/version used by the Copilot setup workflow. |
+| `.github/workflows/ci-doctor.md` | Enables GitHub MCP `actions` toolset and adds pre-download logs step + updated agent instructions. |
+| `.github/workflows/ci-doctor.lock.yml` | Regenerated compiled workflow reflecting the new `gh-aw` version and added log-download step. |
+| `.github/scripts/ci-doctor/requirements.txt` | Adds Python dependencies for the CI Doctor pre-analysis script. |
+| `.github/scripts/ci-doctor/ci_doctor_prepare.py` | New script to download logs, generate hints, and write a summary for the agent. |
+| `.github/aw/actions-lock.json` | Updates pinned `gh-aw/actions/setup` entry to `v0.58.3`. |
+</details>
+
+
+
+
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review,3955421087,copilot-pull-request-reviewer[bot],Bot,2026-03-16T17:14:03Z,COMMENTED,,"## Pull request overview
+
+This PR updates the CI Failure Doctor agentic workflow to use newer gh-aw tooling, expand available GitHub MCP toolsets, and pre-download failed job logs for local analysis during the agent run.
+
+**Changes:**
+- Bump gh-aw CLI/setup tooling to v0.58.3 and refresh generated lock workflow.
+- Extend CI Doctor workflow frontmatter to enable GitHub MCP `actions` toolset and add a pre-analysis step that downloads/filters logs + generates hints/summary.
+- Add a small Python utility (`ci_doctor_prepare.py`) and pinned dependencies to fetch logs and produce `/tmp/ci-doctor/run_<id>/` artifacts.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 5 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/copilot-setup-steps.yml | Updates gh-aw setup-cli action/version to v0.58.3. |
+| .github/workflows/ci-doctor.md | Adds GitHub toolsets + pre-download logs step; updates instructions/output requirements. |
+| .github/workflows/ci-doctor.lock.yml | Regenerated compiled workflow for gh-aw v0.58.3, including new steps/tooling. |
+| .github/scripts/ci-doctor/requirements.txt | Adds pinned dependencies for the pre-analysis log downloader. |
+| .github/scripts/ci-doctor/ci_doctor_prepare.py | New pre-analysis script to download logs, filter noise, generate hints, and write a summary. |
+| .github/aw/actions-lock.json | Updates gh-aw setup action lock entry to v0.58.3 SHA. |
+</details>
+
+
+
+
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review,3959679730,copilot-pull-request-reviewer[bot],Bot,2026-03-17T10:26:00Z,COMMENTED,,"## Pull request overview
+
+This PR updates the “CI Failure Doctor” agentic workflow to use newer `gh-aw` tooling, enable the GitHub MCP “actions” toolset, and pre-download failed job logs via a small Python helper so the agent can analyze local files instead of calling log APIs during the session.
+
+**Changes:**
+- Bump `gh-aw` tooling/version used by the workflows and refresh the compiled lock workflow.
+- Enable GitHub MCP toolsets `default, actions` and extend safe outputs with `update_issue`.
+- Add a Python pre-analysis step + script to download failed job logs and generate a `/tmp/ci-doctor/run_<id>/summary.txt` + hint files.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 6 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/copilot-setup-steps.yml` | Bumps `gh-aw` setup-cli version used for Copilot setup. |
+| `.github/workflows/ci-doctor.md` | Updates agentic workflow frontmatter (tools/safe-outputs) and adds a pre-download logs step plus updated investigation instructions. |
+| `.github/workflows/ci-doctor.lock.yml` | Regenerates the compiled workflow with new gh-aw version, Python setup, log download step, updated safe outputs/tools, and inline detection flow. |
+| `.github/scripts/ci-doctor/requirements.txt` | Adds Python dependencies for the log pre-download helper. |
+| `.github/scripts/ci-doctor/ci_doctor_prepare.py` | Implements log download + safe extraction + hint/summary generation for CI Doctor pre-analysis. |
+| `.github/aw/actions-lock.json` | Updates the pinned `github/gh-aw/actions/setup` entry to v0.58.3. |
+</details>
+
+
+
+
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review,3974190878,akashchi,User,2026-03-19T10:39:28Z,APPROVED,,,2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495432,Copilot,Bot,2026-03-16T16:24:09Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"The retry adapter is mounted only for `https://github.com`, but `run.logs_url` (and most GitHub API calls) use `https://api.github.com/...`, so the configured retries likely won’t apply to the actual log download request. Mount the adapter for `https://api.github.com` (or `https://`) so transient 5xx/429 errors are retried as intended.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495475,Copilot,Bot,2026-03-16T16:24:10Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`(p / ""system.txt"").rename(...)` will raise if `system.txt` is absent in that job directory (or if it was named differently), which would abort the whole download. Add an existence check and either skip with a warning or fall back to copying the full job directory/log file so one missing `system.txt` doesn’t break the entire pre-analysis.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495487,Copilot,Bot,2026-03-16T16:24:10Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`from requests.packages.urllib3.util.retry import Retry` relies on Requests’ vendored/implementation-detail urllib3 path, which can change across versions. Prefer importing `Retry` from `urllib3.util.retry` (and keep `urllib3` as an explicit dependency if needed) to avoid breakage when Requests updates its internals.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495506,Copilot,Bot,2026-03-16T16:24:10Z,,.github/workflows/ci-doctor.md,"This log-download pre-step is on the critical path for the whole workflow. If it errors (API transient failure, permissions, etc.), the workflow will stop before the agent can emit a `missing_data/noop` safe output, contradicting the later instructions that handle missing pre-downloaded logs. Consider making the download step non-fatal (e.g., `continue-on-error` / internal exception handling) and let the agent decide whether to proceed based on whether `/tmp/ci-doctor/run_<run-id>/summary.txt` exists.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495525,Copilot,Bot,2026-03-16T16:24:10Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"This pre-download step only proceeds when `run.conclusion == ""failure""`. The CI Doctor workflow text treats `cancelled` as a valid trigger for investigation too, so cancelled runs will currently skip log collection. If cancelled runs should be investigated, include `cancelled` (and potentially `timed_out`) here, or align the workflow instructions/trigger conditions to `failure` only.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495542,Copilot,Bot,2026-03-16T16:24:11Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`response.content` loads the entire log archive into memory before writing it to disk. GitHub Actions log ZIPs can be large, so this can cause high memory usage. Prefer streaming the response (e.g., `stream=True` + `iter_content`) and writing chunks to the temp file.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495562,Copilot,Bot,2026-03-16T16:24:11Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"Log files can contain non-UTF8 bytes; iterating via `log_file.open()` (and later `log_file.write_text(...)`) can raise `UnicodeDecodeError` and abort the workflow. Consider opening with an explicit encoding and `errors=""replace""` (or reading/writing in binary) so pre-analysis is robust to arbitrary log content.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495588,Copilot,Bot,2026-03-16T16:24:11Z,,.github/workflows/ci-doctor.md,PR description checklist is currently left entirely unchecked. Please update the PR description to follow `pull_request_template.md` and mark the relevant checklist items (or explain why items are not applicable) before merging.,2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495615,Copilot,Bot,2026-03-16T16:24:11Z,,.github/workflows/copilot-setup-steps.yml,"YAML indentation here is invalid: the list item under `on.push.paths` and the list items under `steps:` must be indented beneath their keys. As written, GitHub Actions will fail to parse this workflow. Adjust indentation so `paths:` contains an indented list and `steps:` contains an indented list of step objects (and consider using `workflow_dispatch:` / `{}` instead of `workflow_dispatch: null`).",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941495639,Copilot,Bot,2026-03-16T16:24:12Z,,.github/workflows/ci-doctor.md,"`RUN_ID` can resolve to an empty string on `workflow_dispatch` when the `run_id` input is omitted, which will make `ci_doctor_prepare.py --run-id ""$RUN_ID""` fail (argument is required/int). Either make the `run_id` input required, or add a guard on this step to skip/exit cleanly when no run id is available.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641650,Copilot,Bot,2026-03-16T16:49:09Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`ci_doctor_prepare.py` skips log collection unless `run.conclusion == ""failure""`. The workflow prompt and triage steps explicitly include `cancelled` runs too, so cancelled runs would produce no pre-downloaded logs and the agent will be blocked. Consider treating `cancelled` as eligible for log collection (and/or matching the workflow trigger condition).
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641694,Copilot,Bot,2026-03-16T16:49:10Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"Failed jobs/steps are filtered strictly by `conclusion == ""failure""`. For cancelled runs (or jobs cancelled within a failing run), this will miss relevant logs and summary information. Consider including other non-success conclusions (e.g., `cancelled`) when selecting jobs and failed steps.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641723,Copilot,Bot,2026-03-16T16:49:10Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"The logs ZIP is downloaded via `response.content`, which loads the entire archive into memory and has no explicit timeout. Workflow logs can be large, so this can cause high memory usage or hangs. Consider using a streaming download with `stream=True`, writing chunks to disk, and setting a reasonable connect/read timeout.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641757,Copilot,Bot,2026-03-16T16:49:10Z,,.github/workflows/ci-doctor.md,"Phase 2 says to call `noop` when pre-downloaded logs are unavailable, but the “Mandatory Output Requirement” later says to use `missing_data` when required information cannot be gathered. This is conflicting guidance and may lead to the wrong safe output tool being used.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641781,Copilot,Bot,2026-03-16T16:49:10Z,,.github/workflows/ci-doctor.md,"Phase 6 instructs searching issues with label ""cookie"", but this workflow’s `create-issue` safe-output configuration applies labels `[automation, ci]`. Using ""cookie"" will likely miss the issues this workflow creates. Consider aligning the search guidance with the actual labels applied by the workflow.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941641805,Copilot,Bot,2026-03-16T16:49:11Z,,.github/workflows/ci-doctor.md,"Phase 6 instructs using an `update-issue` tool to close duplicates, but the safe output tools list for this workflow does not include `update-issue`. As written, the agent will not be able to follow these instructions. Consider removing this step or reworking it to use only the available safe output tools (e.g., add a comment and let humans close, or extend the safe outputs/tooling accordingly).
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941777613,Copilot,Bot,2026-03-16T17:14:02Z,,.github/workflows/ci-doctor.md,"The instructions for closing duplicates reference `update-issue` with `state` and `state_reason`, but the safe output tool schema in this workflow uses `status` (open/closed) and does not include `state_reason`. As written, the agent will likely emit invalid tool calls and fail during the safe-outputs processing. Update the guidance to match the actual tool parameters (e.g., `status: ""closed""`) and remove/adjust `state_reason` handling accordingly.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941777686,Copilot,Bot,2026-03-16T17:14:02Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`ZipFile.extractall()` is used on a downloaded archive without validating member paths. A crafted zip can use path traversal (e.g., `../`) to write outside the intended temp directory (Zip Slip). Even though the source is GitHub Actions logs, job/step names can be influenced by workflow changes; it’s safer to implement a guarded extraction that rejects absolute paths and paths escaping `logs_temp_dir`.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941777721,Copilot,Bot,2026-03-16T17:14:03Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"Log files are opened without an explicit encoding (e.g., `log_file.open()`), which can raise `UnicodeDecodeError` if the downloaded logs contain non-UTF-8 bytes. Since this step is meant to be resilient in CI, open logs with a defined encoding and a non-failing error handler (e.g., `errors=""replace""`) so hint extraction doesn’t abort the workflow.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941777765,Copilot,Bot,2026-03-16T17:14:03Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`RUN_DIR`/`LOGS_DIR`/`HINTS_DIR` are created with `exist_ok=True` but the script never cleans previous contents for the same `run_id`. If the workflow is re-run for the same run (or the script is invoked twice), stale logs/hints can remain and confuse the summary/hint selection. Consider removing `RUN_DIR` (or at least clearing `logs/` and `hints/`) before downloading/extracting.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2941777801,Copilot,Bot,2026-03-16T17:14:03Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`write_summary()` calls `run.jobs()` again to recompute failed jobs, duplicating API calls that were already made in `collect_logs_for_run()`. This adds latency and increases the chance of hitting rate limits in a workflow that already has a tight timeout. Consider computing `failed_jobs` once and passing it through (or caching it) for both log collection and summary generation.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945780971,Copilot,Bot,2026-03-17T10:25:58Z,,.github/workflows/ci-doctor.lock.yml,"`GITHUB_HOST` is being set to `${GITHUB_SERVER_URL}` (e.g. `https://github.com`), but this env typically expects just the hostname (e.g. `github.com`). Passing a URL (with scheme) is likely to break MCP GitHub server host resolution, especially on GHES. Consider stripping the scheme (or setting the host explicitly) before passing it to the container env.",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945781037,Copilot,Bot,2026-03-17T10:25:59Z,,.github/workflows/ci-doctor.md,"`run_id` is now `required: true` for `workflow_dispatch`, but later in this document the protocol still instructs to check whether the input is provided and exit if missing. Please update the later instructions to match the new required input (or keep `required: false` if optional dispatch is still desired).",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945781105,Copilot,Bot,2026-03-17T10:25:59Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`response.content` buffers the entire log zip in memory and the request has no timeout. Workflow run logs can be large, so this can lead to high memory usage or a hung step. Consider using `stream=True` with incremental `iter_content(...)` writes and set a sensible `timeout` on the request.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945781133,Copilot,Bot,2026-03-17T10:26:00Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"The retry adapter is only mounted for `api.github.com` and `results-receiver.actions.githubusercontent.com`, but the logs endpoint commonly redirects to other Actions log hosts (e.g. `pipelines.actions.githubusercontent.com`). Those redirected downloads won't get retry behavior. Consider mounting the adapter for `https://` broadly, or explicitly add the additional Actions log host(s) you expect redirects to use.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945781152,Copilot,Bot,2026-03-17T10:26:00Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,`extract_hints()` iterates with `log_file.open()` without a context manager. With many log files this can leave file descriptors open longer than needed. Prefer `with log_file.open(...) as f:` for the loop.,2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3504,review_comment,2945781172,Copilot,Bot,2026-03-17T10:26:00Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`filter_logs()` iterates with `log_file.open()` without a context manager, which can keep file descriptors open unnecessarily. Prefer `with log_file.open(...) as f:` when reading each file.
+",2026-11-25T02:51:20Z
+openvinotoolkit/openvino.genai,3606,review,4029279157,copilot-pull-request-reviewer[bot],Bot,2026-03-30T09:35:20Z,COMMENTED,,"## Pull request overview
+
+This PR aims to make the CI Doctor workflow, when manually triggered via `workflow_dispatch`, operate on the investigated workflow run’s actual commit (so the agent can see the PR/run changes rather than the default-branch checkout).
+
+**Changes:**
+- Added `workflow_dispatch`-only steps to resolve an investigated run’s `head_sha` and checkout that commit.
+- Expanded the generated `summary.txt` pre-analysis output with run metadata (head SHA/branch/event/URL) and associated PR information.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/ci-doctor.md` | Adds steps to look up the investigated run’s head SHA and checkout that commit on manual dispatch. |
+| `.github/scripts/ci-doctor/ci_doctor_prepare.py` | Adds more workflow-run metadata and associated PR listing to the pre-analysis summary output. |
+
+
+
+",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review,4029435173,akashchi,User,2026-03-30T10:03:10Z,APPROVED,,,2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review,4030220990,copilot-pull-request-reviewer[bot],Bot,2026-03-30T12:31:30Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 3 comments.
+
+
+
+",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review_comment,3008642289,Copilot,Bot,2026-03-30T09:35:20Z,,.github/scripts/ci-doctor/ci_doctor_prepare.py,"`pr.url` is typically the GitHub API endpoint URL, not the human-facing PR link. Since `summary.txt` is meant to be read by the agent/user, consider emitting the HTML PR URL (e.g., `https://github.com/<owner>/<repo>/pull/<number>` or `pr.html_url` if available) so the summary is directly clickable/useful.
+```suggestion
+            lines.append(f""  PR #{pr.number}: {pr.html_url}"")
+```",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review_comment,3008642334,Copilot,Bot,2026-03-30T09:35:20Z,,.github/workflows/ci-doctor.md,The runnable workflow in this repo is `.github/workflows/ci-doctor.lock.yml`. Adding these `workflow_dispatch` steps only to `ci-doctor.md` won’t change the executed workflow unless the lock file is regenerated/updated accordingly (or the change is applied in the lock YAML).,2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review_comment,3009492974,Copilot,Bot,2026-03-30T12:31:29Z,,.github/workflows/ci-doctor.md,"The embedded multi-line `python3 -c ""...""` block is indented, so the Python code lines will start with leading spaces and `python -c` will error with `IndentationError: unexpected indent`. Use a heredoc (`python3 - <<'PY' ... PY`) or a single-line `-c` command (or otherwise dedent the code) to avoid leading indentation inside the executed Python string.",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review_comment,3009493014,Copilot,Bot,2026-03-30T12:31:30Z,,.github/workflows/ci-doctor.md,"If the goal is for the workflow to operate on the investigated run’s code, this checkout happens after `ci_doctor_prepare.py` has already run. That pre-analysis step will therefore run against whatever revision is currently in the workspace, not the investigated commit. Consider moving the checkout earlier (before installing requirements / running `ci_doctor_prepare.py`), and consider also checking out `${{ github.event.workflow_run.head_sha }}` for non-`workflow_dispatch` runs so automated investigations use the failing commit too.",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3606,review_comment,3009493045,Copilot,Bot,2026-03-30T12:31:30Z,,.github/workflows/ci-doctor.lock.yml,"In the `agent` job, `pip install -r .github/scripts/ci-doctor/requirements.txt` and `python3 .github/scripts/ci-doctor/ci_doctor_prepare.py` run before any repository checkout in this job, and before `actions/setup-python` (which is later). Since jobs don’t share workspaces, these paths and dependencies won’t be available here and the job will fail or run with an unintended system Python. Add a checkout step (at least for `.github/scripts/ci-doctor`) and move `setup-python` ahead of the pip/python steps.",2026-11-25T02:51:23Z
+openvinotoolkit/openvino.genai,3621,review,4035673794,akashchi,User,2026-03-31T08:39:44Z,APPROVED,,,2026-11-25T02:51:25Z
+openvinotoolkit/openvino.genai,3621,review,4035876041,copilot-pull-request-reviewer[bot],Bot,2026-03-31T09:11:22Z,COMMENTED,,"## Pull request overview
+
+This PR restores an unconditional repository checkout in the CI Doctor workflow source so the generated locked workflow again has a workspace with `.github/scripts/ci-doctor/*` available (e.g., for installing requirements).
+
+**Changes:**
+- Add an unconditional `actions/checkout` step to the CI Doctor workflow source before installing Python requirements.
+- Move/ensure `actions/setup-python` happens before `pip install` in the generated locked workflow.
+- Regenerate `.github/workflows/ci-doctor.lock.yml` to reflect the updated source frontmatter.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/ci-doctor.md | Adds repo checkout + Python setup prior to installing CI Doctor requirements. |
+| .github/workflows/ci-doctor.lock.yml | Updates the compiled workflow to include the restored checkout/Python setup sequence. |
+
+
+
+",2026-11-25T02:51:25Z
+openvinotoolkit/openvino.genai,3621,review_comment,3014563458,Copilot,Bot,2026-03-31T09:11:21Z,,.github/workflows/ci-doctor.md,"PR description checklist is currently entirely unchecked. Please update the PR description to complete the checklist items (or explicitly mark items as N/A with justification) before merging, per the repo PR template requirement.",2026-11-25T02:51:25Z
+openvinotoolkit/openvino.genai,3621,review_comment,3014563487,Copilot,Bot,2026-03-31T09:11:21Z,,.github/workflows/ci-doctor.md,"The initial checkout is only needed to access `.github/scripts/ci-doctor/requirements.txt` and the prepare script before the later conditional checkout of the investigated commit. To reduce checkout time/bandwidth, consider using `sparse-checkout` (e.g., only `.github/scripts/ci-doctor`) for this first checkout, and do a full checkout only when switching to the investigated run's commit.
+```suggestion
+  - name: Checkout repository (CI Doctor scripts only)
+    uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+    with:
+      persist-credentials: false
+      fetch-depth: 1
+      sparse-checkout: |
+        .github/scripts/ci-doctor
+      sparse-checkout-cone: true
+```",2026-11-25T02:51:25Z
+openvinotoolkit/openvino.genai,3658,review,4069278233,copilot-pull-request-reviewer[bot],Bot,2026-04-07T15:24:27Z,COMMENTED,,"## Pull request overview
+
+This PR updates the CI Failure Doctor prompt/workflow context so manual (`workflow_dispatch`) runs provide enough information (run id, event name) and guidance to investigate a specific workflow run even when `workflow_run`-only fields are absent.
+
+**Changes:**
+- Expanded the “Current Context” section to include `github.event_name` and a unified “Investigated Run ID” that works for both `workflow_run` and `workflow_dispatch`.
+- Added explicit guidance for manual dispatch investigations (how to use `github.event.inputs.run_id` + `get_workflow_run`).
+- Regenerated the compiled workflow (`ci-doctor.lock.yml`) to propagate the new template variables into the workflow environment/substitution mapping.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/ci-doctor.md | Updates investigation instructions and context fields to support manual dispatch runs. |
+| .github/workflows/ci-doctor.lock.yml | Regenerated compiled workflow to include new context/env variables used by the prompt template. |
+
+
+
+",2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review,4069301604,akashchi,User,2026-04-07T15:28:02Z,COMMENTED,,,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review,4069303176,akashchi,User,2026-04-07T15:28:15Z,APPROVED,,,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review,4069435255,as-suvorov,User,2026-04-07T15:47:13Z,COMMENTED,,,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review_comment,3046056808,Copilot,Bot,2026-04-07T15:24:26Z,,.github/workflows/ci-doctor.md,The PR description still has the template checklist unchecked and no summary filled in. Please update the PR description to describe the change/motivation and complete the checklist items (or explicitly mark them N/A) so reviewers can validate process requirements.,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review_comment,3046056858,Copilot,Bot,2026-04-07T15:24:27Z,,.github/workflows/ci-doctor.md,"In the workflow_dispatch path, the protocol currently asks to call `get_workflow_run` in step 1 (""Resolve the investigated run"") and then again in step 3 (""Get Workflow Details""). This is redundant and can lead to unnecessary API calls/confusion; consider restructuring so `get_workflow_run` is called exactly once (e.g., make step 1 only determine the run_id/source, and keep the single fetch in step 3, or make step 3 conditional on whether details were already fetched).",2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review_comment,3046079076,akashchi,User,2026-04-07T15:28:02Z,,.github/workflows/ci-doctor.md,+1,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3658,review_comment,3046198210,as-suvorov,User,2026-04-07T15:47:13Z,,.github/workflows/ci-doctor.md,Updated,2026-11-25T02:51:27Z
+openvinotoolkit/openvino.genai,3659,review,4069588712,copilot-pull-request-reviewer[bot],Bot,2026-04-07T16:08:36Z,COMMENTED,,"## Pull request overview
+
+This PR aims to remove usage of the forbidden `github.event_name` context from the CI Doctor workflow instructions, aligning the workflow/prompt templates with gh-aw validation requirements.
+
+**Changes:**
+- Removed the `Event Name` field from the “Current Context” block in `.github/workflows/ci-doctor.md`.
+- Switched investigated run ID references from `github.event.inputs.run_id` to `inputs.run_id` in the updated instruction/context blocks.
+- Updated the compiled `.github/workflows/ci-doctor.lock.yml` prompt env mappings accordingly.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/ci-doctor.md` | Updates the runtime-imported instruction text to avoid `github.event_name` and to use `inputs.run_id` in the “Current Context” / trigger detection sections. |
+| `.github/workflows/ci-doctor.lock.yml` | Updates compiled workflow env variables for investigated run ID to use `inputs.run_id` and removes some exported `github.event_name` / `github.event.inputs.run_id` env vars. |
+
+
+
+",2026-11-25T02:51:29Z
+openvinotoolkit/openvino.genai,3659,review,4069598114,akashchi,User,2026-04-07T16:10:00Z,APPROVED,,,2026-11-25T02:51:29Z
+openvinotoolkit/openvino.genai,3659,review_comment,3046336658,Copilot,Bot,2026-04-07T16:08:35Z,,.github/workflows/ci-doctor.md,"This file still contains forbidden `${{ github.event_name }}` / `${{ github.event.inputs.run_id }}` usages outside the updated “Current Context” block (e.g., frontmatter `if:` at line 27, step conditions at lines 69/90, and RUN_ID env at lines 65/74). If the goal is to eliminate these contexts from the runtime-imported instruction, please replace them everywhere (e.g., use `inputs.run_id` for dispatch inputs and detect dispatch vs workflow_run without `github.event_name`, such as checking whether `github.event.workflow_run` is present).",2026-11-25T02:51:29Z
+openvinotoolkit/openvino.genai,3659,review_comment,3046336710,Copilot,Bot,2026-04-07T16:08:36Z,,.github/workflows/ci-doctor.lock.yml,"`github.event_name` and `github.event.inputs.run_id` are still referenced elsewhere in this workflow (e.g., `if:` at line 52 and step conditions around line 331, plus RUN_ID expressions at lines 323/329). Since this file is generated, the safest fix is to update `.github/workflows/ci-doctor.md` to remove those contexts everywhere and then re-run `gh aw compile` so the lock file no longer contains forbidden expressions.",2026-11-25T02:51:29Z
+openvinotoolkit/openvino.genai,3685,review,4089429691,copilot-pull-request-reviewer[bot],Bot,2026-04-10T11:57:25Z,COMMENTED,,"## Pull request overview
+
+Switches the CI Failure Doctor agent configuration to use `gpt-5-mini` (Copilot engine) so CI-doctor runs don’t consume premium Copilot requests.
+
+**Changes:**
+- Set `engine.model` to `gpt-5-mini` in the `ci-doctor.md` workflow source.
+- Regenerated the compiled workflow (`ci-doctor.lock.yml`) so the runtime env uses `gpt-5-mini` for both agent execution and threat detection.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/ci-doctor.md | Adds `engine: { id: copilot, model: gpt-5-mini }` to the workflow source frontmatter. |
+| .github/workflows/ci-doctor.lock.yml | Updates generated metadata and hard-codes the Copilot model to `gpt-5-mini` in the compiled workflow env. |
+
+
+
+",2026-11-25T02:51:31Z
+openvinotoolkit/openvino.genai,3685,review,4099562685,akashchi,User,2026-04-13T14:47:39Z,APPROVED,,,2026-11-25T02:51:31Z
+openvinotoolkit/openvino.genai,3708,review,4104402766,copilot-pull-request-reviewer[bot],Bot,2026-04-14T08:19:49Z,COMMENTED,,Copilot encountered an error and was unable to review this pull request. You can try again by re-requesting a review.,2026-11-25T02:51:34Z
+openvinotoolkit/openvino.genai,3708,review,4112013596,akashchi,User,2026-04-15T08:33:42Z,APPROVED,,,2026-11-25T02:51:34Z
+openvinotoolkit/openvino.genai,3708,review,4147469374,as-suvorov,User,2026-04-21T12:04:04Z,COMMENTED,,,2026-11-25T02:51:34Z
+openvinotoolkit/openvino.genai,3708,review_comment,3085089865,akashchi,User,2026-04-15T08:33:34Z,,.github/workflows/ci-doctor.md,"I guess, for a safeguard, a `noop` option could be added if all the questions are answered as `no`.",2026-11-25T02:51:34Z
+openvinotoolkit/openvino.genai,3708,review_comment,3117263452,as-suvorov,User,2026-04-21T12:04:04Z,,.github/workflows/ci-doctor.md,Done,2026-11-25T02:51:34Z

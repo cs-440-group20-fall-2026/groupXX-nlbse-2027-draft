@@ -1,0 +1,24 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+informedica/GenPRES,5425f01a107aea1151d908c98f92f9e96b50daac,ok,chore: change repo-assist daily run to /repo-assist only,halcwb,User,2026-05-18T06:04:43Z,2026-05-18T06:04:43Z,1,2,1187,1084,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",354,chore: change repo-assist daily run to /repo-assist only,"This pull request makes a small change to the workflow trigger configuration by removing the daily schedule and manual dispatch options for the `repo-assist` workflow. The workflow will now only be triggered by the `slash_command` and `reaction` events.
+",closed,halcwb,User,[],master,master,2026-05-18T06:05:36Z,2026-05-18T06:08:07Z,https://github.com/informedica/GenPRES/pull/354,2026-11-25T01:44:12Z
+informedica/GenPRES,816f0e1ccdd9d7c822ecac5f98d08f28098b7e56,ok,chore: add github repo-assist workflow,halcwb,User,2026-02-26T08:01:57Z,2026-02-26T08:01:57Z,1,2,2033,0,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",123,"Add repo-assist, fix dose rule validation and value unit parsing issues","This pull request introduces several improvements across the repository, focusing on dependency updates, enhancements to dose rule validation, and workflow documentation. The most significant changes include upgrading dependencies in the client, refining dose rule validation logic, and adding a comprehensive workflow for the Repo Assist automation.
+
+**Dependency and workflow updates:**
+
+* Upgraded multiple dependencies in `src/Informedica.GenPRES.Client/package.json`, including `@types/node`, `mocha`, `@mui/material`, `@mui/icons-material`, `@mui/x-data-grid`, `react`, and `react-dom` to their latest versions for improved compatibility and security. [[1]](diffhunk://#diff-08ecc3fdb8d5b5a6d74927ef14b46c12dcf140af3fc402ff4b3d187cf6a2149fL12-R15) [[2]](diffhunk://#diff-08ecc3fdb8d5b5a6d74927ef14b46c12dcf140af3fc402ff4b3d187cf6a2149fL25-R29)
+* Added `.github/workflows/repo-assist.md`, a detailed workflow for the Repo Assist automation, outlining its tasks, memory management, guidelines, and reporting format. This workflow supports contributors and maintainers with daily and on-demand actions.
+* Added a `.gitattributes` rule to mark `.lock.yml` workflow files as generated and use the `merge=ours` strategy.
+
+**Dose rule validation improvements:**
+
+* Refactored `DoseRule.doseRuleDataIsValid` logic in `src/Informedica.GenFORM.Lib/DoseRule.fs` to centralize warning messages and improve clarity: warnings are now only shown for invalid dose data with a non-empty `DoseType`. [[1]](diffhunk://#diff-61e0c7fa80fb8c855e0410b2fbe2962d78a76d095ca407aa2ac9fee7bb089d17L540-R540) [[2]](diffhunk://#diff-61e0c7fa80fb8c855e0410b2fbe2962d78a76d095ca407aa2ac9fee7bb089d17R552-R556)
+* Updated script examples in `src/Informedica.GenFORM.Lib/Scripts/Scripts.fsx` to use `zoledroninezuur` instead of previous generics, and improved filtering and validation demonstration for dose rule data. [[1]](diffhunk://#diff-0f5e0a709ee6028f789d9b3429e6162dcec133b8bc934a623539a34dd4ef7368L75-R75) [[2]](diffhunk://#diff-0f5e0a709ee6028f789d9b3429e6162dcec133b8bc934a623539a34dd4ef7368L95-R97) [[3]](diffhunk://#diff-0f5e0a709ee6028f789d9b3429e6162dcec133b8bc934a623539a34dd4ef7368L117-R118)
+
+**Unit parsing enhancements:**
+
+* Extended unit parsing in `src/Informedica.GenUNITS.Lib/ValueUnit.fs` to support plural forms for both English and Dutch abbreviations, improving flexibility in unit recognition.
+* Simplified and updated demonstration scripts in `src/Informedica.GenUNITS.Lib/Scripts/Api.fsx` to show parsing of complex unit strings, such as `""6 mos[Time]""`.
+
+**Configuration update:**
+
+* Changed the `GENPRES_URL_ID` environment variable in `src/Informedica.GenPRES.Server/Scripts/Scripts.fsx` to a new value, likely to update the production endpoint.",closed,halcwb,User,[],development,master,2026-02-26T08:14:46Z,2026-02-26T08:18:36Z,https://github.com/informedica/GenPRES/pull/123,2026-11-25T01:44:13Z

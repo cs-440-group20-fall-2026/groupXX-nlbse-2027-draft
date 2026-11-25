@@ -1,0 +1,343 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/security-devops-action,014299a905a06d32932edfd14d77202d4ba93ec5,ok,"Add declarative label taxonomy and update workflow labels
+
+- Add .github/labels.yml as source of truth for repository labels
+- Update agentic workflow to use new taxonomy labels (type:bug,
+  status:waiting-on-author, status:team-review, etc.)
+- Labels are managed directly via the GitHub API",,,2026-03-03T16:54:37Z,2026-03-03T16:57:15Z,1,3,153,10,"["".github/labels.yml"", "".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",197,Add declarative label taxonomy,"## Summary
+- Adds `.github/labels.yml` as the source of truth for repository label definitions
+- Updates agentic workflow to use new taxonomy labels instead of legacy names
+- Labels have already been created directly on the repo via the GitHub API
+
+## Changes
+- `labels.yml`: Full taxonomy — type, priority, status, area, resolution, community, special
+- `msdo-issue-assistant.md`: `add-labels.allowed` updated to new taxonomy (`type:bug`, `status:waiting-on-author`, `status:team-review`, etc.)
+- `msdo-issue-assistant.lock.yml`: Recompiled
+
+## Notes
+- No sync workflow needed — labels are managed directly via API",closed,DimaBir,User,[],feat/label-taxonomy,main,2026-03-02T18:09:46Z,2026-03-03T17:47:39Z,https://github.com/microsoft/security-devops-action/pull/197,2026-11-25T01:52:00Z
+microsoft/security-devops-action,2ec54a555f25b859a93d70ba5ffb9e5e2a45e898,ok,"fix(ci): probe — guardian init only, weekly cache, parse .gdntool XML, run daily (#223)
+
+* fix(ci): rewrite probe — guardian init only, weekly CLI cache, parse .gdntool XML, run daily before breach monitor
+
+* fix(ci): probe triggers breach monitor after commit — remove schedule race condition
+
+* fix(ci): sort -V for guardian binary, semver sort for config dirs, per-tool regex fallback
+
+---------
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-23T07:43:58Z,2026-03-23T07:43:58Z,1,2,173,58,"["".github/workflows/msdo-breach-monitor.md"", "".github/workflows/toolchain-version-probe.yml""]",223,"fix(ci): probe — guardian init only, weekly cache, parse .gdntool XML, run daily","## Summary
+
+- **No more full scan** — uses \`existingFilename\` to skip \`guardian run\`; only \`guardian init\` runs, downloading the ~10 MB \`Tools.Configuration\` NuGet package (contains \`.gdntool\` XML files with pinned versions). No tool binaries downloaded or executed. Runs in ~15s vs ~5 min.
+- **Weekly cache** — \`actions/cache\` on \`_msdo/versions\` keyed by \`{os}-{week}\`. Cold start once per week (Monday cache bust); warm daily runs call \`guardian init --force\` directly against the cached binary.
+- **Parse .gdntool XML** — reads pinned versions from \`Config/Tools/*.gdntool\` after guardian init. Three fallback strategies (XML attributes → child element text → per-tool regex) plus raw dump on first run for schema discovery.
+- **No schedule race** — probe runs daily at **11:00 UTC**, then explicitly dispatches the breach monitor via \`gh workflow run\` *after* committing fresh versions. Breach monitor no longer has its own \`schedule:\` — the probe owns the cadence.
+
+## Why guardian init is enough
+
+\`guardian run\` = \`guardian init\` (downloads Tools.Configuration → .gdntool files) + download tool binaries + execute scan.
+The .gdntool files **define the pinned versions** before any tool binary is downloaded. We only need \`guardian init\`.
+
+## First run note
+
+Raw .gdntool file content is printed in the ""Parse tool versions"" step. If version parsing fails (unknown XML schema), check that output and update \`PKG_TO_TOOL\` / XML parsing strategies accordingly.
+
+## Test plan
+
+- [ ] Trigger manually: \`gh workflow run toolchain-version-probe.yml\`
+- [ ] Check step logs for raw .gdntool schema output
+- [ ] Verify \`toolchain-versions.json\` committed with correct versions
+- [ ] Re-run to confirm cache hit path works (guardian init via cached binary)
+- [ ] Verify job completes in <30s on warm run
+- [ ] Verify breach monitor is dispatched automatically after probe commits",closed,DimaBir,User,[],fix/probe-guardian-init,main,2026-03-22T15:51:21Z,2026-03-23T07:43:58Z,https://github.com/microsoft/security-devops-action/pull/223,2026-11-25T01:52:01Z
+microsoft/security-devops-action,4eaf69ee6aff7104270029dbfd8d3c0ba2853174,ok,"fix(ci): disable issue creation on agentic workflow no-op and allow all roles (#193)
+
+Signed-off-by: Dima Birenbaum <dvlasenko86@gmail.com>",DimaBir,User,2026-02-25T18:43:51Z,2026-02-25T18:43:51Z,1,2,3,25,"["".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",193,fix(ci): allow all roles and disable noop issue creation in agentic workflow,"## Summary
+- Add `roles: all` to allow external users (read permission) to trigger the issue assistant
+- Add `noop: false` to disable issue creation when the agent decides not to respond
+- Remove `reopened` trigger to prevent duplicate responses on closed/reopened issues
+- Add closed-issue guard to prompt rules",closed,DimaBir,User,[],fix/disable-aw-issue-creation,main,2026-02-25T14:35:15Z,2026-02-25T18:43:51Z,https://github.com/microsoft/security-devops-action/pull/193,2026-11-25T01:52:03Z
+microsoft/security-devops-action,58e0e1947023457c7a0d0480eb9cba5dc033b484,ok,fix(ci): make msdo-issue-assistant prompt consistently call noop,,,2026-04-24T07:39:57Z,2026-04-24T07:39:57Z,1,2,31,23,"["".github/workflows/msdo-issue-assistant.md"", ""docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md""]",252,fix(ci): enable noop on agentic workflows to stop IcM page spam,"## Summary
+
+Three gh-aw agentic workflows (`ci-doctor`, `msdo-breach-monitor`, `msdo-issue-assistant`) had `safe-outputs.noop: false`. Their prompts instruct the agent to stay silent or call `noop` under various conditions, but with the feature disabled the agent had no way to opt out — so every legitimate silent run was reported as a failure. In this repo, each `[aw] ... failed` issue opens a CRI IcM ticket that pages on-call. See #247 for the self-perpetuating failure loop.
+
+This PR:
+- Enables `safe-outputs.noop` on all three workflows (with `report-as-issue: false` so noop calls don't themselves file issues).
+- Sets `safe-outputs.report-failure-as-issue: false` as a safety net so edge-case silent exits never page IcM either.
+- Updates the `msdo-issue-assistant` prompt so its existing ""don't respond"" conditions now direct the agent to call `noop` explicitly, and recognises auto-generated `[aw]` failure issues.
+- Regenerates the three `.lock.yml` files. The gh-aw CLI bundled in v0.61.0 predates the recent `actions/github-script` v9.0.0 bump (#244), so the v9.0.0 SHA was restored after compile to avoid reverting the dependabot update.
+
+## Validation plan
+
+- [ ] `gh aw compile` recompiles all three workflows cleanly (verified locally)
+- [ ] `ci-doctor` dispatch against a successful CI run — expect noop, no issue filed
+- [ ] `msdo-breach-monitor` dispatch with no new CVEs — expect noop, no issue filed
+- [ ] `msdo-issue-assistant` comment on an off-topic or `[aw]`-titled issue — expect no new `[aw] ... failed` issue, no comment posted
+- [ ] `msdo-issue-assistant` positive path: open an MSDO question issue — expect a normal wiki-backed reply with `area:msdo-cli` label
+
+## Design docs
+
+- Spec: [docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md](docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md)
+- Plan: [docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md](docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md)
+
+Issue #247 will be closed manually once this is merged.",closed,DimaBir,User,"[""bug"", ""agentic-workflows""]",fix/agentic-workflows-noop,main,2026-04-24T07:06:12Z,2026-04-24T14:07:36Z,https://github.com/microsoft/security-devops-action/pull/252,2026-11-25T01:52:04Z
+microsoft/security-devops-action,5db8d826835d5d6180d843752583de9e786ca170,ok,"feat(bot): add tool configuration knowledge to triage bot (#237)
+
+* feat(bot): add tool configuration knowledge to triage bot prompt
+
+* fix(ci): grant issues write permission to triage bot workflow
+
+* fix(bot): recompile lock file, revert issues:write from .md (handled by safe-outputs)
+
+---------
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-04-13T06:20:21Z,2026-04-13T06:20:21Z,1,2,81,6,"["".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",237,feat(bot): add tool configuration knowledge to triage bot,"## Summary
+- Fixes triage bot permissions: `issues: read` -> `issues: write` (bot was failing with ""Resource not accessible by personal access token"" on safe_outputs)
+- Adds tool-specific configuration knowledge to bot prompt (env var pattern, per-tool examples, .gdnconfig format)
+- Expands add-labels allowlist with area: labels
+- Makes fetch tool usage explicit per gh-aw best practices
+- Adds response example for tool config questions
+
+Companion change: [Tool-Configuration wiki page](https://github.com/microsoft/security-devops-action/wiki/Tool-Configuration) (already published)
+
+## Test plan
+- [ ] Re-trigger the triage bot on issue #235 to confirm labels and comments are posted
+- [ ] Open a test issue asking about tool configuration and verify the bot responds with env var pattern
+- [ ] Verify the bot can fetch and reference the new wiki page
+- [ ] Confirm area: labels can be applied by the bot",closed,DimaBir,User,[],fix/triage-bot-tool-config,main,2026-04-06T08:18:17Z,2026-04-13T06:20:22Z,https://github.com/microsoft/security-devops-action/pull/237,2026-11-25T01:52:06Z
+microsoft/security-devops-action,688bc17e7fdad8b5df2548fddf8ecef4503eb511,ok,"fix(ci): disable lockdown mode in agentic workflow (#167)
+
+* fix(ci): disable lockdown mode in agentic workflow for org token compatibility
+
+* Fix formatting in MSDO Issue Assistant workflow file
+
+Signed-off-by: Dima Birenbaum <dvlasenko86@gmail.com>
+
+* Fix formatting in MSDO Issue Assistant workflow file
+
+Signed-off-by: Dima Birenbaum <dvlasenko86@gmail.com>
+
+---------
+
+Signed-off-by: Dima Birenbaum <dvlasenko86@gmail.com>
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-02-23T19:05:26Z,2026-02-23T19:05:26Z,1,2,3,15,"["".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",167,fix(ci): disable lockdown mode in agentic workflow,"## Summary
+- Disable `lockdown: true` in the gh-aw issue assistant workflow
+- The `microsoft` org blocks SSO authorization for personal classic PATs, making lockdown mode unusable
+- With `lockdown: false`, the workflow uses the built-in `GITHUB_TOKEN` which already has org access
+- Security is still enforced via `safe-outputs` (comment limits, allowed labels, allowed domains)
+
+## Root cause
+The agentic workflow was deployed with `lockdown: true`, which requires a custom `GH_AW_GITHUB_TOKEN` secret. However:
+1. Fine-grained PATs can't scope to org repos you don't own
+2. Classic PATs from personal accounts can't be SSO-authorized for the `microsoft` org
+
+## Test plan
+- [ ] Re-run the workflow on issue #166 to verify it can read issue data and post comments",closed,DimaBir,User,[],fix/agentic-workflow-lockdown,main,2026-02-19T08:33:26Z,2026-02-23T19:05:27Z,https://github.com/microsoft/security-devops-action/pull/167,2026-11-25T01:52:07Z
+microsoft/security-devops-action,6b10d3e92d3fd243cf78b3618b22ac268e2ceed1,ok,fix(ci): migrate agentic workflows to gh-aw v0.61.0 schema,,,2026-03-21T09:52:34Z,2026-03-21T09:52:34Z,1,5,1009,1030,"["".github/aw/actions-lock.json"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",218,fix(ci): migrate existing agentic workflows to gh-aw v0.61.0 schema,"## Summary
+- Moves `roles` from top-level to `on.roles` for CI Doctor and Issue Assistant
+- Renames `fetch.allowed-domains` to `fetch.allowed` (schema change)
+- Recompiles both lock files with gh-aw v0.61.0, all actions SHA-pinned
+
+## Why
+gh-aw schema changed between v0.43.23 and v0.61.0. Old lock files still work
+but recompilation fails on new schema. Discovered during breach monitor workflow work.
+
+**Note:** v0.62.5 was skipped because its Windows binary is broken (hangs on every invocation including `--help`). v0.61.0 accepts the same schema and compiles cleanly.
+
+## Test plan
+- [x] Both workflows compile with `gh aw compile` (0 errors, 0 warnings)
+- [ ] CI Doctor still triggers on CI failures
+- [ ] Issue Assistant still triggers on new issues",closed,DimaBir,User,[],fix/aw-schema-v062,main,2026-03-21T10:05:53Z,2026-03-21T20:39:35Z,https://github.com/microsoft/security-devops-action/pull/218,2026-11-25T01:52:09Z
+microsoft/security-devops-action,79d91606aee22cc2be0c1308963ebc31afbe8e43,ok,"feat(ci): add toolchain version probe and improve breach monitor accuracy (#220)
+
+* fix(ci): improve breach monitor accuracy — add ecosystems, fix advisory queries, versioned checks
+
+* feat(ci): add toolchain version probe workflow; breach monitor reads pinned versions
+
+* fix(ci): address PR review — fix NVD allowlist, empty-tools guard, version severity logic, CVE triage detail
+
+---------
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-22T14:45:51Z,2026-03-22T14:45:51Z,1,3,264,63,"["".github/workflows/msdo-breach-monitor.lock.yml"", "".github/workflows/msdo-breach-monitor.md"", "".github/workflows/toolchain-version-probe.yml""]",220,feat(ci): add toolchain version probe and improve breach monitor accuracy,"## Summary
+- Adds weekly toolchain version probe workflow that installs MSDO tools and records exact resolved versions into `.github/toolchain-versions.json`
+- Breach monitor now reads pinned versions from that file instead of querying registries — catches the case where MSDO `.gdntool` configs pin tools to specific versions
+- Fixes breach monitor gaps found after first run: adds `python`/`dotnet` ecosystems (PyPI was blocked), queries all 4 advisory ecosystems (`pip`, `go`, `npm`, `nuget`), extends recency window from 48h to 7 days with ongoing-always-flag rule, adds repo archival check for Terrascan-style unmaintained tools, strengthens duplicate detection to cover recently-closed issues
+
+## Key design decisions
+- Probe uses `continue-on-error: true` — tool installation is the side effect we want, scan result doesn't matter
+- Install dirs follow `{PackageName}.{version}` pattern (confirmed from `DotNetToolClient.cs:244`) — parsed by regex, not brittle string splitting
+- `raw_dirs` field in JSON preserved so first real run reveals exact package names for any unmapped tools
+- Probe commits with `[skip ci]` to avoid triggering itself
+- Breach monitor falls back to registry queries if `toolchain-versions.json` is missing or older than 14 days
+
+## Files
+| File | Purpose |
+|------|---------|
+| `.github/workflows/toolchain-version-probe.yml` | Weekly probe — runs MSDO, scrapes `.gdn/i/` install dirs, commits versions |
+| `.github/workflows/msdo-breach-monitor.md` | Updated Step 0 reads pinned versions; fixed ecosystems, recency, duplicate check |
+| `.github/workflows/msdo-breach-monitor.lock.yml` | Recompiled |
+
+## Test plan
+- [ ] Trigger probe manually after merge: `gh workflow run toolchain-version-probe.yml`
+- [ ] Verify `.github/toolchain-versions.json` committed with correct versions
+- [ ] Check `raw_dirs` to confirm `PKG_TO_TOOL` mapping covers all installed packages
+- [ ] Trigger breach monitor and verify it reads from `toolchain-versions.json` in Step 0",closed,DimaBir,User,"[""enhancement"", ""agentic-workflows"", ""area:msdo-cli""]",feat/msdo-breach-monitor,main,2026-03-22T07:48:58Z,2026-03-22T14:45:52Z,https://github.com/microsoft/security-devops-action/pull/220,2026-11-25T01:52:10Z
+microsoft/security-devops-action,7c2112b65197d69394401b7d2f6af061aac3b1fc,ok,docs(ci): document v9.0.0 SHA restoration and rename noop examples heading,,,2026-04-24T07:46:07Z,2026-04-24T07:46:07Z,1,7,26,4,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/msdo-breach-monitor.lock.yml"", "".github/workflows/msdo-breach-monitor.md"", "".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md"", ""docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md""]",252,fix(ci): enable noop on agentic workflows to stop IcM page spam,"## Summary
+
+Three gh-aw agentic workflows (`ci-doctor`, `msdo-breach-monitor`, `msdo-issue-assistant`) had `safe-outputs.noop: false`. Their prompts instruct the agent to stay silent or call `noop` under various conditions, but with the feature disabled the agent had no way to opt out — so every legitimate silent run was reported as a failure. In this repo, each `[aw] ... failed` issue opens a CRI IcM ticket that pages on-call. See #247 for the self-perpetuating failure loop.
+
+This PR:
+- Enables `safe-outputs.noop` on all three workflows (with `report-as-issue: false` so noop calls don't themselves file issues).
+- Sets `safe-outputs.report-failure-as-issue: false` as a safety net so edge-case silent exits never page IcM either.
+- Updates the `msdo-issue-assistant` prompt so its existing ""don't respond"" conditions now direct the agent to call `noop` explicitly, and recognises auto-generated `[aw]` failure issues.
+- Regenerates the three `.lock.yml` files. The gh-aw CLI bundled in v0.61.0 predates the recent `actions/github-script` v9.0.0 bump (#244), so the v9.0.0 SHA was restored after compile to avoid reverting the dependabot update.
+
+## Validation plan
+
+- [ ] `gh aw compile` recompiles all three workflows cleanly (verified locally)
+- [ ] `ci-doctor` dispatch against a successful CI run — expect noop, no issue filed
+- [ ] `msdo-breach-monitor` dispatch with no new CVEs — expect noop, no issue filed
+- [ ] `msdo-issue-assistant` comment on an off-topic or `[aw]`-titled issue — expect no new `[aw] ... failed` issue, no comment posted
+- [ ] `msdo-issue-assistant` positive path: open an MSDO question issue — expect a normal wiki-backed reply with `area:msdo-cli` label
+
+## Design docs
+
+- Spec: [docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md](docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md)
+- Plan: [docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md](docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md)
+
+Issue #247 will be closed manually once this is merged.",closed,DimaBir,User,"[""bug"", ""agentic-workflows""]",fix/agentic-workflows-noop,main,2026-04-24T07:06:12Z,2026-04-24T14:07:36Z,https://github.com/microsoft/security-devops-action/pull/252,2026-11-25T01:52:11Z
+microsoft/security-devops-action,8b42d803feb4541f94ba67f9a44802944d50ceec,ok,"fix(ci): disable lockdown mode for CI Doctor (match triage workflow pattern) (#212)
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-16T21:27:44Z,2026-03-16T21:27:44Z,1,2,2,14,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",212,fix(ci): disable lockdown mode for CI Doctor,"## Summary
+- Disable `lockdown: true` for CI Doctor — it requires a dedicated PAT (`GH_AW_GITHUB_TOKEN`) which isn't configured
+- Set `lockdown: false` to match the existing triage workflow pattern
+- Agent is still constrained by `safe-outputs` (1 issue max, specific labels, no comments, no PRs)
+
+## Test plan
+- [x] `gh aw compile` succeeds
+- [x] Verified lockdown error on previous run
+- [x] Matches triage workflow security pattern (`lockdown: false` + `safe-outputs`)",closed,DimaBir,User,[],feat/ci-doctor,main,2026-03-16T20:47:17Z,2026-03-16T21:27:45Z,https://github.com/microsoft/security-devops-action/pull/212,2026-11-25T01:52:13Z
+microsoft/security-devops-action,8b8fe971392ae6053b94975f794d0f131c725673,ok,"fix(ci): relax CI Doctor role from maintainer to write (#209)
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-16T18:07:21Z,2026-03-16T18:07:21Z,1,2,3,3,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",209,fix(ci): relax CI Doctor role from maintainer to write,"## Summary
+- Fix CI Doctor activation: `roles: [maintainer]` was blocking team members with `write` permission
+- Changed to `roles: [write]` — still blocks external contributors but lets the team use it",closed,DimaBir,User,[],feat/ci-doctor,main,2026-03-16T16:51:28Z,2026-03-16T18:07:22Z,https://github.com/microsoft/security-devops-action/pull/209,2026-11-25T01:52:15Z
+microsoft/security-devops-action,9bc950c9c170206bd5d627bbd479c21ccbdf14d0,ok,fix(ci): enable noop on agentic workflows to stop IcM page spam,,,2026-04-24T07:05:33Z,2026-04-24T07:05:33Z,1,6,111,17,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/msdo-breach-monitor.lock.yml"", "".github/workflows/msdo-breach-monitor.md"", "".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",252,fix(ci): enable noop on agentic workflows to stop IcM page spam,"## Summary
+
+Three gh-aw agentic workflows (`ci-doctor`, `msdo-breach-monitor`, `msdo-issue-assistant`) had `safe-outputs.noop: false`. Their prompts instruct the agent to stay silent or call `noop` under various conditions, but with the feature disabled the agent had no way to opt out — so every legitimate silent run was reported as a failure. In this repo, each `[aw] ... failed` issue opens a CRI IcM ticket that pages on-call. See #247 for the self-perpetuating failure loop.
+
+This PR:
+- Enables `safe-outputs.noop` on all three workflows (with `report-as-issue: false` so noop calls don't themselves file issues).
+- Sets `safe-outputs.report-failure-as-issue: false` as a safety net so edge-case silent exits never page IcM either.
+- Updates the `msdo-issue-assistant` prompt so its existing ""don't respond"" conditions now direct the agent to call `noop` explicitly, and recognises auto-generated `[aw]` failure issues.
+- Regenerates the three `.lock.yml` files. The gh-aw CLI bundled in v0.61.0 predates the recent `actions/github-script` v9.0.0 bump (#244), so the v9.0.0 SHA was restored after compile to avoid reverting the dependabot update.
+
+## Validation plan
+
+- [ ] `gh aw compile` recompiles all three workflows cleanly (verified locally)
+- [ ] `ci-doctor` dispatch against a successful CI run — expect noop, no issue filed
+- [ ] `msdo-breach-monitor` dispatch with no new CVEs — expect noop, no issue filed
+- [ ] `msdo-issue-assistant` comment on an off-topic or `[aw]`-titled issue — expect no new `[aw] ... failed` issue, no comment posted
+- [ ] `msdo-issue-assistant` positive path: open an MSDO question issue — expect a normal wiki-backed reply with `area:msdo-cli` label
+
+## Design docs
+
+- Spec: [docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md](docs/superpowers/specs/2026-04-24-agentic-workflows-noop-fix-design.md)
+- Plan: [docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md](docs/superpowers/plans/2026-04-24-agentic-workflows-noop-fix.md)
+
+Issue #247 will be closed manually once this is merged.",closed,DimaBir,User,"[""bug"", ""agentic-workflows""]",fix/agentic-workflows-noop,main,2026-04-24T07:06:12Z,2026-04-24T14:07:36Z,https://github.com/microsoft/security-devops-action/pull/252,2026-11-25T01:52:16Z
+microsoft/security-devops-action,a2b953bdb07f608f17e97b819af37d6bb57c69c0,ok,feat(ci): add nightly MSDO toolchain breach monitor,,,2026-03-21T10:10:44Z,2026-03-21T10:10:44Z,1,4,1178,0,"["".github/aw/actions-lock.json"", "".github/toolchain-inventory.yml"", "".github/workflows/msdo-breach-monitor.lock.yml"", "".github/workflows/msdo-breach-monitor.md""]",219,feat(ci): add nightly MSDO toolchain breach monitor,"## Summary
+- Adds a nightly GitHub Agentic Workflow that monitors for supply chain breaches affecting MSDO toolchain (Trivy, Checkov, Bandit, ESLint, BinSkim, Template Analyzer, Terrascan, AntiMalware, Container Mapping)
+- Creates a labeled GitHub issue ONLY when an incident is found — stays silent when everything is clean
+- Adds `.github/toolchain-inventory.yml` as source of truth for monitored tools (derived from `src/msdo-helpers.ts` Tools enum)
+
+## Key design decisions
+- **`on.roles: [write]`** — only write-access users can manually trigger
+- **`engine: id: copilot`** — uses org-level Copilot (not personal subscription)
+- **`lockdown: false`** — matches CI Doctor pattern
+- **`permissions: contents: read, issues: read`** — minimal; all writes via safe-outputs only
+- **`safe-outputs: create-issue max: 1`** — capped issue creation with explicit label allowlist
+- **`cron: daily`** (fuzzy schedule) — avoids load spikes
+- **Network allowlist** — scoped to GitHub + NVD/CVE/OSV security databases
+- Tool versions noted as ""latest (runtime-resolved)"" since MSDO CLI resolves all tool versions dynamically via NuGet at runtime
+- Compiled with gh-aw v0.61.0, all actions SHA-pinned
+
+## Files
+| File | Purpose |
+|------|---------|
+| `.github/toolchain-inventory.yml` | What tools we use (source of truth) |
+| `.github/workflows/msdo-breach-monitor.md` | Agentic workflow definition |
+| `.github/workflows/msdo-breach-monitor.lock.yml` | Compiled Actions workflow (auto-generated) |
+| `.github/aw/actions-lock.json` | Added v0.61.0 SHA entry |
+
+## Test plan
+- [ ] Trigger manually: `gh workflow run msdo-breach-monitor`
+- [ ] Verify workflow runs with org Copilot (not personal)
+- [ ] Verify labels are created on first incident detection
+- [ ] Verify no issue is created when no incidents are found
+- [ ] Verify role gate: non-write users cannot manually trigger",closed,DimaBir,User,[],feat/msdo-breach-monitor,main,2026-03-21T10:11:56Z,2026-03-21T20:41:13Z,https://github.com/microsoft/security-devops-action/pull/219,2026-11-25T01:52:18Z
+microsoft/security-devops-action,c5b67238c92c36101a1ff13fa8c402b90437b97d,ok,"feat(ci): upgrade GitHub Action runtime from Node.js 20 to Node.js 24 (#206)
+
+* feat(ci): upgrade GitHub Action runtime from Node.js 20 to Node.js 24
+
+* fix(ci): use Node.js 24 in official-build.yml to match action runtime
+
+* fix(tests): rewrite tests to match ContainerMapping class refactor
+
+* feat(ci): add CI workflow to run build and tests on push/PR
+
+* feat(ci): add CI Doctor agentic workflow for failure investigation
+
+* fix(tests): use sinon v4 compatible stub.restore() instead of sinon.restore()
+
+* feat(ci): compile CI Doctor agentic workflow lock file
+
+---------
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-16T15:21:02Z,2026-03-16T15:21:02Z,1,9,1436,125,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/ci.yml"", "".github/workflows/official-build.yml"", ""action.yml"", ""package-lock.json"", ""package.json"", ""test/post.tests.ts"", ""test/pre.tests.ts""]",206,feat(ci): upgrade GitHub Action runtime from Node.js 20 to Node.js 24,"## Summary
+- Update `action.yml` runtime from `node20` to `node24` to address the upcoming GitHub Actions Node.js 20 deprecation (June 2, 2026)
+- Bump `@types/node` from `^20.3.1` to `^24.0.0`
+- Update `official-build.yml` Node version from EOL `14` to LTS `20`",closed,DimaBir,User,[],feat/node24-upgrade,main,2026-03-14T08:49:31Z,2026-03-16T15:21:02Z,https://github.com/microsoft/security-devops-action/pull/206,2026-11-25T01:52:19Z
+microsoft/security-devops-action,e20e8b61ec139999452c8516a9e2497bf4683805,ok,"fix(ci): push versions to bot/toolchain-versions branch, bypass main branch protection (#228)
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-03-23T16:41:18Z,2026-03-23T16:41:18Z,1,2,5,3,"["".github/workflows/msdo-breach-monitor.md"", "".github/workflows/toolchain-version-probe.yml""]",228,"fix(ci): push toolchain versions to bot branch, bypass main protection","## Problem
+Run 23439098994 — probe collected versions correctly but push to main was rejected:
+\`remote: error: GH013: Repository rule violations found — Changes must be made through a pull request.\`
+
+## Fix
+Push \`.github/toolchain-versions.json\` to dedicated branch \`bot/toolchain-versions\` instead of main. This branch has no protection rules, so the bot can push directly.
+
+Updated the breach monitor Step 0 to read from \`?ref=bot/toolchain-versions\` in the API call.
+
+## Why not a PR
+A weekly auto-PR for a JSON version file would create noise and require manual approval, defeating the purpose. Dedicated bot branch is the standard pattern for this (same as \`bot/wiki-cache-update\` already in this repo).",closed,DimaBir,User,[],fix/probe-push-to-bot-branch,main,2026-03-23T16:18:48Z,2026-03-23T16:41:18Z,https://github.com/microsoft/security-devops-action/pull/228,2026-11-25T01:52:21Z
+microsoft/security-devops-action,f13546ace22a679003c2d67d5b153b189798f3df,ok,"fix(ci): disable issue creation on agentic workflow no-op (#188)
+
+Co-authored-by: Dima Birenbaum <dbirenbaum@microsoft.com>",DimaBir,User,2026-02-23T20:07:42Z,2026-02-23T20:07:42Z,1,2,5,49,"["".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",188,fix(ci): disable issue creation on agentic workflow no-op,"## Summary
+- Set `GH_AW_NOOP_REPORT_AS_ISSUE` to `false` to stop creating issues when the agent decides not to respond
+- Downgraded conclusion job permissions from `write` to `read` for issues, discussions, and pull-requests to prevent any unwanted issue creation from handler scripts
+
+## Test plan
+- [ ] Trigger agentic workflow with an off-topic issue and verify no new issue is created
+- [ ] Trigger agentic workflow with a valid MSDO issue and verify comments/labels still work (safe_outputs job retains write permissions)",closed,DimaBir,User,[],fix/disable-aw-issue-creation,main,2026-02-23T19:28:10Z,2026-02-23T20:07:42Z,https://github.com/microsoft/security-devops-action/pull/188,2026-11-25T01:52:22Z
+microsoft/security-devops-action,f53222bc40487a21bf1b05b16e236aac620f770d,ok,fix: Replace custom issue assistant with GitHub Agentic Workflow (#158),DimaBir,User,2026-02-19T06:00:48Z,2026-02-19T06:00:48Z,1,6,1212,826,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/issue-assistant/src/security.js"", "".github/workflows/issue-assistant.yml"", "".github/workflows/msdo-issue-assistant.lock.yml"", "".github/workflows/msdo-issue-assistant.md""]",158,Replace custom issue assistant with GitHub Agentic Workflow,"## Replace Issue Assistant with GitHub Agentic Workflows
+
+### Changes
+- **Removed** custom issue assistant implementation (500+ lines YAML/JS)
+- **Removed** `.github/issue-assistant/` folder and `security.js`
+- **Removed** `.github/workflows/issue-assistant.yml`
+- **Added** `msdo-issue-assistant.md` - new agentic workflow (natural language)
+- **Added** `msdo-issue-assistant.lock.yml` - compiled workflow with guardrails
+
+### Benefits
+- Simpler: ~100 lines markdown vs 500+ lines YAML/JS
+- Built-in security: sandboxed execution, output sanitization, threat detection
+- No custom secrets needed for prompts (uses `COPILOT_GITHUB_TOKEN`)
+- Easier to maintain: edit plain English instructions
+- Uses GitHub's official [[Agentic Workflows](https://github.github.com/gh-aw/)](https://github.github.com/gh-aw/) framework
+
+### How it works
+- Triggers on new issues and comments
+- AI analyzes issue content against MSDO wiki knowledge
+- Responds with helpful info or requests more details
+- Applies labels: `bug`, `feature`, `question`, `needs-info`, `needs-maintainer`",closed,DimaBir,User,[],dbirenbaum/githaub_agentic,main,2026-02-14T13:03:22Z,2026-02-19T06:00:48Z,https://github.com/microsoft/security-devops-action/pull/158,2026-11-25T01:52:24Z

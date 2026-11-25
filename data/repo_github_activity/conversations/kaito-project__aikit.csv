@@ -1,0 +1,87 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+kaito-project/aikit,667,review,3378114804,copilot-pull-request-reviewer[bot],Bot,2025-10-24T17:57:57Z,COMMENTED,,"## Pull Request Overview
+
+This PR introduces an agentic workflow for automated GitHub issue triage. The workflow uses AI to analyze newly opened or reopened issues, apply appropriate labels, and provide helpful analysis comments to assist maintainers.
+
+Key changes:
+- Adds an agentic workflow configuration that triggers on issue open/reopen events
+- Implements automated issue analysis with label suggestions and triage comments
+- Configures Git attributes to mark generated workflow lock files
+
+### Reviewed Changes
+
+Copilot reviewed 2 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-triage.md` | Defines the agentic workflow configuration with permissions, tools, and step-by-step triage instructions |
+| `.gitattributes` | Marks generated workflow lock files as linguist-generated with custom merge strategy |
+
+
+
+",2026-11-25T02:38:12Z
+kaito-project/aikit,667,review_comment,2461447560,Copilot,Bot,2025-10-24T17:57:57Z,,.github/workflows/issue-triage.md,"Incomplete tool reference: 'get_issue' should include the word 'tool' for consistency with other tool references in the document.
+```suggestion
+   - Retrieve the issue content using the `get_issue` tool
+```",2026-11-25T02:38:12Z
+kaito-project/aikit,667,review_comment,2461447566,Copilot,Bot,2025-10-24T17:57:57Z,,.github/workflows/issue-triage.md,"Step 2 retrieves the issue content, but step 3 bullet point 2 (line 37) duplicates this action. This redundancy could cause confusion. Consider removing the duplicate retrieval or clarifying why it's needed twice.
+```suggestion
+
+```",2026-11-25T02:38:12Z
+kaito-project/aikit,672,review,3378705143,copilot-pull-request-reviewer[bot],Bot,2025-10-24T20:18:58Z,COMMENTED,,"## Pull Request Overview
+
+This PR updates the GitHub Agentic Workflow configuration by updating the source reference to a newer commit hash (`bf8d330e` from `1f181b37`) and making corresponding changes to the workflow behavior and dependency versions.
+
+**Key changes:**
+- Updates workflow source reference and stop-time metadata
+- Modifies issue triage instructions to add comments for spam/bot issues instead of silent exits
+- Downgrades several GitHub Actions dependencies from v6/v8.0.0 to v5/v8/v4
+
+### Reviewed Changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-triage.md | Updates source reference and improves issue triage instructions with better context gathering guidance |
+| .github/workflows/issue-triage.lock.yml | Reflects compiled changes including source updates, stop-time changes, and GitHub Actions version downgrades |
+
+
+
+",2026-11-25T02:38:14Z
+kaito-project/aikit,673,review,3378961455,copilot-pull-request-reviewer[bot],Bot,2025-10-24T21:40:32Z,COMMENTED,,"## Pull Request Overview
+
+This PR introduces a new GitHub Actions agentic workflow called ""daily-test-improver"" that automates the process of identifying and implementing test coverage improvements across the repository. The workflow is designed to run daily on weekdays and operates in three distinct phases: research and planning, coverage configuration, and continuous improvement.
+
+Key changes:
+- Adds a comprehensive agentic workflow that autonomously improves test coverage through research, configuration, and iterative testing
+- Implements a three-phase approach with built-in validation and human oversight points
+- Configures scheduled execution, permissions, and safety controls for autonomous operations
+
+
+
+",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063249,Copilot,Bot,2025-10-24T21:40:30Z,,.github/workflows/daily-test-improver.md,"Corrected spelling of 'coverge' to 'coverage'.
+```suggestion
+   b. Read the coverage report. Be detailed, looking to understand the files, functions, branches, and lines of code that are not covered by tests. Look for areas where you can add meaningful tests that will improve coverage.
+```",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063273,Copilot,Bot,2025-10-24T21:40:31Z,,.github/workflows/daily-test-improver.md,"Remove extra article 'the' before 'a step' - should be 'If a step needs updating'.
+```suggestion
+5. Try to run through the steps you worked out manually one by one. If a step needs updating, then update the branch you created in step 2e. Continue through all the steps. If you can't get it to work, then create an issue describing the problem and exit the entire workflow.
+```",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063297,Copilot,Bot,2025-10-24T21:40:31Z,,.github/workflows/daily-test-improver.md,"Reference to 'step 2e' is incorrect. Phase 2 only has 6 numbered steps (1-6), not substeps labeled with letters. This should likely reference 'step 4' where the pull request is created.
+```suggestion
+5. Try to run through the steps you worked out manually one by one. If a step needs updating, then update the branch you created in step 4. Continue through all the steps. If you can't get it to work, then create an issue describing the problem and exit the entire workflow.
+```",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063317,Copilot,Bot,2025-10-24T21:40:31Z,,.github/workflows/daily-test-improver.md,"Grammatical error: 'If coverage numbers a guesstimates' should be 'If coverage numbers are guesstimates'.
+```suggestion
+      - Include a section ""Test coverage results"" giving exact coverage numbers before and after the changes, drawing from the coverage reports, in a table if possible. Include changes in numbers for overall coverage. If coverage numbers are guesstimates, rather than based on coverage reports, say so. Don't blag, be honest. Include the exact commands the user will need to run to validate accurate coverage numbers.
+```",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063335,Copilot,Bot,2025-10-24T21:40:31Z,,.github/workflows/daily-test-improver.md,"Missing word: 'open pull opened' should be 'open pull requests opened'.
+```suggestion
+   d. Check for existing open pull requests opened by you starting with title ""${{ github.workflow }}"". Don't repeat work from any open pull requests.
+```",2026-11-25T02:38:16Z
+kaito-project/aikit,673,review_comment,2462063349,Copilot,Bot,2025-10-24T21:40:32Z,,.github/workflows/daily-test-improver.md,"Subject-verb agreement error: 'that appear' should be 'that appears' since 'area' is singular.
+```suggestion
+   f. Based on all of the above, select an area of relatively low coverage to work on that appears tractable for further test additions.
+```",2026-11-25T02:38:16Z

@@ -1,0 +1,81 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+pulumi/pulumi-azure-native,4589,issue_comment,4048692777,github-actions[bot],Bot,2026-03-12T17:39:05Z,,,"### Does the PR have any schema changes?
+
+Looking good! No breaking changes found.
+No new resources/functions.
+<!-- thollander/actions-comment-pull-request ""schema-check"" -->",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,issue_comment,4048786469,codecov[bot],Bot,2026-03-12T17:54:15Z,,,"## [Codecov](https://app.codecov.io/gh/pulumi/pulumi-azure-native/pull/4589?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 62.86%. Comparing base ([`7220a9e`](https://app.codecov.io/gh/pulumi/pulumi-azure-native/commit/7220a9e55f0ac152edf563ba89198e809352e501?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)) to head ([`514b43a`](https://app.codecov.io/gh/pulumi/pulumi-azure-native/commit/514b43a8968bb043a52b735930d5da3e70c56d78?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)).
+:warning: Report is 15 commits behind head on master.
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff             @@
+##           master    #4589      +/-   ##
+==========================================
+- Coverage   62.87%   62.86%   -0.01%     
+==========================================
+  Files          90       90              
+  Lines       10936    10936              
+==========================================
+- Hits         6876     6875       -1     
+- Misses       3415     3416       +1     
+  Partials      645      645              
+```
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/pulumi/pulumi-azure-native/pull/4589?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+- :package: [JS Bundle Analysis](https://docs.codecov.com/docs/javascript-bundle-analysis): Save yourself from yourself by tracking and limiting bundle sizes in JS merges.
+</details>",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,issue_comment,4058071046,Zaid-Ajaj,User,2026-03-13T21:24:45Z,,,"@corymhall Actionlint has failed with
+```
+label ""ubuntu-slim"" is unknown. available labels are ""windows-latest"", ""windows-latest-8-cores"", ""windows-2025"", ""windows-2022"", ""windows-2019"", ""ubuntu-latest"", ""ubuntu-latest-4-cores"", ""ubuntu-latest-8-cores"", ""ubuntu-latest-16-cores"", ""ubuntu-24.04"", ""ubuntu-24.04-arm"", ""ubuntu-22.04"", ""ubuntu-22.04-arm"", ""ubuntu-20.04"", ""macos-latest"", ""macos-latest-xl"", ""macos-latest-xlarge"", ""macos-latest-large"", ""macos-15-xlarge"", ""macos-15-large"", ""macos-15"", ""macos-14-xl"", ""macos-14-xlarge"", ""macos-14-large"", ""macos-14"", ""macos-13-xl"", ""macos-13-xlarge"", ""macos-13-large"", ""macos-13"", ""self-hosted"", ""x64"", ""arm"", ""arm64"", ""linux"", ""macos"", ""windows"", ""pulumi-ubuntu-8core"". if it is a custom label for self-hosted runner, set list of labels in actionlint.yaml config file [runner-label]
+```
+Do we need to adjust the runner for these workflow files ourselves?",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,issue_comment,4066152168,corymhall,User,2026-03-16T09:08:38Z,,,"> Do we need to adjust the runner for these workflow files ourselves?
+
+No, those files are auto-generated so we can't update them.",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review,3938512386,github-actions[bot],Bot,2026-03-12T17:39:18Z,CHANGES_REQUESTED,,"**One definite bug found.**
+
+The `copilot-setup-steps.yml` workflow is missing the `workflow_call` trigger. GitHub Copilot Agent requires this event to invoke the workflow as a reusable setup step before agent runs. Without it, the `gh-aw` CLI extension will never be installed in the Copilot Agent environment, making the entire GH-AW infrastructure non-functional for its intended purpose.
+
+The PR description itself shows the correct form (`on: workflow_call:`), but the generated file has `workflow_dispatch` and `push` instead.
+
+The missing newline at the end of `.gitattributes` is a minor convention issue and not a functional bug.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-azure-native/actions/runs/23015203531)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/tree/734ef41746387a6818fd8ac3e619c9fd81ac6957/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@734ef41746387a6818fd8ac3e619c9fd81ac6957
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, id: 23015203531, workflow_id: azure-native-pr-review, run: https://github.com/pulumi/pulumi-azure-native/actions/runs/23015203531 -->
+",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review,3943897627,corymhall,User,2026-03-13T13:04:01Z,COMMENTED,,,2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review,3943900855,corymhall,User,2026-03-13T13:04:39Z,COMMENTED,,,2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review,3954950494,Zaid-Ajaj,User,2026-03-16T16:01:09Z,APPROVED,,,2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review_comment,2926286299,github-actions[bot],Bot,2026-03-12T17:39:18Z,,.github/workflows/copilot-setup-steps.yml,"**Bug: Missing `workflow_call` trigger — Copilot Agent will never invoke this workflow**
+
+For GitHub Copilot Agent to use this as a setup steps workflow, it must be triggered via `workflow_call`. The [GitHub documentation](https://docs.github.com/en/copilot/how-tos/agents/copilot-agents/customizing-the-development-environment-for-copilot-coding-agent) requires the workflow to expose a `workflow_call` event so Copilot can call it as a reusable workflow before agent runs.
+
+The current triggers (`workflow_dispatch` and `push`) mean this workflow will only run on manual dispatch or when the file itself changes — it will never be automatically invoked by Copilot Agent to set up the environment.
+
+Expected trigger (as shown in the PR description):
+```yaml
+on:
+  workflow_call:
+```
+
+Current triggers do not include `workflow_call`, so the `gh-aw` CLI extension will never be installed in the Copilot Agent environment.",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review_comment,2926286308,github-actions[bot],Bot,2026-03-12T17:39:18Z,,.gitattributes,"The new line added to `.gitattributes` is missing a trailing newline at end of file (the diff shows `\ No newline at end of file`). The original file had a trailing newline; this edit removes it, leaving the file in a non-standard state. Please add a newline after the new entry so the file ends cleanly.",2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review_comment,2931077345,corymhall,User,2026-03-13T13:04:00Z,,.github/workflows/copilot-setup-steps.yml,This is fine,2026-11-25T02:53:12Z
+pulumi/pulumi-azure-native,4589,review_comment,2931080404,corymhall,User,2026-03-13T13:04:39Z,,.gitattributes,This should be fine,2026-11-25T02:53:12Z

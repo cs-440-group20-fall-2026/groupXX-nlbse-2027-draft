@@ -1,0 +1,25 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+meshery/schemas,894,review,4272150277,gemini-code-assist[bot],Bot,2026-05-12T12:17:47Z,COMMENTED,,"## Code Review
+
+This pull request introduces a GitHub Actions lock file and updates the .gitattributes file to manage it. The review feedback points out that the pattern in .gitattributes does not correctly target the new lock file's path and identifies a version mismatch in the lock file where the version string for actions/github-script does not correspond to the pinned SHA.",2026-11-25T02:39:53Z
+meshery/schemas,894,review,4272962720,leecalcote,User,2026-05-12T13:59:45Z,COMMENTED,,,2026-11-25T02:39:53Z
+meshery/schemas,894,review,4275500675,Junnygram,User,2026-05-12T19:27:44Z,COMMENTED,,,2026-11-25T02:39:53Z
+meshery/schemas,894,review_comment,3226290354,gemini-code-assist[bot],Bot,2026-05-12T12:17:47Z,,.gitattributes,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The pattern `.github/workflows/*.lock.yml` does not match the newly added lock file at `.github/aw/actions-lock.json`. This prevents the `linguist-generated` and `merge=ours` attributes from being applied to the lock file. Consider updating the pattern to match the actual file path and extension.
+
+```
+.github/aw/actions-lock.json linguist-generated=true merge=ours
+```",2026-11-25T02:39:53Z
+meshery/schemas,894,review_comment,3226290359,gemini-code-assist[bot],Bot,2026-05-12T12:17:47Z,,.github/aw/actions-lock.json,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The version `v9.0.0` for `actions/github-script` is incorrect, as the current major version is `v7`. The provided SHA `3a2844b7e9c422d3c10d287c895573f7108da1b3` corresponds to version `v7.0.1`. Please update the version string to match the pinned SHA.
+
+```suggestion
+    ""actions/github-script@v7.0.1"": {
+      ""repo"": ""actions/github-script"",
+      ""version"": ""v7.0.1"",
+      ""sha"": ""3a2844b7e9c422d3c10d287c895573f7108da1b3""
+```",2026-11-25T02:39:53Z
+meshery/schemas,894,review_comment,3226996708,leecalcote,User,2026-05-12T13:59:45Z,,.github/aw/actions-lock.json,@Junnygram an item to review...,2026-11-25T02:39:53Z
+meshery/schemas,894,review_comment,3229188460,Junnygram,User,2026-05-12T19:27:44Z,,.github/aw/actions-lock.json,done @leecalcote ,2026-11-25T02:39:53Z

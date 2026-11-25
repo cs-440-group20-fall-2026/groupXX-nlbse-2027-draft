@@ -1,0 +1,28 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+MoiraeSoftware/Myriad,194,review,3855225346,copilot-pull-request-reviewer[bot],Bot,2026-02-25T16:03:05Z,COMMENTED,,"## Pull request overview
+
+This pull request adds a new agentic workflow called ""Q - Agentic Workflow Optimizer"" that analyzes and optimizes other agentic workflows in the repository. The workflow is triggered by the `/q` slash command and investigates workflow performance, identifies missing tools and permission issues, detects inefficiencies, and creates pull requests with optimized configurations.
+
+**Changes:**
+- Adds Q workflow definition (q.md) with comprehensive instructions for workflow analysis and optimization
+- Adds compiled GitHub Actions workflow file (q.lock.yml) generated from the source definition
+- The workflow source originates from githubnext/agentics repository at commit ee49512
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/q.md | Agentic workflow definition with detailed investigation protocol, validation steps, and optimization guidelines for analyzing and improving workflow performance |
+| .github/workflows/q.lock.yml | Auto-generated GitHub Actions workflow file compiled from q.md, containing the actual workflow jobs, steps, and configurations |
+
+
+
+
+
+---
+
+💡 <a href=""/MoiraeSoftware/Myriad/new/master?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:13:33Z
+MoiraeSoftware/Myriad,194,review_comment,2853928253,Copilot,Bot,2026-02-25T16:03:05Z,,.github/workflows/q.md,"The workflow instructions reference using ""web-search"" in Phase 3 (line 147), but the ""web-search"" tool is not declared in the tools section (lines 29-32). This will cause the workflow to fail when attempting to use web-search functionality. Either remove the reference to web-search from the instructions, or add it to the tools configuration if this functionality is needed.",2026-11-25T02:13:33Z
+MoiraeSoftware/Myriad,194,review_comment,2853928326,Copilot,Bot,2026-02-25T16:03:05Z,,.github/workflows/q.md,"The workflow instructions tell the agent to retrieve issue, PR, and discussion details (lines 66-70, 78-82, 90-94), which requires GitHub API access. While the compiled lock file includes the github MCP server, other workflows in this repository (repo-assist.md, daily-doc-updater.md) explicitly declare the ""github:"" tool with toolsets in their tools section. For consistency and clarity, consider explicitly declaring the github tool in the tools section with appropriate toolsets, such as ""github: toolsets: [context, repos, issues, pull_requests]"".",2026-11-25T02:13:33Z

@@ -1,0 +1,1224 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+dotnet/msbuild,13400,review,3959718584,copilot-pull-request-reviewer[bot],Bot,2026-03-17T10:31:43Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Agentic Workflow (gh-aw) to automatically identify and close pull requests that have been open longer than 180 days, to reduce long-running PR backlog in the MSBuild repo.
+
+**Changes:**
+- Introduces an agentic workflow definition to find and close stale PRs (with exemptions).
+- Adds the compiled gh-aw lock workflow for execution in GitHub Actions.
+- Adds repo configuration for gh-aw action pinning and treats generated lock workflows as generated/merge-ours.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 5 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/close-stale-prs.agent.md` | Defines the agent instructions, schedule trigger, exemptions, and safe-outputs constraints for closing stale PRs. |
+| `.github/workflows/close-stale-prs.agent.lock.yml` | Generated gh-aw workflow that runs in GitHub Actions to execute the agent plan and apply safe outputs. |
+| `.github/aw/actions-lock.json` | Pins gh-aw-related actions to specific versions/SHAs for reproducible workflow generation/execution. |
+| `.gitattributes` | Marks generated workflow lock files as linguist-generated and resolves merges with `ours`. |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review,3959715160,JanProvaznik,User,2026-03-17T10:31:44Z,APPROVED,,,2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945812410,JanProvaznik,User,2026-03-17T10:31:16Z,,.github/workflows/close-stale-prs.agent.md,"```suggestion
+   - Add a comment explaining that the PR is being closed because it has been open for more than 180 days without being merged, and invite the author to reopen or create a new pull request if they wish to continue the work.
+```",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815510,JanProvaznik,User,2026-03-17T10:31:41Z,,.github/workflows/close-stale-prs.agent.md,"```suggestion
+> If you believe this work is still relevant, please feel free to reopen or create a new pull request. Thank you for your contribution!
+```",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815661,Copilot,Bot,2026-03-17T10:31:42Z,,.github/workflows/close-stale-prs.agent.md,"The frontmatter schedule (`weekly on monday`) compiles to a scattered cron time (see the generated .lock.yml), so it won’t reliably run at the 08:00 UTC time described in the PR. If you need a fixed time, specify an explicit cron (or whatever gh-aw syntax sets an exact time) and re-run `gh aw compile`, or update the PR description to match the scattered behavior.",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815703,Copilot,Bot,2026-03-17T10:31:42Z,,.github/workflows/close-stale-prs.agent.md,"`safe-outputs.add-comment` is configured without a max, but the compiled workflow defaults it to `max: 1` (so only one comment can be posted per run). Since the instructions require commenting on every stale PR (up to 25), either raise `add-comment.max` accordingly or remove `add-comment` and rely solely on the closing-comment body of `close-pull-request`.
+",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815748,Copilot,Bot,2026-03-17T10:31:42Z,,.github/workflows/close-stale-prs.agent.lock.yml,"The generated workflow schedules the run at `44 17 * * 1` and explicitly notes it is “scattered”, which doesn’t align with the stated intent of running Mondays at 08:00 UTC. If this needs to be deterministic, adjust the schedule in the .agent.md to an explicit time and regenerate the lock file.",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815787,Copilot,Bot,2026-03-17T10:31:43Z,,.github/workflows/close-stale-prs.agent.lock.yml,"The Safe Outputs server config written for the agent run does not include `close_pull_request` in `config.json`, even though the workflow’s purpose is to close PRs. With this config, the agent may be unable to emit any `close_pull_request` safe outputs. Ensure `close_pull_request` is listed in the Safe Outputs config with the intended max (25) and re-run `gh aw compile` to regenerate the lock file.
+",2026-11-25T02:25:36Z
+dotnet/msbuild,13400,review_comment,2945815825,Copilot,Bot,2026-03-17T10:31:43Z,,.github/aw/actions-lock.json,"The repo’s gh-aw action lock pins `github/gh-aw/actions/setup` to v0.59.0, but the generated workflow lock file references setup v0.57.1. This makes the workflow non-reproducible vs the repo’s pinned action versions; update one side (preferably regenerate the .agent.lock.yml using the pinned version) so the pinned SHA and the workflow match.
+",2026-11-25T02:25:36Z
+dotnet/msbuild,13402,review,3960435801,copilot-pull-request-reviewer[bot],Bot,2026-03-17T12:37:23Z,COMMENTED,,"## Pull request overview
+
+Updates the “Close Stale Pull Requests” agentic workflow so it can both warn on inactivity and actually close stale PRs by exposing the required `close_pull_request` tool and raising safe-output limits.
+
+**Changes:**
+- Adds a two-phase stale policy (warn at 30–37 days inactivity; close at >37 days) for PRs older than 180 days.
+- Raises `add_comment` safe-output max from 1 → 30 and enables `close_pull_request` in the enforced safe-outputs config.
+- Updates the compiled lock workflow to keep tool definitions, validation, and handler config in sync with the new limits.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/close-stale-prs.agent.md | Updates the agent prompt to implement warn/close staleness policy and instruct use of `add_comment` / `close_pull_request`. |
+| .github/workflows/close-stale-prs.agent.lock.yml | Updates compiled workflow safe-outputs enforcement config and tool limits (including enabling `close_pull_request`). |
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:25:38Z
+dotnet/msbuild,13402,review,3960527315,JanKrivanek,User,2026-03-17T12:51:17Z,APPROVED,,,2026-11-25T02:25:38Z
+dotnet/msbuild,13402,review_comment,2946471973,Copilot,Bot,2026-03-17T12:37:22Z,,.github/workflows/close-stale-prs.agent.md,"The workflow defines “last activity” as the PR’s `updated_at`, but posting the stale warning comment will itself update `updated_at` (since PRs are issues), effectively resetting the inactivity timer. That means warned PRs won’t be eligible for closure after the intended 7-day grace period; they’ll only become closable >37 days after the bot comment, and may get re-warned instead. Consider determining last activity while excluding the bot’s own stale-warning comment (e.g., compute last non-bot timeline event), or explicitly key closure off the timestamp of the stale-warning comment rather than `updated_at`.",2026-11-25T02:25:38Z
+dotnet/msbuild,13402,review_comment,2946472000,Copilot,Bot,2026-03-17T12:37:23Z,,.github/workflows/close-stale-prs.agent.md,"For scheduled / workflow_dispatch runs, `close_pull_request` cannot auto-target a PR (it only works when the workflow is triggered by a PR event). The instructions should explicitly require passing `pull_request_number` when calling `close_pull_request`, similar to how you require `item_number` for `add_comment`, otherwise the tool call is likely to fail or close nothing.
+",2026-11-25T02:25:38Z
+dotnet/msbuild,13496,issue_comment,4204880299,JanKrivanek,User,2026-04-08T08:28:05Z,,,/azp run,2026-11-25T02:25:40Z
+dotnet/msbuild,13496,issue_comment,4204881465,azure-pipelines[bot],Bot,2026-04-08T08:28:18Z,,,"<samp>
+Azure Pipelines successfully started running 1 pipeline(s).<br>
+
+</samp>",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review,4067465700,ViktorHofer,User,2026-04-07T10:39:43Z,APPROVED,,,2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review,4067480934,copilot-pull-request-reviewer[bot],Bot,2026-04-07T10:42:31Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic “Close Stale Pull Requests” workflow by recompiling it with `gh-aw` v0.67.1 and introducing a PAT-rotation mechanism (randomly selecting from a pool of Copilot PAT secrets) via a new reusable composite action.
+
+**Changes:**
+- Add a reusable composite action (`.github/actions/select-copilot-pat`) to randomly select a Copilot PAT from a secret pool.
+- Wire the selected PAT into the agentic workflow via `pre_activation` outputs + an `engine.env` `case(...)` override of `COPILOT_GITHUB_TOKEN`.
+- Recompile the generated workflow lock file with `gh-aw` v0.67.1 (large regenerated diff).
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/close-stale-prs.agent.md` | Adds pre-activation steps and engine env override to rotate Copilot PAT usage. |
+| `.github/workflows/close-stale-prs.agent.lock.yml` | Regenerated compiled workflow output (includes PAT selection wiring and other compiler-output changes). |
+| `.github/aw/actions-lock.json` | Adds `github/gh-aw-actions/setup@v0.67.1` pin for the new compiler version. |
+| `.github/actions/select-copilot-pat/README.md` | Documents how to onboard and configure the PAT pool + workflow wiring. |
+| `.github/actions/select-copilot-pat/action.yml` | Implements the composite action that selects a non-empty secret index (0–9) and outputs it. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 5/5 changed files
+- **Comments generated:** 4
+
+
+",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review,4067489307,JanKrivanek,User,2026-04-07T10:44:03Z,COMMENTED,,,2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review,4067508012,copilot-swe-agent[bot],Bot,2026-04-07T10:47:26Z,COMMENTED,,,2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044453956,Copilot,Bot,2026-04-07T10:42:30Z,,.github/actions/select-copilot-pat/README.md,"The README’s secret-naming guidance and examples use `COPILOT_PAT_#`, but this repo’s workflow wires the pool to `COPILOT_GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN_1..9`. This mismatch can lead to incorrect secret setup when following the doc. Consider updating the README to either (a) document the `COPILOT_GITHUB_TOKEN(_#)` convention used here, or (b) explicitly call out that the workflow must be updated if you choose a different `<pool_name>_<0-9>` scheme.",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044453993,Copilot,Bot,2026-04-07T10:42:30Z,,.github/workflows/close-stale-prs.agent.lock.yml,"The PR description claims “otherwise NO functional change”, but the compiled workflow’s cron value changed (which changes when the scheduled run actually executes). If the intent is truly no behavior change, consider pinning the cron explicitly instead of relying on the “scattered” schedule, or update the PR description to call out the schedule-time change as an expected side effect of recompilation.",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044454013,Copilot,Bot,2026-04-07T10:42:31Z,,.github/workflows/close-stale-prs.agent.lock.yml,"Threat-detection execution now runs Copilot CLI with `--allow-all-tools` (previously the compiled workflow used a small allowlist of shell tools). This expands what the detection agent can do inside its sandbox and may weaken the point of a constrained detection phase. Consider restoring a minimal tool allowlist for detection (or documenting why `--allow-all-tools` is required/safe for this workflow).
+```suggestion
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --disable-builtin-mcps --add-dir ""${GITHUB_WORKSPACE}"" --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""' 2>&1 | tee -a /tmp/gh-aw/threat-detection/detection.log
+```",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044454048,Copilot,Bot,2026-04-07T10:42:31Z,,.github/actions/select-copilot-pat/action.yml,"In the composite action, `PAT_NUMBERS+=(${i})` relies on unquoted array appends. While `i` is numeric today, quoting avoids accidental word-splitting if this logic is ever changed (and aligns with common bash safety practices). Consider `PAT_NUMBERS+=(""$i"")`.
+```suggestion
+            PAT_NUMBERS+=(""$i"")
+```",2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044461480,JanKrivanek,User,2026-04-07T10:44:03Z,,.github/actions/select-copilot-pat/README.md,@copilot fix the naming convention in the readme.md,2026-11-25T02:25:40Z
+dotnet/msbuild,13496,review_comment,3044478619,Copilot,Bot,2026-04-07T10:47:26Z,,.github/actions/select-copilot-pat/README.md,"Updated the README in fa13415 to use `COPILOT_GITHUB_TOKEN` (index 0) and `COPILOT_GITHUB_TOKEN_1` through `COPILOT_GITHUB_TOKEN_9` (indices 1–9) throughout — PAT Management section, CLI examples, Usage frontmatter snippet, and the inline comment.",2026-11-25T02:25:40Z
+dotnet/msbuild,13503,issue_comment,4205807134,github-actions[bot],Bot,2026-04-08T11:09:56Z,,,"## Expert Code Review
+
+This PR adds CI/CD infrastructure to automatically trigger the existing `expert-reviewer` agent on PR open and on `/review` slash command. The change is purely additive (no MSBuild source modifications), so most of the 24 review dimensions are not applicable. The analysis below focuses on the dimensions that are relevant.
+
+---
+
+### ✅ No BLOCKING Issues
+
+No MSBuild behavioral changes. No ChangeWave concerns. No backwards-compatibility risk.
+
+---
+
+### ✅ No MAJOR Issues
+
+No performance, API surface, test coverage, or error message concerns (pure CI infrastructure).
+
+---
+
+### MODERATE Observations
+
+**1. Permission mismatch between source and compiled output**
+
+Both `review-on-open.agent.md` and `review.agent.md` declare:
+```yaml
+permissions:
+  contents: read
+  pull-requests: read
+```
+But the compiled lock files grant `pull-requests: write` (plus `issues: write`, `discussions: write`) on the `conclusion` and `agent` jobs — correctly needed to post review comments via `add-comment`. The source-level declarations are intentionally underspecified (the compiler injects the actual grants); this is consistent with how the framework works. However, the agent.md files could be misleading to maintainers who expect them to reflect the actual permissions in use.
+
+**2. `review-on-open` trigger fires on all opens — fork check is in the compiled layer only**
+
+`review-on-open.agent.md` unconditionally sets `on: pull_request: types: [opened]`. The fork protection (`github.event.pull_request.head.repo.id == github.repository_id`) and the membership check (`GH_AW_REQUIRED_ROLES: ""admin,maintainer,write""`) live only in the compiled lock file. This is correct by design, but means the security guarantee isn't visible in the human-readable source file. A comment in the front-matter noting this would help future maintainers.
+
+---
+
+### MINOR Observations
+
+**3. PAT rotation comment — acknowledged temporary workaround**
+
+The `review-shared.md` comment explicitly calls the 10-token pool a stop-gap until organization-level billing is available. This is well-documented and appropriate. No action needed beyond tracking the eventual cleanup.
+
+**4. `review-on-open` does not retrigger on `synchronize` or `reopened`**
+
+The trigger covers only `opened`, not `reopened` or `synchronize`. This appears intentional (one review per PR lifecycle opening), but worth confirming it matches the desired UX — subsequent pushes won't automatically re-review. The `/review` slash command covers the on-demand case.
+
+**5. Lock files are auto-generated (DO NOT EDIT header present)**
+
+Both `.agent.lock.yml` files correctly carry the `# This file was automatically generated by gh-aw ... DO NOT EDIT.` header with the `strict: true` metadata hash. The lock files appear consistent with their `.agent.md` sources. No action needed.
+
+---
+
+### Summary
+
+The change is well-scoped and follows security best practices: all actions are pinned to full commit SHAs, fork PRs are rejected at the compiled activation level, contributor membership is gated to write/maintainer/admin roles, and permissions are minimal. The observations above are informational and do not block merging.
+
+✅ **Approved** with the minor suggestion to add a comment in `review-on-open.agent.md`'s front-matter noting that fork/membership guards are enforced in the compiled lock file.
+
+> Generated by [Expert Code Review (on open)](https://github.com/dotnet/msbuild/actions/runs/24132060890/agentic_workflow) for issue #13503 · ● 610.5K · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on open), engine: copilot, model: auto, id: 24132060890, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24132060890 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206133308,JanKrivanek,User,2026-04-08T12:12:33Z,,,"> from description
+> 
+> > triggered on PR open
+> 
+> this does not align with (at minimum my) workflow, I think the trigger should be ""on PR moved from draft to Ready-for-review""
+
+Adjusted to ""on opened (draft PRs already filtered out) or on moved to ready_for_review""
+In any case - the explicit `/review` can be used to ammend (e.g. for external contributors, for re-reviewing the PR upon changes, etc.)",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206150791,JanProvaznik,User,2026-04-08T12:15:34Z,,,/review,2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206151859,JanProvaznik,User,2026-04-08T12:15:46Z,,,"or does it work only if it's in main 😄 ?
+",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206169575,github-actions[bot],Bot,2026-04-08T12:18:59Z,,,"## Expert Code Review — PR #13503: Add review workflow
+
+**Summary:** This PR adds two Copilot Agentic Workflow (gh-aw) files that automatically invoke the `expert-reviewer` agent — one triggered by `pull_request` open/ready events and one by `/review` slash command — along with a shared configuration fragment. The change is CI-infrastructure only and touches no MSBuild source code.
+
+---
+
+### BLOCKING
+
+None.
+
+---
+
+### MAJOR
+
+None.
+
+---
+
+### MODERATE
+
+None.
+
+---
+
+### NIT
+
+**NIT — Severity label mismatch in `review-shared.md`**
+FILE: `.github/workflows/shared/review-shared.md`
+
+The shared body instructs the agent to organize findings by severity as `BLOCKING > MAJOR > MODERATE > MINOR`, but the `expert-reviewer.md` methodology uses `NIT` (not `MINOR`) for the lowest level. When the generated review uses `NIT` labels (as it does today in this very PR), any downstream tooling or humans parsing the structured output by severity name will see an undeclared category.
+
+**Recommendation:** Change `MINOR` to `NIT` in the shared template:
+```diff
+-3. Post a single review comment summarizing findings, organized by severity (BLOCKING > MAJOR > MODERATE > MINOR).
++3. Post a single review comment summarizing findings, organized by severity (BLOCKING > MAJOR > MODERATE > NIT).
+```
+
+---
+
+### Security & Infrastructure observations (informational)
+
+The key security properties are all correctly implemented:
+
+- ✅ **Fork safety**: uses `pull_request` (not `pull_request_target`); lock file additionally guards with `github.event.pull_request.head.repo.id == github.repository_id`, so secrets are never exposed to fork-originated PRs.
+- ✅ **Contributor gate**: `pre_activation` checks `admin,maintainer,write` membership before activating. The PR description says ""contributors only"" — this is actually `write`-permission members and above, which is intentional and appropriate.
+- ✅ **Least privilege**: top-level `permissions: {}` at the workflow; `pull-requests: write` granted only in the `conclusion`/`safe_outputs` jobs that need it.
+- ✅ **Secret isolation**: `COPILOT_GITHUB_TOKEN` is explicitly excluded from the agent container env (`--exclude-env COPILOT_GITHUB_TOKEN`), preventing accidental leakage into agent context.
+- ✅ **Action pinning**: `actions/checkout` is pinned to a full commit SHA.
+- ✅ **Slash command injection protection**: `review.agent.lock.yml` `pre_activation` includes a `check_command_position` step to prevent body-injection attacks via comment-embedded commands.
+
+The lock files are compiled/generated by the gh-aw framework and should not be edited manually — this is clearly documented in the file headers.
+
+---
+
+**Overall: LGTM with one NIT.** The NIT is worth fixing for consistency but is not a blocker.
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24134693995/agentic_workflow) for issue #13503 · ● 609.6K · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24134693995, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24134693995 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206209434,JanProvaznik,User,2026-04-08T12:26:24Z,,,"I suppose it's better than classic copilot code review but still a lot of space to improve. It uses sonnet model and from the logs there is no evidence of spawning subagents.
+
+When I run the review workflow locally with opus and use /fleet I'd actually do the subagent review as intended.",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206399938,JanKrivanek,User,2026-04-08T12:59:29Z,,,"@JanProvaznik 
+- IIRC only the PR triggers are allowed to trigger workflow that's being added by the PR. For slash commands it needs to be in main (here it was triggered by flipping to ready status, not slash command)
+- to trigger on forks as well - there is a dedicated trigger for that `pull_request_target`. But let's start with explicit triggering for forks now - we can then reconsider based on outcomes.
+- the appetite to call subagents is very low in my experience. I was fighting with that quite a bit on unrelated workflow (for adding tests - obviously :D) - and there I was able to get it to call at least the first level of agents (e.g.: https://github.com/JanKrivanek/machinelearning/actions/runs/24122439131/job/70379385136#step:24:236) - lm try to improve the prompt here a bit",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206498299,github-actions[bot],Bot,2026-04-08T13:15:00Z,,,"## Expert Code Review — PR #13503 ""Add review workflow""
+
+Overall assessment: **Well-structured PR** that follows the established pattern from `close-stale-prs.agent.md`. The PR correctly reuses the existing `select-copilot-pat` action, the `expert-reviewer` agent, and introduces a shared import to reduce duplication. The lock files are auto-generated and consistent with the `.md` sources.
+
+No BLOCKING or MAJOR issues found.
+
+---
+
+### MODERATE
+
+**1. `review-on-open.agent.md` — `pull-requests: read` may be insufficient for posting comments**
+- **Location:** `review-on-open.agent.md:66-67` and `shared/review-shared.md:13-14`
+- **Issue:** Both the workflow and the shared import declare `permissions: pull-requests: read`. The shared instructions say to ""Post a single review comment summarizing findings"" via `safe-outputs: add-comment`. In the compiled lock file, the `agent` job (line 321) only has `pull-requests: read`, while the `conclusion` job (line 847) has `pull-requests: write`. If the safe-outputs add-comment tool runs during the agent job (not the conclusion job), the comment will fail due to insufficient permissions. The slash-command variant (`review.agent.lock.yml`) gives `pull-requests: write` to the activation job (line 97), so this asymmetry is notable.
+- **Suggestion:** Verify that safe-outputs comments are posted exclusively in the conclusion job (which has write). If the agent job itself needs to post comments, you'll need `pull-requests: write` on the agent job or in the source `.md` permissions. This may be ""working as designed"" by the gh-aw compiler, but worth confirming with a dry-run on a test PR.
+
+**2. `review.agent.md` — No draft PR filter for the `/review` slash command**
+- **Location:** `review.agent.md` (entire file — no `if:` condition)
+- **Issue:** The `review-on-open.agent.md` has `if: github.event.pull_request.draft == false` (line 54), which sensibly skips draft PRs. The `/review` command variant has no such guard. This means `/review` will run on draft PRs. This may be intentional (allowing authors to get early review feedback), but it's worth calling out since draft PRs often have incomplete code.
+- **Suggestion:** If intentional, add a comment to `review.agent.md` noting this is by design. If not, add a similar `if:` guard or consider if the agent should emit a softer disclaimer on draft PRs.
+
+---
+
+### MINOR
+
+**3. `review-on-open.agent.md` — Potential for noisy reviews on every PR open**
+- **Location:** `review-on-open.agent.md:9-10` — `types: [opened, ready_for_review]`
+- **Issue:** This triggers on every non-draft PR opened by a contributor. For a busy repo like MSBuild, this could generate many automated review comments, potentially creating noise. The `close-stale-prs` workflow runs weekly on schedule, so it's inherently bounded. This workflow has no rate-limiting beyond token pool rotation.
+- **Suggestion:** Consider whether a debounce/cooldown mechanism or a label-based opt-in might be appropriate if the review volume becomes excessive. The `timeout-minutes: 60` and `cancel-in-progress: true` concurrency do help — just noting for operational awareness.
+
+**4. `shared/review-shared.md` — Model pinned to `claude-opus-4.6`**
+- **Location:** `shared/review-shared.md:33`
+- **Issue:** The instruction hardcodes `model: ""claude-opus-4.6""` for the sub-agent call. This will become stale as newer models are released. The lock files reference `vars.GH_AW_MODEL_AGENT_COPILOT || 'auto'` for the top-level model selection, but the sub-agent is always pinned.
+- **Suggestion:** Consider whether this should reference a repo variable or use `""auto""` to stay current, or add a comment noting this should be updated periodically.
+
+**5. `shared/review-shared.md` — PR number resolution for slash commands**
+- **Location:** `shared/review-shared.md:28`
+- **Issue:** The expression `${{ github.event.pull_request.number || github.event.issue.number }}` is correct for both triggers. For `pull_request` events, `pull_request.number` is set. For `issue_comment` events (slash commands on PRs), `issue.number` is used. This works correctly — just confirming it was reviewed.
+- **Suggestion:** None — this is correct.
+
+---
+
+### NIT
+
+**6. `review-on-open.agent.md:5` — Comment says ""Fork protection and contributor membership checks are enforced in the compiled lock file""**
+- **Location:** `review-on-open.agent.md:5-7`
+- **Issue:** This is helpful context but could be confusing for someone unfamiliar with gh-aw. The lock file does confirm fork protection (`github.event.pull_request.head.repo.id == github.repository_id` at lock line 94) and membership checks (`check_membership` at lock line 1116-1127 requiring `admin,maintainer,write` roles).
+- **Suggestion:** Consider linking to the gh-aw documentation URL already present in the lock file header.
+
+**7. Duplication between the two `.agent.md` files**
+- **Location:** `review-on-open.agent.md` and `review.agent.md`
+- **Issue:** The PAT rotation block (~40 lines) is duplicated verbatim. The shared import correctly extracts permissions, tools, and prompt — but the PAT rotation cannot be shared via imports (as noted in `shared/review-shared.md:9`).
+- **Suggestion:** This is a known gh-aw limitation. The comment on line 9 of the shared file documents it well. No action needed, but worth tracking if gh-aw adds import support for steps/jobs.
+
+---
+
+### Security Summary ✅
+
+- **Fork protection**: Enforced in compiled lock (`head.repo.id == repository_id`)
+- **Contributor-only**: Membership check requires `admin,maintainer,write` roles
+- **PAT handling**: Secrets are never logged; the `select-copilot-pat` action only outputs the index number, not the token value
+- **Permissions**: Minimal (`contents: read`, `pull-requests: read` for agent job), elevated only where needed (conclusion job)
+- **Action pinning**: All actions pinned to SHA, not tags ✅
+- **persist-credentials: false**: Set on checkout ✅
+
+### Verdict
+
+**Approve** — This PR correctly mounts the pre-existing `expert-reviewer` agent into the PR workflow using established patterns from the repository. The moderate findings are worth confirming but are not blockers.
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24136928567/agentic_workflow) for issue #13503 · ● 3.2M · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24136928567, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24136928567 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4206498433,github-actions[bot],Bot,2026-04-08T13:15:02Z,,,"## Expert Code Review — PR #13503: Add review workflow
+
+> Reviewed by: GitHub Copilot expert-reviewer agent (claude-opus-4.6) via `expert-reviewer.md`
+
+This PR adds two agentic workflows (`review-on-open.agent.md`, `review.agent.md`) and a shared config (`shared/review-shared.md`) to automatically trigger the expert-reviewer agent on PR open/ready and on `/review` slash command. Both compiled lock files are present. No MSBuild C#/targets code is changed.
+
+---
+
+### ✅ Security — All checks pass
+
+- Fork protection and contributor membership gates are enforced in the compiled lock files ✅
+- `actions/checkout` is SHA-pinned (`de0fac2e...` labeled `v6.0.2`) ✅
+- PATs passed via `env:` (not `args:`), minimizing log exposure ✅
+- Minimal `permissions: contents: read, pull-requests: read` ✅
+- Comment posting routes through the Copilot agent's own PAT (safeoutputs MCP), not the workflow's `GITHUB_TOKEN`, so `pull-requests: read` on the workflow is correct and sufficient ✅
+- PAT rotation fallback is correct: if no pool secret has a value, the `case()` expression's final fallback returns `secrets.COPILOT_GITHUB_TOKEN` ✅
+
+---
+
+### 🟡 MODERATE
+
+**1. No draft-PR guard in `review.agent.md` (slash command workflow)**
+
+`review-on-open.agent.md` correctly skips drafts with:
+```yaml
+if: github.event.pull_request.draft == false
+```
+`review.agent.md` has no equivalent guard. A `/review` comment on a draft PR will trigger the full agent run. This may be intentional (on-demand review of drafts), but the asymmetry is worth a conscious decision. If not desired, add:
+````yaml
+if: github.event.issue.pull_request && github.event.issue.draft == false
+```
+(or document the intentional difference with a comment)
+
+---
+
+### 🟠 MINOR
+
+**2. Model version hardcoded in `review-shared.md` (line 33)**
+
+```
+`model: ""claude-opus-4.6""`
+````
+This will need manual updates as the model evolves. Consider a brief comment noting the intention (use the highest-capability model available) so future maintainers know why it's hardcoded rather than using a symbolic alias.
+
+**3. Potential for noisy reviews on every non-draft PR open**
+
+`review-on-open.agent.md` triggers on both `opened` and `ready_for_review`. For repositories with high PR velocity, every contributor PR will get an automated review run immediately. This is by design per the PR description, but worth validating against billing/quota expectations for the PAT pool — especially since the PAT pool is a stop-gap until organization-level billing is available.
+
+---
+
+### 💬 NITs
+
+- **PAT rotation duplication**: Both `.agent.md` files duplicate the `steps`, `jobs`, and `engine` PAT rotation block. The shared comment correctly explains this is a gh-aw limitation. No action needed — just confirming it's acknowledged.
+- **`permissions` block in `shared/review-shared.md`** (lines 13–15): This repeats `pull-requests: read` already declared in both parent workflow files. It's harmless (gh-aw uses most-restrictive merge) but redundant — a comment clarifying merge behavior would help future readers.
+- **`${{ github.event.pull_request.number || github.event.issue.number }}`**: Correct for both triggers — `pull_request` events have `pull_request.number`, slash command events (issue comment) use `issue.number`, which equals the PR number for PR comments. ✅
+
+---
+
+### Summary
+
+No blocking or major issues. The PR correctly follows existing PAT rotation patterns, uses minimal permissions, pins action SHAs, and delegates access control to the compiled lock files. The two moderate/minor items above are worth a quick author decision before merging.
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24136928567/agentic_workflow) for issue #13503 · ● 3.2M · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24136928567, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24136928567 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4207007400,github-actions[bot],Bot,2026-04-08T14:28:19Z,,,"**[LOW] Scope Discipline**
+
+**File:** `.github/agents/expert-reviewer.md`, lines 631 and 635
+
+**Issue:** The PR description states *""This PR intends to only mount the pre-existing reviewing logic (not to change it in any way)""*, but these two lines *do* modify the expert-reviewer agent's instructions — they add explicit tool-routing guidance (`via GitHub MCP add_comment tool or gh pr comment`). While this is a necessary adaptation to make the agent work in the agentic-workflow context (it previously had no explicit output-mechanism instruction), it technically changes the reviewing logic's behavior specification.
+
+**Recommendation:** Either update the PR description to acknowledge the minor expert-reviewer refinement (""… and adds explicit output-mechanism instructions to the expert-reviewer agent""), or split the expert-reviewer.md changes into a separate preparatory PR. The change itself is correct and benign — this is purely about accurately describing scope.
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24140231063/agentic_workflow) for issue #13503 · ● 5.6M · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24140231063, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24140231063 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4207007531,github-actions[bot],Bot,2026-04-08T14:28:20Z,,,"## Design-Level Observations
+
+• **No `synchronize` trigger (by design):** `review-on-open.agent.md` fires on `opened` and `ready_for_review` only — not on new pushes. This avoids noisy re-reviews on every commit, with the `/review` slash command filling the on-demand re-review gap. This seems intentional and is a good design choice, but should be documented so maintainers understand that pushing new commits does not re-trigger the automated review.
+
+• **PAT rotation is well-isolated:** The stop-gap `select-copilot-pat` pattern is cleanly factored — the token selection lives in each workflow's `steps:` block while the shared review logic is in `shared/review-shared.md`. The comment noting this will be removed when org-level billing arrives is helpful.
+
+• **Model pinning in shared prompt:** `shared/review-shared.md` specifies `model: ""claude-opus-4.6""` inline in the body text. If a model rotation is needed later, someone must update this string (rather than a frontmatter field). This is minor but worth noting for future maintainability. Consider whether this could be a frontmatter parameter in a future iteration.
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24140231063/agentic_workflow) for issue #13503 · ● 5.6M · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24140231063, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24140231063 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,issue_comment,4207007660,github-actions[bot],Bot,2026-04-08T14:28:21Z,,,"## Expert Review Summary
+
+| # | Dimension | Verdict | Notes |
+|---|-----------|---------|-------|
+| 1 | Backwards Compatibility | ✅ PASS | expert-reviewer.md changes are additive clarifications; existing interactive usage is unaffected |
+| 2 | Security & Supply Chain | ✅ PASS | Fork protection (`head.repo.id == repository_id`), membership checks (`admin,maintainer,write` roles), SHA-pinned actions, minimal read permissions in source, write permissions only in conclusion job |
+| 3 | API Surface | ✅ PASS | expert-reviewer.md instructions are refined, not broken — adds output-mechanism specificity |
+| 4 | Error Handling | ✅ PASS | `timeout-minutes: 60`, `cancel-in-progress: true` concurrency, safe-outputs `max: 30` limit, approval fallback if subagent posts nothing |
+| 5 | Scope Discipline | ⚠️ LOW | PR description says ""not to change [reviewing logic] in any way"" but expert-reviewer.md has 2 instructional refinements. Change is correct and necessary, description could be more precise |
+| 6 | Test Coverage | ℹ️ N/A | Agentic workflow files are tested by gh-aw compilation (lock file generation) and runtime — no unit tests expected |
+| 7 | Code Duplication | ✅ PASS | Good DRY pattern: shared config in `review-shared.md`, PAT rotation in each workflow. Follows existing `close-stale-prs.agent.md` conventions |
+| 8 | Lock File Integrity | ✅ PASS | Both lock files are auto-generated by gh-aw v0.67.1, contain expected security gates, and match source frontmatter intent |
+
+**Overall:** Clean, well-structured PR that follows established agentic-workflow patterns in this repo. One low-severity scope-description nit. Ship it. 🚢
+
+> Generated by [Expert Code Review (on ready)](https://github.com/dotnet/msbuild/actions/runs/24140231063/agentic_workflow) for issue #13503 · ● 5.6M · [◷](https://github.com/search?q=repo%3Adotnet%2Fmsbuild+%22gh-aw-workflow-call-id%3A+dotnet%2Fmsbuild%2Freview-on-open.agent%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on ready), engine: copilot, model: auto, id: 24140231063, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/24140231063 -->
+<!-- gh-aw-workflow-call-id: dotnet/msbuild/review-on-open.agent -->",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review,4074652750,copilot-pull-request-reviewer[bot],Bot,2026-04-08T11:07:44Z,COMMENTED,,"## Pull request overview
+
+This PR adds two GitHub Agentic Workflows to run the existing `expert-reviewer` agent: automatically on PR open and manually via a `/review` slash command, with shared configuration factored into a reusable import.
+
+**Changes:**
+- Added shared workflow configuration/prompt content for “expert review” runs.
+- Added a `/review` command-triggered workflow and its compiled lockfile.
+- Added a PR-open-triggered workflow and its compiled lockfile.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/shared/review-shared.md` | Introduces shared imported config/prompt body and attempts to centralize PAT rotation logic. |
+| `.github/workflows/review.agent.md` | Defines the slash-command entrypoint workflow importing the shared config. |
+| `.github/workflows/review.agent.lock.yml` | Compiled workflow for the slash-command review run. |
+| `.github/workflows/review-on-open.agent.md` | Defines the on-open entrypoint workflow importing the shared config. |
+| `.github/workflows/review-on-open.agent.lock.yml` | Compiled workflow for the on-open review run. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 5/5 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review,4074748529,JanProvaznik,User,2026-04-08T11:27:10Z,COMMENTED,,"from description
+> triggered on PR open
+
+this does not align with (at minimum my) workflow, I think the trigger should be ""on PR moved from draft to Ready-for-review""",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review,4075006842,JanProvaznik,User,2026-04-08T12:18:38Z,APPROVED,,"> fork PRs are rejected at the compiled activation level
+
+this also does not align with typical team workflow, but if I get it correctly, that's a fundamental limitation so we may consider changing workflow
+
+or am I missing the point of that comment and it's only about fork-targeting PRs, and upstream-targeting PRs from forks work?",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review,4075066488,ViktorHofer,User,2026-04-08T12:29:51Z,APPROVED,,,2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review_comment,3050912910,Copilot,Bot,2026-04-08T11:07:43Z,,.github/workflows/shared/review-shared.md,"The PAT-rotation snippet here is structured differently from the documented pattern in `.github/actions/select-copilot-pat/README.md` (it requires `on: steps:` and notes these elements are not supported via `imports`). In the compiled lock workflows, `jobs.pre_activation.outputs.copilot_pat_number` references `steps.select-copilot-pat`, but the step never gets injected into `pre_activation`, so token selection/rotation won’t actually work.
+
+Suggested fix: move the `select-copilot-pat` steps under each workflow’s own `on: steps:` (and keep the `pre-activation` output there), or otherwise ensure the step runs inside `pre_activation` (following the pattern in `.github/workflows/close-stale-prs.agent.md`). Keep only the prompt body/instructions in this shared import.
+```suggestion
+# PAT rotation must be configured in each concrete workflow using
+# the documented workflow-local pattern from
+# /.github/actions/select-copilot-pat/README.md.
+#
+# Do not define the select-copilot-pat steps or pre-activation
+# outputs in this shared import, because imported `steps:` are not
+# injected into the workflow's `pre_activation` job.
+# ###############################################################
+```",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review_comment,3050912945,Copilot,Bot,2026-04-08T11:07:44Z,,.github/workflows/review.agent.lock.yml,"`pre_activation` declares an output `copilot_pat_number` sourced from `steps.select-copilot-pat.outputs...`, but this job’s `steps:` block does not include any step with `id: select-copilot-pat`. This makes the output empty/undefined and breaks the intended PAT rotation (the workflow will effectively always fall back to the default token).
+
+Suggested fix: inject the `select-copilot-pat` checkout + action steps into `pre_activation` (e.g., via `on: steps:` in the source `.md` file, as shown in `.github/workflows/close-stale-prs.agent.md`) or remove the output and all downstream references if PAT rotation is not required.",2026-11-25T02:25:43Z
+dotnet/msbuild,13503,review_comment,3050912967,Copilot,Bot,2026-04-08T11:07:44Z,,.github/workflows/review-on-open.agent.lock.yml,"`pre_activation` declares `copilot_pat_number: ${{ steps.select-copilot-pat.outputs.copilot_pat_number }}`, but there is no `select-copilot-pat` step in this job. As a result, the token-selection output is never produced and the downstream `case(needs.pre_activation.outputs.copilot_pat_number ...)` logic won’t rotate tokens as intended.
+
+Suggested fix: ensure the `select-copilot-pat` step runs inside `pre_activation` (via `on: steps:` in the workflow source, per `.github/actions/select-copilot-pat/README.md` / `.github/workflows/close-stale-prs.agent.md`), or remove the unused output + references.",2026-11-25T02:25:43Z
+dotnet/msbuild,13510,review,4079954702,copilot-pull-request-reviewer[bot],Bot,2026-04-09T05:51:56Z,COMMENTED,,"## Pull request overview
+
+Follow-up to the initial “expert review” workflow integration, expanding it to (1) auto-trigger in more PR scenarios (incl. forks gated by repo roles) and (2) let the reviewer agent post proper inline PR review comments + a final review verdict via gh-aw safe-output tools.
+
+**Changes:**
+- Add role-gating (`admin`, `maintainer`, `write`) to the slash-command and on-open workflows, and allow fork PRs for the on-open trigger.
+- Extend safe-output tooling to support inline PR review comments and submitting a final PR review (verdict).
+- Update the `expert-reviewer` agent instructions to prefer gh-aw safe-output tools when available.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/shared/review-shared.md` | Expands safe-outputs and updates workflow prompt guidance to use inline review comments + final review submission. |
+| `.github/workflows/review.agent.md` | Adds role gating for `/review` slash-command workflow. |
+| `.github/workflows/review.agent.lock.yml` | Regenerates compiled workflow to include new safe-output tools + role gating wiring. |
+| `.github/workflows/review-on-open.agent.md` | Allows fork PRs and adds explicit role gating for auto-run on PR open/ready. |
+| `.github/workflows/review-on-open.agent.lock.yml` | Regenerates compiled workflow to reflect fork allowance + new safe-output tools + role gating. |
+| `.github/agents/expert-reviewer.md` | Updates posting guidance to use gh-aw safe-output tools and adds a “tool availability” note. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 6/6 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review,4079978386,JanKrivanek,User,2026-04-09T05:58:30Z,COMMENTED,,,2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review,4079978972,JanKrivanek,User,2026-04-09T05:58:40Z,COMMENTED,,,2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review,4080875545,ViktorHofer,User,2026-04-09T08:37:29Z,APPROVED,,,2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review_comment,3055713109,Copilot,Bot,2026-04-09T05:51:55Z,,.github/workflows/review-on-open.agent.md,"The header comment is misleading: this workflow is still triggered for any non-draft PR (including ones opened by users without these permissions); only the *activation* is gated by the pre-activation role check. Consider rewording to reflect that roles restrict execution past pre-activation (or point readers to the `pre_activation`/`activation` gating in the compiled lock file).
+```suggestion
+# Non-draft PRs still trigger this workflow, including fork PRs.
+# The `roles` setting below does not block triggering; it restricts
+# execution past pre-activation to users with admin, maintainer, or
+# write permissions (see the pre-activation/activation gating below).
+```",2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review_comment,3055713153,Copilot,Bot,2026-04-09T05:51:56Z,,.github/agents/expert-reviewer.md,"The statement that inline comments from step 5 are ""automatically bundled"" into the final review submission looks incorrect given the available safe-output tool shape: `create_pull_request_review_comment` takes `path`/`line`/`side` but no `pull_request_review_id`, so those comments are created as standalone review comments rather than being attached to a pending review that `submit_pull_request_review` submits. Please adjust the guidance (either remove the bundling claim, or change the workflow to create a single review with comments if the tooling supports it).
+```suggestion
+   Inline comments created in step 5 are posted as standalone review comments. Do not assume they are attached to or submitted by this final review action; use step 7 only for the overall review verdict and summary.
+```",2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review_comment,3055735880,JanKrivanek,User,2026-04-09T05:58:30Z,,.github/workflows/review-on-open.agent.md,Fixed in c2425b0. Updated the comment to clarify that roles restrict execution past pre-activation rather than blocking triggering. Also switched to `pull_request_target` for fork secret access and documented the rationale.,2026-11-25T02:25:45Z
+dotnet/msbuild,13510,review_comment,3055736465,JanKrivanek,User,2026-04-09T05:58:40Z,,.github/agents/expert-reviewer.md,"This is actually correct per the gh-aw safe-outputs docs. From the [submit-pull-request-review reference](https://github.github.com/gh-aw/reference/safe-outputs/): *'All create-pull-request-review-comment outputs are automatically collected and included as inline comments in the review.'* and *'If the agent does not call submit_pull_request_review at all, buffered comments are still submitted as a COMMENT review automatically.'* The comments are buffered and bundled into the final review submission \u2014 no changes needed.",2026-11-25T02:25:45Z
+dotnet/msbuild,13915,issue_comment,4592789791,github-actions[bot],Bot,2026-06-01T12:57:49Z,,,"<!-- skill-validator-results -->
+## 🔍 Skill Validator Results
+**⚠️ Warnings or advisories found**
+| Scope | Checked |
+|---|---:|
+| Skills | 1 |
+| Agents | 0 |
+| Total | 1 |
+| Severity | Count |
+|---|---:|
+| ❌ Errors | 0 |
+| ⚠️ Warnings | 1 |
+| ℹ️ Advisories | 0 |
+### Summary
+| Level | Finding |
+|---|---|
+| ℹ️ | Found 1 skill(s) |
+| ℹ️ | [flaky-test-detector] 📊 flaky-test-detector: 3,457 BPE tokens [chars/4: 3,346] (standard ~), 13 sections, 5 code blocks |
+| ℹ️ | [flaky-test-detector]    ⚠  Skill is 3,457 BPE tokens (chars/4 estimate: 3,346) — approaching ""comprehensive"" range where gains diminish. |
+| ℹ️ | ✅ All checks passed (1 skill(s)) |
+<details>
+<summary>Full validator output</summary>
+```text
+Found 1 skill(s)
+[flaky-test-detector] 📊 flaky-test-detector: 3,457 BPE tokens [chars/4: 3,346] (standard ~), 13 sections, 5 code blocks
+[flaky-test-detector]    ⚠  Skill is 3,457 BPE tokens (chars/4 estimate: 3,346) — approaching ""comprehensive"" range where gains diminish.
+✅ All checks passed (1 skill(s))
+```
+</details>",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review,4401388295,copilot-pull-request-reviewer[bot],Bot,2026-06-01T13:02:48Z,COMMENTED,,"## Pull request overview
+
+This PR introduces an opt-in, agentic automation system (via GitHub Agentic Workflows / gh-aw) to detect flaky tests from public Azure DevOps CI signals, file/update `flaky-test` tracking issues, and (for strong candidates) dispatch a fixer workflow that opens a single draft PR containing either a minimal determinism fix or a quarantine (Skip).
+
+**Changes:**
+- Add a scheduled “Flaky Test Detector” workflow that runs daily, produces/consumes a structured flaky-test JSON report, and files/updates issues + optionally dispatches a fixer.
+- Add a dispatched “Flaky Test Fix” workflow that re-verifies flakiness, attempts local reproduction, and opens at most one draft PR.
+- Add a `flaky-test-detector` skill and PowerShell implementation that scans anonymous AzDO APIs + TRX artifacts to aggregate failures by “distinct evidence sources”.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/flaky-test-fix.agent.md | gh-aw workflow definition + agent prompt for dispatched fixer. |
+| .github/workflows/flaky-test-fix.agent.lock.yml | Compiled gh-aw lock file for fixer workflow. |
+| .github/workflows/flaky-test-detector.agent.md | gh-aw workflow definition + agent prompt for scheduled detector/triage. |
+| .github/workflows/flaky-test-detector.agent.lock.yml | Compiled gh-aw lock file for detector workflow. |
+| .github/skills/flaky-test-detector/SKILL.md | Skill documentation describing the evidence-source model + conventions. |
+| .github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1 | Detector implementation: fetch failed builds, download TRX artifacts, aggregate evidence, emit JSON report. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 6/6 changed files
+- **Comments generated:** 5
+
+
+",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review,4401412177,github-actions[bot],Bot,2026-06-01T13:06:09Z,COMMENTED,,"## Expert Code Review — Flaky Test Detector
+
+**Overall assessment: Well-designed PR — solid security posture, clear documentation, good separation of concerns.**
+
+### Strengths
+- **Security hardening** is excellent: DTD processing prohibited, `XmlResolver = null` on XML parsing, zip PK-header validation, size caps on artifacts/TRX files, `$MaxTrxPerArtifact` limit, artifact name sanitization for paths, and proper `[uri]::EscapeDataString` for URL construction.
+- **The evidence-source model** (collapsing PR builds, treating rolling builds independently) is well-reasoned and clearly documented.
+- **Temp directory cleanup** in a `finally` block ensures no orphaned files.
+- **The `scanComplete` guard** (propagated to callers via JSON) is a good design for preventing action on incomplete data.
+- **Workflow agent definitions** follow the existing repo patterns (PAT pool selection, network allowlist, etc.) and are consistent with `review.agent.md`.
+- **SKILL.md** is thorough and well-structured — excellent reference for future maintainers.
+
+### Issues Found (see inline)
+1. **`ReadAllBytes` for 2-byte header check** — allocates potentially 200MB per artifact just to read 2 bytes. Use a stream.
+2. **`$scanComplete` false-negative** — relies on `$buildsResponse.count` which may be absent from AzDo API responses, silently marking truncated scans as complete.
+3. **`Substring(0, 10)` on external data** — minor robustness concern on the `Get-BuildDate` helper.
+
+### Not Flagged (positive notes)
+- No MSBuild engine code is modified — no backwards compat, ChangeWave, or API surface concerns.
+- Lock files are auto-generated and consistent with the `.md` definitions.
+- Permissions are appropriately scoped (read-only for the detector, broader for the fixer which needs to create PRs).
+- The `excluded-files: ["".github/**""]` in the fixer workflow's `create-pull-request` config is a good defense-in-depth measure.
+
+> [!NOTE]
+> <details>
+> <summary>🔒 Integrity filter blocked 2 items</summary>
+>
+> The following items were blocked because they don't meet the GitHub integrity level.
+>
+> - [#13915](https://github.com/dotnet/msbuild/pull/13915) `pull_request_read`: has lower integrity than agent requires. The agent cannot read data with integrity below ""approved"".
+> - dotnet/msbuild#13915 `pull_request_read`: has lower integrity than agent requires. The agent cannot read data with integrity below ""approved"".
+>
+> To allow these resources, lower `min-integrity` in your GitHub frontmatter:
+>
+> ```yaml
+> tools:
+>   github:
+>     min-integrity: approved  # merged | approved | unapproved | none
+> ```
+>
+> </details>
+
+
+> Generated by [Expert Code Review (on open)](https://github.com/dotnet/msbuild/actions/runs/26756307254/agentic_workflow) for issue #13915 · ● 17.8M
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on open), engine: copilot, model: auto, id: 26756307254, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/26756307254 -->
+",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review,4404626390,copilot-pull-request-reviewer[bot],Bot,2026-06-01T20:52:43Z,COMMENTED,,"## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 6/6 changed files
+- **Comments generated:** 1
+
+",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review,4408454408,AlesProkop,User,2026-06-02T09:39:12Z,APPROVED,,,2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334314223,Copilot,Bot,2026-06-01T13:02:45Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"`scanComplete` is intended to detect when the build-list query was truncated by `-MaxBuilds`, but `buildsResponse.count` is just the number of returned builds, so the current expression will always evaluate to `true` when `count == builds.Count` (which is the normal response shape). This defeats the workflow guard rails and can cause the caller to act on a truncated/biased window.
+
+Suggestion: treat `builds.Count == MaxBuilds` as potentially truncated (i.e., `scanComplete = builds.Count -lt MaxBuilds`) and drop `buildsAvailable` entirely (AzDO build list doesn’t expose a total-count field).",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334314292,Copilot,Bot,2026-06-01T13:02:46Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"The zip-header check reads the entire artifact into memory (`ReadAllBytes`) just to inspect the first 2 bytes. With `MaxZipBytes` set to 200MB this can cause large, unnecessary allocations and slowdowns.
+
+Read only the first two bytes from a stream instead.",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334314324,Copilot,Bot,2026-06-01T13:02:47Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"`Write-Log` uses `Write-Host`, which writes to the host/information stream, not stderr. The comment is misleading (though the intent of keeping pipeline stdout clean is good).",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334314381,Copilot,Bot,2026-06-01T13:02:47Z,,.github/workflows/flaky-test-fix.agent.md,"The compiled safe-outputs `protected_files` list currently protects `NuGet.Config`, but the repo file is `NuGet.config` (different casing). On case-sensitive filesystems this can leave `NuGet.config` unprotected, weakening the workflow’s safety guarantees.
+
+Add an explicit `protected-files` entry for the correctly-cased `NuGet.config` (and then recompile the lock file) so the safe-outputs guard reliably blocks edits to it.",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334314417,Copilot,Bot,2026-06-01T13:02:48Z,,.github/workflows/flaky-test-detector.agent.md,"The detector script uses `Write-Host` for its human-readable report, so it won’t reliably appear on stderr as described here. To avoid confusion for future maintainers/agents, describe the output in a stream-agnostic way (log output vs structured JSON on stdout).",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334335703,github-actions[bot],Bot,2026-06-01T13:06:09Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"**Robustness nit:** If `startTime` is a non-null string shorter than 10 characters (unlikely but defensive), `Substring(0, 10)` would throw an `ArgumentOutOfRangeException`. Consider:
+```powershell
+if ($Build.startTime) {
+    $s = [string]$Build.startTime
+    return if ($s.Length -ge 10) { $s.Substring(0, 10) } else { $s }
+}
+```
+Low probability since AzDo always returns ISO dates, but worth hardening since this processes external data.",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334335718,github-actions[bot],Bot,2026-06-01T13:06:09Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"**Correctness concern (MODERATE):** The Azure DevOps `GET builds` API does **not** always include a top-level `count` field in responses without `continuationToken` (see [docs]((learn.microsoft.com/redacted) When `count` is absent, `[int]$buildsResponse.count` evaluates to `0`, and the second condition `(0 -le $builds.Count)` is always `true`, which means `$scanComplete` becomes `true` even when exactly `$MaxBuilds` results are returned (i.e., the scan *was* potentially truncated).
+
+Consider simplifying to just the first condition — if we got exactly `$MaxBuilds` results, assume potential truncation:
+```powershell
+$scanComplete = $builds.Count -lt $MaxBuilds
+```
+Or, if you want to trust `count` when present:
+```powershell
+$scanComplete = ($builds.Count -lt $MaxBuilds) -or ($null -ne $buildsResponse.count -and [int]$buildsResponse.count -le $builds.Count)
+```",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3334335722,github-actions[bot],Bot,2026-06-01T13:06:09Z,,.github/skills/flaky-test-detector/scripts/Get-FlakyTests.ps1,"**Performance/Memory concern (MODERATE):** `[System.IO.File]::ReadAllBytes($zipPath)` reads the *entire* file into memory just to check the first 2 bytes. Since `$MaxZipBytes` is 200MB, this could allocate a 200MB byte array for every artifact downloaded, only to pipe it through `Select-Object -First 2`.
+
+Consider using a stream to read just the header:
+```powershell
+$stream = [System.IO.File]::OpenRead($zipPath)
+try {
+    $buf = [byte[]]::new(2)
+    $bytesRead = $stream.Read($buf, 0, 2)
+    if ($bytesRead -lt 2 -or $buf[0] -ne 0x50 -or $buf[1] -ne 0x4B) { throw ""not a zip (PK header missing)"" }
+}
+finally { $stream.Dispose() }
+```
+
+This avoids allocating up to 200MB per artifact.",2026-11-25T02:25:47Z
+dotnet/msbuild,13915,review_comment,3337106108,Copilot,Bot,2026-06-01T20:52:42Z,,azure-pipelines/quarantine.yml,"`eng/cibuild_bootstrapped_msbuild.ps1` expects `-stage2Properties` to be a *single* string which it then splits into tokens for stage-2 only. With the current arguments, `/mt` is bound to `-stage2Properties` but `/p:RunQuarantinedTests=true` flows into the remaining `@properties` parameter and will be applied to **stage 1 as well**, which defeats the intent of isolating this switch to stage 2.
+
+Quote the stage2Properties value so both tokens stay inside the parameter.",2026-11-25T02:25:47Z
+dotnet/msbuild,13919,review,4409637630,copilot-pull-request-reviewer[bot],Bot,2026-06-02T12:32:51Z,COMMENTED,,"## Pull request overview
+
+This PR fixes the flaky-test detector workflow producing no-op runs by restoring approved-PR evidence (via `gh` authentication inside the agent container) and by increasing scan limits so the AzDO build-list query is no longer consistently treated as truncated. It also updates the generated workflow lockfile produced by a newer `gh-aw` compiler.
+
+**Changes:**
+- Switch the workflow to `tools.github.mode: gh-proxy` and remove the ineffective `GH_TOKEN` injection that never reached `gh` inside the agent runtime.
+- Raise `Get-FlakyTests.ps1` scan caps (`-MaxBuilds` / `-MaxArtifactDownloads`) for both PR pipeline (def 75) and quarantine pipeline (def 344) scans, and document the truncation heuristic inline.
+- Move the parallel repro workspace under `/tmp/gh-aw/agent/` so it’s captured in run artifacts; recompile the `.agent.lock.yml` with the upgraded compiler.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/flaky-test-detector.agent.md` | Enables gh-proxy mode, raises scan limits, and relocates the repro workspace to an artifact-captured directory. |
+| `.github/workflows/flaky-test-detector.agent.lock.yml` | Regenerated lock with new gh-aw tooling and adds gh-proxy plumbing (needs follow-up fixes noted in PR comments). |
+| `.github/aw/actions-lock.json` | Updates the pinned action entries to match the newer gh-aw compilation output. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review,4409679426,ViktorHofer,User,2026-06-02T12:38:22Z,COMMENTED,,,2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review,4409680911,ViktorHofer,User,2026-06-02T12:38:36Z,COMMENTED,,,2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review,4409681102,ViktorHofer,User,2026-06-02T12:38:37Z,COMMENTED,,,2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review,4409694560,AlesProkop,User,2026-06-02T12:40:31Z,APPROVED,,,2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341169524,Copilot,Bot,2026-06-02T12:32:49Z,,.github/workflows/flaky-test-detector.agent.lock.yml,"`queue: max` is not a supported key in GitHub Actions `concurrency` blocks (only `group` and optional `cancel-in-progress` are recognized). Keeping it risks workflow validation errors and, at best, is a no-op configuration.",2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341169574,Copilot,Bot,2026-06-02T12:32:50Z,,.github/workflows/flaky-test-detector.agent.lock.yml,`queue: max` is not a supported key in GitHub Actions `concurrency` blocks. This should be removed to avoid relying on undefined behavior or causing YAML/workflow validation failures.,2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341169598,Copilot,Bot,2026-06-02T12:32:50Z,,.github/workflows/flaky-test-detector.agent.lock.yml,"`Start CLI Proxy` currently sets `CLI_PROXY_POLICY` to allow **all** repos with `min-integrity: none`. That weakens the lockdown model compared to the existing `determine-automatic-lockdown` guardrails (and can accidentally grant broader GitHub read access if the selected token has more scope than intended). Prefer wiring the CLI proxy policy to `steps.determine-automatic-lockdown.outputs.{repos,min_integrity}` so the gh-proxy `gh` CLI is constrained the same way as the GitHub MCP server was.",2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341201924,ViktorHofer,User,2026-06-02T12:38:22Z,,.github/workflows/flaky-test-detector.agent.lock.yml,"`queue: max` is a real, supported GitHub Actions concurrency key — [shipped 2026-05-07](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/). It lets a concurrency group queue up to 100 runs instead of cancelling the pending one. The only documented restriction is that it cannot be combined with `cancel-in-progress: true`; here the block either omits `cancel-in-progress` or sets it to `false`, so there is no validation conflict.
+
+Also note this is gh-aw **compiler-generated** output: it appears because the newer gh-aw compiler (v0.77.5) emits `queue: max` where the previous version (v0.68.1, used for the lock on `main`) did not. It is not hand-authored and editing the lock directly would diverge from the `.agent.md` source and be overwritten on the next `gh aw compile`. No change needed.
+",2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341203225,ViktorHofer,User,2026-06-02T12:38:36Z,,.github/workflows/flaky-test-detector.agent.lock.yml,"Same as above: `queue: max` is a [supported GitHub Actions concurrency key (shipped 2026-05-07)](https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/), not undefined behavior. The only constraint — it cannot be combined with `cancel-in-progress: true` — is respected here, where `cancel-in-progress: false` is set immediately above. This is gh-aw compiler-generated output (newer compiler emits it); the lock should not be hand-edited. No change needed.
+",2026-11-25T02:25:49Z
+dotnet/msbuild,13919,review_comment,3341203352,ViktorHofer,User,2026-06-02T12:38:37Z,,.github/workflows/flaky-test-detector.agent.lock.yml,"This `Start CLI Proxy` step and its `CLI_PROXY_POLICY` are **compiler-generated** by gh-aw when `tools.github.mode: gh-proxy` is enabled (which this PR does intentionally to give the in-sandbox `gh` an authenticated token). The policy string is emitted by the compiler, not hand-authored, so editing it in the lock would diverge from the `.agent.md` source and be overwritten on the next `gh aw compile` — constraining it would have to be a gh-aw feature, not a manual lock patch.
+
+On the practical exposure: the detector job's token is already scoped read-only (`contents: read`, `issues: read`, `pull-requests: read`), so the proxied `gh` cannot exceed those read permissions regardless of the `repos`/`min-integrity` policy. If tightening the cli-proxy policy is desirable, that's an upstream gh-aw change rather than something for this PR.
+",2026-11-25T02:25:49Z
+dotnet/msbuild,13921,issue_comment,4611205607,JanProvaznik,User,2026-06-03T10:06:36Z,,,@JanKrivanek pls squash next time,2026-11-25T02:25:52Z
+dotnet/msbuild,13921,issue_comment,4612191022,JanProvaznik,User,2026-06-03T12:15:17Z,,,"doesn't this make the reviewer ""dumb"" by not being able to agentically browse the repository and having to rely on diffs which mostly insufficient for review?",2026-11-25T02:25:52Z
+dotnet/msbuild,13921,review,4409996590,copilot-pull-request-reviewer[bot],Bot,2026-06-02T13:20:01Z,COMMENTED,,"## Pull request overview
+
+This PR updates the **gh-aw agent source workflow** for the “Expert Code Review (on open)” automation to disable the auto-injected repository checkout, aligning the workflow with the stated design of reading PR diffs via GitHub MCP tools and reducing exposure to untrusted PR content in a `pull_request_target` context.
+
+**Changes:**
+- Adds `checkout: false` to prevent gh-aw from injecting a default checkout step.
+- Documents the rationale (MCP-based diff access; security motivation) in the workflow frontmatter comments.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/review-on-open.agent.md | Disables auto-injected checkout via frontmatter flag and documents the reason. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 1/1 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:25:52Z
+dotnet/msbuild,13921,review,4409996789,ViktorHofer,User,2026-06-02T13:20:02Z,APPROVED,,,2026-11-25T02:25:52Z
+dotnet/msbuild,13921,review,4410038082,github-actions[bot],Bot,2026-06-02T13:25:14Z,COMMENTED,,"## Expert Code Review — 24-Dimension Analysis
+
+### Summary
+
+All **24 dimensions** evaluated clean (LGTM). No issues found.
+
+| Wave | Dimensions Evaluated | Result |
+|------|---------------------|--------|
+| Key dimensions | Security, Build Infrastructure, Backwards Compatibility, Correctness, Documentation, Design, Scope | ✅ All LGTM |
+| Remaining 17 | ChangeWave, Performance, Allocation, Tests, Error Messages, Logging, String Comparison, API Surface, Target Authoring, Cross-Platform, Code Simplification, Concurrency, Naming, SDK Integration, Evaluation Model, Nullable Types, Dependency Management | ✅ N/A (workflow config file) |
+
+### Analysis
+
+This is a clean, security-positive change:
+
+- **Security** ✅ — Disabling the auto-injected checkout on a `pull_request_target` workflow that handles fork PRs removes an unnecessary exposure vector. The agent doesn't need local code (reads diffs via MCP tools), so eliminating the checkout follows least-privilege principles.
+- **Build Infrastructure** ✅ — The explicit sparse checkout in `steps:` (for PAT selection from the base branch) is a separate mechanism and remains unaffected.
+- **Correctness** ✅ — The `imports:` directive is resolved by the gh-aw compiler at compile time, not via local file access, so `checkout: false` doesn't affect it.
+- **Documentation** ✅ — The inline comment clearly explains the ""what"" (checkout disabled), ""why"" (not needed + security), and ""how"" (agent uses MCP tools).
+- **Design & Scope** ✅ — Minimal, focused change that aligns with existing file comments (lines 11–13 already explain the agent reads diffs via MCP tools).
+
+> [!NOTE]
+> <details>
+> <summary>🔒 Integrity filter blocked 1 item</summary>
+>
+> The following item were blocked because they don't meet the GitHub integrity level.
+>
+> - [#13921](https://github.com/dotnet/msbuild/pull/13921) `pull_request_read`: has lower integrity than agent requires. The agent cannot read data with integrity below ""approved"".
+>
+> To allow these resources, lower `min-integrity` in your GitHub frontmatter:
+>
+> ```yaml
+> tools:
+>   github:
+>     min-integrity: approved  # merged | approved | unapproved | none
+> ```
+>
+> </details>
+
+
+> Generated by [Expert Code Review (on open)](https://github.com/dotnet/msbuild/actions/runs/26822269566/agentic_workflow) for issue #13921 · ● 2.6M
+
+<!-- gh-aw-agentic-workflow: Expert Code Review (on open), engine: copilot, model: auto, id: 26822269566, workflow_id: review-on-open.agent, run: https://github.com/dotnet/msbuild/actions/runs/26822269566 -->
+",2026-11-25T02:25:52Z
+dotnet/msbuild,13921,review_comment,3341472805,Copilot,Bot,2026-06-02T13:20:00Z,,.github/workflows/review-on-open.agent.md,"Grammar: ""can be possible security issue"" is ungrammatical; reword to something like ""can be a security concern"" (and add punctuation if desired) to keep the note clear.",2026-11-25T02:25:52Z
+dotnet/msbuild,13921,review_comment,3341472895,Copilot,Bot,2026-06-02T13:20:01Z,,.github/workflows/review-on-open.agent.md,"This is a frontmatter change, so the generated workflow lock file (review-on-open.agent.lock.yml) will likely need to be regenerated and included in the PR; otherwise the workflow's ""Check workflow lock file"" step can fail due to a stale frontmatter_hash.",2026-11-25T02:25:52Z
+dotnet/msbuild,13930,issue_comment,4610609940,github-actions[bot],Bot,2026-06-03T08:48:41Z,,,"<!-- skill-validator-results -->
+## 🔍 Skill Validator Results
+**⚠️ Warnings or advisories found**
+| Scope | Checked |
+|---|---:|
+| Skills | 1 |
+| Agents | 0 |
+| Total | 1 |
+| Severity | Count |
+|---|---:|
+| ❌ Errors | 0 |
+| ⚠️ Warnings | 1 |
+| ℹ️ Advisories | 0 |
+### Summary
+| Level | Finding |
+|---|---|
+| ℹ️ | Found 1 skill(s) |
+| ℹ️ | [flaky-test-detector] 📊 flaky-test-detector: 3,581 BPE tokens [chars/4: 3,475] (standard ~), 13 sections, 5 code blocks |
+| ℹ️ | [flaky-test-detector]    ⚠  Skill is 3,581 BPE tokens (chars/4 estimate: 3,475) — approaching ""comprehensive"" range where gains diminish. |
+| ℹ️ | ✅ All checks passed (1 skill(s)) |
+<details>
+<summary>Full validator output</summary>
+```text
+Found 1 skill(s)
+[flaky-test-detector] 📊 flaky-test-detector: 3,581 BPE tokens [chars/4: 3,475] (standard ~), 13 sections, 5 code blocks
+[flaky-test-detector]    ⚠  Skill is 3,581 BPE tokens (chars/4 estimate: 3,475) — approaching ""comprehensive"" range where gains diminish.
+✅ All checks passed (1 skill(s))
+```
+</details>",2026-11-25T02:25:54Z
+dotnet/msbuild,13930,issue_comment,4611200407,JanProvaznik,User,2026-06-03T10:06:03Z,,,@ViktorHofer pls squash next time,2026-11-25T02:25:54Z
+dotnet/msbuild,13930,review,4416922925,copilot-pull-request-reviewer[bot],Bot,2026-06-03T08:50:21Z,COMMENTED,,"## Pull request overview
+
+Updates the flaky-test detector’s guidance for handling recently-closed tracking issues so it only comments “recurred” when there is evidence of failures occurring *after* the fix PR merged, avoiding stale pre-fix failures being misclassified as recurrences.
+
+**Changes:**
+- Adds a timing-aware recurrence check for closed issues: require at least one post-fix failure (by build start time) before commenting.
+- Documents the same rule in the flaky-test-detector skill’s “Interpreting Results” guidance.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/flaky-test-detector.agent.md | Adds post-fix timestamp verification steps before commenting on recently-closed issues. |
+| .github/skills/flaky-test-detector/SKILL.md | Documents the post-fix recurrence rule in the skill guidance. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:25:54Z
+dotnet/msbuild,13930,review,4417000515,ViktorHofer,User,2026-06-03T09:00:48Z,COMMENTED,,,2026-11-25T02:25:54Z
+dotnet/msbuild,13930,review,4417025501,AlesProkop,User,2026-06-03T09:04:08Z,APPROVED,,,2026-11-25T02:25:54Z
+dotnet/msbuild,13930,review_comment,3347123854,Copilot,Bot,2026-06-03T08:50:20Z,,.github/workflows/flaky-test-detector.agent.md,"`gh issue view --json` does not support a `timelineItems` field, so this example command will fail. To find the PR that closed the issue, use a supported field (e.g. `closedByPullRequestsReferences`) and then query the PR’s `mergedAt` / merge commit time via `gh pr view`.",2026-11-25T02:25:54Z
+dotnet/msbuild,13930,review_comment,3347191089,ViktorHofer,User,2026-06-03T09:00:48Z,,.github/workflows/flaky-test-detector.agent.md,"Good catch — fixed in c885480. The example now uses gh issue view --json closedByPullRequestsReferences to get the closing PR, then gh pr view <pr> --json mergedAt for its merge time. Verified both fields work against issue #13734 (returns PR #13767).",2026-11-25T02:25:54Z
+dotnet/msbuild,13936,issue_comment,4611509882,github-actions[bot],Bot,2026-06-03T10:45:10Z,,,"<!-- skill-validator-results -->
+## 🔍 Skill Validator Results
+**⚠️ Warnings or advisories found**
+| Scope | Checked |
+|---|---:|
+| Skills | 1 |
+| Agents | 0 |
+| Total | 1 |
+| Severity | Count |
+|---|---:|
+| ❌ Errors | 0 |
+| ⚠️ Warnings | 1 |
+| ℹ️ Advisories | 0 |
+### Summary
+| Level | Finding |
+|---|---|
+| ℹ️ | Found 1 skill(s) |
+| ℹ️ | [flaky-test-detector] 📊 flaky-test-detector: 3,897 BPE tokens [chars/4: 3,794] (standard ~), 13 sections, 5 code blocks |
+| ℹ️ | [flaky-test-detector]    ⚠  Skill is 3,897 BPE tokens (chars/4 estimate: 3,794) — approaching ""comprehensive"" range where gains diminish. |
+| ℹ️ | ✅ All checks passed (1 skill(s)) |
+<details>
+<summary>Full validator output</summary>
+```text
+Found 1 skill(s)
+[flaky-test-detector] 📊 flaky-test-detector: 3,897 BPE tokens [chars/4: 3,794] (standard ~), 13 sections, 5 code blocks
+[flaky-test-detector]    ⚠  Skill is 3,897 BPE tokens (chars/4 estimate: 3,794) — approaching ""comprehensive"" range where gains diminish.
+✅ All checks passed (1 skill(s))
+```
+</details>",2026-11-25T02:25:56Z
+dotnet/msbuild,13936,review,4417630398,copilot-pull-request-reviewer[bot],Bot,2026-06-03T10:29:31Z,COMMENTED,,"## Pull request overview
+
+Updates the flaky-test-detector Agentic Workflow configuration to avoid restore/build failures caused by the legacy AzDO feed host being blocked by the firewall, and to prevent token-budget exhaustion by guiding the agent to quarantine rather than loop when the environment is broken.
+
+**Changes:**
+- Allowlist `dnceng.pkgs.visualstudio.com` in the workflow’s `network.allowed` so NuGet restore can reach the dotnet8/9/10 feeds referenced by `NuGet.config`.
+- Add “fail fast” guidance to the build step so an initial environment/network build failure immediately triggers the Step 7d quarantine fallback instead of repeated rebuild attempts.
+- Recompile the generated `.agent.lock.yml` so the firewall/allowed-domain metadata matches the updated frontmatter.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/flaky-test-detector.agent.md` | Adds the legacy feed host to the allowlist and documents a fail-fast path to quarantine when the initial build failure is environmental. |
+| `.github/workflows/flaky-test-detector.agent.lock.yml` | Regenerates the lock so the runtime allowed-domain lists include `dnceng.pkgs.visualstudio.com` and prompt/config hashes reflect the updated source. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:25:56Z
+dotnet/msbuild,13936,review,4418107371,AlesProkop,User,2026-06-03T11:38:04Z,APPROVED,,,2026-11-25T02:25:56Z
+dotnet/msbuild,13938,review,4418551542,copilot-pull-request-reviewer[bot],Bot,2026-06-03T12:39:18Z,COMMENTED,,"## Pull request overview
+
+This PR updates the **flaky-test-detector agent workflow instructions** to explicitly document that Step 5’s cross-run dedup query can legitimately return an empty JSON array (`[]`) when there are no open `flaky-test` *PRs*, and that this should not be treated as a tool failure.
+
+**Changes:**
+- Add explicit guidance that `[]` from `gh pr list --label flaky-test --json ...` is the expected common case.
+- Clarify that `gh pr list` only returns **pull requests**, so it can be empty even when `flaky-test`-labeled **issues** exist.
+- Instruct the agent not to waste tool calls re-running/validating the empty result via `xxd`/`wc`/stderr tweaks/`gh api`.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/flaky-test-detector.agent.md | Adds Step 5 documentation clarifying empty PR dedup output (`[]`) is normal and should not trigger retries or alternative queries. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 1/1 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:25:58Z
+dotnet/msbuild,13938,review,4435549669,JanKrivanek,User,2026-06-05T10:33:09Z,APPROVED,,LGTM!,2026-11-25T02:25:58Z
+dotnet/msbuild,13938,review_comment,3348498105,Copilot,Bot,2026-06-03T12:39:17Z,,.github/workflows/flaky-test-detector.agent.md,Minor grammar/readability: the clause “so it returning `[]` … is correct” is awkward to parse. Consider rephrasing/splitting into two sentences so it clearly states that `gh pr list` may return `[]` even when issues exist.,2026-11-25T02:25:58Z
+dotnet/msbuild,13958,review,4436159145,copilot-pull-request-reviewer[bot],Bot,2026-06-05T12:17:35Z,COMMENTED,,"## Pull request overview
+
+Updates the flaky-test detector agentic workflow guidance and safe-output configuration so that its generated quarantine/un-quarantine PRs trigger CI immediately and its PR body only references issues that the PR actually acts on.
+
+**Changes:**
+- Switch combined quarantine/un-quarantine PR creation from draft to non-draft (ready-for-review) so build validation runs immediately.
+- Update Step 8 PR-body guidance to avoid listing newly-filed tracking issues that aren’t part of the PR’s quarantine/un-quarantine edits.
+- Regenerate the gh-aw lock file to reflect the frontmatter changes (including `draft: false`) while preserving the existing schedule.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/flaky-test-detector.agent.md | Updates workflow description, PR creation mode, and PR-body instructions to avoid misleading issue↔PR cross-links. |
+| .github/workflows/flaky-test-detector.agent.lock.yml | Regenerated lock reflecting updated frontmatter (notably `draft: false`) and updated embedded description text. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:26:01Z
+dotnet/msbuild,13958,review,4436281964,JanKrivanek,User,2026-06-05T12:37:16Z,APPROVED,,,2026-11-25T02:26:01Z
+dotnet/msbuild,13963,review,4437292903,copilot-pull-request-reviewer[bot],Bot,2026-06-05T14:59:27Z,COMMENTED,,"## Pull request overview
+
+This PR updates the flaky-test detector/fixer guidance to stop using hidden HTML-comment markers for cross-run de-duplication (which are stripped by gh-aw sanitization) and instead use a visible `flaky-test-id: <testName>` token rendered in a fenced code block.
+
+**Changes:**
+- Update the detector and fixer agent instructions to emit/search a visible `flaky-test-id: <testName>` key (and remove references to hidden markers).
+- Refine de-dup guidance to avoid substring collisions by requiring whole-line body matches (and allow title-based matching as a fallback).
+- Update `Get-FlakyTests.ps1` commentary to refer to the visible key.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/scripts/Get-FlakyTests.ps1 | Updates Step 4 comment to reference the new visible dedup key. |
+| .github/workflows/flaky-test-fixer.agent.md | Replaces hidden marker dedup instructions with visible `flaky-test-id` key guidance for PR bodies. |
+| .github/workflows/flaky-test-detector.agent.md | Replaces hidden marker issue/PR dedup instructions with visible key + title fallback guidance, and scopes title search by label in the instructions. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:26:03Z
+dotnet/msbuild,13963,review,4437567603,JanKrivanek,User,2026-06-05T15:42:55Z,APPROVED,,,2026-11-25T02:26:03Z
+dotnet/msbuild,13963,review_comment,3363501866,Copilot,Bot,2026-06-05T14:59:27Z,,.github/workflows/scripts/Get-FlakyTests.ps1,"The first query value includes `flaky-test-id:` (a colon). In GitHub search syntax, an unquoted `word:` is parsed as a qualifier, so this can cause the intended visible dedup token to be ignored and reduce the search to just the test name. That undermines the “stable visible key” dedup and can lead to missed matches / false positives.
+
+Quote the `flaky-test-id: <FQN>` phrase so the colon is treated as literal text.",2026-11-25T02:26:03Z
+dotnet/msbuild,14009,issue_comment,4660685467,JanProvaznik,User,2026-06-09T14:16:26Z,,,"sorry, I clicked on the ""fix workflow with copilot button"" and it added the last commit, because it was policy blocked because of red checks 
+
+but you removed that checkout before... so that's not right :/",2026-11-25T02:26:05Z
+dotnet/msbuild,14009,issue_comment,4660785093,ViktorHofer,User,2026-06-09T14:27:32Z,,,No worries. I just force pushed to drop the commit. Please approve again.,2026-11-25T02:26:05Z
+dotnet/msbuild,14009,issue_comment,4660863845,JanProvaznik,User,2026-06-09T14:36:21Z,,,but we're back to it being red :(,2026-11-25T02:26:05Z
+dotnet/msbuild,14009,issue_comment,4660899537,ViktorHofer,User,2026-06-09T14:40:10Z,,,Shouldn't be required to merge,2026-11-25T02:26:05Z
+dotnet/msbuild,14009,review,4458941866,copilot-pull-request-reviewer[bot],Bot,2026-06-09T13:19:57Z,COMMENTED,,"## Pull request overview
+
+Raises the evidence threshold used by the flaky-test detector’s *un-quarantine* path so a short green streak in the quarantine pipeline is less likely to de-quarantine a still-occasionally-flaky test.
+
+**Changes:**
+- Increase un-quarantine eligibility from `distinctBuilds >= 4` / `distinctDays >= 3` to `distinctBuilds >= 50` / `distinctDays >= 14`.
+- Widen the quarantine-pipeline scan window from `-DaysBack 21` to `-DaysBack 30`, and increase `-MaxArtifactDownloads` from `400` to `600` to avoid truncation in the larger window.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/flaky-test-detector.agent.md | Updates the quarantine pipeline scan command and the un-quarantine candidate criteria to require substantially more sustained green evidence. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 1/1 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:26:05Z
+dotnet/msbuild,14009,review,4459246493,JanProvaznik,User,2026-06-09T13:51:45Z,APPROVED,,,2026-11-25T02:26:05Z
+dotnet/msbuild,14009,review,4459652897,JanProvaznik,User,2026-06-09T14:35:57Z,APPROVED,,,2026-11-25T02:26:05Z
+dotnet/msbuild,14013,review,4466840912,copilot-pull-request-reviewer[bot],Bot,2026-06-10T10:24:44Z,COMMENTED,,"## Pull request overview
+
+This PR introduces a Copilot PAT “pool” for agentic workflows so each run selects a random non-empty PAT from a set of numbered secrets, reducing rate-limiting by avoiding a single shared token. It also adds a scheduled validation workflow to proactively verify that PATs in the pool are still usable.
+
+**Changes:**
+- Added a reusable `pat_pool` imported job (`shared/pat_pool.md`) plus documentation (`shared/pat_pool.README.md`) describing how to wire token rotation into agentic workflows.
+- Updated the 5 agentic workflows to depend on `pat_pool` via `on.needs` and to override `engine.env.COPILOT_GITHUB_TOKEN` using a `case(...)` mapping from the selected PAT number to the appropriate secret.
+- Added a new scheduled/manual workflow (`validate-pat-pool.yml`) to probe each PAT slot with the Copilot CLI and summarize pool health.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/validate-pat-pool.yml | New scheduled/manual workflow to validate each PAT slot via a Copilot CLI probe and emit a summary/fail on invalid/unknown/empty pools. |
+| .github/workflows/shared/pat_pool.md | New import defining the `pat_pool` job that selects a random non-empty PAT slot and outputs `pat_number`. |
+| .github/workflows/shared/pat_pool.README.md | Documentation for onboarding, usage, and security rationale for the PAT pool import pattern. |
+| .github/workflows/review.agent.md | Wires `pat_pool` ahead of activation via `on.needs` and overrides `COPILOT_GITHUB_TOKEN` from the selected pool slot. |
+| .github/workflows/review.agent.lock.yml | Compiled lock update reflecting new `pat_pool` job, needs ordering, expanded secret set, and token override logic. |
+| .github/workflows/review-on-open.agent.md | Same PAT-pool wiring and token override for the on-open review workflow. |
+| .github/workflows/review-on-open.agent.lock.yml | Compiled lock update reflecting PAT pool integration for review-on-open. |
+| .github/workflows/flaky-test-fixer.agent.md | Adds `pat_pool` import + `on.needs` and overrides `COPILOT_GITHUB_TOKEN` for the flaky-test fixer workflow. |
+| .github/workflows/flaky-test-fixer.agent.lock.yml | Compiled lock update reflecting PAT pool integration for flaky-test-fixer. |
+| .github/workflows/flaky-test-detector.agent.md | Adds `pat_pool` import + `on.needs` and overrides `COPILOT_GITHUB_TOKEN` for the flaky-test detector workflow. |
+| .github/workflows/flaky-test-detector.agent.lock.yml | Compiled lock update reflecting PAT pool integration for flaky-test-detector. |
+| .github/workflows/close-stale-prs.agent.md | Adds `pat_pool` import + `on.needs` and overrides `COPILOT_GITHUB_TOKEN` for the stale PR closer workflow. |
+| .github/workflows/close-stale-prs.agent.lock.yml | Compiled lock update reflecting PAT pool integration for close-stale-prs. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 13/13 changed files
+- **Comments generated:** 4
+
+
+",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review,4466918130,JanKrivanek,User,2026-06-10T10:33:31Z,COMMENTED,,,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review,4466918346,JanKrivanek,User,2026-06-10T10:33:33Z,COMMENTED,,,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review,4466918605,JanKrivanek,User,2026-06-10T10:33:34Z,COMMENTED,,,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review,4466918866,JanKrivanek,User,2026-06-10T10:33:36Z,COMMENTED,,,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review,4467023714,JanProvaznik,User,2026-06-10T10:46:51Z,APPROVED,,,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387458823,Copilot,Bot,2026-06-10T10:24:42Z,,.github/workflows/shared/pat_pool.md,"`pat_pool` runs with whatever workflow/job permissions the consuming workflow has. Since this job handles PAT secrets, it should explicitly set `permissions: {}` to avoid inheriting elevated default permissions in other repos adopting the import (and to match the README’s claim that it needs none).",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387458877,Copilot,Bot,2026-06-10T10:24:42Z,,.github/workflows/shared/pat_pool.md,"`random_seed` is declared as `type: number`, but the bash step seeds `RANDOM` via `RANDOM=$RANDOM_SEED`. With GitHub Actions’ default `bash -e`, a non-integer (e.g. `1.5`) will make the assignment fail and abort the job. Consider treating the input as a string and validating it as an integer before seeding.",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387458929,Copilot,Bot,2026-06-10T10:24:43Z,,.github/workflows/shared/pat_pool.md,"The `random_seed` import input is typed as `number`, but the implementation only safely supports integer seeds (since it seeds bash’s `RANDOM`). Typing this as `string` and documenting it as an integer helps prevent passing non-integer values that can break the selection step.",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387458981,Copilot,Bot,2026-06-10T10:24:43Z,,.github/workflows/shared/pat_pool.README.md,"This section says the hosting job sets `permissions:` to the workflow defaults, but the import doesn’t currently enforce that. If `pat_pool` is updated to set `permissions: {}` explicitly (recommended), this should be updated to match so readers don’t assume defaults are always minimal.",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387521583,JanKrivanek,User,2026-06-10T10:33:31Z,,.github/workflows/shared/pat_pool.md,Done in c184fb8 — the `pat_pool` job now sets `permissions: {}` explicitly so it can't inherit elevated defaults in adopting repos.,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387521755,JanKrivanek,User,2026-06-10T10:33:33Z,,.github/workflows/shared/pat_pool.md,"Done in c184fb8 — replaced the unconditional `RANDOM=$RANDOM_SEED` with a `case` guard that only seeds for pure-integer values; empty/non-integer seeds are ignored, so a malformed seed can no longer abort the job under `set -e`.",2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387521940,JanKrivanek,User,2026-06-10T10:33:34Z,,.github/workflows/shared/pat_pool.md,Done in c184fb8 — `random_seed` is now `type: string` and documented as an integer (non-integer values ignored).,2026-11-25T02:26:07Z
+dotnet/msbuild,14013,review_comment,3387522078,JanKrivanek,User,2026-06-10T10:33:36Z,,.github/workflows/shared/pat_pool.README.md,"Done in c184fb8 — the README security note now states the `pat_pool` job sets `permissions: {}` explicitly, matching the implementation.",2026-11-25T02:26:07Z
+dotnet/msbuild,14018,review,4469138585,ViktorHofer,User,2026-06-10T15:07:33Z,APPROVED,,,2026-11-25T02:26:10Z
+dotnet/msbuild,14018,review,4469168990,copilot-pull-request-reviewer[bot],Bot,2026-06-10T15:11:35Z,COMMENTED,,"## Pull request overview
+
+This PR updates the gh-aw “Expert Code Review (on open)” workflow to restore a safe repository checkout (base SHA only) so the framework’s PR-branch fetch step (`Checkout PR branch`) runs inside a valid git worktree, avoiding the observed `fatal: not a git repository` failure.
+
+**Changes:**
+- Replace `checkout: false` with a base-only checkout pinned to `github.event.pull_request.base.sha` in `review-on-open.agent.md`.
+- Recompile/refresh gh-aw lock workflows to gh-aw v0.78.3 / AWF v0.25.65 (including new daily token guardrail plumbing and updated container/action pins).
+- Add a Dependabot ignore rule for `github/gh-aw-actions` and update the repo’s gh-aw actions lock entry to v0.78.3.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/review.agent.lock.yml | Regenerated lock for the `/review` command workflow on gh-aw v0.78.3 (includes updated pins/guardrails). |
+| .github/workflows/review-on-open.agent.md | Switch to base-only checkout configuration for `pull_request_target` safety while restoring required git context. |
+| .github/workflows/flaky-test-fixer.agent.lock.yml | Regenerated lock on gh-aw v0.78.3 with updated pins/guardrails and safe-outputs config updates. |
+| .github/workflows/flaky-test-detector.agent.lock.yml | Regenerated lock on gh-aw v0.78.3 with updated pins/guardrails and related runtime changes. |
+| .github/workflows/close-stale-prs.agent.lock.yml | Regenerated lock on gh-aw v0.78.3 with updated pins/guardrails and related runtime changes. |
+| .github/dependabot.yml | Prevent Dependabot from bumping `github/gh-aw-actions` independently of gh-aw compile. |
+| .github/aw/actions-lock.json | Update pinned `github/gh-aw-actions/setup` to v0.78.3. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 8/8 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:26:10Z
+dotnet/msbuild,14158,review,4568665722,copilot-pull-request-reviewer[bot],Bot,2026-06-25T07:03:30Z,COMMENTED,,"## Pull request overview
+
+Updates the repo’s agentic workflows to the newer gh-aw toolchain and migrates Copilot PAT usage to an isolated `copilot-pat-pool` environment with standardized `COPILOT_PAT_0..9` secret names, along with schedule and fork-execution hardening.
+
+**Changes:**
+- Migrates PAT pool selection/validation to `COPILOT_PAT_0..9` and adds an `environment` import input for consistent environment-scoped secret usage.
+- Updates agentic workflow definitions (review, review-on-open, flaky-test detector/fixer, close-stale-prs) to use the new PAT pool template and to avoid scheduled runs on forks.
+- Refreshes generated lock workflows and action locks for gh-aw v0.79.8, plus moves labeler documentation to avoid being treated as an agentic workflow.
+
+### Reviewed changes
+
+Copilot reviewed 14 out of 15 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/validate-pat-pool.yml | Validates `COPILOT_PAT_0..9` in the `copilot-pat-pool` environment. |
+| .github/workflows/shared/pat_pool.README.md | Updates onboarding/docs for the new environment + `COPILOT_PAT_*` pool and wiring. |
+| .github/workflows/shared/pat_pool.md | Updates the shared PAT pool import to support 10 slots and require an environment input. |
+| .github/workflows/review.agent.md | Updates review-on-command workflow to use environment-scoped PAT pool secrets. |
+| .github/workflows/review.agent.lock.yml | Regenerates the compiled workflow with gh-aw v0.79.8 + updated environment/PAT settings. |
+| .github/workflows/review-on-open.agent.md | Updates review-on-open workflow to use PAT pool secrets and avoid running on forks. |
+| .github/workflows/review-on-open.agent.lock.yml | Regenerates the compiled workflow with gh-aw v0.79.8 + updated environment/PAT settings. |
+| .github/workflows/flaky-test-fixer.agent.md | Adjusts schedule/fork gating and updates PAT selection to the new pool/environment. |
+| .github/workflows/flaky-test-detector.agent.md | Adjusts schedule wording/fork gating and updates PAT selection to the new pool/environment. |
+| .github/workflows/close-stale-prs.agent.md | Adds fork gating, relocates safe-outputs, and updates PAT selection to the new pool/environment. |
+| .github/workflows/close-stale-prs.agent.lock.yml | Regenerates the compiled workflow with gh-aw v0.79.8 + updated environment/PAT settings. |
+| .github/labeler.README.md | Moves labeler docs up a folder and documents local repo-specific customizations. |
+| .github/aw/actions-lock.json | Updates pinned gh-aw actions to v0.79.8 and adds setup-cli locking. |
+</details>
+
+
+
+
+
+",2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review,4569499448,jeffhandley,User,2026-06-25T09:10:45Z,COMMENTED,,,2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review,4570151797,AlesProkop,User,2026-06-25T10:41:36Z,APPROVED,,LGTM,2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review,4570277541,JanProvaznik,User,2026-06-25T10:58:33Z,APPROVED,,,2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review_comment,3472497947,Copilot,Bot,2026-06-25T07:03:30Z,,.github/workflows/shared/pat_pool.md,"`pat_pool` now inherits workflow default permissions. Since this job only selects a random pool index (and reads secrets), it should explicitly run with no permissions to avoid accidentally inheriting write scopes from consuming workflows.",2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review_comment,3472497977,Copilot,Bot,2026-06-25T07:03:30Z,,.github/workflows/shared/pat_pool.md,"`RANDOM` seeding currently assigns any non-empty `RANDOM_SEED` directly. Because `random_seed` is user-provided (and typed as `number`, which can still be non-integer), this can seed with an invalid value and potentially error/behave unexpectedly in bash. The previous integer-only guard was safer.",2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review_comment,3472497997,Copilot,Bot,2026-06-25T07:03:30Z,,.github/workflows/shared/pat_pool.md,"The comment says the consumer can fall back to `COPILOT_GITHUB_TOKEN`, but the updated workflows/README now use only `COPILOT_PAT_*` and a hard-coded ""NO COPILOT PAT AVAILABLE"" fallback. Updating this comment avoids misleading future edits.",2026-11-25T02:26:12Z
+dotnet/msbuild,14158,review_comment,3473194825,jeffhandley,User,2026-06-25T09:10:44Z,,.github/workflows/shared/pat_pool.md,The consumer *can* fall back... This is acceptable.,2026-11-25T02:26:12Z

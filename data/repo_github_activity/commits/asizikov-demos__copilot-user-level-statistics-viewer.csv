@@ -1,0 +1,111 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+asizikov-demos/copilot-user-level-statistics-viewer,0c671495c6ef3774e466b822c81f84521493cc3c,ok,"ci: run duplication scan despite open issues
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-05-22T20:07:53Z,2026-05-22T20:07:53Z,1,2,12,62,"["".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md""]",381,Run duplication scan despite open issues,"## Why
+
+The code duplication scan was still scheduled, but activation skipped whenever any open `[duplication]` issue existed. Removing that guard lets weekly and manual runs inspect the repository even when prior duplication issues remain open.
+
+| Commit | Change |
+|--------|--------|
+| `ci: run duplication scan despite open issues` | Removes `skip-if-match` from the authoring workflow and regenerates the compiled lock workflow so the agent job activates instead of stopping at pre-activation. |",closed,asizikov,User,[],asizikov/duplication-pipeline,main,2026-05-22T20:08:15Z,2026-05-22T20:43:00Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/381,2026-11-25T01:19:16Z
+asizikov-demos/copilot-user-level-statistics-viewer,2e7cb3318fd3e809c90d6d9ea47f191eee10bbb9,ok,ci: add weekly dependency audit agentic workflow,asizikov,User,2026-02-21T12:56:04Z,2026-02-21T12:56:04Z,1,2,1232,0,"["".github/workflows/dependency-audit.lock.yml"", "".github/workflows/dependency-audit.md""]",202,ci: add weekly dependency audit agentic workflow,"## Summary
+
+Adds a new agentic workflow that runs weekly (Monday) to perform a full dependency audit:
+
+### What it does
+
+1. **Assess** — runs `npm audit` and `npm outdated` to identify vulnerabilities and outdated packages
+2. **Fix vulnerabilities** — runs `npm audit fix` with build/lint validation
+3. **Update minor/patch** — runs `npm update` for semver-compatible updates with build/lint validation
+4. **Major updates** — installs each major update individually, reverting if build/lint breaks
+5. **Create PR** — opens a draft PR with a full report of changes, skipped updates, and audit results
+
+### Design
+
+- Each update phase creates **atomic commits** that are independently validated (build + lint)
+- Skips execution if a `[deps]` PR is already open
+- Uses `create-pull-request` safe output (draft, auto-expires in 14 days)
+- Follows the existing agentic workflow pattern from `copilot-model-multipliers.md`
+- Concurrency group prevents parallel runs
+
+### Files
+
+- `.github/workflows/dependency-audit.md` — workflow source (human-editable)
+- `.github/workflows/dependency-audit.lock.yml` — compiled workflow (auto-generated)",closed,asizikov,User,[],feat/dependency-audit-workflow,main,2026-02-21T12:56:16Z,2026-02-21T12:58:18Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/202,2026-11-25T01:19:18Z
+asizikov-demos/copilot-user-level-statistics-viewer,4c75bd4932e45f932d14d2380c4497ce710ca6f9,ok,"refactor: simplify model config classification
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-06-07T18:26:11Z,2026-06-07T18:29:38Z,1,7,143,315,"["".github/workflows/code-duplication-scan.md"", ""AGENTS.md"", ""docs/project-overview.md"", ""src/domain/__tests__/modelConfig.test.ts"", ""src/domain/calculators/modelBreakdownCalculator.ts"", ""src/domain/calculators/modelUsageCalculator.ts"", ""src/domain/modelConfig.ts""]",441,refactor: simplify model config classification,"## Why
+
+This change completes Stage 8 of the usage-based billing cleanup by removing legacy PRU multiplier and premium/base model semantics after Stage 7 eliminated bucketed aggregation consumers. It keeps the model catalog focused on normalization, known-model recognition, and explicit unknown/empty model detection for neutral aggregation.
+
+| Commit | Change |
+|--------|--------|
+| `refactor: simplify model config classification` | Removes multiplier and premium bucket APIs, updates aggregation callers to use neutral unknown detection, and rewrites related tests/docs around the remaining model normalization contract. |
+| `fix: avoid repeated model normalization` | Addresses review feedback by computing model request metadata from the already-normalized model key inside aggregation hot paths. |
+| `fix: keep unknown model flags exclusive` | Addresses review feedback by keeping `unknown` out of known-model matches and coercing empty CLI model labels to `unknown`. |
+",closed,asizikov,User,[],asizikov/stage-8-model-config,main,2026-06-07T18:26:36Z,2026-06-07T19:52:25Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/441,2026-11-25T01:19:19Z
+asizikov-demos/copilot-user-level-statistics-viewer,5f172c3b58cfeb4a84683da9d075a8a113d2093b,ok,"ci: pin duplication scan model
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-05-23T07:07:43Z,2026-05-23T07:07:43Z,1,2,26,24,"["".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md""]",385,Pin duplication scan workflow model,"## Why
+
+The code duplication scan was failing because the current gh-aw/Copilot CLI `auto` routing selected `gpt-5.5`, which is not accessible via the chat completions endpoint. Pinning the workflow to a supported model keeps scheduled and manual scans running while preserving the existing scan behavior.
+
+| Commit | Change |
+|--------|--------|
+| `ci: pin duplication scan model` | Pins the Copilot engine to `gpt-5.4` and regenerates the lock file so the agent and detection jobs avoid the inaccessible `gpt-5.5` route. |",closed,asizikov,User,[],asizikov/debug-agentic-workflow-failure,main,2026-05-23T07:08:06Z,2026-05-23T07:19:08Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/385,2026-11-25T01:19:21Z
+asizikov-demos/copilot-user-level-statistics-viewer,7e170bbe3941d10e0475298e82f1c46cbd0c38b8,ok,"ci: add code duplication scan workflow
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-05-02T13:30:10Z,2026-05-02T13:30:10Z,1,3,1527,0,"["".github/aw/actions-lock.json"", "".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md""]",357,Add code duplication scan workflow,"## Why
+
+This change adds the same kind of Agentic Workflow code duplication audit requested from the reference repository, tailored to this app's client-side metrics architecture. It helps Copilot create focused implementation issues for duplication that could affect parsing, aggregation, PRU calculations, charts, or UI consistency.
+
+| Commit | Change |
+|--------|--------|
+| `ci: add code duplication scan workflow` | Adds a weekly/manual gh-aw duplication scan workflow, compiles the generated lock file, and records the required gh-aw action pins. |",closed,asizikov,User,[],asizikov/agentic-workflow,main,2026-05-02T13:30:24Z,2026-05-02T13:32:12Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/357,2026-11-25T01:19:22Z
+asizikov-demos/copilot-user-level-statistics-viewer,a7c609d0eeed661dfd8bcf578af6343c5e8d0c11,ok,"ci: use GITHUB_TOKEN for agentic workflows
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-06-19T13:32:43Z,2026-06-19T13:32:43Z,1,6,1990,716,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md"", "".github/workflows/dependency-audit.lock.yml"", "".github/workflows/dependency-audit.md""]",462,Use GITHUB_TOKEN for agentic workflows,"## Why
+
+This mirrors the Agentic Workflow token migration from the related report viewer repo so these workflows can use the repository `GITHUB_TOKEN` with `copilot-requests: write` instead of requiring a separate `COPILOT_GITHUB_TOKEN` secret.
+
+| Commit | Change |
+|--------|--------|
+| `ci: use GITHUB_TOKEN for agentic workflows` | Grants `copilot-requests: write` to the Agentic Workflow manifests, regenerates the lockfiles with `gh aw v0.79.8`, refreshes the AW action pins, adds the generated Agentic Maintenance workflow, and hardens the dependency audit checkout with `persist-credentials: false`. |",closed,asizikov,User,[],asizikov-agentic-workflow-token,main,2026-06-19T13:33:04Z,2026-06-19T15:23:25Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/462,2026-11-25T01:19:23Z
+asizikov-demos/copilot-user-level-statistics-viewer,db5c11c51ba8eeece7b9561fec16615cedcba299,ok,"ci: guard manual duplication scan dispatches
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-05-22T20:19:44Z,2026-05-22T20:19:44Z,1,2,34,11,"["".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md""]",381,Run duplication scan despite open issues,"## Why
+
+The code duplication scan was still scheduled, but activation skipped whenever any open `[duplication]` issue existed. Removing that guard lets weekly and manual runs inspect the repository even when prior duplication issues remain open.
+
+| Commit | Change |
+|--------|--------|
+| `ci: run duplication scan despite open issues` | Removes `skip-if-match` from the authoring workflow and regenerates the compiled lock workflow so the agent job activates instead of stopping at pre-activation. |",closed,asizikov,User,[],asizikov/duplication-pipeline,main,2026-05-22T20:08:15Z,2026-05-22T20:43:00Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/381,2026-11-25T01:19:25Z
+asizikov-demos/copilot-user-level-statistics-viewer,ee59ffe60f6d25793ac1a90f5135bb26a3e5de6f,ok,"ci: address duplication scan review feedback
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",asizikov,User,2026-05-23T06:32:31Z,2026-05-23T06:32:31Z,1,2,25,25,"["".github/workflows/code-duplication-scan.lock.yml"", "".github/workflows/code-duplication-scan.md""]",383,Regenerate code duplication scan workflow,"## Why
+
+This change fixes the Code Duplication Scan workflow, which failed before project code ran because its generated lock file referenced a missing `gh-aw-firewall` release. It refreshes the generated workflow so the AWF installer uses a published firewall release and addresses review feedback on reproducibility and runtime behavior.
+
+| Commit | Change |
+|--------|--------|
+| `ci: regenerate duplication scan workflow` | Regenerates `code-duplication-scan.lock.yml` with `gh aw v0.74.8` and updates the action lock to replace the missing firewall `v0.25.28` pin with published `v0.25.49`. |
+| `ci: address duplication scan review feedback` | Pins the refreshed firewall images by digest, restores the previous Friday 12:20 UTC schedule, and preserves model variable overrides with an `auto` fallback. |",closed,asizikov,User,[],asizikov/debug-workflow-failure,main,2026-05-22T21:41:47Z,2026-05-23T06:42:42Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/383,2026-11-25T01:19:26Z
+asizikov-demos/copilot-user-level-statistics-viewer,ef9c25d54c3f81799b6a35fef5474870f3e710a3,ok,fix(ci): improve dependency audit workflow output quality,asizikov,User,2026-02-21T13:37:41Z,2026-02-21T13:37:41Z,1,2,40,17,"["".github/workflows/dependency-audit.lock.yml"", "".github/workflows/dependency-audit.md""]",206,fix(ci): improve dependency audit workflow output quality,"## Summary
+
+Improves the weekly dependency audit agentic workflow based on analysis of the first successful run (#203).
+
+### Changes
+
+- **Markdown tables** — instruct agent to format PR body with structured tables instead of raw JSON blobs (vulnerability report, outdated packages, changes applied)
+- **Dev vs prod distinction** — agent now identifies whether each vulnerability affects a production or dev-only dependency
+- **Dry-run check** — Phase 2 now runs `npm audit fix --dry-run` first to skip unnecessary work when no non-breaking fixes are available
+- **Copilot reviewer** — added `reviewers: [""copilot""]` to auto-request Copilot PR review
+- **Explicit expiry units** — changed `expires: 14` to `expires: 14d` for clarity
+
+### Context
+
+First run produced PR #203 which worked end-to-end but had HTML-escaped JSON in the body and didn't distinguish dev dependencies from production ones.
+
+| Commit | Change |
+|--------|--------|
+| `fix(ci):` improve dependency audit workflow output quality | Enhanced workflow instructions for better PR formatting, added dev/prod dependency distinction, dry-run check, Copilot reviewer auto-request, and explicit time units |",closed,asizikov,User,[],fix/dependency-audit-improvements,main,2026-02-21T13:37:54Z,2026-02-21T13:48:24Z,https://github.com/asizikov-demos/copilot-user-level-statistics-viewer/pull/206,2026-11-25T01:19:28Z

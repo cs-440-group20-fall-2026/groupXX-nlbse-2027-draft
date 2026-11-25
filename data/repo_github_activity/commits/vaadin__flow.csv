@@ -1,0 +1,271 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+vaadin/flow,1d548c82546797d88dcedf50c30d30494f410af9,ok,"Documentation bot (#23607)
+
+# Documentation Bot
+
+An agentic GitHub workflow that automatically creates documentation PRs
+in [`vaadin/docs`](https://github.com/vaadin/docs) when code changes
+affect user-facing features, APIs, or behavior.
+
+Powered by [GitHub Agentic Workflows](https://github.com/github/gh-aw)
+(`gh-aw`) and Claude.
+
+## How It Works
+
+1. A developer opens or updates a PR in a source repository.
+2. The bot analyzes the PR diff and classifies changes (new features,
+API changes, deprecations, etc.).
+3. If documentation updates are needed, the bot creates a **draft PR**
+in `vaadin/docs` with the relevant changes.
+4. The draft PR is assigned to the original PR author for review.
+5. A comment is posted on the source PR linking to the docs PR.
+
+If no documentation changes are needed (internal/test/build-only
+changes), the bot comments accordingly and takes no further action.
+
+## Prerequisites
+
+- [GitHub CLI](https://cli.github.com/) (`gh`) installed and
+authenticated
+- The `gh-aw` extension: `gh extension install github/gh-aw`
+
+## Installation
+
+### 1. Copy the workflow file
+
+Copy `.github/workflows/doc-bot.md` from this repository into the target
+repository:
+
+```bash
+# From the target repository root
+mkdir -p .github/workflows
+cp /path/to/github-doc-bot/.github/workflows/doc-bot.md .github/workflows/
+```
+
+### 2. Compile the workflow
+
+```bash
+gh aw compile
+```
+
+This produces `.github/workflows/doc-bot.lock.yml` — the compiled GitHub
+Actions workflow.
+
+### 3. Set secrets
+
+The workflow requires two secrets:
+
+| Secret | Purpose | How to obtain |
+|--------|---------|---------------|
+| `ANTHROPIC_API_KEY` | Claude AI engine for the agentic workflow |
+Create at [console.anthropic.com](https://console.anthropic.com/) |
+| `DOCS_REPO_TOKEN` | Read/write access to `vaadin/docs` | GitHub
+Fine-grained PAT (see below) |
+
+```bash
+gh aw secrets set ANTHROPIC_API_KEY
+gh aw secrets set DOCS_REPO_TOKEN
+```
+
+#### Creating the `DOCS_REPO_TOKEN`
+
+Create a [Fine-grained Personal Access
+Token](https://github.com/settings/personal-access-tokens) with:
+
+- **Repository access:** `vaadin/docs` only
+- **Permissions:**
+  - Contents: Read and write
+  - Pull requests: Read and write
+  - Issues: Read and write
+  - Metadata: Read-only
+
+### 4. Commit and push
+
+```bash
+git add .github/workflows/doc-bot.md .github/workflows/doc-bot.lock.yml
+git commit -m ""Add documentation bot workflow""
+git push
+```
+
+### 5. Test
+
+Open a PR with a user-facing change (e.g., adding a new public API
+method) and check the Actions tab. You should see:
+
+- The workflow triggers on the PR
+- A draft PR appears in `vaadin/docs` assigned to the PR author
+- A comment on the source PR links to the docs PR
+
+Also test with an internal-only change to verify the bot correctly skips
+documentation.
+
+## Organization-Wide Deployment
+
+To deploy across multiple Vaadin repositories:
+
+1. Set `ANTHROPIC_API_KEY` and `DOCS_REPO_TOKEN` as **organization
+secrets** scoped to the relevant repositories.
+2. Copy `doc-bot.md` and run `gh aw compile` in each repository, then
+commit both files.
+
+## Configuration
+
+The workflow is configured in the frontmatter of `doc-bot.md`. Key
+settings:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `timeout-minutes` | `30` | Maximum runtime for the workflow |
+| `draft` | `true` | Docs PRs are created as drafts |
+| `expires` | `14` | Auto-close stale docs PRs after 14 days |
+| `fallback-as-issue` | `true` | If PR creation fails, create an issue
+instead |
+| `base-branch` | `main` | Target branch in `vaadin/docs` |
+
+## Troubleshooting
+
+### Workflow doesn't trigger
+- Ensure the compiled `.lock.yml` file is committed alongside the `.md`
+file.
+- Check that both secrets are set: `gh aw secrets list`.
+
+### PR creation fails
+- Verify the `DOCS_REPO_TOKEN` has write access to `vaadin/docs`.
+- Check the Actions log for detailed error messages.
+- If PR creation fails, the bot falls back to creating an issue in
+`vaadin/docs`.
+
+### Duplicate docs PRs
+- On `synchronize` events (PR updates), the bot searches for existing
+docs PRs before creating new ones. If duplicates appear, check that the
+branch naming pattern (`doc-bot/<repo>/<pr-number>`) is consistent.
+
+---------
+
+Co-authored-by: Mikhail Shabarov <61410877+mshabarov@users.noreply.github.com>
+Co-authored-by: Claude Opus 4.6 (1M context) <noreply@anthropic.com>
+Co-authored-by: mikhail <mikhail@vaadin.com>",peholmst,User,2026-06-04T08:47:29Z,2026-06-04T08:47:29Z,1,6,2624,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/README.md"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/doc-bot.lock.yml"", "".github/workflows/doc-bot.md""]",23607,Documentation bot,"# Documentation Bot
+
+An agentic GitHub workflow that automatically creates documentation PRs in [`vaadin/docs`](https://github.com/vaadin/docs) when code changes affect user-facing features, APIs, or behavior.
+
+Powered by [GitHub Agentic Workflows](https://github.com/github/gh-aw) (`gh-aw`) and Claude.
+
+## How It Works
+
+1. A developer opens or updates a PR in a source repository.
+2. The bot analyzes the PR diff and classifies changes (new features, API changes, deprecations, etc.).
+3. If documentation updates are needed, the bot creates a **draft PR** in `vaadin/docs` with the relevant changes.
+4. The draft PR is assigned to the original PR author for review.
+5. A comment is posted on the source PR linking to the docs PR.
+
+If no documentation changes are needed (internal/test/build-only changes), the bot comments accordingly and takes no further action.
+
+## Prerequisites
+
+- [GitHub CLI](https://cli.github.com/) (`gh`) installed and authenticated
+- The `gh-aw` extension: `gh extension install github/gh-aw`
+
+## Installation
+
+### 1. Copy the workflow file
+
+Copy `.github/workflows/doc-bot.md` from this repository into the target repository:
+
+```bash
+# From the target repository root
+mkdir -p .github/workflows
+cp /path/to/github-doc-bot/.github/workflows/doc-bot.md .github/workflows/
+```
+
+### 2. Compile the workflow
+
+```bash
+gh aw compile
+```
+
+This produces `.github/workflows/doc-bot.lock.yml` — the compiled GitHub Actions workflow.
+
+### 3. Set secrets
+
+The workflow requires two secrets:
+
+| Secret | Purpose | How to obtain |
+|--------|---------|---------------|
+| `ANTHROPIC_API_KEY` | Claude AI engine for the agentic workflow | Create at [console.anthropic.com](https://console.anthropic.com/) |
+| `DOCS_REPO_TOKEN` | Read/write access to `vaadin/docs` | GitHub Fine-grained PAT (see below) |
+
+```bash
+gh aw secrets set ANTHROPIC_API_KEY
+gh aw secrets set DOCS_REPO_TOKEN
+```
+
+#### Creating the `DOCS_REPO_TOKEN`
+
+Create a [Fine-grained Personal Access Token](https://github.com/settings/personal-access-tokens) with:
+
+- **Repository access:** `vaadin/docs` only
+- **Permissions:**
+  - Contents: Read and write
+  - Pull requests: Read and write
+  - Issues: Read and write
+  - Metadata: Read-only
+
+### 4. Commit and push
+
+```bash
+git add .github/workflows/doc-bot.md .github/workflows/doc-bot.lock.yml
+git commit -m ""Add documentation bot workflow""
+git push
+```
+
+### 5. Test
+
+Open a PR with a user-facing change (e.g., adding a new public API method) and check the Actions tab. You should see:
+
+- The workflow triggers on the PR
+- A draft PR appears in `vaadin/docs` assigned to the PR author
+- A comment on the source PR links to the docs PR
+
+Also test with an internal-only change to verify the bot correctly skips documentation.
+
+## Organization-Wide Deployment
+
+To deploy across multiple Vaadin repositories:
+
+1. Set `ANTHROPIC_API_KEY` and `DOCS_REPO_TOKEN` as **organization secrets** scoped to the relevant repositories.
+2. Copy `doc-bot.md` and run `gh aw compile` in each repository, then commit both files.
+
+## Configuration
+
+The workflow is configured in the frontmatter of `doc-bot.md`. Key settings:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `timeout-minutes` | `30` | Maximum runtime for the workflow |
+| `draft` | `true` | Docs PRs are created as drafts |
+| `expires` | `14` | Auto-close stale docs PRs after 14 days |
+| `fallback-as-issue` | `true` | If PR creation fails, create an issue instead |
+| `base-branch` | `main` | Target branch in `vaadin/docs` |
+
+## Troubleshooting
+
+### Workflow doesn't trigger
+- Ensure the compiled `.lock.yml` file is committed alongside the `.md` file.
+- Check that both secrets are set: `gh aw secrets list`.
+
+### PR creation fails
+- Verify the `DOCS_REPO_TOKEN` has write access to `vaadin/docs`.
+- Check the Actions log for detailed error messages.
+- If PR creation fails, the bot falls back to creating an issue in `vaadin/docs`.
+
+### Duplicate docs PRs
+- On `synchronize` events (PR updates), the bot searches for existing docs PRs before creating new ones. If duplicates appear, check that the branch naming pattern (`doc-bot/<repo>/<pr-number>`) is consistent.",closed,peholmst,User,"[""+0.0.1"", ""Contribution""]",doc-bot,main,2026-02-20T11:36:32Z,2026-06-04T09:09:26Z,https://github.com/vaadin/flow/pull/23607,2026-11-25T02:03:22Z
+vaadin/flow,94e71c12717440292609c11ce849a5430e5abb35,ok,"ci: route doc-bot GitHub access through gh-proxy (#24524)
+
+Use tools.github.mode: gh-proxy so GitHub API access goes through the
+pre-authenticated gh CLI instead of api.github.com, and allow the github
+network ecosystem so the agent can read and update vaadin/docs. Fixes
+the firewall blocking api.github.com and github.com during doc-bot runs.
+
+Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",mshabarov,User,2026-06-04T11:15:04Z,2026-06-04T11:15:04Z,1,2,60,62,"["".github/workflows/doc-bot.lock.yml"", "".github/workflows/doc-bot.md""]",24524,ci: route doc-bot GitHub access through gh-proxy,"Use tools.github.mode: gh-proxy so GitHub API access goes through the pre-authenticated gh CLI instead of api.github.com, and allow the github network ecosystem so the agent can read and update vaadin/docs. Fixes the firewall blocking api.github.com and github.com during doc-bot runs.
+",closed,mshabarov,User,"[""+0.0.1""]",use-gh-proxy,main,2026-06-04T10:41:38Z,2026-06-04T11:29:52Z,https://github.com/vaadin/flow/pull/24524,2026-11-25T02:03:24Z

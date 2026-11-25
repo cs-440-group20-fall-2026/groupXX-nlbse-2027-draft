@@ -1,0 +1,106 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+fedixyz/fedi,17dd5f5b8bcbc8146e1c64cf94356381a9f1ed75,no_pr,"feat(e2e): Daily e2e coverage check (#11337)
+
+* Add daily e2e coverage workflow
+
+* toolset expansion to view past run
+
+* Limit e2e coverage workflow to audits
+
+source commit: 281565c56e449c37afaaacfa0489ff69b0d4b336",,,2026-06-01T10:33:29Z,2026-06-01T10:41:35Z,1,6,1801,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/daily-e2e-coverage-check.lock.yml"", "".github/workflows/daily-e2e-coverage-check.md"", "".gitignore""]",,,,,,,,,,,,,2026-11-25T01:33:54Z
+fedixyz/fedi,1e866eee86ed0f3abc435a3732a0f4e4d6f4de14,no_pr,"fix(docs): pin weekly doc updater codex model (#11557)
+
+## Summary
+Weekly documentation diff has been failing due to lack of pinned model:
+#11549 #11478
+- Pin the Weekly Documentation Updater Codex engine to `gpt-5-codex` so
+it does not fall through to an unsupported Responses API model.
+- Tighten the workflow prompt so missing run history falls back to a
+full docs review and every no-change/incomplete exit emits a Safe
+Output.
+- Regenerate the weekly doc updater lock file.
+#11549
+#11478
+
+## Verification
+- `gh aw compile weekly-doc-updater --no-check-update`
+- `gh aw compile weekly-doc-updater --no-check-update --no-emit`
+- `git diff --check`
+- Verified on fork:
+https://github.com/aljazceru/fedi/actions/runs/27556199177
+
+source commit: a7d27972f56ee37c6a8d023fcfc2b39157e8ad05",,,2026-06-16T09:23:02Z,2026-06-16T09:42:46Z,1,2,39,33,"["".github/workflows/weekly-doc-updater.lock.yml"", "".github/workflows/weekly-doc-updater.md""]",,,,,,,,,,,,,2026-11-25T01:33:56Z
+fedixyz/fedi,26f98cdef88610c976e5c707b55c8e1f42a6a5ff,no_pr,"feat(e2): weekly workflow to check for documentation drift (#10933)
+
+* weekly workflow to update docs
+
+* Review all markdown docs in weekly updater
+
+* Fix weekly doc updater review findings
+
+source commit: 08506c0a9c739596d4fa77dc77a6362332b03ce1",,,2026-06-01T10:33:41Z,2026-06-01T10:41:35Z,1,2,1830,0,"["".github/workflows/weekly-doc-updater.lock.yml"", "".github/workflows/weekly-doc-updater.md""]",,,,,,,,,,,,,2026-11-25T01:33:57Z
+fedixyz/fedi,2c306dd2300631742dec5359b524ecc34e3b2b0b,no_pr,"build(doc-updater): allow generated PRs to edit .agents docs (#11497)
+
+- the weekly doc agent discovers its review set via `git ls-files
+  '*.md'`, which already includes .agents/skills/**/*.md, but its
+  create-pull-request safe-output blocks writes to top-level dot-folders,
+  so drift it finds in skill docs could never be fixed
+- switch protected-files to object form with `exclude: [.agents/]` to
+  opt that dir out of the dot-folder guard while .github/ and .claude/
+  stay protected. keep `policy: allowed` so README/CHANGELOG etc. remain
+  editable as before
+- add .agents/**/*.md to allowed-files since that allowlist is enforced
+  independently of the dot-folder guard, both must pass
+- lock.yml changes hand-applied (keys verified against `gh aw compile`
+  v0.74.8, which adds protected_dot_folder_excludes). cron/whitespace
+  left untouched to avoid non-deterministic recompile churn from a
+  mismatched local toolchain
+
+source commit: f6e70dc146570fb52b07e97ae2a20ab5cbf0ae0c",,,2026-06-09T20:21:24Z,2026-06-09T20:37:24Z,1,2,8,4,"["".github/workflows/weekly-doc-updater.lock.yml"", "".github/workflows/weekly-doc-updater.md""]",,,,,,,,,,,,,2026-11-25T01:33:59Z
+fedixyz/fedi,3a155addf92f418fdd583435e672f46361520116,no_pr,"build(gh-aw): bump compiler to v0.79.8 for newer codex models (#11559)
+
+## Description
+
+- ref #11557 (stopgap-pinned the weekly doc updater to gpt-5-codex)
+- the weekly doc updater can't run on gpt-5.5, OpenAI's current
+recommended coding model. on gh-aw v0.74.8 the agent aborts with no
+output. bumping the compiler to v0.79.8 fixes it
+- recompiles only the weekly-doc-updater lock on v0.79.8 (firewall
+0.27.2, mcp-gateway v0.3.25, github-mcp-server v1.1.2) and pins it to
+gpt-5.5
+- daily-e2e-coverage-check stays on v0.74.8: its lock has hand-injected
+audit-context steps absent from the .md source, so any recompile drops
+them and it doesn't need gpt-5.5. actions-lock.json keeps both setup
+pins
+- the v0.79.8 compiler emits trailing whitespace the pre-commit hook
+rejects, so the lock is whitespace-stripped after compiling
+
+## Testing
+
+- dispatched the weekly updater on v0.79.8 + gpt-5.5, the run completed
+where v0.74.8 aborted with no output:
+https://github.com/aljazceru/fedi/actions/runs/27607865297
+- that run's create_pull_request hit a merge-base error from running on
+a standalone fork branch with no base ref, not expected on a real
+default-branch run
+
+source commit: 66f4f035e2fd9ec935a0b4f82f734b5ad26fa956",,,2026-06-16T17:17:56Z,2026-06-16T17:39:08Z,1,3,272,122,"["".github/aw/actions-lock.json"", "".github/workflows/weekly-doc-updater.lock.yml"", "".github/workflows/weekly-doc-updater.md""]",,,,,,,,,,,,,2026-11-25T01:34:00Z
+fedixyz/fedi,8146541a06a0602df90491da06dc2591a412565f,no_pr,"(e2e): fix for e2e coverage auditor workflow #11416 (#11433)
+
+## Description
+fixing context creation to force the workflow to run and produce results
+instead of noop, it will create an issue now with results (if there are
+any)
+## Testing
+- workflow will run automatically and should actually produce results
+## Impact on native/web parity
+
+source commit: b13af54d8d2d89876914f3d09a91aea96bb0d9ec",,,2026-06-05T07:27:51Z,2026-06-05T08:20:00Z,1,4,724,34,"["".github/workflows/daily-e2e-coverage-check.lock.yml"", "".github/workflows/daily-e2e-coverage-check.md"", ""scripts/ci/build-e2e-audit-context.mjs"", ""scripts/ci/validate-e2e-audit-output.mjs""]",,,,,,,,,,,,,2026-11-25T01:34:02Z
+fedixyz/fedi,d5a8b9eebaa9beb3a7cd76fb8c4b694a0061d15c,no_pr,"fix(e2e): Improve daily e2e coverage audit dedupe (#11543)
+
+## Description
+Improves reliability of daily e2e coverage checks and removes duplicate
+issue creation (it won't create new issues for previously already
+reported findings)
+
+source commit: 9105fc4e03ca0932fc7d77aa32fae9c57dbc0cf7",,,2026-06-15T08:38:32Z,2026-06-15T09:02:12Z,1,3,287,18,"["".github/workflows/daily-e2e-coverage-check.md"", ""scripts/ci/build-e2e-audit-context.mjs"", ""scripts/ci/validate-e2e-audit-output.mjs""]",,,,,,,,,,,,,2026-11-25T01:34:03Z

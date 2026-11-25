@@ -1,0 +1,155 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+sergey-tihon/Clippit,0ec3a78a0fb38466d065e4405aa72c12e636e5d2,ok,"chore(deps): update all dotnet tools and NuGet dependencies (#346) (#346)
+
+- chore(deps): update SkiaSharp 3.119.4 → 4.148.0
+- chore(deps): update Microsoft.NET.Test.Sdk 18.6.0 → 18.7.0
+- chore(deps): update System.CommandLine 3.0.0-preview.4 → preview.5
+- chore(deps): update csharpier 1.2.6 → 1.3.0
+- chore(deps): update dotnet-outdated-tool 4.7.1 → 4.8.1
+
+- fix: replace deprecated SKPaint.MeasureText with SKFont.MeasureText
+  for SkiaSharp 4.x compatibility (SKPaint text/font APIs were removed)
+
+- bump: Clippit 3.5.0 → 3.5.1
+- bump: Clippit.Cli 0.4.0 → 0.4.1",sergey-tihon,User,2026-06-23T19:42:21Z,2026-06-23T19:42:21Z,1,10,269,227,"["".config/dotnet-tools.json"", "".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md"", ""CHANGELOG.md"", ""Clippit.Cli/CHANGELOG.md"", ""Clippit.Cli/Clippit.Cli.csproj"", ""Clippit.Tests/Clippit.Tests.csproj"", ""Clippit/MetricsGetter.cs"", ""Directory.Build.props""]",346,chore(deps): update all dotnet tools and NuGet dependencies,"## Summary
+
+Updates all .NET local tools and NuGet package dependencies to their latest versions.
+
+### Local tools (.config/dotnet-tools.json)
+| Tool | Old | New |
+|------|-----|-----|
+| csharpier | 1.2.6 | 1.3.0 |
+| dotnet-outdated-tool | 4.7.1 | 4.8.1 |
+
+### NuGet packages
+| Package | Old | New |
+|---------|-----|-----|
+| SkiaSharp | 3.119.4 | 4.148.0 |
+| SkiaSharp.NativeAssets.Linux.NoDependencies | 3.119.4 | 4.148.0 |
+| System.CommandLine | preview.4.26230.115 | preview.5.26302.115 |
+| Microsoft.NET.Test.Sdk | 18.6.0 | 18.7.0 |
+
+### Migration fix
+SkiaSharp 4.0 removed the deprecated SKPaint text/font APIs. Updated `MetricsGetter._getTextWidth` to use `SKFont.MeasureText()` directly.
+
+### Version bumps
+- Clippit: 3.5.0 → 3.5.1
+- Clippit.Cli: 0.4.0 → 0.4.1
+
+### Verification
+- ✅ Build: 0 errors
+- ✅ Tests: 1989 passed, 0 failed, 2 skipped (expected - NativeAOT smoke and OpenXml SDK behavior)
+- ✅ CSharpier: formatting clean",closed,sergey-tihon,User,[],feature/deps,master,2026-06-23T19:28:29Z,2026-06-23T19:42:21Z,https://github.com/sergey-tihon/Clippit/pull/346,2026-11-25T02:01:45Z
+sergey-tihon/Clippit,1e2e503e80ee2d4f69dd791a66d64b5c0247475f,no_pr,hk: update gh aw,sergey-tihon,User,2026-04-25T07:53:37Z,2026-04-25T07:53:37Z,1,3,31,31,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:47Z
+sergey-tihon/Clippit,1e73d26ca5d6f198b1575a1426885b32168d6a9b,no_pr,chore: gh aw update,sergey-tihon,User,2026-05-05T21:34:03Z,2026-05-05T21:34:03Z,1,3,216,119,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:48Z
+sergey-tihon/Clippit,2119f09c99e28833735ad841bb66c65fbac26041,no_pr,hk: gh aw update,sergey-tihon,User,2026-05-16T09:30:25Z,2026-05-16T09:31:00Z,1,2,30,30,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:50Z
+sergey-tihon/Clippit,22593dc692169d353079a59bd60e5f89de24ab21,ok,"fix: allow Clippy to push protected workflow files via fallback-to-issue (#172)
+
+* Initial plan
+
+* fix: add protected-files fallback-to-issue for push-to-pull-request-branch in Clippy workflow
+
+Agent-Logs-Url: https://github.com/sergey-tihon/Clippit/sessions/98d2a173-18cd-4d37-9128-db7d81a56b45
+
+Co-authored-by: sergey-tihon <1197905+sergey-tihon@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: sergey-tihon <1197905+sergey-tihon@users.noreply.github.com>",Copilot,Bot,2026-04-02T09:49:56Z,2026-04-02T09:49:56Z,1,2,2,1,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",172,fix: allow Clippy to push protected workflow files via fallback-to-issue,"Closes #171
+
+The Clippy workflow was hard-failing when pushing to PR branches that included changes to `.github/workflows/clippy.lock.yml` or `clippy.md` — both covered by the `.github/` protected path prefix — because `push-to-pull-request-branch` lacked a `protected_files_policy`.
+
+## Changes
+
+- **`clippy.md`**: Added `protected-files: fallback-to-issue` to the `push-to-pull-request-branch` safe-output config, matching the existing behavior on `create-pull-request`
+- **`clippy.lock.yml`**: Propagated `""protected_files_policy"":""fallback-to-issue""` into the `push_to_pull_request_branch` entry within `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG`
+
+```yaml
+safe-outputs:
+  push-to-pull-request-branch:
+    protected-files: fallback-to-issue  # was missing; caused hard failure
+```",closed,Copilot,Bot,[],copilot/fix-clippy-workflow-issue,master,2026-04-02T07:22:49Z,2026-04-02T09:49:56Z,https://github.com/sergey-tihon/Clippit/pull/172,2026-11-25T02:01:51Z
+sergey-tihon/Clippit,3b7f2845d3b0dbbb88b0edf0cd16484c638d6c0b,no_pr,chore: gh aw update,sergey-tihon,User,2026-05-09T07:17:13Z,2026-05-09T07:17:13Z,1,2,74,43,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:53Z
+sergey-tihon/Clippit,40011274c9d4986aeafeed5411163365124b68d1,no_pr,hk: fix clippy,sergey-tihon,User,2026-04-22T12:47:58Z,2026-04-22T12:47:58Z,1,3,43,43,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:54Z
+sergey-tihon/Clippit,5af4946a4bf86b796f9770ab024a1830e3698b57,ok,"Add agentic workflow clippy (#109)
+
+* Add agentic workflow daily-repo-status
+
+* fix: replace workflow by repo assist
+
+* feat: migrate to clippy
+
+* feat: update agents.md",sergey-tihon,User,2026-03-11T19:06:15Z,2026-03-11T19:06:15Z,1,5,2446,16,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md"", ""AGENTS.md""]",109,Add agentic workflow clippy,Add agentic workflow clippy,closed,sergey-tihon,User,[],add-workflow-daily-repo-status-9181,master,2026-03-11T18:35:23Z,2026-03-11T19:06:15Z,https://github.com/sergey-tihon/Clippit/pull/109,2026-11-25T02:01:56Z
+sergey-tihon/Clippit,8f00042472106faf4a957ab5a0999914bf6ddcf5,ok,"chore(deps): bump github/gh-aw-actions from 2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc to ea222e359276c0702a5f5203547ff9d88d0ddd76 (#202)
+
+* chore(deps): bump github/gh-aw-actions
+
+Bumps [github/gh-aw-actions](https://github.com/github/gh-aw-actions) from 2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc to ea222e359276c0702a5f5203547ff9d88d0ddd76.
+- [Release notes](https://github.com/github/gh-aw-actions/releases)
+- [Changelog](https://github.com/github/gh-aw-actions/blob/main/CHANGELOG.md)
+- [Commits](https://github.com/github/gh-aw-actions/compare/2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc...ea222e359276c0702a5f5203547ff9d88d0ddd76)
+
+---
+updated-dependencies:
+- dependency-name: github/gh-aw-actions
+  dependency-version: ea222e359276c0702a5f5203547ff9d88d0ddd76
+  dependency-type: direct:production
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+
+* fix: update gh aw
+
+---------
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+Co-authored-by: Sergey Tihon <sergey.tihon@gmail.com>",dependabot[bot],Bot,2026-04-15T12:42:51Z,2026-04-15T12:42:51Z,1,3,125,84,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",202,chore(deps): bump github/gh-aw-actions from 2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc to ea222e359276c0702a5f5203547ff9d88d0ddd76,"Bumps [github/gh-aw-actions](https://github.com/github/gh-aw-actions) from 2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc to ea222e359276c0702a5f5203547ff9d88d0ddd76.
+<details>
+<summary>Changelog</summary>
+<p><em>Sourced from <a href=""https://github.com/github/gh-aw-actions/blob/main/CHANGELOG.md"">github/gh-aw-actions's changelog</a>.</em></p>
+<blockquote>
+<h1>Changelog</h1>
+<p>See <a href=""https://github.com/github/gh-aw/blob/main/CHANGELOG.md"">https://github.com/github/gh-aw/blob/main/CHANGELOG.md</a> for the changelog of the main gh-aw repository, which includes changes to this repository as well.</p>
+</blockquote>
+</details>
+<details>
+<summary>Commits</summary>
+<ul>
+<li>See full diff in <a href=""https://github.com/github/gh-aw-actions/compare/2fe53acc038ba01c3bbdc767d4b25df31ca5bdfc...ea222e359276c0702a5f5203547ff9d88d0ddd76"">compare view</a></li>
+</ul>
+</details>
+<br />
+
+
+Dependabot will resolve any conflicts with this PR as long as you don't alter it yourself. You can also trigger a rebase manually by commenting `@dependabot rebase`.
+
+[//]: # (dependabot-automerge-start)
+[//]: # (dependabot-automerge-end)
+
+---
+
+<details>
+<summary>Dependabot commands and options</summary>
+<br />
+
+You can trigger Dependabot actions by commenting on this PR:
+- `@dependabot rebase` will rebase this PR
+- `@dependabot recreate` will recreate this PR, overwriting any edits that have been made to it
+- `@dependabot show <dependency name> ignore conditions` will show all of the ignore conditions of the specified dependency
+- `@dependabot ignore this major version` will close this PR and stop Dependabot creating any more for this major version (unless you reopen the PR or upgrade to it yourself)
+- `@dependabot ignore this minor version` will close this PR and stop Dependabot creating any more for this minor version (unless you reopen the PR or upgrade to it yourself)
+- `@dependabot ignore this dependency` will close this PR and stop Dependabot creating any more for this dependency (unless you reopen the PR or upgrade to it yourself)
+
+
+</details>",closed,dependabot[bot],Bot,"[""enhancement""]",dependabot/github_actions/github/gh-aw-actions-ea222e359276c0702a5f5203547ff9d88d0ddd76,master,2026-04-14T21:09:38Z,2026-04-15T12:42:51Z,https://github.com/sergey-tihon/Clippit/pull/202,2026-11-25T02:01:57Z
+sergey-tihon/Clippit,98c72c69bf8a1d2ed7011775bbdab281db55f7d6,no_pr,chore: update clippy instructions,sergey-tihon,User,2026-04-01T17:48:13Z,2026-04-01T17:48:13Z,1,2,49,20,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:01:59Z
+sergey-tihon/Clippit,a7d50ac0429eeed3669273c6f46e3116cad9d071,no_pr,chore: gh aw update,sergey-tihon,User,2026-06-10T14:52:39Z,2026-06-10T14:52:39Z,1,2,32,32,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:00Z
+sergey-tihon/Clippit,b279a94032cdb8b6490247640daef28a9bace308,no_pr,hk: gh aw update,sergey-tihon,User,2026-05-20T06:26:46Z,2026-05-20T06:26:46Z,1,4,179,124,"["".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:02Z
+sergey-tihon/Clippit,b3ccdc9de10d397c6e305f8fd03cbf6f68db0e5c,no_pr,chore: clippy every 2d,sergey-tihon,User,2026-06-21T06:22:33Z,2026-06-21T06:22:33Z,1,3,62,64,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:03Z
+sergey-tihon/Clippit,b8074c175c2d89e0039f165ae769ebde3fd0f887,no_pr,chore: gh aw update,sergey-tihon,User,2026-05-10T20:44:12Z,2026-05-10T20:44:12Z,1,3,107,62,"["".editorconfig"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:05Z
+sergey-tihon/Clippit,c3113e6bba711b9bbb44168d95643991ae37ddbf,no_pr,Update clippy workflow to v0.72.1 with workflow_dispatch command support,sergey-tihon,User,2026-05-13T05:46:48Z,2026-05-13T05:46:48Z,1,3,113,68,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:06Z
+sergey-tihon/Clippit,c62e0268a112e74d8cf9a54456e9aff3970e3b32,no_pr,Fix Clippy workflow conflict,sergey-tihon,User,2026-05-30T07:52:29Z,2026-05-30T07:52:29Z,1,2,37,37,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:08Z
+sergey-tihon/Clippit,db7fbea96f13fb957e04da6ce0388827692599e9,no_pr,fix: run weekly,sergey-tihon,User,2026-06-10T14:55:48Z,2026-06-10T14:55:48Z,1,2,17,17,"["".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:09Z
+sergey-tihon/Clippit,f09437945ef135017e5eea2ab445471e239e3a01,no_pr,chore: gh aw update,sergey-tihon,User,2026-05-05T14:04:31Z,2026-05-05T14:04:58Z,1,3,266,119,"["".github/aw/actions-lock.json"", "".github/workflows/clippy.lock.yml"", "".github/workflows/clippy.md""]",,,,,,,,,,,,,2026-11-25T02:02:11Z

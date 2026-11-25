@@ -1,0 +1,648 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+neverinfamous/memory-journal-mcp,238,review,3935969892,github-advanced-security[bot],Bot,2026-03-12T11:54:00Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3935997792,copilot-pull-request-reviewer[bot],Bot,2026-03-12T11:58:58Z,COMMENTED,,"## Pull request overview
+
+This PR significantly expands `memory-journal-mcp` with a harmonized structured error model, a new OAuth/auth layer for HTTP transport, and “Code Mode” sandboxed execution (`mj_execute_code`), alongside an HTTP transport refactor and broad test/doc updates to reflect new tool counts and behaviors.
+
+**Changes:**
+- Added enriched error types (`MemoryJournalMcpError`, `ErrorCategory`, `ErrorResponse`) and an enriched formatter (`formatHandlerErrorResponse`).
+- Modularized the HTTP transport and updated server/CLI config (CORS now `corsOrigins[]`, HSTS now `enableHSTS`, built-in rate limiting replaces `express-rate-limit`).
+- Added Code Mode (VM/worker sandbox + `mj.*` API), Copilot review tooling, OAuth 2.1 support, and new/updated unit + Playwright contract tests and documentation.
+
+### Reviewed changes
+
+Copilot reviewed 109 out of 110 changed files in this pull request and generated 9 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| tests/transports/http-transport.test.ts | Updates transport tests for new import path, CORS config shape, HSTS behavior, and middleware-based OPTIONS handling. |
+| tests/server/mcp-server.test.ts | Adjusts server tests for new CORS config shape and middleware ordering/behavior. |
+| tests/handlers/tool-handlers.test.ts | Updates tool list assertions to account for tools without `outputSchema` (Code Mode). |
+| tests/handlers/resource-handlers.test.ts | Updates expected tool count in rendered resources. |
+| tests/e2e/stateless.spec.ts | Moves E2E DB artifacts into `test-server/` directory. |
+| tests/e2e/security.spec.ts | Updates header expectations and config-driven HSTS behavior. |
+| tests/e2e/payloads-search.spec.ts | Adds Playwright payload contract coverage for search tools. |
+| tests/e2e/payloads-relationships.spec.ts | Adds Playwright payload contract coverage for relationship tools. |
+| tests/e2e/payloads-export.spec.ts | Adds Playwright payload contract coverage for export tools. |
+| tests/e2e/payloads-core.spec.ts | Adds Playwright payload contract coverage for core tools. |
+| tests/e2e/payloads-backup.spec.ts | Adds Playwright payload contract coverage for backup tools. |
+| tests/e2e/payloads-analytics.spec.ts | Adds Playwright payload contract coverage for analytics tools. |
+| tests/e2e/payloads-admin.spec.ts | Adds Playwright payload contract coverage for admin tools. |
+| tests/e2e/helpers.ts | Adds shared helper functions for payload contract tests using Streamable HTTP client. |
+| tests/e2e/auth.spec.ts | Moves E2E auth DB artifact into `test-server/`. |
+| tests/database/sqlite-adapter.test.ts | Moves isolation directory into `test-server/`. |
+| tests/constants/server-instructions.test.ts | Updates instruction text capitalization and tool count assertions. |
+| tests/codemode/sandbox.test.ts | Adds unit tests for VM sandbox and pool non-execution paths. |
+| tests/codemode/sandbox-factory.test.ts | Adds unit tests for sandbox factory mode selection and info. |
+| tests/codemode/codemode-tool-handlers.test.ts | Adds unit tests for `mj_execute_code` tool definition + pre-sandbox validation paths. |
+| test-server/tool-reference.md | Adds a test-server-facing reference list of all tools/groups. |
+| test-server/README.md | Adds an agent-oriented test-server orchestration README and DB artifact conventions. |
+| src/utils/security-utils.ts | Migrates `SecurityError` to extend `MemoryJournalMcpError` with structured context. |
+| src/utils/error-helpers.ts | Adds `formatHandlerErrorResponse()` for enriched structured tool errors. |
+| src/types/index.ts | Re-exports new error types/classes and new GitHub Copilot review types. |
+| src/types/github.ts | Adds review / review-comment / Copilot review summary types. |
+| src/types/filtering.ts | Adds `codemode` tool group. |
+| src/types/errors.ts | Introduces `MemoryJournalMcpError` base class and core error subclasses. |
+| src/types/error-types.ts | Introduces `ErrorCategory`, `ErrorResponse`, and `ErrorContext`. |
+| src/transports/http/types.ts | Introduces HTTP transport config + constants (CORS, HSTS, rate limiting, timeouts). |
+| src/transports/http/security.ts | Implements client IP extraction, built-in rate limiting, headers, and CORS matching. |
+| src/transports/http/index.ts | Adds barrel exports for the modular HTTP transport. |
+| src/transports/http/handlers.ts | Adds root/health handlers and bearer auth middleware. |
+| src/server/McpServer.ts | Updates HTTP transport wiring, CORS config parsing, briefing config plumbing, sandbox mode option, and OAuth options. |
+| src/handlers/tools/team.ts | Applies relaxed MCP schemas to numeric parameters for structured handler errors. |
+| src/handlers/tools/search.ts | Applies relaxed MCP schemas to numeric parameters for structured handler errors. |
+| src/handlers/tools/schemas.ts | Adds `relaxedNumber()` helper for SDK-facing schema relaxation. |
+| src/handlers/tools/relationships.ts | Applies relaxed MCP schemas for numeric params. |
+| src/handlers/tools/index.ts | Adds Code Mode tool group + omits undefined `outputSchema` fields in tools/list output. |
+| src/handlers/tools/github/schemas.ts | Adds output schemas for Copilot review tool responses. |
+| src/handlers/tools/github/copilot-tools.ts | Adds `get_copilot_reviews` tool. |
+| src/handlers/tools/github.ts | Wires Copilot review tool into GitHub tool group. |
+| src/handlers/tools/export.ts | Applies relaxed MCP schemas for numeric params. |
+| src/handlers/tools/core.ts | Applies relaxed MCP schemas for numeric params and adds MCP-facing schema for `get_entry_by_id`. |
+| src/handlers/tools/codemode.ts | Adds `mj_execute_code` tool: validation, rate limiting, sandbox execution, and mj API bridge. |
+| src/handlers/tools/backup.ts | Updates backup tools to use relaxed MCP schema for keep_count. |
+| src/handlers/tools/analytics.ts | Applies relaxed MCP schema for numeric params. |
+| src/handlers/tools/admin.ts | Applies relaxed MCP schema for numeric params and adds MCP-facing schema for delete entry. |
+| src/handlers/resources/shared.ts | Adds configurable `BriefingConfig` + defaults. |
+| src/handlers/resources/index.ts | Passes briefing config through resource context. |
+| src/github/GitHubIntegration.ts | Adds PR review + Copilot review summary fetching and refines issues listing behavior. |
+| src/filtering/ToolFilter.ts | Updates tool group lists/counts (adds `codemode`, adds Copilot tool). |
+| src/constants/ServerInstructions.ts | Updates instructions for new rule/skill guidance, Code Mode, and Copilot review patterns. |
+| src/constants/server-instructions.md | Updates generated markdown instructions to match new guidance and tools. |
+| src/codemode/worker-script.ts | Adds worker-thread execution entry point with RPC-based `mj.*` proxy. |
+| src/codemode/types.ts | Adds Code Mode types/config defaults (sandbox/pool/security). |
+| src/codemode/security.ts | Adds Code Mode pre-execution validation, rate limiting, and result size checks. |
+| src/codemode/sandbox.ts | Adds VM-based sandbox and pool implementation (with LRU compilation cache). |
+| src/codemode/sandbox-factory.ts | Adds mode selection factory for VM vs worker sandboxes/pools. |
+| src/codemode/index.ts | Adds Code Mode public barrel exports. |
+| src/codemode/api-constants.ts | Defines Code Mode API aliases/examples/positional argument map and prefix behavior. |
+| src/cli.ts | Adds smart DB path resolution, OAuth/briefing/sandbox CLI flags, and CORS parsing updates. |
+| src/auth/token-validator.ts | Adds JWKS-based JWT validation with caching (via `jose`). |
+| src/auth/scopes.ts | Adds OAuth scope model and group/scope mappings (including `codemode`). |
+| src/auth/scope-map.ts | Adds tool→required-scope lookup map (built from tool groups). |
+| src/auth/oauth-resource-server.ts | Adds RFC 9728 Protected Resource Metadata endpoint support. |
+| src/auth/index.ts | Adds auth module barrel exports. |
+| src/auth/errors.ts | Adds OAuth error hierarchy extending `MemoryJournalMcpError`. |
+| src/auth/authorization-server-discovery.ts | Adds RFC 8414 authorization server metadata discovery with caching. |
+| src/auth/auth-context.ts | Adds AsyncLocalStorage threading for per-request auth context. |
+| src/auth/__tests__/scope-map.test.ts | Adds unit tests for tool→scope map. |
+| src/auth/__tests__/oauth-resource-server.test.ts | Adds unit tests for RFC 9728 metadata and handler generation. |
+| src/auth/__tests__/errors.test.ts | Adds unit tests for OAuth error classes. |
+| src/auth/__tests__/auth-context.test.ts | Adds unit tests for auth context threading (currently mismatched with implementation). |
+| playwright.config.ts | Updates E2E server command to use `test-server/` DB and increases rate limit max via env. |
+| package.json | Removes `express-rate-limit` dependency. |
+| package-lock.json | Removes `express-rate-limit` lockfile entry. |
+| docs/COPILOT_SETUP.md | Adds Copilot integration/setup documentation. |
+| CONTRIBUTING.md | Updates error handling guidance and project directory structure/tool counts. |
+| CHANGELOG.md | Adds extensive unreleased notes for new auth/codemode/http/error handling features. |
+| .github/workflows/docs-drift-detector.md | Adds agentic documentation drift auditing workflow configuration. |
+| .github/workflows/dependency-maintenance.md | Adds agentic dependency maintenance workflow configuration. |
+| .github/workflows/ci-health-monitor.md | Adds agentic CI health monitoring workflow configuration. |
+| .github/workflows/auto-release.yml | Adds auto-release workflow triggered by dependency-maintenance merges. |
+| .github/workflows/agentics-maintenance.yml | Adds generated gh-aw maintenance workflow. |
+| .github/copilot-instructions.md | Adds Copilot review context and repo conventions for PR review. |
+| .github/aw/actions-lock.json | Adds gh-aw actions lockfile for deterministic workflow deps. |
+| .gitattributes | Marks workflow lock files as linguist-generated/merge=ours. |
+| .dockerignore | Excludes `test-server/` from Docker build context. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**src/handlers/tools/backup.ts:223**
+* cleanup_backups is defined/parsed with the parameter name `keep_count`, but other new code in this PR uses `keep` (e.g., payload contract tests and Code Mode positional map). This inconsistency will break clients depending on the alias. Consider accepting both `keep` and `keep_count` (normalize in handler) or standardize the name everywhere to one key.
+</details>
+
+
+
+---
+
+💡 <a href=""/neverinfamous/memory-journal-mcp/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936036070,github-advanced-security[bot],Bot,2026-03-12T12:04:53Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936118513,github-advanced-security[bot],Bot,2026-03-12T12:16:35Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936146587,github-advanced-security[bot],Bot,2026-03-12T12:21:16Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936182666,github-advanced-security[bot],Bot,2026-03-12T12:25:51Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936213450,github-advanced-security[bot],Bot,2026-03-12T12:29:54Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review,3936235781,github-advanced-security[bot],Bot,2026-03-12T12:33:15Z,COMMENTED,,,2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924104100,github-advanced-security[bot],Bot,2026-03-12T11:54:00Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/130)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128132,Copilot,Bot,2026-03-12T11:58:56Z,,src/auth/__tests__/auth-context.test.ts,"This test imports symbols (setAuthContext, withAuthContext, isAuthenticated, getAuthenticatedScopes) that are not exported by src/auth/auth-context.ts (it only exports runWithAuthContext and getAuthContext). As written, the test suite won’t typecheck/compile. Either update the imports/tests to use the actual exported API, or implement/export the missing helpers in auth-context.ts.",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128171,Copilot,Bot,2026-03-12T11:58:56Z,,src/codemode/api-constants.ts,"GROUP_EXAMPLES uses linkEntries({ source_id, target_id, ... }) but the link_entries tool schema expects from_entry_id / to_entry_id. This will mislead users and doesn’t match what the sandbox API ultimately sends to the tool handler.",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128195,Copilot,Bot,2026-03-12T11:58:56Z,,src/codemode/api-constants.ts,"POSITIONAL_PARAM_MAP entries don’t match the actual tool parameter names:
+- linkEntries maps to source_id/target_id but link_entries expects from_entry_id/to_entry_id
+- cleanupBackups maps to keep, but cleanup_backups input schema expects keep_count
+Because normalizeParams() uses this map, positional calls like mj.relationships.linkEntries(1,2) and mj.backup.cleanupBackups(5) will send the wrong keys and fail strict Zod parsing in the handlers.",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128233,Copilot,Bot,2026-03-12T11:58:57Z,,tests/e2e/payloads-backup.spec.ts,"This contract test calls cleanup_backups with `{ keep: 5 }`, but the tool’s inputSchema/handler in src/handlers/tools/backup.ts expects `keep_count`. As written, this call will be rejected by strict Zod parsing and the test will fail. Update the argument key (or add backwards-compatible aliasing in the tool handler).",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128258,Copilot,Bot,2026-03-12T11:58:57Z,,docs/COPILOT_SETUP.md,"The Copilot setup example uses `JOURNAL_DB_PATH`, but the CLI/server code uses `DB_PATH` (and `--db`) for the journal database path. Using the env var as documented here won’t actually change the DB path. Please update the example to use the correct env var name.
+```suggestion
+        ""DB_PATH"": ""./memory-journal.db"",
+```",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128291,Copilot,Bot,2026-03-12T11:58:57Z,,docs/COPILOT_SETUP.md,"The security note mentions OAuth scopes like `read:journal` / `read:github`, but the implemented scope model in src/auth/scopes.ts defines only base scopes (`read`, `write`, `admin`, `full`). As written, this guidance is incorrect and may confuse users configuring OAuth.
+```suggestion
+- Use **read-only OAuth scopes** (for example, a `read`-level scope) and follow the principle of least privilege if OAuth is enabled
+```",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128311,Copilot,Bot,2026-03-12T11:58:58Z,,src/handlers/tools/github/copilot-tools.ts,"This tool registers `pr_number` as `z.number()` in the SDK-facing inputSchema. That reintroduces the “Zod boundary leak” problem this PR addresses elsewhere: if a client sends a numeric string (common for MCP clients), the SDK can reject it with a raw -32602 before the handler can catch/format it. Consider using the same relaxed schema pattern here (e.g., `relaxedNumber()` for pr_number in the inputSchema, strict parsing inside the handler).",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128336,Copilot,Bot,2026-03-12T11:58:58Z,,CHANGELOG.md,"The documented Code Mode resource limits here (rate limiting 20 req/min, result size 1MB) don’t match the actual defaults in src/codemode/types.ts (DEFAULT_SECURITY_CONFIG uses 60 executions/min and 10MB maxResultSize). Please update the changelog to reflect the real limits, or adjust the defaults to match what’s documented.
+```suggestion
+  - Resource limits: code length (50KB), execution timeout (30s), memory (128MB), rate limiting (60 executions/min), result size (10MB)
+```",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924128356,Copilot,Bot,2026-03-12T11:58:58Z,,test-server/tool-reference.md,"This document says the 44 tools are organized into 11 tool groups, but the sections listed below appear to be 10 groups (Code Mode, Core, Search, Analytics, Relationships, Export, Admin, GitHub, Backup, Team). Please fix the stated group count to avoid confusion.",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924160851,github-advanced-security[bot],Bot,2026-03-12T12:04:53Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](3).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](4).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](5).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](6).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/131)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924230119,github-advanced-security[bot],Bot,2026-03-12T12:16:35Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](3).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](4).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](5).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](6).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/132)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924254305,github-advanced-security[bot],Bot,2026-03-12T12:21:15Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](3).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](4).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](5).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/133)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924282824,github-advanced-security[bot],Bot,2026-03-12T12:25:50Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](3).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](4).
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](5).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/134)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924306785,github-advanced-security[bot],Bot,2026-03-12T12:29:54Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/135)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,238,review_comment,2924326191,github-advanced-security[bot],Bot,2026-03-12T12:33:15Z,,src/transports/http/security.ts,"## CORS misconfiguration for credentials transfer
+
+[Credential](1) leak vulnerability due to a [misconfigured CORS header value](2).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/136)",2026-11-25T02:50:25Z
+neverinfamous/memory-journal-mcp,261,issue_comment,4060225255,github-actions[bot],Bot,2026-03-14T10:18:22Z,,,"## 📋 Documentation Drift Report
+
+### ⚠️ Drift Detected
+
+**CONTRIBUTING.md**
+
+- **Line 141**: References `src/database/schema.ts` for schema migrations, but this file was moved to `src/database/core/schema.ts` as part of the database modularisation in this PR.
+  > Fix: `Update \`src/database/core/schema.ts\` for database changes`
+
+- **Lines 222–228** (Architecture directory tree): The `src/` tree is stale after the DB and GitHub modularisation:
+
+  - The `database/` block shows `schema.ts` as a direct child and is missing the `core/` subdirectory and `adapter-factory.ts`. Actual structure:
+    ```
+    database/
+    ├── adapter-factory.ts
+    ├── core/
+    │   ├── entry-columns.ts
+    │   ├── interfaces.ts
+    │   └── schema.ts
+    └── sqlite-adapter/
+    ```
+  - Line 225 shows `├── github-integration/` as a top-level `src/` child, but the actual path is `src/github/github-integration/`. Should be `├── github/` (containing `github-integration/` inside).
+  - Line 228: the `server/` block lists only `mcp-server.ts` and `scheduler.ts`, missing `registration.ts`.
+
+**README.md** and **DOCKER_README.md** (same gap in both)
+
+- Both env var reference tables are missing two environment variables that are actively used in `src/cli.ts`:
+  - `MCP_AUTH_TOKEN` — fallback bearer-token auth for HTTP transport; already mentioned in the OAuth section text but absent from the table.
+  - `MCP_ENABLE_HSTS` — enables HSTS headers; listed as a security feature (""HSTS (opt-in)"") but never documented as a configurable env var.
+
+---
+
+### ✅ Verified Sections
+
+- Tool count (44), resource count (22), and prompt count (16) are all accurate against the current codebase.
+- `src/database/schema.ts` → `src/database/core/schema.ts` is the only schema path that needs updating; no other schema references were found in docs.
+- Briefing env-var count (""11 env vars / CLI flags"") is correct — there are exactly 11 briefing-specific flags in `cli.ts`.
+- Tool group table in README/DOCKER_README matches `src/filtering/tool-filter.ts`.
+- Cross-document consistency between README.md and DOCKER_README.md: feature tables, tool counts, prompts, and resources are aligned.
+- DOCKER_README Docker Compose examples, port mappings, and volume mounts look current.
+
+> Generated by [Documentation Drift Detector](https://github.com/neverinfamous/memory-journal-mcp/actions/runs/23085896058) for issue #261 · [◷](https://github.com/search?q=repo%3Aneverinfamous%2Fmemory-journal-mcp+%22gh-aw-workflow-call-id%3A+neverinfamous%2Fmemory-journal-mcp%2Fdocs-drift-detector%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Documentation Drift Detector, engine: copilot, model: claude-opus-4-20250514, id: 23085896058, workflow_id: docs-drift-detector, run: https://github.com/neverinfamous/memory-journal-mcp/actions/runs/23085896058 -->
+<!-- gh-aw-workflow-call-id: neverinfamous/memory-journal-mcp/docs-drift-detector -->",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review,3948598121,copilot-pull-request-reviewer[bot],Bot,2026-03-14T10:15:22Z,COMMENTED,,"## Pull request overview
+
+v6.0.0 introduces a major platform upgrade: Code Mode execution, OAuth 2.1 auth, FTS5 search, and a broad modularization (DB adapter, GitHub integration, HTTP transport, resources/prompts) with more structured error responses.
+
+**Changes:**
+- Replaced core persistence/search stack with native SQLite (better-sqlite3) + FTS5 and expanded DB adapter abstractions.
+- Added/expanded Code Mode sandboxing and transport/auth plumbing (stateful/stateless HTTP, OAuth 2.1 helpers).
+- Harmonized error handling and output schema validation via shared error fields mixins.
+
+### Reviewed changes
+
+Copilot reviewed 134 out of 235 changed files in this pull request and generated 7 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| src/utils/error-helpers.ts | Consolidates handler error formatting into an enriched ErrorResponse. |
+| src/types/index.ts | Switches DB adapter types to IDatabaseAdapter and adds ToolRegistration + instructionLevel config. |
+| src/types/errors.ts | Formatting-only change to ResourceNotFoundError constructor call. |
+| src/transports/http/types.ts | Adds shared CORS preflight max-age + JSON-RPC error code constants. |
+| src/transports/http/server/stateless.ts | Adds stateless Streamable HTTP transport wiring for /mcp. |
+| src/transports/http/server/stateful.ts | Adds stateful Streamable HTTP session handling + sweep logic and JSON-RPC errors. |
+| src/transports/http/server/legacy-sse.ts | Adds legacy SSE endpoint for backward compatibility. |
+| src/transports/http/security.ts | Centralizes CORS max-age constant usage and minor signature formatting. |
+| src/transports/http/index.ts | Updates HTTP transport barrel exports for modular server layout. |
+| src/transports/http/handlers.ts | Minor signature formatting for auth middleware helper. |
+| src/server/scheduler.ts | Migrates scheduler to IDatabaseAdapter and updates backup/pragma APIs + rebuildIndex return shape. |
+| src/server/registration.ts | Extracts resource/prompt registration helpers to keep server module small. |
+| src/index.ts | Updates public exports to new module filenames and types. |
+| src/handlers/tools/schemas.ts | Adds shared constants and extends output schemas with standard error fields. |
+| src/handlers/tools/relationships.ts | Adopts error fields mixin, adds openWorldHint, and migrates raw SQL to adapter executeRawQuery. |
+| src/handlers/tools/index.ts | Updates tool registration output typing and migrates db/teamDb types to IDatabaseAdapter. |
+| src/handlers/tools/github/read-tools.ts | Extracts owner/repo resolution helper and relaxes numeric limit parsing. |
+| src/handlers/tools/github/milestone-tools.ts | Uses shared owner/repo resolution helper. |
+| src/handlers/tools/github/issue-tools.ts | Fixes kanban “done” move logic by using an idempotent addProjectItem flow. |
+| src/handlers/tools/github/insights-tools.ts | Uses shared owner/repo resolution helper and routes calls through resolved.github. |
+| src/handlers/tools/github/helpers.ts | Centralizes repo/owner resolution logic and improves STOP guidance payload. |
+| src/handlers/tools/github/copilot-tools.ts | Uses shared owner/repo resolution helper. |
+| src/handlers/tools/export.ts | Adds error fields mixin and improves entry_type filtering by fetching wider then slicing. |
+| src/handlers/tools/error-fields-mixin.ts | Introduces shared Zod fragment for structured error response fields. |
+| src/handlers/tools/codemode.ts | Adds caching for non-codemode tool list and updates schema formatting/annotations. |
+| src/handlers/tools/backup.ts | Extends outputs with error fields, adds logging, strict empty schemas, and async exportToFile. |
+| src/handlers/tools/admin.ts | Extends outputs with error fields, improves vector index rebuild reporting, and uses autoIndexEntry helper. |
+| src/handlers/resources/templates.ts | Switches raw entry selection to centralized column list and simplifies Mermaid returns. |
+| src/handlers/resources/team.ts | Migrates team DB raw queries to executeRawQuery and adjusts resource payload composition. |
+| src/handlers/resources/shared.ts | Migrates types to new modules and adds GitHub repo resolution helper + milestoneCompletionPct. |
+| src/handlers/resources/index.ts | Migrates db type to IDatabaseAdapter and throws ResourceNotFoundError for unknown resources. |
+| src/handlers/resources/graph.ts | Uses centralized entry columns and simplifies Mermaid returns. |
+| src/handlers/resources/core/utilities.ts | Adds core resource definitions (recent/significant/tags/stats) using shared query helpers. |
+| src/handlers/resources/core/instructions.ts | Adds memory://instructions resource powered by generated server instructions. |
+| src/handlers/resources/core/index.ts | Adds barrel for core resources. |
+| src/handlers/resources/core/health.ts | Adds memory://health resource with DB/vector/scheduler/tool-filter diagnostics. |
+| src/handlers/resources/core/briefing/user-message.ts | Adds briefing user message formatter for markdown table output. |
+| src/handlers/resources/core/briefing/index.ts | Adds modular memory://briefing composition and richer returned payload. |
+| src/handlers/resources/core/briefing/context-section.ts | Adds briefing context builders (journal/team/rules/skills). |
+| src/handlers/prompts/workflow.ts | Migrates prompts to IDatabaseAdapter and uses centralized entry columns + date constants. |
+| src/handlers/prompts/index.ts | Migrates prompt plumbing to IDatabaseAdapter and throws ResourceNotFoundError for unknown prompts. |
+| src/handlers/prompts/github.ts | Migrates GitHub prompts to IDatabaseAdapter and centralized entry columns. |
+| src/github/github-integration/types.ts | Adds GitHub integration domain types (RepoInfo, IssueDetails, PullRequestDetails). |
+| src/github/github-integration/repository.ts | Adds repository info parsing/caching and workflow run fetching with caching. |
+| src/github/github-integration/issues.ts | Adds issues manager with caching + create/close operations. |
+| src/github/github-integration/insights.ts | Adds repo stats/traffic/referrers/paths with TTL caching. |
+| src/github/github-integration/client.ts | Adds Octokit + git integration and in-memory TTL/LRU-ish cache helpers. |
+| src/database/sqlite-adapter/tags.ts | Adds TagsManager for linking/listing/merging tags in native SQLite adapter. |
+| src/database/sqlite-adapter/relationships.ts | Adds RelationshipsManager for linking and fetching relationships. |
+| src/database/sqlite-adapter/entries/statistics.ts | Adds statistics query implementation with safe date formatting and bounded timelines. |
+| src/database/sqlite-adapter/entries/shared.ts | Adds shared entry column sets and row→entry conversion helpers with tag attachment. |
+| src/database/sqlite-adapter/entries/index.ts | Adds EntriesManager facade (CRUD/search/importance/statistics). |
+| src/database/sqlite-adapter/entries/importance.ts | Adds importance scoring implementation. |
+| src/database/sqlite-adapter/backup.ts | Adds BackupManager for export/list/cleanup/restore with path traversal protection. |
+| src/database/core/schema.ts | Adds FTS5 schema + triggers; updates CreateEntryInput with optional timestamp override. |
+| src/database/core/interfaces.ts | Introduces IDatabaseConnection/IDatabaseAdapter interfaces and QueryResult contract. |
+| src/database/core/entry-columns.ts | Centralizes memory_journal raw column selection for external queries. |
+| src/database/adapter-factory.ts | Adds adapter factory for SQLite backend selection/initialization. |
+| src/constants/server-instructions.md | Updates agent instructions for v6 features (briefing, FTS5 syntax, Code Mode, etc.). |
+| src/codemode/worker-sandbox.ts | Formatting tweaks and minor refactors in worker sandbox RPC handling. |
+| src/codemode/security.ts | Tightens result-size validation and improves blocked-pattern error messages. |
+| src/codemode/sandbox.ts | Removes unused crypto import and minor signature formatting. |
+| src/codemode/sandbox-factory.ts | Uses ConfigurationError for invalid modes and improves signatures/docs. |
+| src/codemode/index.ts | Formatting change for re-exports. |
+| src/codemode/api.ts | Refactors formatting in argument normalization and group API setup. |
+| src/codemode/api-constants.ts | Adds method aliases/examples to improve Code Mode ergonomics. |
+| src/cli.ts | Updates server import path, adds HSTS + instruction-level flag, and updates config wiring. |
+| src/auth/transport-agnostic.ts | Adds transport-agnostic auth context creation/validation + HTTP error formatting. |
+| src/auth/token-validator.ts | Formatting-only multi-import split. |
+| src/auth/scopes.ts | Updates TOOL_GROUPS import path. |
+| src/auth/scope-map.ts | Updates TOOL_GROUPS import path. |
+| src/auth/middleware.ts | Re-exports transport-agnostic auth helpers for backward compatibility and trims unused import. |
+| src/auth/authorization-server-discovery.ts | Uses ConfigurationError for invalid discovery states and improves logging. |
+| server.json | Bumps server/package image versions to 6.0.0. |
+| scripts/server-instructions-function-body.ts | Removes unused resources param in instructions generator signature. |
+| scripts/generate-server-instructions.ts | Renames generated file to kebab-case and updates TOOL_GROUPS import path/log message. |
+| releases/v6.0.0.md | Adds v6.0.0 release notes. |
+| playwright.config.ts | Moves e2e artifacts/db into .test-output and sets Playwright outputDir. |
+| package.json | Bumps version to 6.0.0, switches build to tsup, and updates dependencies for new stack. |
+| docs/team-crud-expansion.md | Adds forward-looking plan doc for team tool CRUD expansion. |
+| docs/agentic-journal-synergy.md | Adds forward-looking concept doc for integrating agentic workflows with journal. |
+| docs/README.md | Adds docs index/guide. |
+| UNRELEASED.md | Adds unreleased scaffold. |
+| SECURITY.md | Updates security documentation for native SQLite + FTS5 and HTTP protections. |
+| LICENSE | Updates copyright year. |
+| Dockerfile | Removes outdated version label (version now tracked elsewhere). |
+| CONTRIBUTING.md | Updates architecture references and corrects error helper name usage. |
+| .npmrc | Updates comment to remove vectra-specific reference. |
+| .github/workflows/security-update.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/secrets-scanning.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/publish-npm.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/lint-and-test.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/docs-drift-detector.md | Updates agentic docs workflow to reference UNRELEASED.md and tightens checks. |
+| .github/workflows/docker-publish.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/dependency-maintenance.md | Updates agentic deps workflow for UNRELEASED.md and version reference rules. |
+| .github/workflows/codeql.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/ci-health-monitor.md | Quote normalization in agentic workflow frontmatter. |
+| .github/workflows/auto-release.yml | SHA-pins GitHub Actions for supply chain hardening. |
+| .github/workflows/agentics-maintenance.yml | Quote normalization in cron spec. |
+| .github/workflows/README.md | Adds CI/CD workflow map and documentation. |
+| .github/dependabot.yml | Updates Dependabot grouping patterns for new stack (sqlite-vec, huggingface). |
+| .github/copilot-instructions.md | Updates Copilot instructions to reflect new module layout and stack. |
+| .gitattributes | Enforces LF globally and limits CRLF to Windows scripts. |
+| .dockerignore | Adds .test-output and updates ignored legacy paths. |
+</details>
+
+
+
+
+
+
+---
+
+You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076825,Copilot,Bot,2026-03-14T10:15:20Z,,src/database/sqlite-adapter/tags.ts,"usage_count is incremented for every tag ID regardless of whether a new (entry_id, tag_id) link was actually inserted. If linkTagsToEntry is called multiple times for the same entry/tag pair, counts will drift upward incorrectly. Fix by incrementing only for newly inserted links (e.g., INSERT ... ON CONFLICT DO NOTHING RETURNING tag_id + UPDATE per returned IDs, or recompute usage_count from entry_tags in a single statement).
+",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076835,Copilot,Bot,2026-03-14T10:15:20Z,,src/handlers/tools/admin.ts,"This change drops the previous promise rejection handling for vectorManager.removeEntry(...). If removeEntry is async (it previously used .catch(...)), try/catch will not handle rejections, which can become unhandled promise rejections at runtime. Prefer `void vectorManager.removeEntry(entry_id).catch(() => { ... })` (fire-and-forget) or `await` it inside an async handler.",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076842,Copilot,Bot,2026-03-14T10:15:21Z,,src/handlers/resources/core/briefing/context-section.ts,"This is in the Team DB context builder but uses PREVIEW_LENGTH (80) instead of TEAM_PREVIEW_LENGTH (60). That makes team entry previews longer than intended and contradicts the TEAM_PREVIEW_LENGTH constant. Use TEAM_PREVIEW_LENGTH for both the slice and the truncation check in this section.
+",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076847,Copilot,Bot,2026-03-14T10:15:21Z,,src/database/core/interfaces.ts,IDatabaseAdapter.getStatistics()'s groupBy union is narrower than the implementation (EntriesManager.getStatistics supports 'year') and the underlying query helper also supports 'year'. This creates an interface/implementation mismatch and makes valid calls fail type-checking. Expand the interface union to include 'year' (and ensure downstream callers align).,2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076850,Copilot,Bot,2026-03-14T10:15:21Z,,src/transports/http/server/stateful.ts,"The eslint-disable comment violates the project's 'never use eslint-disable' rule and will also make it harder to keep deprecation warnings visible over time. Instead of depending on the deprecated SSEServerTransport type, consider typing sseTransports to a small local interface capturing only what you use (e.g. `{ sessionId: string; close(): Promise<void> | void; handlePostMessage?: ... }`) or store it as `unknown` with a narrow runtime guard where needed.
+",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076858,Copilot,Bot,2026-03-14T10:15:21Z,,src/transports/http/server/legacy-sse.ts,"Same eslint-disable concern as stateful.ts: the project forbids eslint-disable usage. Prefer an alternative that avoids referencing the deprecated symbol directly in linted code (e.g., wrap legacy SSE support behind a thin adapter with a locally-defined interface, or isolate the deprecated usage in a dedicated module that doesn't require eslint suppression).",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,261,review_comment,2935076865,Copilot,Bot,2026-03-14T10:15:21Z,,src/transports/http/server/stateful.ts,"This stateful design creates a new StreamableHTTPServerTransport per session but also notes the SDK only supports one active transport. As written, initializing a new session can forcefully close the server and reconnect, potentially breaking existing sessions in ctx.transports and causing hard-to-debug flakiness under concurrent clients. A more reliable approach is to connect exactly one StreamableHTTPServerTransport for stateful mode (configured with sessionIdGenerator/onsessioninitialized) and route all /mcp traffic through that single connected transport, letting the transport manage sessions internally.",2026-11-25T02:50:27Z
+neverinfamous/memory-journal-mcp,325,issue_comment,4113618398,github-actions[bot],Bot,2026-03-23T20:49:17Z,,,"## 📋 Documentation Drift Report
+
+### ⚠️ Drift Detected
+
+**`.github/workflows/README.md`**
+
+This file received a **partial update** in this PR (adding `dependabot-auto-merge`) but missed reflecting the larger architectural change also introduced in this PR — the new `gatekeeper.yml` orchestrator.
+
+**1. Mermaid diagram — stale direct-push triggers for security workflows (lines 44–46):**
+````
+Push --> CQL
+Push --> SS
+Push --> SU
+```
+These three workflows (`codeql.yml`, `secrets-scanning.yml`, `security-update.yml`) **no longer have a `push` trigger**. They were changed to `workflow_call` + `pull_request` in this same PR. The `push: branches: [main]` trigger for all of them now flows through `gatekeeper.yml`.
+
+**2. Mermaid diagram — stale `workflow_run` edge for docker-publish (line 47):**
+```
+LT -->|workflow_run success| DP
+````
+`docker-publish.yml` no longer uses `workflow_run`. It was converted to `workflow_call`, orchestrated by `gatekeeper.yml`.
+
+**3. `gatekeeper.yml` is entirely missing from the workflow tables.** It's the new CI/CD Pipeline orchestrator (push-to-main entry point → calls lint, codeql, secrets, trivy → then docker-publish) but has no entry in any section.
+
+**4. Release & Publishing table — `docker-publish.yml` description is stale (line 88):**
+> `lint-and-test workflow_run success on main`
+
+Should now say something like: `workflow_call from gatekeeper (after all security gates pass)`
+
+**5. ""Release Pipeline"" prose section (lines 110, 114) is stale:**
+> `→ docker-publish (triggered by lint-and-test on main)`
+
+The trigger is now `gatekeeper.yml` (which waits for all 4 security scans before calling docker-publish), not `lint-and-test` alone.
+
+**6. `lint-and-test.yml` trigger description in CI table (line 71) is stale:**
+> `push / PR to main`
+
+The `push` trigger was removed — it now only runs on `pull_request` and `workflow_call`. The push-to-main path goes through `gatekeeper.yml`.
+
+---
+
+### ✅ Verified Sections
+
+- **README.md** — Tool counts (61), resource counts (28), prompt counts (16), error handling pattern, env var table, architecture description, Docker quick start — all accurate.
+- **DOCKER_README.md** — Same counts, env vars, OAuth section, scheduling flags — all accurate and consistent with README.md.
+- **CONTRIBUTING.md** — Directory tree matches `src/` structure, `formatHandlerError()` matches actual function in `error-helpers.ts`, schema path (`src/database/core/schema.ts`) is correct, dual-schema pattern is documented.
+- **Cross-document consistency** — README.md and DOCKER_README.md are consistent with each other on all feature descriptions, tool counts, and error handling patterns.
+
+> Generated by [Documentation Drift Detector](https://github.com/neverinfamous/memory-journal-mcp/actions/runs/23459114304) for issue #325 · [◷](https://github.com/search?q=repo%3Aneverinfamous%2Fmemory-journal-mcp+%22gh-aw-workflow-call-id%3A+neverinfamous%2Fmemory-journal-mcp%2Fdocs-drift-detector%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Documentation Drift Detector, engine: copilot, model: claude-opus-4-20250514, id: 23459114304, workflow_id: docs-drift-detector, run: https://github.com/neverinfamous/memory-journal-mcp/actions/runs/23459114304 -->
+<!-- gh-aw-workflow-call-id: neverinfamous/memory-journal-mcp/docs-drift-detector -->",2026-11-25T02:50:29Z
+neverinfamous/memory-journal-mcp,325,review,3994602533,copilot-pull-request-reviewer[bot],Bot,2026-03-23T20:47:30Z,COMMENTED,,"## Pull request overview
+
+Release v6.2.1 focused on preventing MCP SDK `-32602` InvalidParams leaks by enforcing the dual-schema validation approach, adding a CI “gatekeeper” security pipeline, and expanding unit/E2E coverage around validation and transport behaviors.
+
+**Changes:**
+- Add a “gatekeeper” workflow that fans out lint + security scans and gates publish on all results.
+- Relax SDK-facing Zod `inputSchema` definitions (and add server-side `.partial().passthrough()` safety net) while keeping strict handler validation.
+- Add/adjust unit + Playwright E2E tests for validation, transport, help resources, and edge/error paths; ship GitHub Commander skill docs.
+
+### Reviewed changes
+
+Copilot reviewed 62 out of 63 changed files in this pull request and generated 3 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| tests/handlers/targeted-gap-closure-2.test.ts | Adds targeted unit coverage for previously uncovered handler branches (admin/relationships/team/auth/resource annotations). |
+| tests/handlers/resource-handlers.test.ts | Removes hardcoded tool-count assertion; derives from `getAllToolNames().length`. |
+| tests/handlers/resource-handler-coverage.test.ts | Updates expectations for `memory://skills` to include shipped skills even without `SKILLS_DIR_PATH`. |
+| tests/handlers/help-resource.test.ts | Aligns parameter “required” flags with relaxed SDK schemas; adds broader group coverage. |
+| tests/handlers/catch-block-coverage.test.ts | Adds tests to exercise `formatHandlerError` catch paths and team-tool branches. |
+| tests/e2e/zod-sweep.spec.ts | Adds E2E sweep ensuring `{}` calls don’t leak `-32602` for tools with logically-required params. |
+| tests/e2e/tool-filtering-presets.spec.ts | Removes hardcoded tool totals; computes expected counts from `TOOL_GROUPS`/`getAllToolNames()`. |
+| tests/e2e/streamable-http.spec.ts | Adds E2E coverage for Streamable HTTP transport SDK round-trips (tools/resources/prompts). |
+| tests/e2e/payloads-team.spec.ts | Starts isolated server without `TEAM_DB_PATH` to validate team-tool config error contracts. |
+| tests/e2e/numeric-coercion.spec.ts | Adds E2E coverage to ensure numeric-param coercion/validation doesn’t leak `-32602`. |
+| tests/e2e/integration-workflows.spec.ts | Adds cross-group workflow E2E tests spanning core/search/analytics/relationships/export/backup. |
+| tests/e2e/helpers.ts | Adds raw tool-call helper, handler-error assertion helper, baseURL helper, and env overrides for server start. |
+| tests/e2e/help-resources.spec.ts | Adds E2E coverage for `memory://help` resources (root, per-group, gotchas). |
+| tests/e2e/errors-extended.spec.ts | Adds systematic E2E structured-error coverage across tool groups. |
+| tests/e2e/codemode-groups.spec.ts | Adds E2E validation of Code Mode `mj.*` group surface + representative calls + aliases. |
+| tests/e2e/boundary.spec.ts | Adds E2E boundary/edge tests (empty results, idempotency, date ranges, visualization). |
+| tests/database/native-connection.test.ts | Extends coverage for exec mutation paths and empty SELECT results. |
+| tests/constants/server-instructions.test.ts | Replaces hardcoded tool-count checks with uniqueness + group-sum assertions; makes team-tool count dynamic in gotchas. |
+| tests/codemode/worker-sandbox.test.ts | Switches worker-script build to esbuild JS API; expands sandbox RPC error-path tests. |
+| tests/codemode/security.test.ts | Adds tests for rate-limit cleanup and `RangeError` handling during result-size validation. |
+| tests/codemode/codemode-tool-handlers.test.ts | Removes hardcoded tool-count assertion; uses `getAllToolNames().length`. |
+| test-server/code-map.md | Documents the dual-schema pattern and explains root cause of `-32602` SDK validation failures. |
+| src/server/mcp-server.ts | Wraps tool registration `inputSchema` with `.partial().passthrough()` when possible to avoid SDK rejections. |
+| src/handlers/tools/team/schemas.ts | Relaxes multiple team MCP schemas (optional fields) and adds `TeamMergeTagsSchemaMcp`. |
+| src/handlers/tools/team/relationship-tools.ts | Adds guard against self-referential team links. |
+| src/handlers/tools/team/admin-tools.ts | Switches `team_merge_tags` to use the relaxed MCP schema. |
+| src/handlers/tools/github/milestone-tools.ts | Makes `title` optional at SDK schema level for milestone creation. |
+| src/handlers/tools/github/issue-tools.ts | Makes `title` optional at SDK schema level for issue creation with entry. |
+| src/handlers/tools/core.ts | Makes core MCP schema required fields optional at SDK level (`content`, `entry_id`). |
+| src/handlers/tools/backup.ts | Makes `confirm` optional at SDK + internal parse level; marks missing-confirm error as recoverable. |
+| src/handlers/tools/admin.ts | Relaxes admin MCP schemas for `entry_id`, merge-tags strings, and vector-index entry_id at SDK level. |
+| src/handlers/resources/core/utilities.ts | Enhances `memory://skills` to include shipped skills + caching keying by scanned dirs. |
+| src/constants/server-instructions.ts | Refactors Code Mode namespace table; makes gotchas team-tool count dynamic; adds inline-generation note. |
+| skills/github-commander/workflows/update-deps.md | Adds “update dependencies” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/security-audit.md | Adds “security audit” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/pr-review.md | Adds “PR review” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/perf-audit.md | Adds “performance audit” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/milestone-sprint.md | Adds “milestone sprint” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/issue-triage.md | Adds “issue triage” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/full-audit.md | Adds “full audit” workflow doc for GitHub Commander skill. |
+| skills/github-commander/workflows/code-quality-audit.md | Adds “code quality audit” workflow doc for GitHub Commander skill. |
+| skills/github-commander/config/project-config.example.md | Documents env vars for validation gates and commander behavior. |
+| skills/github-commander/SKILL.md | Adds skill manifest + overview + configuration for GitHub Commander. |
+| server.json | Bumps registry metadata version + OCI identifier tag to v6.2.1. |
+| scripts/server-instructions-gotchas.ts | Updates gotchas content with note about inline generation; makes team-tool count dynamic. |
+| releases/v6.2.1.md | Adds release notes for v6.2.1. |
+| releases/v6.2.0.md | Adds release notes for v6.2.0. |
+| playwright.config.ts | Sets `TEAM_DB_PATH` for E2E runs to enable functional team-tool coverage. |
+| package.json | Bumps version to 6.2.1; adds `files` publish list; adds esbuild devDependency; stubs heavy deps. |
+| README.md | Updates test-count badges and refactors feature table + suggested rule section + env var list. |
+| DOCKER_README.md | Mirrors README updates for Docker-focused docs. |
+| CONTRIBUTING.md | Updates repo structure docs to include bundled `skills/`. |
+| CHANGELOG.md | Updates Unreleased compare link; adds entries for 6.2.1 and 6.2.0. |
+| .github/workflows/wiki-drift-detector.md | Adds Copilot-powered wiki drift audit workflow definition. |
+| .github/workflows/security-update.yml | Converts to reusable workflow (`workflow_call`) and updates CodeQL upload action pin. |
+| .github/workflows/secrets-scanning.yml | Converts to reusable workflow (`workflow_call`) and updates TruffleHog pin. |
+| .github/workflows/lint-and-test.yml | Converts to reusable workflow (`workflow_call`). |
+| .github/workflows/gatekeeper.yml | Adds orchestrator workflow gating publish on lint + security scans. |
+| .github/workflows/docker-publish.yml | Converts to reusable workflow; updates pins and tag logic for `main`/tag refs. |
+| .github/workflows/codeql.yml | Converts to reusable workflow; updates CodeQL action pins. |
+| .github/workflows/README.md | Updates workflow graph/docs to include Dependabot auto-merge in CI section. |
+</details>
+
+
+
+
+",2026-11-25T02:50:29Z
+neverinfamous/memory-journal-mcp,325,review_comment,2977511550,Copilot,Bot,2026-03-23T20:47:29Z,,.github/workflows/gatekeeper.yml,"gatekeeper.yml sets very broad top-level workflow permissions (contents/issues/pull-requests/deployments write, etc.). This increases blast radius if any called workflow/action is compromised. Consider using minimal default permissions (e.g., contents: read) and granting only the specific write permissions needed per job (or within the called reusable workflows).",2026-11-25T02:50:29Z
+neverinfamous/memory-journal-mcp,325,review_comment,2977511579,Copilot,Bot,2026-03-23T20:47:29Z,,tests/handlers/catch-block-coverage.test.ts,This beforeAll creates/opens a persistent on-disk DB file but doesn't remove any pre-existing './test-catch-blocks.db' from prior runs/crashes. That can make this suite order-dependent and flaky. Align with other handler tests by unlinking the DB file (if it exists) before constructing DatabaseAdapter.,2026-11-25T02:50:29Z
+neverinfamous/memory-journal-mcp,325,review_comment,2977511614,Copilot,Bot,2026-03-23T20:47:29Z,,tests/e2e/payloads-team.spec.ts,"stopServer() is a synchronous helper (returns void), so awaiting it here is misleading and may trip lint rules (e.g., no-floating-promises / await-thenable). Either call stopServer(NO_TEAM_PORT) without await, or make stopServer async and wait for the child process to exit if that's needed.",2026-11-25T02:50:29Z
+neverinfamous/memory-journal-mcp,429,review,4093106138,copilot-pull-request-reviewer[bot],Bot,2026-04-11T01:41:24Z,COMMENTED,,"## Pull request overview
+
+Release PR for Memory Journal MCP v7.3.0, combining version bumps + release notes with feature and reliability updates across search/vector tooling, error contracts, and supporting test/integration scripts.
+
+**Changes:**
+- Adds metadata filtering + explicit oversampling for team/personal semantic search, and centralizes in-memory metadata filtering.
+- Standardizes `{ success: true }` on read-only happy paths and normalizes validation error codes to `VALIDATION_ERROR`.
+- Updates release artifacts (versions, changelog, docs) and adds standalone test-server scripts for seed cleanup and TEAM_DB_PATH fallback behavior.
+
+### Reviewed changes
+
+Copilot reviewed 62 out of 68 changed files in this pull request and generated 13 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| UNRELEASED.md | Updates compare link baseline for the next unreleased window. |
+| tests/handlers/workflow-prompts.test.ts | Test formatting/cleanup (no behavior change). |
+| tests/handlers/utilities-coverage.test.ts | Removes unused spy variable. |
+| tests/handlers/template-github-branches.test.ts | Adjusts milestone payload expectations to new shape. |
+| tests/handlers/team-io-tools.test.ts | Removes unused `result` variable in test. |
+| tests/handlers/search-tool-handlers.test.ts | Updates expected validation code to `VALIDATION_ERROR`. |
+| tests/handlers/search-excellence.test.ts | Updates expected validation code to `VALIDATION_ERROR`. |
+| tests/handlers/help-resource.test.ts | Increases timeouts for help resource tests. |
+| tests/handlers/briefing-resource-barrel.test.ts | Test formatting changes for mocks/imports. |
+| tests/github/pull-requests-coverage.test.ts | Test formatting changes for mocks. |
+| tests/github/github-integration.test.ts | Test formatting changes for mocked response + assertion formatting. |
+| tests/e2e/payloads-error-contracts.spec.ts | Updates expected validation code to `VALIDATION_ERROR`. |
+| tests/e2e/payloads-codemode-cap.spec.ts | Removes stray blank line. |
+| tests/e2e/payloads-admin.spec.ts | Increases timeout for vector index rebuild E2E test. |
+| test-server/standard/test-tool-group-team.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/standard/test-core-crud.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/scripts/test-team-db-fallback.mjs | Adds stdio integration script to verify TEAM_DB_PATH-missing fallback. |
+| test-server/scripts/README.md | Documents new scripts. |
+| test-server/scripts/cleanup-seed-data.mjs | Adds whitelist-based DB cleanup utility for test artifacts. |
+| test-server/scripts/check-schemas.mjs | Refactors for readability; removes duplicate write. |
+| test-server/codemode/test-cm-workflows.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/codemode/test-cm-security.md | Marks security criteria as completed. |
+| test-server/codemode/test-cm-readonly.md | Updates readonly expectations + success-criteria formatting. |
+| test-server/codemode/test-cm-orchestration.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/codemode/test-cm-kanban-lifecycle.md | Clarifies `_meta.tokenEstimate` guidance + checklist formatting. |
+| test-server/codemode/test-cm-io.md | Normalizes path comparison for Windows separators. |
+| test-server/codemode/test-cm-github.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/codemode/test-cm-api-discovery.md | Updates success-criteria formatting (task list markup changed). |
+| test-server/codemode/test-cm-admin-backup.md | Updates success-criteria formatting (task list markup changed). |
+| src/vector/vector-search-manager.ts | Removes implicit `*2` limit multiplier inside vector search manager. |
+| src/utils/errors/suggestions.ts | Normalizes suggestion codes to `VALIDATION_ERROR`. |
+| src/types/errors.ts | Updates ValidationError code to `VALIDATION_ERROR`. |
+| src/server/registration.ts | Wraps prompt handler in try/catch to prevent raw MCP errors. |
+| src/handlers/tools/team/vector-tools.ts | Adds metadata filters + explicit oversampling for team semantic search; ensures `success: true`. |
+| src/handlers/tools/team/search-tools.ts | Adds oversampling when tag filters are present; adds `success: true`. |
+| src/handlers/tools/team/schemas.ts | Adds metadata filter params to `team_semantic_search` schema. |
+| src/handlers/tools/team/relationship-tools.ts | Adds guard for missing `entry_id` when traversing relationships. |
+| src/handlers/tools/search/index.ts | Centralizes metadata filtering, adds explicit oversampling, standardizes `success: true`. |
+| src/handlers/tools/search/hybrid.ts | Uses shared `ISearchFilters` + shared metadata filtering helper. |
+| src/handlers/tools/search/helpers.ts | Introduces `ISearchFilters` + `passMetadataFilters()` utility. |
+| src/handlers/tools/relationships.ts | Prevents linking to soft-deleted entries; improves not-found response shape. |
+| src/handlers/tools/github/schemas.ts | Makes Kanban message optional; extends schema to avoid validation crashes; adds optional `success` to insights schema. |
+| src/handlers/tools/github/insights-tools.ts | Ensures `success: true` on insights happy path. |
+| src/handlers/tools/core.ts | Enforces integer `entry_id`; standardizes `success: true` on read-only tools. |
+| src/handlers/tools/analytics.ts | Standardizes `success: true` on analytics read-only outputs (including empty results). |
+| src/handlers/resources/github.ts | Makes milestones payload stable with `{ openCount, items }` (or null on failure). |
+| src/handlers/resources/core/utilities.ts | Minor refactor/formatting for rules cache stat call. |
+| src/constants/server-instructions.ts | Refactors code-mode namespace table formatting; minor whitespace cleanup. |
+| skills/package.json | Bumps skills bundle version. |
+| server.json | Bumps server registry version + OCI tag. |
+| releases/v7.3.0.md | Adds v7.3.0 release notes file. |
+| README.md | Updates badges/table formatting; note formatting tweak. |
+| package.json | Version bump + lint scripts now include `tests/`. |
+| package-lock.json | Version bump + dependency lock updates (`@types/node`, `undici-types`). |
+| eslint.config.js | Stops ignoring test files; adds separate non-type-aware test config. |
+| docs/deployment.md | Updates example tag version to v7.3.0. |
+| Dockerfile | Adds explicit `libcrypto3/libssl3` installs during apk steps. |
+| DOCKER_README.md | Updates badges/table formatting to match README. |
+| CONTRIBUTING.md | Appends content (but currently includes a stray trailing code fence). |
+| CHANGELOG.md | Adds v7.3.0 changelog section + updates Unreleased compare link. |
+| .github/workflows/wiki-drift-detector.md | Updates safe-outputs config. |
+| .github/workflows/docs-drift-detector.md | Updates safe-outputs config. |
+| .github/workflows/docs-drift-detector.lock.yml | Regenerated lock workflow with newer gh-aw tooling. |
+| .github/workflows/ci-health-monitor.md | Updates safe-outputs config. |
+| .github/workflows/ci-health-monitor.lock.yml | Regenerated lock workflow with newer gh-aw tooling. |
+| .github/workflows/agentics-maintenance.yml | Removes generated maintenance workflow. |
+| .github/aw/actions-lock.json | Updates action lock entries for newer gh-aw actions. |
+</details>
+
+
+
+
+",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353402,Copilot,Bot,2026-04-11T01:41:21Z,,CONTRIBUTING.md,"The trailing ""```"" starts a fenced code block that is never closed, which breaks Markdown rendering for the rest of the page. Remove this stray fence (or add the matching opening fence if one was intended).
+```suggestion
+
+```",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353432,Copilot,Bot,2026-04-11T01:41:21Z,,test-server/standard/test-tool-group-team.md,"These list items use ""- []"" which does not render as a GitHub task list checkbox. Use the standard task list syntax ""- [ ]"" (or ""- [x]"") so the Success Criteria renders correctly.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353445,Copilot,Bot,2026-04-11T01:41:22Z,,test-server/standard/test-core-crud.md,"These Success Criteria bullets use ""- []"" which isn’t valid GitHub task list syntax and won’t render checkboxes. Replace with ""- [ ]"" (or ""- [x]"") for proper rendering.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353451,Copilot,Bot,2026-04-11T01:41:22Z,,test-server/codemode/test-cm-workflows.md,"These Success Criteria bullets use ""- []"" which won’t render as checkboxes in GitHub Markdown. Use ""- [ ]"" (or ""- [x]"") instead.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353461,Copilot,Bot,2026-04-11T01:41:22Z,,test-server/codemode/test-cm-readonly.md,"The Success Criteria task list uses ""- []"" which is not valid GitHub task list syntax. Use ""- [ ]"" / ""- [x]"" so checkboxes render correctly.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353466,Copilot,Bot,2026-04-11T01:41:22Z,,test-server/codemode/test-cm-orchestration.md,"The Success Criteria bullets use ""- []"" which does not render as a task list on GitHub. Replace with ""- [ ]"" (or ""- [x]"") for proper checkbox rendering.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353472,Copilot,Bot,2026-04-11T01:41:23Z,,test-server/codemode/test-cm-kanban-lifecycle.md,"These Verification Checks use ""- []"" which won’t render as GitHub task list checkboxes. Use ""- [ ]"" / ""- [x]"" instead.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353480,Copilot,Bot,2026-04-11T01:41:23Z,,test-server/codemode/test-cm-github.md,"The Success Criteria checklist uses ""- []"" which is not valid GitHub task list syntax, so the checkboxes won’t render. Replace with ""- [ ]"" / ""- [x]"" (and apply to the rest of this checklist below).",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353486,Copilot,Bot,2026-04-11T01:41:23Z,,test-server/codemode/test-cm-api-discovery.md,"These Success Criteria items use ""- []"" which won’t render as GitHub task list checkboxes. Use ""- [ ]"" / ""- [x]"" instead.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353499,Copilot,Bot,2026-04-11T01:41:23Z,,test-server/codemode/test-cm-admin-backup.md,"The Success Criteria checklist uses ""- []"" which is not valid GitHub task list syntax, so the checkboxes won’t render. Replace with ""- [ ]"" / ""- [x]"" (and apply to the remaining items below).",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353508,Copilot,Bot,2026-04-11T01:41:24Z,,src/handlers/tools/search/index.ts,"In the semantic mode path, results are over-fetched (internalLimit) and filtered, but never truncated back down to the user-requested limit. This can return more than input.limit entries and inflate payload size. After filtering, slice to input.limit (and ensure count reflects the sliced length).",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353518,Copilot,Bot,2026-04-11T01:41:24Z,,src/handlers/tools/team/search-tools.ts,"searchLimit can grow to 5× the user limit (minimum 50) with no upper cap; with limit max 500 this becomes 2500, which can create very large queries/allocations. Consider capping the overfetch (e.g. Math.min(..., 1000)) so tag-filtered searches don’t become unexpectedly expensive.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,429,review_comment,3067353528,Copilot,Bot,2026-04-11T01:41:24Z,,test-server/scripts/cleanup-seed-data.mjs,"This deletion only removes rows from memory_journal. While entry_tags/relationships/embeddings cascade, vec_embeddings (sqlite-vec) is not FK-bound and will keep orphan vectors, and tags.usage_count will become stale after cascades. Consider also deleting matching rows from vec_embeddings and recomputing tags.usage_count (and optionally pruning 0-count tags) inside the same transaction.",2026-11-25T02:50:32Z
+neverinfamous/memory-journal-mcp,598,review,4397617041,copilot-pull-request-reviewer[bot],Bot,2026-05-31T21:19:18Z,COMMENTED,,Copilot wasn't able to review this pull request because it exceeds the maximum number of files (300). Try reducing the number of changed files and requesting a review from Copilot again.,2026-11-25T02:50:34Z
+neverinfamous/memory-journal-mcp,598,review,4397623451,github-advanced-security[bot],Bot,2026-05-31T21:23:44Z,COMMENTED,,CodeQL found more than 20 potential problems in the proposed changes. Check the [Files changed](/neverinfamous/memory-journal-mcp/pull/598/files) tab for more details.,2026-11-25T02:50:34Z
+neverinfamous/memory-journal-mcp,598,review,4397628233,github-advanced-security[bot],Bot,2026-05-31T21:28:25Z,COMMENTED,,,2026-11-25T02:50:34Z
+neverinfamous/memory-journal-mcp,598,review_comment,3330957351,github-advanced-security[bot],Bot,2026-05-31T21:28:24Z,,tests/e2e/resources-briefing-env.spec.ts,"## CodeQL / Duplicate property
+
+This property is duplicated [in a later property](1).
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/243)",2026-11-25T02:50:34Z
+neverinfamous/memory-journal-mcp,598,review_comment,3330957353,github-advanced-security[bot],Bot,2026-05-31T21:28:24Z,,tests/database/sqlite-adapter-backup.test.ts,"## CodeQL / Unused variable, import, function or class
+
+Unused import vi.
+
+[Show more details](https://github.com/neverinfamous/memory-journal-mcp/security/code-scanning/220)",2026-11-25T02:50:34Z

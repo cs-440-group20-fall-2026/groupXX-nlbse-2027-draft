@@ -1,0 +1,1220 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+github/copilot-sdk,0a256003ecf8ebbe639fccd86880af9996158da1,no_pr,"Java: adr recording decision to keep everything in one module (#1588)
+
+* Java: adr recording decision to keep everything in one module
+
+* ci: skip java-kotlin CodeQL for docs/txt/md-only changes
+
+* ci: skip sdk-consistency-review for java docs/txt/md-only changes",edburns,User,2026-06-05T20:14:34Z,2026-06-05T20:14:34Z,1,4,57,13,"["".github/workflows/codeql.yml"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/sdk-consistency-review.md"", ""java/docs/adr/adr-003-sub-module-for-generated-code.md""]",,,,,,,,,,,,,2026-11-25T01:41:31Z
+github/copilot-sdk,1587e344ff566dcd4b6ecbddaa96174c8d3180a9,no_pr,"fix: Cross-SDK Consistency Reviewer posts duplicate comments per commit (#983)
+
+* Initial plan
+
+* fix: prevent duplicate PR comments from Cross-SDK Consistency Reviewer
+
+- Add tracker-id: sdk-consistency-review to identify workflow's comments
+- Add hide-older-comments: true (with allowed-reasons: [outdated]) to
+  add-comment safe-output so older comments are hidden before a new one
+  is posted on each commit
+- Move roles: all under on: block (codemod roles-to-on-roles, v0.10.0)
+  required to compile with current gh aw v0.65.5
+- Recompile both sdk-consistency-review.lock.yml and issue-triage.lock.yml
+  (same roles migration needed for the latter to compile too)
+
+Agent-Logs-Url: https://github.com/github/copilot-sdk/sessions/c025f75a-3f57-4fde-8282-0768b84d77cf
+
+Co-authored-by: SteveSandersonMS <1101362+SteveSandersonMS@users.noreply.github.com>
+
+* revert: restore .github/agents and .github/aw/schemas to pre-PR state
+
+gh aw fix --write applied extra codemods beyond roles-to-on-roles:
+- replaced old per-task agent files with a new dispatcher agent file
+- deleted the agentic-workflow.json schema file (delete-schema-file codemod)
+
+These changes are unrelated to the duplicate-comment fix. Restore all
+four affected files to their original state.
+
+Agent-Logs-Url: https://github.com/github/copilot-sdk/sessions/5d0ca850-de42-4b6d-b65e-dec287140b60
+
+Co-authored-by: SteveSandersonMS <1101362+SteveSandersonMS@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: SteveSandersonMS <1101362+SteveSandersonMS@users.noreply.github.com>",Copilot,Bot,2026-04-02T10:03:46Z,2026-04-02T10:03:46Z,1,4,1311,1402,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/sdk-consistency-review.md""]",,,,,,,,,,,,,2026-11-25T01:41:33Z
+github/copilot-sdk,217db5fb8d8ca29fd6ccc67175a4bce8c51faaea,no_pr,"Implement phase 03 of merge to monorepo plan (#1369)
+
+* Add Java publish workflows, smoke test, and release scripts for monorepo
+
+Implement Phase 03 of the Java-to-monorepo migration plan, adapting
+the Java SDK's publishing and testing automation for the monorepo
+structure.
+
+Changes:
+- java-publish-maven.yml: add working-directory, use java/v tag prefix,
+  scope secrets to Java
+- java-publish-snapshot.yml: add working-directory for monorepo
+- java-smoke-test.yml: new workflow running smoke tests on JDK 17 and
+  JDK 25 with globally installed Copilot CLI (version pinned from
+  pom.xml)
+- java.notes.template: release notes template for GitHub Releases
+- update-changelog.sh: script to update CHANGELOG.md during release,
+  generating compare links with java/v tag prefix
+- test-update-changelog.sh: tests for the changelog update script
+- TestUtil.java: align findCliPath() Javadoc with actual resolution
+  order (COPILOT_CLI_PATH first, then PATH search)
+- pom.xml: update copilot-sdk-ref-impl version property
+
+* Remove Java-specific CHANGELOG; use monorepo's release-changelog agent for java/v* and rust/v* scoped tags.
+
+Address [comments](https://github.com/github/copilot-sdk/pull/1369#discussion_r3289816220) from @stephentoub .
+
+.github/scripts/release/update-changelog.sh (deleted): Custom awk-based script that maintained java/CHANGELOG.md is no longer needed.
+.github/scripts/release/test-update-changelog.sh (deleted): Tests for the above script.
+.github/workflows/java-publish-maven.yml: Remove update-changelog.sh call and CHANGELOG.md from git-add; add ""Trigger changelog generation"" step that invokes release-changelog.lock.yml with the java/v* tag.
+.github/workflows/release-changelog.md: Surgical additions to handle language-prefixed tags (java/v*, rust/v*) — scoped previous-tag lookup, scoped file filtering, scoped code snippets, and scoped heading format in CHANGELOG.md.
+.github/workflows/release-changelog.lock.yml: Recompiled from release-changelog.md via `gh aw compile`.
+java/CHANGELOG.md (deleted): No longer maintaining a Java-specific changelog; releases flow through the root CHANGELOG.md via the release-changelog agent.
+
+* Recompile workflows",edburns,User,2026-05-22T20:52:21Z,2026-05-22T20:52:21Z,1,8,243,606,"["".github/workflows/java-publish-maven.yml"", "".github/workflows/java-publish-snapshot.yml"", "".github/workflows/java-smoke-test.yml"", "".github/workflows/java.notes.template"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/release-changelog.md"", ""java/CHANGELOG.md"", ""java/src/test/java/com/github/copilot/sdk/TestUtil.java""]",,,,,,,,,,,,,2026-11-25T01:41:34Z
+github/copilot-sdk,27f487f9a65b7b39dbb96d0a13fbedc9c65cbcb1,no_pr,"Remove PR creation from cross-repo issue analysis workflow (#780)
+
+Simplify the workflow to only open linked issues in copilot-agent-runtime
+instead of also creating draft PRs with suggested fixes. This reduces
+scope and avoids potentially noisy automated PRs.
+
+Changes:
+- Remove pull-requests permission
+- Remove edit tool and create-pull-request safe-output
+- Remove PR creation instructions from the prompt
+- Update guidelines to reflect issue-only workflow
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-10T15:50:09Z,2026-03-10T15:50:09Z,1,1,4,17,"["".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:36Z
+github/copilot-sdk,3f0220b5b99de62e51f45d95c7da17d8eb319da7,no_pr,"Fixes #1434 Repackaging. (#1437)
+
+* Fixes #1434 Repackaging.
+modified:   .github/actions/java-test-report/action.yml
+modified:   .github/workflows/java-codegen-fix.md
+modified:   java/README.md
+modified:   java/config/spotbugs/spotbugs-exclude.xml
+modified:   java/jbang-example.java
+modified:   java/pom.xml
+modified:   java/scripts/codegen/java.ts
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AbortEvent.java -> java/src/generated/java/com/github/copilot/generated/AbortEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AbortReason.java -> java/src/generated/java/com/github/copilot/generated/AbortReason.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantIntentEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantIntentEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageDeltaEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantMessageDeltaEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantMessageEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageStartEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantMessageStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageToolRequest.java -> java/src/generated/java/com/github/copilot/generated/AssistantMessageToolRequest.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageToolRequestType.java -> java/src/generated/java/com/github/copilot/generated/AssistantMessageToolRequestType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantReasoningDeltaEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantReasoningDeltaEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantReasoningEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantReasoningEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantStreamingDeltaEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantStreamingDeltaEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantTurnEndEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantTurnEndEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantTurnStartEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantTurnStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageApiEndpoint.java -> java/src/generated/java/com/github/copilot/generated/AssistantUsageApiEndpoint.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageCopilotUsage.java -> java/src/generated/java/com/github/copilot/generated/AssistantUsageCopilotUsage.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageCopilotUsageTokenDetail.java -> java/src/generated/java/com/github/copilot/generated/AssistantUsageCopilotUsageTokenDetail.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageEvent.java -> java/src/generated/java/com/github/copilot/generated/AssistantUsageEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageQuotaSnapshot.java -> java/src/generated/java/com/github/copilot/generated/AssistantUsageQuotaSnapshot.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/AutoModeSwitchCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/AutoModeSwitchRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchResponse.java -> java/src/generated/java/com/github/copilot/generated/AutoModeSwitchResponse.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CapabilitiesChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/CapabilitiesChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CapabilitiesChangedUI.java -> java/src/generated/java/com/github/copilot/generated/CapabilitiesChangedUI.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CommandCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/CommandCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CommandExecuteEvent.java -> java/src/generated/java/com/github/copilot/generated/CommandExecuteEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CommandQueuedEvent.java -> java/src/generated/java/com/github/copilot/generated/CommandQueuedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CommandsChangedCommand.java -> java/src/generated/java/com/github/copilot/generated/CommandsChangedCommand.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CommandsChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/CommandsChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsed.java -> java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsed.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsedCopilotUsage.java -> java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsedCopilotUsage.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail.java -> java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/CustomAgentsUpdatedAgent.java -> java/src/generated/java/com/github/copilot/generated/CustomAgentsUpdatedAgent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ElicitationCompletedAction.java -> java/src/generated/java/com/github/copilot/generated/ElicitationCompletedAction.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ElicitationCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/ElicitationCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/ElicitationRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedMode.java -> java/src/generated/java/com/github/copilot/generated/ElicitationRequestedMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedSchema.java -> java/src/generated/java/com/github/copilot/generated/ElicitationRequestedSchema.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeAction.java -> java/src/generated/java/com/github/copilot/generated/ExitPlanModeAction.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/ExitPlanModeCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/ExitPlanModeRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtension.java -> java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtension.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtensionSource.java -> java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtensionSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtensionStatus.java -> java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtensionStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExternalToolCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/ExternalToolCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ExternalToolRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/ExternalToolRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/HandoffRepository.java -> java/src/generated/java/com/github/copilot/generated/HandoffRepository.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/HandoffSourceType.java -> java/src/generated/java/com/github/copilot/generated/HandoffSourceType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/HookEndError.java -> java/src/generated/java/com/github/copilot/generated/HookEndError.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/HookEndEvent.java -> java/src/generated/java/com/github/copilot/generated/HookEndEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/HookStartEvent.java -> java/src/generated/java/com/github/copilot/generated/HookStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpOauthCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/McpOauthCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpOauthRequiredEvent.java -> java/src/generated/java/com/github/copilot/generated/McpOauthRequiredEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpOauthRequiredStaticClientConfig.java -> java/src/generated/java/com/github/copilot/generated/McpOauthRequiredStaticClientConfig.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpServerSource.java -> java/src/generated/java/com/github/copilot/generated/McpServerSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpServerStatus.java -> java/src/generated/java/com/github/copilot/generated/McpServerStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpServerStatusChangedStatus.java -> java/src/generated/java/com/github/copilot/generated/McpServerStatusChangedStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpServersLoadedServer.java -> java/src/generated/java/com/github/copilot/generated/McpServersLoadedServer.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/McpServersLoadedServerStatus.java -> java/src/generated/java/com/github/copilot/generated/McpServersLoadedServerStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ModelCallFailureEvent.java -> java/src/generated/java/com/github/copilot/generated/ModelCallFailureEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ModelCallFailureSource.java -> java/src/generated/java/com/github/copilot/generated/ModelCallFailureSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PendingMessagesModifiedEvent.java -> java/src/generated/java/com/github/copilot/generated/PendingMessagesModifiedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/PermissionCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedKind.java -> java/src/generated/java/com/github/copilot/generated/PermissionCompletedKind.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedResult.java -> java/src/generated/java/com/github/copilot/generated/PermissionCompletedResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PermissionRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/PermissionRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/PlanChangedOperation.java -> java/src/generated/java/com/github/copilot/generated/PlanChangedOperation.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ReasoningSummary.java -> java/src/generated/java/com/github/copilot/generated/ReasoningSummary.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SamplingCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/SamplingCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SamplingRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/SamplingRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionBackgroundTasksChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionBackgroundTasksChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionCompactionCompleteEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionCompactionCompleteEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionCompactionStartEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionCompactionStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionContextChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionContextChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionCustomAgentsUpdatedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionCustomAgentsUpdatedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionCustomNotificationEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionCustomNotificationEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionErrorEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionErrorEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionExtensionsLoadedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionExtensionsLoadedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionHandoffEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionHandoffEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionIdleEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionIdleEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionInfoEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionInfoEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionMcpServerStatusChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionMcpServerStatusChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionMcpServersLoadedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionMcpServersLoadedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionMode.java -> java/src/generated/java/com/github/copilot/generated/SessionMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionModeChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionModeChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionModelChangeEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionModelChangeEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionPlanChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionPlanChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionRemoteSteerableChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionRemoteSteerableChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionResumeEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionResumeEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionScheduleCancelledEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionScheduleCancelledEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionScheduleCreatedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionScheduleCreatedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionShutdownEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionShutdownEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionSkillsLoadedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionSkillsLoadedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionSnapshotRewindEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionSnapshotRewindEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionStartEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionTaskCompleteEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionTaskCompleteEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionTitleChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionTitleChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionToolsUpdatedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionToolsUpdatedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionTruncationEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionTruncationEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionUsageInfoEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionUsageInfoEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionWarningEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionWarningEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SessionWorkspaceFileChangedEvent.java -> java/src/generated/java/com/github/copilot/generated/SessionWorkspaceFileChangedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownCodeChanges.java -> java/src/generated/java/com/github/copilot/generated/ShutdownCodeChanges.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetric.java -> java/src/generated/java/com/github/copilot/generated/ShutdownModelMetric.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricRequests.java -> java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricRequests.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricTokenDetail.java -> java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricTokenDetail.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricUsage.java -> java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricUsage.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownTokenDetail.java -> java/src/generated/java/com/github/copilot/generated/ShutdownTokenDetail.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ShutdownType.java -> java/src/generated/java/com/github/copilot/generated/ShutdownType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SkillInvokedEvent.java -> java/src/generated/java/com/github/copilot/generated/SkillInvokedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SkillSource.java -> java/src/generated/java/com/github/copilot/generated/SkillSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SkillsLoadedSkill.java -> java/src/generated/java/com/github/copilot/generated/SkillsLoadedSkill.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SubagentCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/SubagentCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SubagentDeselectedEvent.java -> java/src/generated/java/com/github/copilot/generated/SubagentDeselectedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SubagentFailedEvent.java -> java/src/generated/java/com/github/copilot/generated/SubagentFailedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SubagentSelectedEvent.java -> java/src/generated/java/com/github/copilot/generated/SubagentSelectedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SubagentStartedEvent.java -> java/src/generated/java/com/github/copilot/generated/SubagentStartedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageEvent.java -> java/src/generated/java/com/github/copilot/generated/SystemMessageEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageMetadata.java -> java/src/generated/java/com/github/copilot/generated/SystemMessageMetadata.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageRole.java -> java/src/generated/java/com/github/copilot/generated/SystemMessageRole.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/SystemNotificationEvent.java -> java/src/generated/java/com/github/copilot/generated/SystemNotificationEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteError.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteError.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteEvent.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteResult.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionPartialResultEvent.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionPartialResultEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionProgressEvent.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionProgressEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionStartEvent.java -> java/src/generated/java/com/github/copilot/generated/ToolExecutionStartEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/ToolUserRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/ToolUserRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/UnknownSessionEvent.java -> java/src/generated/java/com/github/copilot/generated/UnknownSessionEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/UserInputCompletedEvent.java -> java/src/generated/java/com/github/copilot/generated/UserInputCompletedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/UserInputRequestedEvent.java -> java/src/generated/java/com/github/copilot/generated/UserInputRequestedEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/UserMessageAgentMode.java -> java/src/generated/java/com/github/copilot/generated/UserMessageAgentMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/UserMessageEvent.java -> java/src/generated/java/com/github/copilot/generated/UserMessageEvent.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/WorkingDirectoryContext.java -> java/src/generated/java/com/github/copilot/generated/WorkingDirectoryContext.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/WorkingDirectoryContextHostType.java -> java/src/generated/java/com/github/copilot/generated/WorkingDirectoryContextHostType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/WorkspaceFileChangedOperation.java -> java/src/generated/java/com/github/copilot/generated/WorkspaceFileChangedOperation.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AbortReason.java -> java/src/generated/java/com/github/copilot/generated/rpc/AbortReason.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AccountGetQuotaResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/AccountGetQuotaResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AccountQuotaSnapshot.java -> java/src/generated/java/com/github/copilot/generated/rpc/AccountQuotaSnapshot.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AgentInfo.java -> java/src/generated/java/com/github/copilot/generated/rpc/AgentInfo.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AgentInfoSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/AgentInfoSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/AuthInfoType.java -> java/src/generated/java/com/github/copilot/generated/rpc/AuthInfoType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/ConnectParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/ConnectResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadata.java -> java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadata.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadataKind.java -> java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadataKind.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadataRepository.java -> java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadataRepository.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServer.java -> java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServer.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServerSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServerSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServerType.java -> java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServerType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/EventsAgentScope.java -> java/src/generated/java/com/github/copilot/generated/rpc/EventsAgentScope.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/EventsCursorStatus.java -> java/src/generated/java/com/github/copilot/generated/rpc/EventsCursorStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/Extension.java -> java/src/generated/java/com/github/copilot/generated/rpc/Extension.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ExtensionSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/ExtensionSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ExtensionStatus.java -> java/src/generated/java/com/github/copilot/generated/rpc/ExtensionStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/HistoryCompactContextWindow.java -> java/src/generated/java/com/github/copilot/generated/rpc/HistoryCompactContextWindow.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstalledPlugin.java -> java/src/generated/java/com/github/copilot/generated/rpc/InstalledPlugin.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSources.java -> java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSources.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSourcesLocation.java -> java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSourcesLocation.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSourcesType.java -> java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSourcesType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigAddParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigAddParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigDisableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigDisableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigEnableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigEnableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigListResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigListResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigRemoveParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigRemoveParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigUpdateParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpConfigUpdateParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpDiscoverParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpDiscoverParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpDiscoverResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpDiscoverResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpExecuteSamplingRequest.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpExecuteSamplingRequest.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpExecuteSamplingResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpExecuteSamplingResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpSamplingExecutionAction.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpSamplingExecutionAction.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServer.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpServer.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServerSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpServerSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServerStatus.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpServerStatus.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpSetEnvValueModeDetails.java -> java/src/generated/java/com/github/copilot/generated/rpc/McpSetEnvValueModeDetails.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/MetadataSnapshotCurrentMode.java -> java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotCurrentMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/MetadataSnapshotRemoteMetadata.java -> java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadata.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/MetadataSnapshotRemoteMetadataRepository.java -> java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadataRepository.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/MetadataSnapshotRemoteMetadataTaskType.java -> java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadataTaskType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/Model.java -> java/src/generated/java/com/github/copilot/generated/rpc/Model.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelBilling.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelBilling.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelBillingTokenPrices.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelBillingTokenPrices.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilities.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilities.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesLimits.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesLimits.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesLimitsVision.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesLimitsVision.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverride.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverride.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideLimits.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideLimits.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideLimitsVision.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideLimitsVision.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideSupports.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideSupports.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesSupports.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesSupports.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPickerCategory.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelPickerCategory.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPickerPriceCategory.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelPickerPriceCategory.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPolicy.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelPolicy.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPolicyState.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelPolicyState.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelsListResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/ModelsListResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/OptionsUpdateEnvValueMode.java -> java/src/generated/java/com/github/copilot/generated/rpc/OptionsUpdateEnvValueMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PendingPermissionRequest.java -> java/src/generated/java/com/github/copilot/generated/rpc/PendingPermissionRequest.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionLocationType.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionLocationType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionPathsConfig.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionPathsConfig.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionRule.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionRule.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionRulesSet.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionRulesSet.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionUrlsConfig.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionUrlsConfig.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicy.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicy.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRule.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRule.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRuleSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRuleSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyScope.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyScope.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsModifyRulesScope.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsModifyRulesScope.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PermissionsSetApproveAllSource.java -> java/src/generated/java/com/github/copilot/generated/rpc/PermissionsSetApproveAllSource.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PingParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/PingParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/PingResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/PingResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/Plugin.java -> java/src/generated/java/com/github/copilot/generated/rpc/Plugin.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/QueuePendingItems.java -> java/src/generated/java/com/github/copilot/generated/rpc/QueuePendingItems.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/QueuePendingItemsKind.java -> java/src/generated/java/com/github/copilot/generated/rpc/QueuePendingItemsKind.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ReasoningSummary.java -> java/src/generated/java/com/github/copilot/generated/rpc/ReasoningSummary.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/RemoteSessionMode.java -> java/src/generated/java/com/github/copilot/generated/rpc/RemoteSessionMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/RpcCaller.java -> java/src/generated/java/com/github/copilot/generated/rpc/RpcCaller.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/RpcMapper.java -> java/src/generated/java/com/github/copilot/generated/rpc/RpcMapper.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ScheduleEntry.java -> java/src/generated/java/com/github/copilot/generated/rpc/ScheduleEntry.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SecretsAddFilterValuesParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SecretsAddFilterValuesParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SecretsAddFilterValuesResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SecretsAddFilterValuesResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SendAgentMode.java -> java/src/generated/java/com/github/copilot/generated/rpc/SendAgentMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SendMode.java -> java/src/generated/java/com/github/copilot/generated/rpc/SendMode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerAccountApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerAccountApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerMcpApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerMcpApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerMcpConfigApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerMcpConfigApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerModelsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerModelsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerRpc.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerRpc.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSecretsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSecretsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSessionFsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSessionFsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSessionsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSessionsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkill.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSkill.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkillsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSkillsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkillsConfigApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerSkillsConfigApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerToolsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/ServerToolsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAbortParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAbortParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAbortResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAbortResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentDeselectParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentDeselectParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentDeselectResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentDeselectResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentGetCurrentParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentGetCurrentParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentGetCurrentResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentGetCurrentResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentListParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentListParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentListResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentListResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentReloadParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentReloadParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentReloadResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentReloadResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentSelectParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentSelectParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentSelectResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentSelectResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthGetStatusParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthGetStatusParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthGetStatusResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthGetStatusResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthSetCredentialsParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthSetCredentialsParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthSetCredentialsResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthSetCredentialsResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsEnqueueParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsEnqueueParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsEnqueueResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsEnqueueResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsExecuteParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsExecuteParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsExecuteResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsExecuteResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsHandlePendingCommandParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsHandlePendingCommandParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsHandlePendingCommandResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsHandlePendingCommandResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsInvokeParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsInvokeParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsListParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsListParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsListResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsListResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsRespondToQueuedCommandParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsRespondToQueuedCommandParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsRespondToQueuedCommandResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsRespondToQueuedCommandResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionContext.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionContext.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionContextHostType.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionContextHostType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogReadParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReadParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogReadResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReadResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogRegisterInterestParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogRegisterInterestParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogRegisterInterestResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogRegisterInterestResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogReleaseInterestParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReleaseInterestParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogReleaseInterestResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReleaseInterestResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogTailParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogTailParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionEventLogTailResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogTailResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsDisableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsDisableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsDisableResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsDisableResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsEnableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsEnableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsEnableResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsEnableResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsListParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsListParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsListResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsListResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsReloadParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsReloadParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsReloadResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsReloadResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetStartParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetStartParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetStartResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetStartResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsAppendFileParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsAppendFileParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsError.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsError.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsErrorCode.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsErrorCode.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsExistsParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsExistsParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsExistsResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsExistsResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsMkdirParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsMkdirParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReadFileParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReadFileParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReadFileResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReadFileResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesEntry.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirWithTypesEntry.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesEntryType.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirWithTypesEntryType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirWithTypesParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsReaddirWithTypesResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsRenameParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsRenameParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsRmParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsRmParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderCapabilities.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSetProviderCapabilities.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderConventions.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSetProviderConventions.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSetProviderParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSetProviderResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteExistsParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSqliteExistsParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteExistsResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSqliteExistsResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteQueryParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSqliteQueryParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteQueryResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSqliteQueryResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteQueryType.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsSqliteQueryType.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsStatParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsStatParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsStatResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsStatResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsWriteFileParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionFsWriteFileParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryAbortManualCompactionParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryAbortManualCompactionParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryAbortManualCompactionResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryAbortManualCompactionResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryCancelBackgroundCompactionParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryCancelBackgroundCompactionParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryCancelBackgroundCompactionResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryCancelBackgroundCompactionResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryCompactParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryCompactParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryCompactResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryCompactResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistorySummarizeForHandoffParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistorySummarizeForHandoffParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistorySummarizeForHandoffResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistorySummarizeForHandoffResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryTruncateParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryTruncateParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionHistoryTruncateResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionHistoryTruncateResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionInstalledPlugin.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionInstalledPlugin.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionInstructionsApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionInstructionsApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionInstructionsGetSourcesParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionInstructionsGetSourcesParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionInstructionsGetSourcesResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionInstructionsGetSourcesResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionLogLevel.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionLogLevel.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionLogParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionLogParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionLogResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionLogResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionLspApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionLspApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionLspInitializeParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionLspInitializeParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpApi.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpApi.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpCancelSamplingExecutionParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpCancelSamplingExecutionParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpCancelSamplingExecutionResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpCancelSamplingExecutionResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpDisableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpDisableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpDisableResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpDisableResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpEnableParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpEnableParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpEnableResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpEnableResult.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpExecuteSamplingParams.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpExecuteSamplingParams.java
+renamed:    java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionMcpExecuteSamplingResult.java -> java/src/generated/java/com/github/copilot/generated/rpc/SessionMcpExecuteSamplingResult.java
+renamed:    java/src/generated/java/com/github/co…",edburns,User,2026-05-27T00:12:15Z,2026-05-27T00:12:15Z,1,300,1485,1488,"["".github/actions/java-test-report/action.yml"", "".github/workflows/java-codegen-fix.md"", ""java/README.md"", ""java/config/spotbugs/spotbugs-exclude.xml"", ""java/jbang-example.java"", ""java/pom.xml"", ""java/scripts/codegen/java.ts"", ""java/src/generated/java/com/github/copilot/generated/AbortEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AbortReason.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantIntentEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantMessageDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantMessageEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantMessageStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantMessageToolRequest.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantMessageToolRequestType.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantReasoningDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantReasoningEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantStreamingDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantTurnEndEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantTurnStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantUsageApiEndpoint.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantUsageCopilotUsage.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantUsageCopilotUsageTokenDetail.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantUsageEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AssistantUsageQuotaSnapshot.java"", ""java/src/generated/java/com/github/copilot/generated/AutoModeSwitchCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AutoModeSwitchRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/AutoModeSwitchResponse.java"", ""java/src/generated/java/com/github/copilot/generated/CapabilitiesChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/CapabilitiesChangedUI.java"", ""java/src/generated/java/com/github/copilot/generated/CommandCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/CommandExecuteEvent.java"", ""java/src/generated/java/com/github/copilot/generated/CommandQueuedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/CommandsChangedCommand.java"", ""java/src/generated/java/com/github/copilot/generated/CommandsChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsed.java"", ""java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsedCopilotUsage.java"", ""java/src/generated/java/com/github/copilot/generated/CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail.java"", ""java/src/generated/java/com/github/copilot/generated/CustomAgentsUpdatedAgent.java"", ""java/src/generated/java/com/github/copilot/generated/ElicitationCompletedAction.java"", ""java/src/generated/java/com/github/copilot/generated/ElicitationCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ElicitationRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ElicitationRequestedMode.java"", ""java/src/generated/java/com/github/copilot/generated/ElicitationRequestedSchema.java"", ""java/src/generated/java/com/github/copilot/generated/ExitPlanModeAction.java"", ""java/src/generated/java/com/github/copilot/generated/ExitPlanModeCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ExitPlanModeRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtension.java"", ""java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtensionSource.java"", ""java/src/generated/java/com/github/copilot/generated/ExtensionsLoadedExtensionStatus.java"", ""java/src/generated/java/com/github/copilot/generated/ExternalToolCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ExternalToolRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/HandoffRepository.java"", ""java/src/generated/java/com/github/copilot/generated/HandoffSourceType.java"", ""java/src/generated/java/com/github/copilot/generated/HookEndError.java"", ""java/src/generated/java/com/github/copilot/generated/HookEndEvent.java"", ""java/src/generated/java/com/github/copilot/generated/HookStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/McpOauthCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/McpOauthRequiredEvent.java"", ""java/src/generated/java/com/github/copilot/generated/McpOauthRequiredStaticClientConfig.java"", ""java/src/generated/java/com/github/copilot/generated/McpServerSource.java"", ""java/src/generated/java/com/github/copilot/generated/McpServerStatus.java"", ""java/src/generated/java/com/github/copilot/generated/McpServerStatusChangedStatus.java"", ""java/src/generated/java/com/github/copilot/generated/McpServersLoadedServer.java"", ""java/src/generated/java/com/github/copilot/generated/McpServersLoadedServerStatus.java"", ""java/src/generated/java/com/github/copilot/generated/ModelCallFailureEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ModelCallFailureSource.java"", ""java/src/generated/java/com/github/copilot/generated/PendingMessagesModifiedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/PermissionCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/PermissionCompletedKind.java"", ""java/src/generated/java/com/github/copilot/generated/PermissionCompletedResult.java"", ""java/src/generated/java/com/github/copilot/generated/PermissionRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/PlanChangedOperation.java"", ""java/src/generated/java/com/github/copilot/generated/ReasoningSummary.java"", ""java/src/generated/java/com/github/copilot/generated/SamplingCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SamplingRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionBackgroundTasksChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionCompactionCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionCompactionStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionContextChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionCustomAgentsUpdatedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionCustomNotificationEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionErrorEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionExtensionsLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionHandoffEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionIdleEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionInfoEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionMcpServerStatusChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionMcpServersLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionMode.java"", ""java/src/generated/java/com/github/copilot/generated/SessionModeChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionModelChangeEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionPlanChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionRemoteSteerableChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionResumeEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionScheduleCancelledEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionScheduleCreatedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionShutdownEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionSkillsLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionSnapshotRewindEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionTaskCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionTitleChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionToolsUpdatedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionTruncationEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionUsageInfoEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionWarningEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SessionWorkspaceFileChangedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownCodeChanges.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownModelMetric.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricRequests.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricTokenDetail.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownModelMetricUsage.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownTokenDetail.java"", ""java/src/generated/java/com/github/copilot/generated/ShutdownType.java"", ""java/src/generated/java/com/github/copilot/generated/SkillInvokedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SkillSource.java"", ""java/src/generated/java/com/github/copilot/generated/SkillsLoadedSkill.java"", ""java/src/generated/java/com/github/copilot/generated/SubagentCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SubagentDeselectedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SubagentFailedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SubagentSelectedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SubagentStartedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SystemMessageEvent.java"", ""java/src/generated/java/com/github/copilot/generated/SystemMessageMetadata.java"", ""java/src/generated/java/com/github/copilot/generated/SystemMessageRole.java"", ""java/src/generated/java/com/github/copilot/generated/SystemNotificationEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteError.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionCompleteResult.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionPartialResultEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionProgressEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ToolExecutionStartEvent.java"", ""java/src/generated/java/com/github/copilot/generated/ToolUserRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/UnknownSessionEvent.java"", ""java/src/generated/java/com/github/copilot/generated/UserInputCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/UserInputRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/generated/UserMessageAgentMode.java"", ""java/src/generated/java/com/github/copilot/generated/UserMessageEvent.java"", ""java/src/generated/java/com/github/copilot/generated/WorkingDirectoryContext.java"", ""java/src/generated/java/com/github/copilot/generated/WorkingDirectoryContextHostType.java"", ""java/src/generated/java/com/github/copilot/generated/WorkspaceFileChangedOperation.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AbortReason.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AccountGetQuotaResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AccountQuotaSnapshot.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AgentInfo.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AgentInfoSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/AuthInfoType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ConnectParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ConnectResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadata.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadataKind.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ConnectedRemoteSessionMetadataRepository.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServer.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServerSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/DiscoveredMcpServerType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/EventsAgentScope.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/EventsCursorStatus.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/Extension.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ExtensionSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ExtensionStatus.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/HistoryCompactContextWindow.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/InstalledPlugin.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSources.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSourcesLocation.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/InstructionsSourcesType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigAddParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigDisableParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigEnableParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigListResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigRemoveParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpConfigUpdateParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpDiscoverParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpDiscoverResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpExecuteSamplingRequest.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpExecuteSamplingResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpSamplingExecutionAction.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpServer.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpServerSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpServerStatus.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/McpSetEnvValueModeDetails.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotCurrentMode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadata.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadataRepository.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/MetadataSnapshotRemoteMetadataTaskType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/Model.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelBilling.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelBillingTokenPrices.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilities.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesLimits.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesLimitsVision.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverride.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideLimits.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideLimitsVision.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesOverrideSupports.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelCapabilitiesSupports.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelPickerCategory.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelPickerPriceCategory.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelPolicy.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelPolicyState.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ModelsListResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/OptionsUpdateEnvValueMode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PendingPermissionRequest.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionLocationType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionPathsConfig.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionRule.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionRulesSet.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionUrlsConfig.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicy.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRule.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyRuleSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsConfigureAdditionalContentExclusionPolicyScope.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsModifyRulesScope.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PermissionsSetApproveAllSource.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PingParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/PingResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/Plugin.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/QueuePendingItems.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/QueuePendingItemsKind.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ReasoningSummary.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/RemoteSessionMode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/RpcCaller.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/RpcMapper.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ScheduleEntry.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SecretsAddFilterValuesParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SecretsAddFilterValuesResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SendAgentMode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SendMode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerAccountApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerMcpApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerMcpConfigApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerModelsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerRpc.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSecretsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSessionFsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSessionsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSkill.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSkillsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerSkillsConfigApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/ServerToolsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAbortParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAbortResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentDeselectParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentDeselectResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentGetCurrentParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentGetCurrentResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentListParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentListResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentReloadParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentReloadResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentSelectParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAgentSelectResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthGetStatusParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthGetStatusResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthSetCredentialsParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionAuthSetCredentialsResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsEnqueueParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsEnqueueResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsExecuteParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsExecuteResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsHandlePendingCommandParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsHandlePendingCommandResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsInvokeParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsListParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsListResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsRespondToQueuedCommandParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionCommandsRespondToQueuedCommandResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionContext.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionContextHostType.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReadParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReadResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogRegisterInterestParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogRegisterInterestResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReleaseInterestParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogReleaseInterestResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogTailParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionEventLogTailResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsDisableParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsDisableResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsEnableParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsEnableResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsListParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsListResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsReloadParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionExtensionsReloadResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetApi.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetStartParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFleetStartResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsAppendFileParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsError.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsErrorCode.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsExistsParams.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsExistsResult.java"", ""java/src/generated/java/com/github/copilot/generated/rpc/SessionFsMkdirParams.java""]",,,,,,,,,,,,,2026-11-25T01:41:38Z
+github/copilot-sdk,404912d8fb9f2c6aab27ecccaddee02c47e52c12,no_pr,"Java: Fix items from traversal of Phase 08 checklist. Rust came along for the ride for `issue-triage` and `sdk-consistency-review`. (#1581)
+
+* Add java/ to sdk-consistency-review agentic workflow path triggers
+
+Include Java SDK in the consistency review workflow by adding:
+- java/** path trigger
+- Java SDK location reference
+- Java naming convention (camelCase methods, PascalCase classes)
+- Updated SDK count from four to five
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Add sdk/java label to issue-triage agentic workflow
+
+Include Java SDK in issue triage by adding:
+- sdk/java to the allowed labels list
+- Java SDK entry in the SDK/Language Labels section
+- Java in the repository description
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add Rust to SDK consistency review workflow guidance
+
+Co-authored-by: edburns <75821+edburns@users.noreply.github.com>
+
+* Keep SDK consistency prompt Rust updates body-only
+
+Co-authored-by: edburns <75821+edburns@users.noreply.github.com>
+
+* chore: recompile workflow lock file
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: edburns <75821+edburns@users.noreply.github.com>",edburns,User,2026-06-04T23:50:06Z,2026-06-04T23:50:06Z,1,15,1305,765,"["".github/aw/actions-lock.json"", "".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/handle-bug.lock.yml"", "".github/workflows/handle-documentation.lock.yml"", "".github/workflows/handle-enhancement.lock.yml"", "".github/workflows/handle-question.lock.yml"", "".github/workflows/issue-classification.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/java-adapt-handwritten-code-to-accept-upgrade-changes.lock.yml"", "".github/workflows/java-codegen-fix.lock.yml"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/sdk-consistency-review.md"", "".github/workflows/verify-compiled.yml""]",,,,,,,,,,,,,2026-11-25T01:41:41Z
+github/copilot-sdk,51baa2532b67cfff6848f8c0ad614f4200518c74,no_pr,"Improve changelog agent: prerelease support, formatting fixes, publish trigger (#641)
+
+- Support prerelease releases: update GitHub Release notes only (no CHANGELOG.md or PR)
+- Stable releases: update both CHANGELOG.md (via PR) and GitHub Release notes
+- Don't include version heading in GitHub Release notes (redundant with release title)
+- Omit 'Other changes' subheading when there are no highlighted features
+- Add 'New contributors' section for first-time contributors
+- Trigger changelog workflow from publish.yml for both latest and prerelease
+- Remove release:published trigger (GITHUB_TOKEN events don't trigger other workflows)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",SteveSandersonMS,User,2026-03-03T17:34:01Z,2026-03-03T17:34:01Z,1,3,34,59,"["".github/workflows/publish.yml"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/release-changelog.md""]",,,,,,,,,,,,,2026-11-25T01:41:43Z
+github/copilot-sdk,588951eeaf5d416dfa2cff530cfc220fb4c92d2a,no_pr,Add roles: all to handler workflows so issues from any user are triaged (#992),MackinnonBuck,User,2026-04-03T01:35:11Z,2026-04-03T01:35:11Z,1,8,68,172,"["".github/workflows/handle-bug.lock.yml"", "".github/workflows/handle-bug.md"", "".github/workflows/handle-documentation.lock.yml"", "".github/workflows/handle-documentation.md"", "".github/workflows/handle-enhancement.lock.yml"", "".github/workflows/handle-enhancement.md"", "".github/workflows/handle-question.lock.yml"", "".github/workflows/handle-question.md""]",,,,,,,,,,,,,2026-11-25T01:41:44Z
+github/copilot-sdk,7460798abf3709ac076aded9d90212cf8eab45e7,no_pr,"Add release changelog agentic workflow (#638)
+
+* Add release changelog agentic workflow
+
+Create an AI agent that automatically generates CHANGELOG.md entries
+when a stable (non-preview) release is published. The agent:
+
+- Triggers on release:published events (filtered to non-prerelease)
+- Reads merged PRs/commits between the new and previous stable tags
+- Generates categorized, bullet-pointed changelog entries
+- Opens a PR to update CHANGELOG.md via create-pull-request safe output
+- Updates the GitHub Release notes via update-release safe output
+- Posts an announcement Discussion for team visibility
+
+Also adds a seed CHANGELOG.md at the repo root.
+
+Note: The .lock.yml must be compiled via 'gh aw compile release-changelog'
+before this workflow will run in CI.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Address PR review feedback
+
+- Add explicit guidance for workflow_dispatch runs where release event
+  fields are empty (fetch release by tag via API)
+- Use release publish date instead of today's date for changelog entries
+- Remove author attribution to match example style (keep it clean)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",SteveSandersonMS,User,2026-03-03T16:32:51Z,2026-03-03T16:32:51Z,1,4,1406,0,"["".github/aw/actions-lock.json"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/release-changelog.md"", ""CHANGELOG.md""]",,,,,,,,,,,,,2026-11-25T01:41:46Z
+github/copilot-sdk,7ad1de3236f6ee4f1725f9faeca50ff810404a75,no_pr,"Clone runtime repo for local search, rename to SDK Runtime Triage
+
+- Add steps: to clone copilot-agent-runtime onto the runner
+- Add bash tools (grep, find, cat) so agent searches locally
+- Update prompt to reference local filesystem paths
+- Rename workflow to SDK Runtime Triage
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T00:53:06Z,2026-03-05T00:53:06Z,1,2,61,17,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:48Z
+github/copilot-sdk,805b5731bf16148c576804a71e297ff1a6705eca,no_pr,"Include Java in the `@github/copilot` version-bump workflow (#1576)
+
+* Resume iterating Phase 04 and 06-01
+
+Copy from Phase -4 branch
+
+Define Phase 06-01
+
+WIP Phase 06-01
+
+Phase 06-01
+
+About to ask for creation of yolo ready plan
+
+Ready to execute Phase 04 plan
+
+Ensure never to push to upstream/main
+
+Add Java to update-copilot-dependency workflow and create agentic fix workflow
+
+Phase One Lane: Add Java codegen, .lastmerge, POM property update, and
+compile validation steps to the existing dependency bump workflow.
+
+Phase Two Lanes:
+- Lane 01: Include Java Handwritten Code Adaptation Plan in the PR body.
+- Lane 02: Create java-adapt-handwritten-code-to-accept-upgrade-changes.md
+  agentic workflow for automated handwritten code fixes.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Fix: fetch PR branch before existence check in update workflow
+
+The shallow clone from actions/checkout on a feature branch does not
+include remote refs for other branches. Move git fetch before the
+rev-parse check so --force-with-lease push succeeds.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Fix: stash changes before checkout of existing PR branch
+
+When the update-copilot-\ branch already exists remotely,
+git checkout fails because earlier workflow steps left uncommitted
+changes (package-lock.json, .lastmerge). Stash before checkout and
+pop after reset to preserve the dependency/codegen work.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+Prompt to generate Phase 04 plan
+
+Ask plan generation to include remediation for gh aw hang
+
+Separate clean and verify due to test harness clean flakiness
+
+Bump the java-maven-deps group in /java with 7 updates (#1568)
+
+Bumps the java-maven-deps group in /java with 7 updates:
+
+| Package | From | To |
+| --- | --- | --- |
+| [com.fasterxml.jackson.core:jackson-databind](https://github.com/FasterXML/jackson) | `2.21.3` | `2.22.0` |
+| [com.fasterxml.jackson.core:jackson-annotations](https://github.com/FasterXML/jackson) | `2.21` | `2.22` |
+| com.fasterxml.jackson.datatype:jackson-datatype-jsr310 | `2.21.3` | `2.22.0` |
+| [org.apache.maven.plugins:maven-clean-plugin](https://github.com/apache/maven-clean-plugin) | `3.4.1` | `3.5.0` |
+| [org.apache.maven.plugins:maven-failsafe-plugin](https://github.com/apache/maven-surefire) | `3.5.5` | `3.5.6` |
+| [org.apache.maven.plugins:maven-surefire-plugin](https://github.com/apache/maven-surefire) | `3.5.5` | `3.5.6` |
+| [org.apache.maven.plugins:maven-enforcer-plugin](https://github.com/apache/maven-enforcer) | `3.5.0` | `3.6.3` |
+
+Updates `com.fasterxml.jackson.core:jackson-databind` from 2.21.3 to 2.22.0
+- [Commits](https://github.com/FasterXML/jackson/commits)
+
+Updates `com.fasterxml.jackson.core:jackson-annotations` from 2.21 to 2.22
+- [Commits](https://github.com/FasterXML/jackson/commits)
+
+Updates `com.fasterxml.jackson.datatype:jackson-datatype-jsr310` from 2.21.3 to 2.22.0
+
+Updates `org.apache.maven.plugins:maven-clean-plugin` from 3.4.1 to 3.5.0
+- [Release notes](https://github.com/apache/maven-clean-plugin/releases)
+- [Commits](https://github.com/apache/maven-clean-plugin/compare/maven-clean-plugin-3.4.1...maven-clean-plugin-3.5.0)
+
+Updates `org.apache.maven.plugins:maven-failsafe-plugin` from 3.5.5 to 3.5.6
+- [Release notes](https://github.com/apache/maven-surefire/releases)
+- [Commits](https://github.com/apache/maven-surefire/compare/surefire-3.5.5...surefire-3.5.6)
+
+Updates `org.apache.maven.plugins:maven-surefire-plugin` from 3.5.5 to 3.5.6
+- [Release notes](https://github.com/apache/maven-surefire/releases)
+- [Commits](https://github.com/apache/maven-surefire/compare/surefire-3.5.5...surefire-3.5.6)
+
+Updates `org.apache.maven.plugins:maven-enforcer-plugin` from 3.5.0 to 3.6.3
+- [Release notes](https://github.com/apache/maven-enforcer/releases)
+- [Commits](https://github.com/apache/maven-enforcer/compare/enforcer-3.5.0...enforcer-3.6.3)
+
+---
+updated-dependencies:
+- dependency-name: com.fasterxml.jackson.core:jackson-databind
+  dependency-version: 2.22.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: java-maven-deps
+- dependency-name: com.fasterxml.jackson.core:jackson-annotations
+  dependency-version: '2.22'
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: java-maven-deps
+- dependency-name: com.fasterxml.jackson.datatype:jackson-datatype-jsr310
+  dependency-version: 2.22.0
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: java-maven-deps
+- dependency-name: org.apache.maven.plugins:maven-clean-plugin
+  dependency-version: 3.5.0
+  dependency-type: direct:development
+  update-type: version-update:semver-minor
+  dependency-group: java-maven-deps
+- dependency-name: org.apache.maven.plugins:maven-failsafe-plugin
+  dependency-version: 3.5.6
+  dependency-type: direct:development
+  update-type: version-update:semver-patch
+  dependency-group: java-maven-deps
+- dependency-name: org.apache.maven.plugins:maven-surefire-plugin
+  dependency-version: 3.5.6
+  dependency-type: direct:production
+  update-type: version-update:semver-patch
+  dependency-group: java-maven-deps
+- dependency-name: org.apache.maven.plugins:maven-enforcer-plugin
+  dependency-version: 3.6.3
+  dependency-type: direct:production
+  update-type: version-update:semver-minor
+  dependency-group: java-maven-deps
+...
+
+Signed-off-by: dependabot[bot] <support@github.com>
+Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>
+
+fix: move .lastmerge update after no-changes check
+
+Relocate the java/.lastmerge write from an unconditional early step into the
+PR creation step, after the 'git diff --cached --quiet' guard. This prevents
+a spurious diff when the requested @github/copilot version is already current,
+preserving the no-op skip path.
+
+Also exclude java/.lastmerge from the initial 'git add -A' so it doesn't
+participate in the no-changes detection, then add it explicitly after
+confirming real changes exist.
+
+Signed-off-by: Ed Burns <edburns@microsoft.com>
+
+commit 9215a3bc9f0903a0f7e1fd5c9cdf178baa00f154
+Author: Ed Burns <edburns@microsoft.com>
+Date:   Thu Jun 4 14:10:10 2026 -0700
+
+    fix: move .lastmerge update after no-changes check
+
+    Relocate the java/.lastmerge write from an unconditional early step into the
+    PR creation step, after the 'git diff --cached --quiet' guard. This prevents
+    a spurious diff when the requested @github/copilot version is already current,
+    preserving the no-op skip path.
+
+    Also exclude java/.lastmerge from the initial 'git add -A' so it doesn't
+    participate in the no-changes detection, then add it explicitly after
+    confirming real changes exist.
+
+    Signed-off-by: Ed Burns <edburns@microsoft.com>
+
+* Fix: guard git stash/pop against clean working tree
+
+When the working tree has no uncommitted changes, 'git stash' is a
+no-op that creates no refs/stash entry. A subsequent 'git stash pop'
+then fails under set -e, aborting the workflow step. Guard with a
+diff check so we only stash/pop when there are actual changes.
+
+Addresses review comment on PR #1576.
+
+* Fix: write .lastmerge after commit so it points to the bumped version
+
+java/.lastmerge must contain the SHA of a commit that includes the
+updated nodejs/package.json. Previously it was written before the
+commit, so it pointed to the parent (old version). Now we commit
+first, then write HEAD into .lastmerge and amend.
+
+Addresses review comment on PR #1576.
+
+* Remove accidental pom.xml changes from this PR
+
+The Jackson/plugin version bumps and metadata edits were already
+merged to main via PRs #1568 and #1574. They appeared in this branch
+due to an accidental rebase picking them up, creating spurious diffs.
+
+Restores java/pom.xml to match main exactly.
+
+* Fix: use grep -F for POM version verification
+
+npm version strings contain regex metacharacters ('^' for caret
+ranges, '.' in semver). Plain grep interprets these as regex
+operators, causing false negatives. Switch to fixed-string
+matching (-F) so the verification is reliable for any version.
+
+Addresses review comment on PR #1576.",edburns,User,2026-06-04T21:53:03Z,2026-06-04T21:53:03Z,1,3,1706,15,"["".github/workflows/java-adapt-handwritten-code-to-accept-upgrade-changes.lock.yml"", "".github/workflows/java-adapt-handwritten-code-to-accept-upgrade-changes.md"", "".github/workflows/update-copilot-dependency.yml""]",,,,,,,,,,,,,2026-11-25T01:41:50Z
+github/copilot-sdk,811f835b7fa1a386d3ca711d1fdd0d03802aad22,no_pr,"Rename workflow to Copilot CLI Runtime Triage
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T00:49:37Z,2026-03-05T00:49:37Z,1,2,11,11,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:52Z
+github/copilot-sdk,87a54de339d0b7b6218121a5c8bdf9cb74af875d,no_pr,"chore: rename runtime-fix-needed label to runtime
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T01:35:15Z,2026-03-05T01:35:15Z,1,2,7,7,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:53Z
+github/copilot-sdk,8898aea6615b718af205682fc76c2c39643717c2,no_pr,"Clone runtime repo inside workspace for sandbox access
+
+The agent runs in a chroot that only sees GITHUB_WORKSPACE. Clone
+copilot-agent-runtime into the workspace directory so the agent
+can search it with local bash tools.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T01:02:25Z,2026-03-05T01:02:25Z,1,2,5,5,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:55Z
+github/copilot-sdk,9fa8b67be893498fe909df8e4830e7ae23abb2cf,no_pr,"Fix release notes agent (#1061)
+
+* Add instructions to create a full clone, not shallow one
+
+Co-Authored-By: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Refresh other aw output
+
+Co-Authored-By: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",SteveSandersonMS,User,2026-04-10T11:24:43Z,2026-04-10T11:24:43Z,1,10,2227,1586,"["".github/aw/actions-lock.json"", "".github/workflows/handle-bug.lock.yml"", "".github/workflows/handle-documentation.lock.yml"", "".github/workflows/handle-enhancement.lock.yml"", "".github/workflows/handle-question.lock.yml"", "".github/workflows/issue-classification.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/release-changelog.md"", "".github/workflows/sdk-consistency-review.lock.yml""]",,,,,,,,,,,,,2026-11-25T01:41:57Z
+github/copilot-sdk,a28f2d28ed49f4c5bdbc3b4c725a196a5c1b70d6,no_pr,"Pass RUNTIME_TRIAGE_TOKEN to GitHub tools for cross-repo reads
+
+The agent's GitHub MCP tools need the PAT to read files from
+copilot-agent-runtime. The github-token under safe-outputs only
+applies to safe output jobs, not the agent itself.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T00:40:32Z,2026-03-05T00:40:32Z,1,2,6,5,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:41:59Z
+github/copilot-sdk,a8e3db580ba8e658c91e00c8fc2cebfadc656c4b,no_pr,"On branch edburns/ghcp-sp-122-java-release-improvements (#1512)
+
+* On branch edburns/ghcp-sp-122-java-release-improvements
+modified:   .github/aw/actions-lock.json
+modified:   .github/workflows/java.notes.template
+modified:   .github/workflows/release-changelog.lock.yml
+modified:   .github/workflows/release-changelog.md
+
+Try to fix the
+
+📦 [View on Maven Central]((central.sonatype.com/redacted)
+
+problem.
+
+* fix: recompile release-changelog workflow with gh-aw v0.74.4 to match CI
+
+* On branch edburns/ghcp-sp-122-java-release-improvements
+modified:   .github/workflows/java-publish-maven.yml
+
+- Add a preflight to try to avoid failures.",edburns,User,2026-05-30T00:09:22Z,2026-05-30T00:09:22Z,1,3,38,4,"["".github/workflows/java-publish-maven.yml"", "".github/workflows/java.notes.template"", "".github/workflows/release-changelog.md""]",,,,,,,,,,,,,2026-11-25T01:42:00Z
+github/copilot-sdk,ad63b09d08c0645686257024b35e200529a9cc0d,no_pr,"Add AI-powered issue triage system with correction tracking (#951)
+
+* Add AI-powered issue triage system with correction tracking
+
+Implements a delegator-based triage agent using GitHub Agentic Workflows,
+a slash-command-driven correction feedback loop, and automated correction
+collection with CCA integration.
+
+Key changes:
+- Re-initialize gh-aw to latest version
+- Add issue classification workflow with 4 type-specific handlers
+- Add /triage_feedback slash command and correction collection pipeline
+- Add corrections test suite (vitest, 28 tests)
+- Add verify-compiled CI check for gh-aw frontmatter changes
+- Add corrections-tests CI workflow
+- Update justfile with install/test recipes for corrections
+- Fix existing workflows for new gh-aw syntax (roles: under on:)
+
+* Add permissions blocks to CI workflows, restore logs .gitignore
+
+* Limit push trigger to main branch to avoid duplicate CI runs
+
+* Pin gh-aw setup action to v1, guard against undefined client_payload
+
+* Pin gh-aw setup-cli to v0.64.2 via version input
+
+* Merge origin/main, recompile workflows with gh-aw v0.65.5",MackinnonBuck,User,2026-04-02T17:49:33Z,2026-04-02T17:49:33Z,1,33,9672,9749,"["".github/agents/agentic-workflows.agent.md"", "".github/agents/create-agentic-workflow.agent.md"", "".github/agents/debug-agentic-workflow.agent.md"", "".github/agents/upgrade-agentic-workflows.md"", "".github/aw/actions-lock.json"", "".github/aw/github-agentic-workflows.md"", "".github/aw/logs/.gitignore"", "".github/aw/schemas/agentic-workflow.json"", "".github/commands/triage_feedback.yml"", "".github/workflows/collect-corrections.yml"", "".github/workflows/corrections-tests.yml"", "".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/handle-bug.lock.yml"", "".github/workflows/handle-bug.md"", "".github/workflows/handle-documentation.lock.yml"", "".github/workflows/handle-documentation.md"", "".github/workflows/handle-enhancement.lock.yml"", "".github/workflows/handle-enhancement.md"", "".github/workflows/handle-question.lock.yml"", "".github/workflows/handle-question.md"", "".github/workflows/issue-classification.lock.yml"", "".github/workflows/issue-classification.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/verify-compiled.yml"", ""justfile"", ""scripts/corrections/.gitignore"", ""scripts/corrections/collect-corrections.js"", ""scripts/corrections/package-lock.json"", ""scripts/corrections/package.json"", ""scripts/corrections/test/collect-corrections.test.ts"", ""scripts/corrections/tsconfig.json""]",,,,,,,,,,,,,2026-11-25T01:42:02Z
+github/copilot-sdk,b380a8274cd9656c0fc7d71ebddc8f805d14c225,no_pr,"Improve changelog agent output formatting (#640)
+
+- Don't include version heading in GitHub Release notes (redundant with release title)
+- Omit 'Other changes' subheading when there are no highlighted features above it
+- Add 'New contributors' section listing first-time contributors with their PR link
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",SteveSandersonMS,User,2026-03-03T17:19:55Z,2026-03-03T17:19:55Z,1,1,16,3,"["".github/workflows/release-changelog.md""]",,,,,,,,,,,,,2026-11-25T01:42:04Z
+github/copilot-sdk,b49e5d88598584a3457f43a87b1ea3dc92114a41,no_pr,"fix: remove add-comment from runtime triage to prevent code leaks
+
+The workflow was posting detailed analysis (including runtime code
+snippets) as comments on public SDK issues. Remove the add-comment
+safe-output and corresponding prompt instructions so the workflow
+only labels the source issue and creates issues/PRs in the runtime repo.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T01:34:50Z,2026-03-05T01:34:50Z,1,2,6,51,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:42:06Z
+github/copilot-sdk,b7af0cba4b0c4debdb02de8e1cc2963cddcb4fbe,no_pr,"java: eliminate git clone into target/ — use monorepo directly (#1592)
+
+* java: eliminate git clone of monorepo into target/
+
+The Java SDK now lives inside the monorepo, so cloning the same
+repo into target/copilot-sdk/ is redundant and causes Windows
+file-locking issues (AccessDeniedException on .git pack files
+during mvn clean).
+
+Replace the clone-based approach with direct references to the
+monorepo root (project.basedir/..). This:
+
+- Removes the clone-or-update-copilot-sdk antrun execution
+- Points test harness npm install at ../test/harness
+- Points CLI npm ci at ../nodejs
+- Removes the post-clean-sweep workaround (no more .git in target)
+- Removes the now-obsolete readonly-copilot-sdk-ref-impl-version
+  property (the version is whatever is on the current branch)
+- Renames copilot.sdk.clone.dir -> copilot.sdk.root
+
+* java: remove .lastmerge file and its update-copilot-dependency mechanics
+
+The .lastmerge file tracked which monorepo commit the Java build
+should clone from. Now that the Java build uses the monorepo
+directly (no clone), .lastmerge serves no purpose.
+
+- Delete java/.lastmerge
+- Remove the pathspec exclude (':!java/.lastmerge') from git add
+- Remove the post-commit .lastmerge write + amend dance
+- Update PR body text to no longer mention .lastmerge
+
+The reference-impl-sync workflow never existed in this monorepo
+(it was from the standalone Java repo) so nothing else to remove.
+
+* java-sdk-tests.yml: fix CLI path after clone removal
+
+The 'Verify CLI works' step referenced the old
+target/copilot-sdk/nodejs/... path. Update to use the monorepo's
+nodejs/ directory directly (../nodejs relative to java/).
+
+* Use npm ci for Java test harness dependency install
+
+Co-authored-by: edburns <75821+edburns@users.noreply.github.com>
+
+* Update comments to be accurate
+
+* gh-aw: recompile java adaptation workflow lock
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: edburns <75821+edburns@users.noreply.github.com>",edburns,User,2026-06-06T19:43:49Z,2026-06-06T19:43:49Z,1,6,61,185,"["".github/workflows/java-adapt-handwritten-code-to-accept-upgrade-changes.lock.yml"", "".github/workflows/java-adapt-handwritten-code-to-accept-upgrade-changes.md"", "".github/workflows/java-sdk-tests.yml"", "".github/workflows/update-copilot-dependency.yml"", ""java/.lastmerge"", ""java/pom.xml""]",,,,,,,,,,,,,2026-11-25T01:42:08Z
+github/copilot-sdk,c13dbba2d289451e61f5dde6152e697bb9589242,no_pr,"fix: trigger runtime triage workflow on label instead of issue open
+
+Switch from issues.opened to issues.labeled trigger with an if-guard
+on the 'runtime triage' label. This prevents the workflow from
+self-triggering on framework-created issues (no-op tracking, failure
+reports) that carry the 'agentic-workflows' label.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T01:33:08Z,2026-03-05T01:33:16Z,1,2,7,4,"["".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:42:10Z
+github/copilot-sdk,c8fee95be21845033b30cc91a96f2e93a91cb857,no_pr,"Add agentic workflow for cross-SDK consistency enforcement (#95)
+
+* Initial plan
+
+* Add SDK consistency review workflow for cross-language feature parity
+
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>
+
+* Improve Go naming convention documentation in SDK consistency review workflow
+
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>
+
+* Add roles: all to allow workflow to run on PRs from any contributor
+
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>",Copilot,Bot,2026-01-23T11:14:12Z,2026-01-23T11:14:12Z,1,3,1549,202,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/sdk-consistency-review.md""]",,,,,,,,,,,,,2026-11-25T01:42:11Z
+github/copilot-sdk,d0b15efa7952b8ac2cd4e5b59ad1bf46d64806fe,no_pr,"Allow issue triage workflow to run for all users (#32)
+
+* Initial plan
+
+* Add roles: all to issue-triage workflow to allow all users to trigger it
+
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>",Copilot,Bot,2026-01-20T14:08:14Z,2026-01-20T14:08:14Z,1,2,1,24,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:42:13Z
+github/copilot-sdk,d24f2a2f99602c72aa55c12a1a5108cb53fcdce4,no_pr,"Add issue triage agentic workflow (#4)
+
+This workflow automatically triages newly opened issues by:
+- Adding appropriate labels (SDK, type, priority, area)
+- Posting acknowledgment comments
+- Requesting clarification when issues lack detail
+- Detecting and closing duplicate issues
+
+Supports manual triggering via workflow_dispatch with an issue_number input.",friggeri,User,2026-01-14T22:01:55Z,2026-01-14T22:01:55Z,1,2,1242,0,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:42:14Z
+github/copilot-sdk,ea35173c46f0178c86e78b2b31332f16a5d01bff,no_pr,"Fix issue-triage workflow to add labels via add-labels safe-output (#6)
+
+* Initial plan
+
+* Add add-labels safe-output to issue-triage workflow
+
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: friggeri <106686+friggeri@users.noreply.github.com>",Copilot,Bot,2026-01-14T23:56:27Z,2026-01-14T23:56:27Z,1,2,46,3,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",,,,,,,,,,,,,2026-11-25T01:42:16Z
+github/copilot-sdk,ee18f6e72999aaa9f8ed9b2e2ff5ddd5a13a93ab,no_pr,"Add cross-repo issue analysis agentic workflow (#670)
+
+* Add cross-repo issue analysis agentic workflow
+
+Adds an agentic workflow that analyzes issues filed in copilot-sdk to
+determine if the root cause is in copilot-agent-runtime. When a runtime
+fix is needed, it automatically creates a linked issue and draft PR in
+the runtime repo.
+
+Triggers on new issues and manual workflow_dispatch. Requires a
+CROSS_REPO_PAT secret with access to both repos.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Rename secret to RUNTIME_TRIAGE_TOKEN
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",patniko,User,2026-03-05T00:34:33Z,2026-03-05T00:34:33Z,1,3,1463,0,"["".github/aw/actions-lock.json"", "".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md""]",,,,,,,,,,,,,2026-11-25T01:42:18Z
+github/copilot-sdk,f4223c81fddf0070e0a5becf519a7049332053ee,no_pr,"Add java to monorepo: Phase 02: code and test CI. (#1348)
+
+* On branch edburns/80-java-monorepo-add-01 Commence work on https://github.com/github/cnew file:   80-java-monorepo-add-01-remove-before-merge/20260512-prompts.md
+
+- Commence practice of keeping running prompts for sharing and review.
+
+new file:   80-java-monorepo-add-01-remove-before-merge/dd-2989727-move-java-to-monorepo-plan.md
+
+- Document WIP plan for review.
+
+* refine to get ready for plan review
+
+* On branch edburns/80-java-monorepo-add-01 Put the plan first.
+modified:   80-java-monorepo-add-01-remove-before-merge/dd-2989727-move-java-to-monorepo-plan.md
+
+* On branch edburns/80-java-monorepo-add-01 https://github.com/github/copilot-sdk-partners/issues/89
+modified:   .github/CODEOWNERS
+
+- Add row mapping `java` to `@github/copilot-sdk-java`.
+
+modified:   80-java-monorepo-add-01-remove-before-merge/dd-2989727-move-java-to-monorepo-plan.md
+
+- Fix reference.
+
+new:        80-java-monorepo-add-01-remove-before-merge/20260513-prompts.md
+
+- Today's prompts.
+
+* test: verify gpg signing
+
+* On branch edburns/80-java-monorepo-add-01
+modified:   80-java-monorepo-add-01-remove-before-merge/20260513-prompts.md
+modified:   80-java-monorepo-add-01-remove-before-merge/dd-2989727-move-java-to-monorepo-plan.md
+
+- WIP Phase 0.
+
+.github/workflows/java-publish-maven.yml
+.github/workflows/java-publish-snapshot.yml
+
+- Copy over from `copilot-sdk-java-00`.
+
+80-java-monorepo-add-01-remove-before-merge/ghcpsp-90-gpg-key-archive.sh
+80-java-monorepo-add-01-remove-before-merge/ghcpsp-90-gpg-key-import.sh
+
+- Durable way to hand off the ability to publish to maven central. Currently resides with @edburns.
+
+* Per https://github.com/github/copilot-sdk-partners/issues/89 no per-language teams
+
+* Update progress
+
+* Define gh-pages as WONTFIX
+
+* Branch protection
+
+* new prompts
+
+* Sync regexp changes
+
+* ghcp-sp-95-branch-protection
+
+* ghcp-sp-95-branch-protection
+
+* Complete phase 0
+
+* Start on dd-2998002
+
+* Phase 1: .githooks and instructions
+
+* test: verify gpg signing
+
+* Fixes https://github.com/github/copilot-sdk-partners/issues/95
+
+* Branch protuction.
+
+* Mark more completed
+
+* Phase 1 plan
+
+* Copy Java SDK source files into java/ directory
+
+Copied from github/copilot-sdk-java: src/, pom.xml, config/,
+scripts/codegen/, CHANGELOG.md, README.md, jbang-example.java,
+.lastmerge, docs/adr/, mvnw, mvnw.cmd, .mvn/, .gitignore, test
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Update pom.xml to use local test harness instead of git clone
+
+Since the Java SDK now lives inside the copilot-sdk monorepo,
+point copilot.sdk.clone.dir at the monorepo root (../)
+instead of cloning into target/. Remove the antrun git clone
+execution entirely. Update SCM URLs to github/copilot-sdk.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Document need to restore the POM property updating
+
+* Document copilot --yolo progress
+
+* Ignore log files
+
+* Copy over https://github.com/github/copilot-sdk-java/pull/216
+
+* Restore antrun git-clone mechanism and add missing codegen files
+
+Revert pom.xml to preserve the git-clone-based test harness setup
+(copilot.sdk.clone.dir = target/copilot-sdk/) instead of pointing at
+the monorepo root. Add scripts/codegen/package-lock.json (pins
+@github/copilot@1.0.49-3) and .gitignore that were missed in the
+initial file copy.
+
+* Prepare for Phase 2
+
+* Add java-sdk-tests.yml adapted from build-test.yml
+
+Creates the Java SDK test workflow for the monorepo with:
+- Push/PR triggers on java/** and test/** paths
+- OS matrix: ubuntu, macos, windows (matching other SDKs)
+- JDK 17 (microsoft distribution) with Maven cache
+- Node.js setup for E2E test harness
+- spotless:check formatting gate (Linux only)
+- javadoc:javadoc verification (Linux only)
+- mvn clean verify (build + all tests including E2E)
+- Surefire report upload on failure
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add Java job to codegen-check.yml
+
+- Add java/scripts/codegen/** and java/src/generated/** to path triggers
+- Add java-codegen job that runs npx tsx java.ts from java/scripts/codegen/
+- Checks for uncommitted changes in java/src/generated/ after running codegen
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add java-codegen-fix.md agentic workflow
+
+Adapted from copilot-sdk-java codegen-agentic-fix.md with paths updated
+for the monorepo structure (java/ prefix on all paths). The .lock.yml
+could not be generated because gh aw compile timed out — it can be
+compiled later when gh aw is available in an appropriate environment.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add Java tooling to copilot-setup-steps.yml
+
+- Add JDK 17 (microsoft distribution) with Maven cache
+- Add Java codegen npm cache-dependency-path
+- Add Java codegen dependency install step
+- Add java -version and mvn --version to verification
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Add Maven and Java codegen npm ecosystems to dependabot.yaml
+
+- Add maven ecosystem entry for /java directory
+- Add npm ecosystem entry for /java/scripts/codegen (codegen deps)
+- Both use multi-ecosystem-group 'all' matching existing entries
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* execute phase 2
+
+* Update java-sdk-tests.yml: address review concerns
+
+- Add push path filter (java/**, test/**, workflow, actions)
+- Remove OS matrix, run on ubuntu-latest only
+- Set permissions: contents write, checks write, pull-requests write
+- Use SHA-pinned actions (matching copilot-sdk-java source)
+- Add persist-credentials: false on checkout
+- Use .github/actions/setup-copilot for COPILOT_CLI_PATH
+- Add COPILOT_GITHUB_TOKEN and COPILOT_CLI_PATH env vars to mvn verify
+- Add JaCoCo badge generation (generate-java-coverage-badge.sh)
+- Add JaCoCo badge PR creation (peter-evans/create-pull-request)
+- Add java-test-report composite action for step summary
+- Upload test results artifact on main branch for site generation
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Revert codegen-check.yml; create standalone java-codegen-check.yml
+
+Reverts codegen-check.yml to its composition on main (no Java paths).
+Creates java-codegen-check.yml adapted from the standalone repo's
+codegen-check.yml with monorepo paths (java/ prefix, working-directory).
+Updates java-codegen-fix.md to reference java-codegen-check workflow.
+
+The java-codegen-fix.lock.yml could not be re-compiled because gh aw
+is not responsive in this environment. Run 'gh aw compile java-codegen-fix'
+to regenerate it.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* copilot-setup-steps: pin gh-aw version and enable pre-commit hooks
+
+- Replace curl|bash gh-aw install with pinned setup action
+  (github/gh-aw/actions/setup-cli@4d44d0e89 v0.73.0, version: v0.68.3)
+- Add 'git config core.hooksPath .githooks' to enable the repo-root
+  pre-commit hook (runs Spotless on java/src/ changes)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* dependabot: add ignore rules and groups for Java entries
+
+- Add ignore rules for actions/github-script and github/gh-aw-actions
+  to the github-actions entry (SHAs managed by gh aw compile)
+- Add ignore for major version bumps on Maven dependencies (may drop
+  Java 17 support or have breaking API changes)
+- Use dedicated groups for Java: java-maven-deps and java-codegen-deps
+  (separate from the monorepo-wide multi-ecosystem-group)
+- Give Java entries their own schedule instead of multi-ecosystem-group
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Ready to test java-sdk-tests.yml
+
+* Closer review of build-tests to java-sdk-tests.yml
+
+* prepare for phase 01 review
+
+* Clean up .gitignore
+
+* remove job logs
+
+* Upgrade to gh aw 0.74.4
+
+* Fix mangled codegen-check.yml: restore proper formatting from main
+
+* chore(java): remove src/site directory and all references
+
+The Maven Site documentation infrastructure is not needed in the
+monorepo per the resolution of copilot-sdk-partners#85.
+
+Removes:
+- java/src/site/ directory (markdown docs, site.xml, CSS, images)
+- maven-resources-plugin site filter executions from pom.xml
+- maven-site-plugin and doxia-module-markdown dependency from pom.xml
+- Entire <reporting> section from pom.xml
+- Cookbook link from README.md
+- Cookbook version-update step from java-publish-maven.yml workflow
+- src/site/markdown walk from DocumentationSamplesTest
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Remove spurious file, caught by @stephentoub
+
+* On branch edburns/80-java-monorepo-add-phase-01
+modified:   .github/workflows/java-publish-maven.yml
+modified:   .github/workflows/java-publish-snapshot.yml
+
+@stephentoub wrote:
+
+> Isn't the cwd at this point the root of the repo? If so do these CHANGELOG.md, README.md, jbang-example.java files not need to be further qualified to the java subdirectory?
+
+Fixed. But in fairness, the publish workflows are set to be fully migrated in a subsequent phase. So I would have caught this later, by necessity. Even so, it's great to fix it as early as possible.
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edburns,User,2026-05-21T17:29:30Z,2026-05-21T17:29:30Z,1,300,64039,1489,"["".githooks/pre-commit"", "".github/actions/java-test-report/action.yml"", "".github/aw/actions-lock.json"", "".github/copilot-instructions.md"", "".github/dependabot.yaml"", "".github/scripts/generate-java-coverage-badge.sh"", "".github/skills/java-coding-skill/SKILL.md"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/cross-repo-issue-analysis.lock.yml"", "".github/workflows/cross-repo-issue-analysis.md"", "".github/workflows/handle-bug.lock.yml"", "".github/workflows/handle-documentation.lock.yml"", "".github/workflows/handle-enhancement.lock.yml"", "".github/workflows/handle-question.lock.yml"", "".github/workflows/issue-classification.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/java-codegen-check.yml"", "".github/workflows/java-codegen-fix.lock.yml"", "".github/workflows/java-codegen-fix.md"", "".github/workflows/java-publish-maven.yml"", "".github/workflows/java-publish-snapshot.yml"", "".github/workflows/java-sdk-tests.yml"", "".github/workflows/release-changelog.lock.yml"", "".github/workflows/sdk-consistency-review.lock.yml"", "".github/workflows/verify-compiled.yml"", "".gitignore"", ""java/.lastmerge"", ""java/.mvn/wrapper/maven-wrapper.properties"", ""java/CHANGELOG.md"", ""java/README.md"", ""java/config/checkstyle/checkstyle.xml"", ""java/config/spotbugs/spotbugs-exclude.xml"", ""java/docs/adr/adr-001-semver-pre-general-availability.md"", ""java/docs/adr/adr-002-maven-version-and-reference-implementation-tracking.md"", ""java/jbang-example.java"", ""java/mvnw"", ""java/mvnw.cmd"", ""java/pom.xml"", ""java/scripts/codegen/.gitignore"", ""java/scripts/codegen/java.ts"", ""java/scripts/codegen/package-lock.json"", ""java/scripts/codegen/package.json"", ""java/src/generated/java/com/github/copilot/sdk/generated/AbortEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AbortReason.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantIntentEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageToolRequest.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantMessageToolRequestType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantReasoningDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantReasoningEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantStreamingDeltaEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantTurnEndEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantTurnStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageApiEndpoint.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageCopilotUsage.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageCopilotUsageTokenDetail.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AssistantUsageQuotaSnapshot.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/AutoModeSwitchResponse.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CapabilitiesChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CapabilitiesChangedUI.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CommandCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CommandExecuteEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CommandQueuedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CommandsChangedCommand.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CommandsChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsed.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsedCopilotUsage.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CompactionCompleteCompactionTokensUsedCopilotUsageTokenDetail.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/CustomAgentsUpdatedAgent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ElicitationCompletedAction.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ElicitationCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedMode.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ElicitationRequestedSchema.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeAction.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExitPlanModeRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtension.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtensionSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExtensionsLoadedExtensionStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExternalToolCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ExternalToolRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/HandoffRepository.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/HandoffSourceType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/HookEndError.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/HookEndEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/HookStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpOauthCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpOauthRequiredEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpOauthRequiredStaticClientConfig.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpServerSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpServerStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpServerStatusChangedStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpServersLoadedServer.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/McpServersLoadedServerStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ModelCallFailureEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ModelCallFailureSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PendingMessagesModifiedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedKind.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PermissionCompletedResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PermissionRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/PlanChangedOperation.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ReasoningSummary.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SamplingCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SamplingRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionBackgroundTasksChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionCompactionCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionCompactionStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionContextChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionCustomAgentsUpdatedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionCustomNotificationEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionErrorEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionExtensionsLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionHandoffEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionIdleEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionInfoEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionMcpServerStatusChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionMcpServersLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionMode.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionModeChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionModelChangeEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionPlanChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionRemoteSteerableChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionResumeEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionScheduleCancelledEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionScheduleCreatedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionShutdownEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionSkillsLoadedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionSnapshotRewindEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionTaskCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionTitleChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionToolsUpdatedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionTruncationEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionUsageInfoEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionWarningEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SessionWorkspaceFileChangedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownCodeChanges.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetric.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricRequests.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricTokenDetail.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownModelMetricUsage.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownTokenDetail.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ShutdownType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SkillInvokedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SkillSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SkillsLoadedSkill.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SubagentCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SubagentDeselectedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SubagentFailedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SubagentSelectedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SubagentStartedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageMetadata.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SystemMessageRole.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/SystemNotificationEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteError.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionCompleteResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionPartialResultEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionProgressEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolExecutionStartEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/ToolUserRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/UnknownSessionEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/UserInputCompletedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/UserInputRequestedEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/UserMessageAgentMode.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/UserMessageEvent.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/WorkingDirectoryContext.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/WorkingDirectoryContextHostType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/WorkspaceFileChangedOperation.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/AccountGetQuotaResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/AccountQuotaSnapshot.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/AgentInfo.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/AuthInfoType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadata.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadataKind.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ConnectedRemoteSessionMetadataRepository.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServer.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServerSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/DiscoveredMcpServerType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/Extension.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ExtensionSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ExtensionStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/HistoryCompactContextWindow.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSources.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSourcesLocation.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/InstructionsSourcesType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigAddParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigDisableParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigEnableParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigListResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigRemoveParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpConfigUpdateParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpDiscoverParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpDiscoverResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServer.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServerSource.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/McpServerStatus.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/Model.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelBilling.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelBillingTokenPrices.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilities.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesLimits.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesLimitsVision.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverride.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideLimits.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideLimitsVision.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesOverrideSupports.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelCapabilitiesSupports.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPickerCategory.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPickerPriceCategory.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPolicy.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelPolicyState.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ModelsListResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/PingParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/PingResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/Plugin.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ReasoningSummary.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/RemoteSessionMode.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/RpcCaller.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/RpcMapper.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerAccountApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerMcpApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerMcpConfigApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerModelsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerRpc.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSessionFsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSessionsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkill.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkillsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerSkillsConfigApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/ServerToolsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentDeselectParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentDeselectResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentGetCurrentParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentGetCurrentResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentListParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentListResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentReloadParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentReloadResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentSelectParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAgentSelectResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthGetStatusParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionAuthGetStatusResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsHandlePendingCommandParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsHandlePendingCommandResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsInvokeParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsListParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsListResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsRespondToQueuedCommandParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionCommandsRespondToQueuedCommandResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsDisableParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsDisableResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsEnableParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsEnableResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsListParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsListResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsReloadParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionExtensionsReloadResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetApi.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetStartParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFleetStartResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsAppendFileParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsError.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsErrorCode.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsExistsParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsExistsResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsMkdirParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReadFileParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReadFileResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesEntry.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesEntryType.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsReaddirWithTypesResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsRenameParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsRmParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderCapabilities.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderConventions.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSetProviderResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteExistsParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteExistsResult.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteQueryParams.java"", ""java/src/generated/java/com/github/copilot/sdk/generated/rpc/SessionFsSqliteQueryResult.java""]",,,,,,,,,,,,,2026-11-25T01:42:20Z

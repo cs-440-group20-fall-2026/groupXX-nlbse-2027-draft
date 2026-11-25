@@ -1,0 +1,2067 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+adoptium/containers,911,issue_comment,4311787032,gdams,User,2026-04-24T08:35:32Z,,,/merge,2026-11-25T02:16:57Z
+adoptium/containers,911,issue_comment,4311788455,github-actions[bot],Bot,2026-04-24T08:35:48Z,,,"Approval to merge during the lockdown cycle
+
+Please can two [Adoptium PMC](https://projects.eclipse.org/projects/adoptium/who#project-role-PL) members comment `/approve`?",2026-11-25T02:16:57Z
+adoptium/containers,911,issue_comment,4311795547,steelhead31,User,2026-04-24T08:37:07Z,,,/approve,2026-11-25T02:16:57Z
+adoptium/containers,911,issue_comment,4312085233,gdams,User,2026-04-24T09:28:11Z,,,/approve,2026-11-25T02:16:57Z
+adoptium/containers,911,review,4169091525,github-actions[bot],Bot,2026-04-24T08:35:15Z,DISMISSED,,"A block has been put on this Pull Request as this repository is temporarily under a code freeze due to an ongoing release cycle.
+
+If this pull request needs to be merged during the release cycle then please comment `/merge` and a [PMC member](https://projects.eclipse.org/projects/adoptium/who#project-role-PL) will be able to remove the block.
+
+If the code freeze is over you can remove this block by commenting `/thaw`.",2026-11-25T02:16:57Z
+adoptium/containers,911,review,4169099119,steelhead31,User,2026-04-24T08:36:46Z,APPROVED,,Looks good.,2026-11-25T02:16:57Z
+adoptium/containers,911,review,4169398606,karianna,User,2026-04-24T09:26:24Z,APPROVED,,,2026-11-25T02:16:57Z
+adoptium/containers,912,issue_comment,4312135636,github-actions[bot],Bot,2026-04-24T09:36:53Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version (local) | Java Version (upstream) | Notes |
+|---------|--------|----------------------|-------------------------|-------|
+| 8 | ✅ Ready | `8u482-b08` | `8u482-b08` | No changes |
+| 11 | ✅ Ready | `11.0.30_7` | `11.0.30_7` | No changes |
+| 17 | ⚠️ Partial | `17.0.19_10` (linux) / `17.0.18_8` (windows) | `17.0.18_8` | Version bump in progress; many arches missing for non-alpine linux |
+| 21 | ⚠️ Partial | `21.0.11_10` (linux) / `21.0.10_7` (windows) | `21.0.10_7` | Version bump in progress; alpine missing amd64, others missing multiple arches |
+| 25 | ⚠️ Partial | `25.0.3_9` (linux) / `25.0.2_10` (windows) | `25.0.2_10` | Version bump in progress; alpine missing amd64, others missing arm64v8+ppc64le |
+| 26 | ✅ Ready | `26_35` | `26_35` | No changes; deprecated distros correctly omitted |
+
+---
+
+### Version Details
+
+#### Version 8 — ✅ Ready to Ship
+
+**Java Version:** `8u482-b08` — unchanged from upstream  
+**GitCommit:** unchanged (`a475d695`)
+
+All 22 entries match upstream exactly. No architecture or version changes.
+
+---
+
+#### Version 11 — ✅ Ready to Ship
+
+**Java Version:** `11.0.30_7` — unchanged from upstream  
+**GitCommit:** unchanged (`a475d695`)
+
+All 22 entries match upstream exactly. No architecture or version changes.
+
+---
+
+#### Version 17 — ⚠️ Partially Ready
+
+**Java Version:** linux entries bumped `17.0.18_8` → `17.0.19_10`; Windows entries remain at `17.0.18_8` (not yet updated).
+
+| Distro | Pkg | Local Arches | Upstream Arches | Missing |
+|--------|-----|-------------|-----------------|---------|
+| alpine/3.21 | JDK | `amd64` | `amd64` | ✅ none |
+| alpine/3.22 | JDK | `amd64` | `amd64` | ✅ none |
+| alpine/3.23 | JDK | `amd64` | `amd64` | ✅ none |
+| alpine/3.21 | JRE | `amd64` | `amd64` | ✅ none |
+| alpine/3.22 | JRE | `amd64` | `amd64` | ✅ none |
+| alpine/3.23 | JRE | `amd64` | `amd64` | ✅ none |
+| ubuntu/noble | JDK | `amd64, ppc64le` | `amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x` | ❌ arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/noble | JRE | `amd64, ppc64le` | `amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x` | ❌ arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/jammy | JDK | `amd64, ppc64le` | `amd64, arm32v7, arm64v8, ppc64le, s390x` | ❌ arm32v7, arm64v8, s390x |
+| ubuntu/jammy | JRE | `amd64, ppc64le` | `amd64, arm32v7, arm64v8, ppc64le, s390x` | ❌ arm32v7, arm64v8, s390x |
+| ubi/ubi10-minimal | JDK | `amd64, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, s390x |
+| ubi/ubi10-minimal | JRE | `amd64, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, s390x |
+| ubi/ubi9-minimal | JDK | `amd64, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, s390x |
+| ubi/ubi9-minimal | JRE | `amd64, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, s390x |
+| windows/\* (×4) | JDK+JRE | `windows-amd64` | `windows-amd64` | ✅ none (still at 17.0.18_8) |
+
+**Summary of missing architectures for v17:**  
+- `ubuntu/noble` (JDK+JRE): arm32v7, **arm64v8**, riscv64, **s390x**  
+- `ubuntu/jammy` (JDK+JRE): arm32v7, **arm64v8**, **s390x**  
+- `ubi/ubi10-minimal` (JDK+JRE): **arm64v8**, **s390x**  
+- `ubi/ubi9-minimal` (JDK+JRE): **arm64v8**, **s390x**  
+- Windows builds not yet updated to `17.0.19_10`
+
+---
+
+#### Version 21 — ⚠️ Partially Ready
+
+**Java Version:** linux entries bumped `21.0.10_7` → `21.0.11_10`; Windows entries remain at `21.0.10_7` (not yet updated).
+
+| Distro | Pkg | Local Arches | Upstream Arches | Missing |
+|--------|-----|-------------|-----------------|---------|
+| alpine/3.21 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.22 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.23 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.21 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.22 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.23 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| ubuntu/noble | JDK | `amd64` | `amd64, arm64v8, ppc64le, riscv64, s390x` | ❌ arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/noble | JRE | `amd64` | `amd64, arm64v8, ppc64le, riscv64, s390x` | ❌ arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/jammy | JDK | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| ubuntu/jammy | JRE | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | JDK | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | JRE | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| ubi/ubi9-minimal | JDK | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| ubi/ubi9-minimal | JRE | `amd64` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le, s390x |
+| windows/\* (×4) | JDK+JRE | `windows-amd64` | `windows-amd64` | ✅ none (still at 21.0.10_7) |
+
+**Summary of missing architectures for v21:**  
+- `alpine/*` (JDK+JRE, ×3 versions): **amd64**  
+- `ubuntu/noble` (JDK+JRE): **arm64v8**, **ppc64le**, riscv64, **s390x**  
+- `ubuntu/jammy` (JDK+JRE): **arm64v8**, **ppc64le**, **s390x**  
+- `ubi/ubi10-minimal`, `ubi/ubi9-minimal` (JDK+JRE): **arm64v8**, **ppc64le**, **s390x**  
+- Windows builds not yet updated to `21.0.11_10`
+
+---
+
+#### Version 25 — ⚠️ Partially Ready
+
+**Java Version:** linux entries bumped `25.0.2_10` → `25.0.3_9`; Windows entries remain at `25.0.2_10` (not yet updated).
+
+| Distro | Pkg | Local Arches | Upstream Arches | Missing |
+|--------|-----|-------------|-----------------|---------|
+| alpine/3.21 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.22 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.23 | JDK | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.21 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.22 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| alpine/3.23 | JRE | `arm64v8` | `amd64, arm64v8` | ❌ amd64 |
+| ubuntu/noble | JDK | `amd64, s390x` | `amd64, arm64v8, ppc64le, riscv64, s390x` | ❌ arm64v8, ppc64le, riscv64 |
+| ubuntu/noble | JRE | `amd64, s390x` | `amd64, arm64v8, ppc64le, riscv64, s390x` | ❌ arm64v8, ppc64le, riscv64 |
+| ubuntu/jammy | JDK | `amd64, s390x` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le |
+| ubuntu/jammy | JRE | `amd64, s390x` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le |
+| ubi/ubi10-minimal | JDK | `amd64, s390x` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le |
+| ubi/ubi10-minimal | JRE | `amd64, s390x` | `amd64, arm64v8, ppc64le, s390x` | ❌ arm64v8, ppc64le |
+| windows/\* (×4) | JDK+JRE | `windows-amd64` | `windows-amd64` | ✅ none (still at 25.0.2_10) |
+
+**Skipped distros (deprecated per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — deprecated for versions ≥ 25 ✅ correctly absent
+
+**Summary of missing architectures for v25:**  
+- `alpine/*` (JDK+JRE, ×3 versions): **amd64**  
+- `ubuntu/noble` (JDK+JRE): **arm64v8**, **ppc64le**, riscv64  
+- `ubuntu/jammy`, `ubi/ubi10-minimal` (JDK+JRE): **arm64v8**, **ppc64le**  
+- Windows builds not yet updated to `25.0.3_9`
+
+---
+
+#### Version 26 — ✅ Ready to Ship
+
+**Java Version:** `26_35` — unchanged from upstream  
+**GitCommit:** unchanged (`9a0bc993`)
+
+All 16 entries match upstream exactly.
+
+**Skipped distros (deprecated per `config/temurin.yml`) — all correct:**
+- `ubi/ubi9-minimal` — deprecated for versions ≥ 25 ✅
+- `alpine/3.21` — deprecated for versions ≥ 26 ✅
+- `alpine/3.22` — deprecated for versions ≥ 26 ✅
+
+---
+
+### Cross-Version Observations
+
+> **Pattern for v17, v21, v25:** Linux Dockerfiles have been updated to the new Java release, but the manifest reflects builds-in-progress — only a subset of architectures are present for the updated entries. Windows builds remain at the prior Java version and will need a separate update. This PR should **not** be merged until the missing architecture builds complete and the manifest is updated to reflect full coverage.
+
+| Arch | Missing from v17 linux | Missing from v21 linux | Missing from v25 linux |
+|------|----------------------|----------------------|----------------------|
+| amd64 | — | alpine only | alpine only |
+| arm32v7 | noble, jammy | — | — |
+| arm64v8 | noble, jammy, ubi10, ubi9 | alpine, noble, jammy, ubi10, ubi9 | alpine, noble, jammy, ubi10 |
+| ppc64le | — | noble, jammy, ubi10, ubi9 | noble, jammy, ubi10 |
+| riscv64 | noble | noble | noble |
+| s390x | noble, jammy, ubi10, ubi9 | noble, jammy, ubi10, ubi9 | — |
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24882504754/agentic_workflow) for issue #912 · ● 388.1K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24882504754, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24882504754 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4312213312,github-actions[bot],Bot,2026-04-24T09:48:25Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version (Linux) | Missing Arches | Notes |
+|---------|--------|----------------------|----------------|-------|
+| 8 | ⏭️ No Updates | `8u482-b08` | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | `11.0.30_7` | — | Unchanged from upstream |
+| 17 | ⚠️ Partial | `17.0.19_10` | noble/jammy: arm32v7, arm64v8, s390x (+riscv64 for noble); ubi: arm64v8, s390x | Linux bumped; Windows unchanged at `17.0.18_8` |
+| 21 | ⚠️ Partial | `21.0.11_10` | alpine: amd64; noble/jammy/ubi: arm64v8, ppc64le, s390x (+riscv64 for noble) | Linux bumped; Windows unchanged at `21.0.10_7` |
+| 25 | ⚠️ Partial | `25.0.3_9` | alpine: amd64; noble/jammy/ubi10: arm64v8, ppc64le (+riscv64 for noble) | Linux bumped; Windows unchanged at `25.0.2_10` |
+| 26 | ⏭️ No Updates | `26_35` | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version (`8u482-b08`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⏭️ No Updates
+
+No changes detected — Java version (`11.0.30_7`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version (Linux):** `17.0.19_10` (bumped from upstream `17.0.18_8`)  
+**Java Version (Windows):** `17.0.18_8` — **⚠️ Windows not yet updated**
+
+| Distro | Package | Local Arches | Upstream Arches | Missing |
+|--------|---------|-------------|-----------------|---------|
+| alpine/3.21 | JDK + JRE | `amd64` | `amd64` | — ✅ |
+| alpine/3.22 | JDK + JRE | `amd64` | `amd64` | — ✅ |
+| alpine/3.23 | JDK + JRE | `amd64` | `amd64` | — ✅ |
+| ubuntu/noble | JDK + JRE | `amd64`, `ppc64le` | `amd64`, `arm32v7`, `arm64v8`, `ppc64le`, `riscv64`, `s390x` | `arm32v7`, `arm64v8`, `riscv64`, `s390x` ❌ |
+| ubuntu/jammy | JDK + JRE | `amd64`, `ppc64le` | `amd64`, `arm32v7`, `arm64v8`, `ppc64le`, `s390x` | `arm32v7`, `arm64v8`, `s390x` ❌ |
+| ubi/ubi9-minimal | JDK + JRE | `amd64`, `ppc64le` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `s390x` ❌ |
+| ubi/ubi10-minimal | JDK + JRE | `amd64`, `ppc64le` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `s390x` ❌ |
+| windows/nanoserver-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/nanoserver-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` → `17.0.19_10` for all Linux entries
+- GitCommit updated for all Linux entries
+- Windows entries not yet bumped (still at `17.0.18_8`, GitCommit unchanged)
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version (Linux):** `21.0.11_10` (bumped from upstream `21.0.10_7`)  
+**Java Version (Windows):** `21.0.10_7` — **⚠️ Windows not yet updated**
+
+| Distro | Package | Local Arches | Upstream Arches | Missing |
+|--------|---------|-------------|-----------------|---------|
+| alpine/3.21 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| alpine/3.22 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| alpine/3.23 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| ubuntu/noble | JDK + JRE | `amd64` | `amd64`, `arm64v8`, `ppc64le`, `riscv64`, `s390x` | `arm64v8`, `ppc64le`, `riscv64`, `s390x` ❌ |
+| ubuntu/jammy | JDK + JRE | `amd64` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `ppc64le`, `s390x` ❌ |
+| ubi/ubi9-minimal | JDK + JRE | `amd64` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `ppc64le`, `s390x` ❌ |
+| ubi/ubi10-minimal | JDK + JRE | `amd64` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `ppc64le`, `s390x` ❌ |
+| windows/nanoserver-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/nanoserver-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` → `21.0.11_10` for all Linux entries
+- GitCommit updated for all Linux entries
+- Windows entries not yet bumped (still at `21.0.10_7`, GitCommit unchanged)
+- **Notable:** Alpine entries are missing `amd64` — only `arm64v8` is present
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version (Linux):** `25.0.3_9` (bumped from upstream `25.0.2_10`)  
+**Java Version (Windows):** `25.0.2_10` — **⚠️ Windows not yet updated**
+
+| Distro | Package | Local Arches | Upstream Arches | Missing |
+|--------|---------|-------------|-----------------|---------|
+| alpine/3.21 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| alpine/3.22 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| alpine/3.23 | JDK + JRE | `arm64v8` | `amd64`, `arm64v8` | `amd64` ❌ |
+| ubuntu/noble | JDK + JRE | `amd64`, `s390x` | `amd64`, `arm64v8`, `ppc64le`, `riscv64`, `s390x` | `arm64v8`, `ppc64le`, `riscv64` ❌ |
+| ubuntu/jammy | JDK + JRE | `amd64`, `s390x` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `ppc64le` ❌ |
+| ubi/ubi10-minimal | JDK + JRE | `amd64`, `s390x` | `amd64`, `arm64v8`, `ppc64le`, `s390x` | `arm64v8`, `ppc64le` ❌ |
+| windows/nanoserver-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/nanoserver-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2022 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+| windows/windowsservercore-ltsc2025 | JDK + JRE | `windows-amd64` | `windows-amd64` | — ✅ (not bumped) |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` → `25.0.3_9` for all Linux entries
+- GitCommit updated for all Linux entries
+- Windows entries not yet bumped (still at `25.0.2_10`, GitCommit unchanged)
+- `ubi/ubi9-minimal` absent — intentionally omitted per deprecation rule in `config/temurin.yml` (`deprecated: 25`)
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+### Overall Assessment
+
+This PR updates **Linux builds** for versions **17, 21, and 25** with new Java point releases. The changes so far appear to be a **partial / in-progress build**: only a subset of architectures have completed so far (mainly `amd64`/`s390x`/`ppc64le`). The following architecture builds are still awaited across all three updated versions:
+
+| Missing Arch | Affected Versions & Distros |
+|---|---|
+| `arm64v8` | 17 (noble, jammy, ubi9, ubi10), 21 (all Linux), 25 (all Linux) |
+| `arm32v7` | 17 (noble, jammy) |
+| `ppc64le` | 21 (noble, jammy, ubi9, ubi10), 25 (noble, jammy, ubi10) |
+| `riscv64` | 17 (noble), 21 (noble), 25 (noble) |
+| `s390x` | 17 (noble, jammy, ubi9, ubi10) |
+| `amd64` | 21 (all alpine), 25 (all alpine) |
+
+Windows images (17, 21, 25) have not been bumped yet — these will need a separate update.
+
+> **Do not merge** until all architecture builds complete and this report is re-run to confirm full arch coverage.
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24883045363/agentic_workflow) for issue #912 · ● 310.8K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24883045363, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24883045363 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4312311888,github-actions[bot],Bot,2026-04-24T09:58:19Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Arches | Notes |
+|---------|--------|--------------|----------------|-------|
+| 8 | ⏭️ No Updates | `8u482-b08` | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | `11.0.30_7` | — | Unchanged from upstream |
+| 17 | ⚠️ Partially Ready | `17.0.19_10` | noble/jammy: arm32v7, arm64v8, s390x (noble also riscv64); ubi: arm64v8, s390x | Version bumped from `17.0.18_8`; arches partially built |
+| 21 | ⚠️ Partially Ready | `21.0.11_10` | alpine: amd64; noble/jammy/ubi: arm64v8, ppc64le, s390x (noble also riscv64) | Version bumped from `21.0.10_7`; arches partially built |
+| 25 | ⚠️ Partially Ready | `25.0.3_9` | alpine: amd64; noble/jammy/ubi10: arm64v8, ppc64le (noble also riscv64) | Version bumped from `25.0.2_10`; ubi9-minimal deprecated |
+| 26 | ⏭️ No Updates | `26_35` | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### Java 8 — ⏭️ No Updates
+
+No changes detected — Java version (`8u482-b08`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### Java 11 — ⏭️ No Updates
+
+No changes detected — Java version (`11.0.30_7`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### Java 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | JDK Arches (Local) | JDK Arches (Upstream) | JRE Arches (Local) | JRE Arches (Upstream) | Status |
+|--------|--------------------|-----------------------|--------------------|-----------------------|--------|
+| alpine/3.21 | amd64 | amd64 | amd64 | amd64 | ✅ Complete |
+| alpine/3.22 | amd64 | amd64 | amd64 | amd64 | ✅ Complete |
+| alpine/3.23 | amd64 | amd64 | amd64 | amd64 | ✅ Complete |
+| ubi/ubi9-minimal | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi10-minimal | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, s390x |
+| ubuntu/jammy | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubuntu/noble | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` to `17.0.19_10`
+- GitCommit updated (`a475d695` → `ddb27428`)
+- Missing arches on non-alpine/non-windows entries — will be added in subsequent automated PRs
+
+---
+
+#### Java 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | JDK Arches (Local) | JDK Arches (Upstream) | JRE Arches (Local) | JRE Arches (Upstream) | Status |
+|--------|--------------------|-----------------------|--------------------|-----------------------|--------|
+| alpine/3.21 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| alpine/3.22 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| alpine/3.23 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| ubi/ubi9-minimal | amd64 | amd64, arm64v8, ppc64le, s390x | amd64 | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | amd64 | amd64, arm64v8, ppc64le, s390x | amd64 | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/jammy | amd64 | amd64, arm64v8, ppc64le, s390x | amd64 | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/noble | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10`
+- GitCommit updated (`a475d695` → `ddb27428`)
+- Missing arches across most distros — will be added in subsequent automated PRs
+
+---
+
+#### Java 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | JDK Arches (Local) | JDK Arches (Upstream) | JRE Arches (Local) | JRE Arches (Upstream) | Status |
+|--------|--------------------|-----------------------|--------------------|-----------------------|--------|
+| alpine/3.21 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| alpine/3.22 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| alpine/3.23 | arm64v8 | amd64, arm64v8 | arm64v8 | amd64, arm64v8 | ⚠️ Missing amd64 |
+| ubi/ubi10-minimal | amd64, s390x | amd64, arm64v8, ppc64le, s390x | amd64, s390x | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, ppc64le |
+| ubuntu/jammy | amd64, s390x | amd64, arm64v8, ppc64le, s390x | amd64, s390x | amd64, arm64v8, ppc64le, s390x | ⚠️ Missing arm64v8, ppc64le |
+| ubuntu/noble | amd64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | amd64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | ⚠️ Missing arm64v8, ppc64le, riscv64 |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | windows-amd64 | windows-amd64 | ✅ Complete |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` to `25.0.3_9`
+- GitCommit updated (`a475d695` → `ddb27428`)
+- Missing arches across most distros — will be added in subsequent automated PRs
+
+**Skipped distros (deprecated per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` — intentionally excluded for Java 25+
+
+---
+
+#### Java 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+> i️ **Note on missing architectures:** This repository uses automated PRs that are auto-merged when CI passes. Missing architectures are published incrementally and will be added in subsequent automated PRs — the order in which architectures appear does not block merging.
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24883473229/agentic_workflow) for issue #912 · ● 281.8K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24883473229, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24883473229 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4312375583,github-actions[bot],Bot,2026-04-24T10:09:46Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Arches | Notes |
+|---------|--------|--------------|----------------|-------|
+| 8 | ⏭️ No Updates | `8u482-b08` | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | `11.0.30_7` | — | Unchanged from upstream |
+| 17 | ⚠️ Partially Ready | `17.0.19_10` | noble/jammy: arm32v7, arm64v8, s390x; ubi: arm64v8, s390x | Linux bumped; Windows stale at `17.0.18_8` |
+| 21 | ⚠️ Partially Ready | `21.0.11_10` | noble/jammy/ubi: arm64v8, ppc64le, s390x; alpine: amd64 | Linux bumped; Windows stale at `21.0.10_7` |
+| 25 | ⚠️ Partially Ready | `25.0.3_9` | noble/jammy/ubi: arm64v8, ppc64le; alpine: amd64 | Linux bumped; Windows stale at `25.0.2_10` |
+| 26 | ⏭️ No Updates | `26_35` | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version (`8u482-b08`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⏭️ No Updates
+
+No changes detected — Java version (`11.0.30_7`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Pkg | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-----|-------------|-----------------|---------------|--------|
+| alpine/3.21 | JDK+JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | JDK+JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | JDK+JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| ubuntu/noble | JDK+JRE | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/jammy | JDK+JRE | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubi/ubi9-minimal | JDK+JRE | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi10-minimal | JDK+JRE | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| windows/windowsservercore-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/windowsservercore-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/nanoserver-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/nanoserver-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` → `17.0.19_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed (`a475d695` → `87f54ec8`)
+- Several architectures not yet built for this release cycle (will be added in subsequent PRs)
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Pkg | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-----|-------------|-----------------|---------------|--------|
+| alpine/3.21 | JDK+JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.22 | JDK+JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.23 | JDK+JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| ubuntu/noble | JDK+JRE | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/jammy | JDK+JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi9-minimal | JDK+JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | JDK+JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| windows/windowsservercore-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/windowsservercore-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/nanoserver-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/nanoserver-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` → `21.0.11_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed (`a475d695` → `87f54ec8`)
+- Several architectures not yet built for this release cycle (will be added in subsequent PRs)
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | Pkg | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-----|-------------|-----------------|---------------|--------|
+| alpine/3.21 | JDK+JRE | arm64v8 | amd64, arm64v8 | 25.0.3_9 | ⚠️ Missing amd64 |
+| alpine/3.22 | JDK+JRE | arm64v8 | amd64, arm64v8 | 25.0.3_9 | ⚠️ Missing amd64 |
+| alpine/3.23 | JDK+JRE | arm64v8 | amd64, arm64v8 | 25.0.3_9 | ⚠️ Missing amd64 |
+| ubuntu/noble | JDK+JRE | amd64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, ppc64le, riscv64 |
+| ubuntu/jammy | JDK+JRE | amd64, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, ppc64le |
+| ubi/ubi10-minimal | JDK+JRE | amd64, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, ppc64le |
+| ubi/ubi9-minimal | — | — | — | — | ✅ Correctly absent (deprecated for v25+) |
+| windows/windowsservercore-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/windowsservercore-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/nanoserver-ltsc2022 | JDK+JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/nanoserver-ltsc2025 | JDK+JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` → `25.0.3_9` (Linux entries only — Windows not yet updated)
+- GitCommit changed (`a475d695` → `87f54ec8`)
+- Several architectures not yet built for this release cycle (will be added in subsequent PRs)
+
+**Skipped distros (per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (skipped for versions ≥ 25 ✅)
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+> **Note:** Missing architectures are informational only. This repository uses automated PRs that are auto-merged when CI passes. Missing architectures will be added in subsequent automated PRs as builds complete for each platform.
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24883872242/agentic_workflow) for issue #912 · ● 782.1K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24883872242, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24883872242 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4313646933,github-actions[bot],Bot,2026-04-24T13:43:01Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Arches | Notes |
+|---------|--------|-------------|----------------|-------|
+| 8 | ⏭️ No Updates | 8u482-b08 | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | 11.0.30_7 | — | Unchanged from upstream |
+| 17 | ⚠️ Partially Ready | 17.0.19_10 | noble: arm32v7, arm64v8, riscv64, s390x; jammy: arm32v7, arm64v8, s390x; ubi9/ubi10: arm64v8, s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partially Ready | 21.0.11_10 | alpine: amd64; ubi9/ubi10/jammy: arm64v8, ppc64le, s390x; noble: arm64v8, ppc64le, riscv64, s390x | Linux bumped; Windows stale at 21.0.10_7 |
+| 25 | ⚠️ Partially Ready | 25.0.3_9 | ubi10/jammy: arm64v8; noble: arm64v8, riscv64 | Linux bumped; Windows stale at 25.0.2_10 |
+| 26 | ⏭️ No Updates | 26_35 | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|----------------|--------------|--------|
+| alpine/3.21 | JDK | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.21 | JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | JDK | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | JDK | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | JRE | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| ubi/ubi9-minimal | JDK | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi9-minimal | JRE | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi10-minimal | JDK | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi10-minimal | JRE | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubuntu/jammy | JDK | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubuntu/jammy | JRE | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubuntu/noble | JDK | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/noble | JRE | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/nanoserver-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/nanoserver-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/nanoserver-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` → `17.0.19_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (Dockerfiles updated)
+- Missing architectures on ubi9-minimal, ubi10-minimal, jammy, noble — will be added in subsequent automated PRs
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|----------------|--------------|--------|
+| alpine/3.21 | JDK | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.21 | JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.22 | JDK | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.22 | JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.23 | JDK | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.23 | JRE | arm64v8 | amd64, arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| ubi/ubi9-minimal | JDK | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi9-minimal | JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | JDK | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/jammy | JDK | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/jammy | JRE | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/noble | JDK | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/noble | JRE | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/nanoserver-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/nanoserver-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/nanoserver-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` → `21.0.11_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (Dockerfiles updated)
+- Missing architectures across all Linux distros — will be added in subsequent automated PRs
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|----------------|--------------|--------|
+| alpine/3.21 | JDK | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.21 | JRE | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.22 | JDK | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.22 | JRE | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.23 | JDK | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.23 | JRE | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| ubi/ubi10-minimal | JDK | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubi/ubi10-minimal | JRE | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/jammy | JDK | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/jammy | JRE | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/noble | JDK | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, riscv64 |
+| ubuntu/noble | JRE | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, riscv64 |
+| windows/nanoserver-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/nanoserver-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/nanoserver-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/nanoserver-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2022 | JDK | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2022 | JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2025 | JDK | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2025 | JRE | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` → `25.0.3_9` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (Dockerfiles updated)
+- `ubi/ubi9-minimal` absent — intentionally skipped per `config/temurin.yml` (`deprecated: 25`)
+- Missing arm64v8 on ubi10-minimal, jammy, noble; missing riscv64 on noble — will be added in subsequent automated PRs
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+> **Note:** Missing architectures are expected at this stage of the automated release pipeline. They will be published in subsequent automated PRs as builds complete on each architecture.
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24892458154/agentic_workflow) for issue #912 · ● 305.9K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24892458154, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24892458154 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4313856912,github-actions[bot],Bot,2026-04-24T14:16:29Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Distros | Missing Arches | Notes |
+|---------|--------|-------------|-----------------|----------------|-------|
+| 8 | ⏭️ No Updates | 8u482-b08 | — | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | 11.0.30_7 | — | — | Unchanged from upstream |
+| 17 | ⚠️ Partial | 17.0.19_10 | — | noble: arm32v7, arm64v8, riscv64, s390x; jammy: arm32v7, arm64v8, s390x; ubi: arm64v8, s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partial | 21.0.11_10 | — | alpine: amd64; noble: arm64v8, ppc64le, riscv64, s390x; jammy+ubi: arm64v8, ppc64le, s390x | Linux bumped; Windows stale at 21.0.10_7 |
+| 25 | ⚠️ Partial | 25.0.3_9 | — | noble: arm64v8, riscv64; jammy: arm64v8; ubi10-minimal: arm64v8 | Linux bumped; Windows stale at 25.0.2_10 |
+| 26 | ⏭️ No Updates | 26_35 | — | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version (`8u482-b08`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⏭️ No Updates
+
+No changes detected — Java version (`11.0.30_7`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Local Arches | Entry Version | Status |
+|--------|-------------|--------------|--------|
+| alpine/3.21 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | amd64 | 17.0.19_10 | ✅ Complete |
+| ubuntu/noble | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/jammy | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubi/ubi10-minimal | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi9-minimal | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at 17.0.18_8) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` → `17.0.19_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (`a475d695` → `2b222b84`)
+- Arch regressions on ubuntu and ubi distros: arm64v8, s390x (and arm32v7 on ubuntu) are not yet built at the new version
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Local Arches | Entry Version | Status |
+|--------|-------------|--------------|--------|
+| alpine/3.21 | arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.22 | arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| alpine/3.23 | arm64v8 | 21.0.11_10 | ⚠️ Missing amd64 |
+| ubuntu/noble | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/jammy | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi9-minimal | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at 21.0.10_7) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` → `21.0.11_10` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (`a475d695` → `2b222b84`)
+- Arch regressions across all Linux distros: most arches not yet built at the new version
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | Local Arches | Entry Version | Status |
+|--------|-------------|--------------|--------|
+| alpine/3.21 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.22 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.23 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| ubuntu/noble | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, riscv64 |
+| ubuntu/jammy | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubi/ubi10-minimal | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| windows/nanoserver-ltsc2022 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at 25.0.2_10) |
+
+> **Note:** `ubi/ubi9-minimal` is intentionally absent — deprecated for versions ≥ 25 per `config/temurin.yml`.
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` → `25.0.3_9` (Linux entries only — Windows not yet updated)
+- GitCommit changed on all Linux entries (`a475d695` → `2b222b84`)
+- alpine entries are fully built; ubuntu/ubi missing arm64v8 (and riscv64 on noble)
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+> **Note:** `alpine/3.21` and `alpine/3.22` are intentionally absent — both are deprecated for versions ≥ 26 per `config/temurin.yml`. `ubi/ubi9-minimal` is also absent (deprecated ≥ 25).
+
+---
+
+*This report is informational only. Missing architectures will be added in subsequent automated PRs.*
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24893948883/agentic_workflow) for issue #912 · ● 515K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24893948883, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24893948883 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,issue_comment,4318621548,github-actions[bot],Bot,2026-04-25T09:16:21Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Arches | Notes |
+|---------|--------|-------------|----------------|-------|
+| 8 | ⏭️ No Updates | `8u482-b08` | — | Unchanged from upstream |
+| 11 | ⏭️ No Updates | `11.0.30_7` | — | Unchanged from upstream |
+| 17 | ⚠️ Partial | `17.0.19_10` | noble: arm32v7, arm64v8, riscv64, s390x; jammy: arm32v7, arm64v8, s390x; ubi9/ubi10: arm64v8, s390x | Linux bumped; Windows stale at `17.0.18_8` |
+| 21 | ⚠️ Partial | `21.0.11_10` | noble: arm64v8, ppc64le, riscv64, s390x; jammy/ubi9/ubi10: arm64v8, ppc64le, s390x | Linux bumped; Windows stale at `21.0.10_7` |
+| 25 | ⚠️ Partial | `25.0.3_9` | noble: arm64v8, riscv64; jammy/ubi10: arm64v8 | Linux bumped; Windows stale at `25.0.2_10` |
+| 26 | ⏭️ No Updates | `26_35` | — | Unchanged from upstream |
+
+> **Note:** Missing architectures will be added in subsequent automated PRs — this is expected behaviour and should not block merge.
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (bumped from `17.0.18_8`)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| ubi/ubi9-minimal | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubi/ubi10-minimal | amd64, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm64v8, s390x |
+| ubuntu/jammy | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubuntu/noble | amd64, ppc64le | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` → `17.0.19_10` (Linux only — Windows not yet updated)
+- GitCommit changed for all Linux entries (Dockerfiles updated)
+- Several architectures not yet built for this release cycle (arm32v7, arm64v8, riscv64, s390x on various distros)
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (bumped from `21.0.10_7`)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| alpine/3.22 | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| alpine/3.23 | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| ubi/ubi9-minimal | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi/ubi10-minimal | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/jammy | amd64 | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubuntu/noble | amd64 | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | 21.0.10_7 | ⏳ Not yet updated (still at `21.0.10_7`) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` → `21.0.11_10` (Linux only — Windows not yet updated)
+- GitCommit changed for all Linux entries (Dockerfiles updated)
+- Several architectures not yet built for this release cycle (arm64v8, ppc64le, riscv64, s390x on ubi/ubuntu distros)
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (bumped from `25.0.2_10`)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.22 | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.23 | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| ubi/ubi10-minimal | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/jammy | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/noble | amd64, ppc64le, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8, riscv64 |
+| windows/nanoserver-ltsc2022 | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/nanoserver-ltsc2025 | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/windowsservercore-ltsc2022 | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/windowsservercore-ltsc2025 | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` → `25.0.3_9` (Linux only — Windows not yet updated)
+- GitCommit changed for all Linux entries (Dockerfiles updated)
+- `ubi/ubi9-minimal` absent from both local and upstream — intentionally skipped per `config/temurin.yml` (`deprecated: 25`)
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25`; not built for version 25 or above ✓
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+**Java Version:** `26_35`
+
+No changes detected — Java version, architectures, and GitCommit are identical to upstream. This version was not updated in this PR.
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `alpine/3.21` — `deprecated: 26`; not built for version 26 or above ✓
+- `alpine/3.22` — `deprecated: 26`; not built for version 26 or above ✓
+- `ubi/ubi9-minimal` — `deprecated: 25`; not built for version 25 or above ✓
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/24927496260/agentic_workflow) for issue #912 · ● 385.7K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 24927496260, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/24927496260 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:16:59Z
+adoptium/containers,912,review,4169418282,github-actions[bot],Bot,2026-04-24T09:29:41Z,APPROVED,,,2026-11-25T02:16:59Z
+adoptium/containers,912,review,4171248661,gdams,User,2026-04-24T14:31:47Z,APPROVED,,,2026-11-25T02:16:59Z
+adoptium/containers,918,issue_comment,4377685583,gdams,User,2026-05-05T08:32:22Z,,,/thaw,2026-11-25T02:17:01Z
+adoptium/containers,918,review,4179713802,github-actions[bot],Bot,2026-04-27T09:27:34Z,DISMISSED,,"A block has been put on this Pull Request as this repository is temporarily under a code freeze due to an ongoing release cycle.
+
+If this pull request needs to be merged during the release cycle then please comment `/merge` and a [PMC member](https://projects.eclipse.org/projects/adoptium/who#project-role-PL) will be able to remove the block.
+
+If the code freeze is over you can remove this block by commenting `/thaw`.",2026-11-25T02:17:01Z
+adoptium/containers,918,review,4184308580,karianna,User,2026-04-27T21:28:35Z,APPROVED,,,2026-11-25T02:17:01Z
+adoptium/containers,918,review,4226421729,andrew-m-leonard,User,2026-05-05T08:33:16Z,APPROVED,,lgtm,2026-11-25T02:17:01Z
+adoptium/containers,922,issue_comment,4339399640,github-actions[bot],Bot,2026-04-28T22:01:02Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Stale Entries | Missing Arches | Notes |
+|---------|--------|-------------|---------------|----------------|-------|
+| 8 | ⏭️ No Updates | 8u482-b08 | — | — | Unchanged from upstream |
+| 11 | ⚠️ Partial | 11.0.31_11 | alpine/3.21, 3.22, 3.23 (jdk+jre) still at `11.0.30_7` | ubi: `arm64v8`; ubuntu: `arm32v7`, `arm64v8` | Alpine stale; ubi/ubuntu bumped but missing arm arches |
+| 17 | ⚠️ Partial | 17.0.19_10 | All 4 Windows entries still at `17.0.18_8` | ubi: `arm64v8`, `s390x`; ubuntu/jammy: `arm32v7`, `arm64v8`, `s390x`; ubuntu/noble: `arm32v7`, `arm64v8`, `riscv64`, `s390x` | Linux bumped; Windows stale |
+| 21 | ⚠️ Partial | 21.0.11_10 | — | ubi: `arm64v8`, `ppc64le`, `s390x`; ubuntu/jammy: `arm64v8`, `ppc64le`, `s390x`; ubuntu/noble: `arm64v8`, `ppc64le`, `riscv64`, `s390x` | All entries bumped consistently (incl. Windows); missing arches on ubi/ubuntu |
+| 25 | ⚠️ Partial | 25.0.3_9 | All 4 Windows entries still at `25.0.2_10` | ubi10: `arm64v8`; ubuntu/jammy: `arm64v8`; ubuntu/noble: `arm64v8` | Linux bumped; Windows stale; ubi9-minimal intentionally absent (deprecated ≥25) |
+| 26 | ⏭️ No Updates | 26_35 | — | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⏭️ No Updates
+
+No changes detected — Java version (`8u482-b08`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### JDK/JRE 11 — ⚠️ Partially Ready
+
+**Java Version:** `11.0.31_11` (upstream: `11.0.30_7` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | jdk + jre | amd64 | amd64 | 11.0.30_7 | ⏳ Not yet updated (still at `11.0.30_7`) |
+| alpine/3.22 | jdk + jre | amd64 | amd64 | 11.0.30_7 | ⏳ Not yet updated (still at `11.0.30_7`) |
+| alpine/3.23 | jdk + jre | amd64 | amd64 | 11.0.30_7 | ⏳ Not yet updated (still at `11.0.30_7`) |
+| ubi/ubi10-minimal | jdk + jre | amd64, ppc64le, s390x | amd64, **arm64v8**, ppc64le, s390x | 11.0.31_11 | ⚠️ Missing `arm64v8` |
+| ubi/ubi9-minimal | jdk + jre | amd64, ppc64le, s390x | amd64, **arm64v8**, ppc64le, s390x | 11.0.31_11 | ⚠️ Missing `arm64v8` |
+| ubuntu/jammy | jdk + jre | amd64, ppc64le, s390x | amd64, **arm32v7**, **arm64v8**, ppc64le, s390x | 11.0.31_11 | ⚠️ Missing `arm32v7`, `arm64v8` |
+| ubuntu/noble | jdk + jre | amd64, ppc64le, s390x | amd64, **arm32v7**, **arm64v8**, ppc64le, s390x | 11.0.31_11 | ⚠️ Missing `arm32v7`, `arm64v8` |
+| windows/nanoserver-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 11.0.31_11 | ✅ Complete |
+| windows/nanoserver-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 11.0.31_11 | ✅ Complete |
+| windows/windowsservercore-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 11.0.31_11 | ✅ Complete |
+| windows/windowsservercore-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 11.0.31_11 | ✅ Complete |
+
+**Changes from upstream:**
+- Version bumped from `11.0.30_7` to `11.0.31_11` (ubi, ubuntu, and windows entries updated; alpine entries not yet updated)
+- alpine/3.21, 3.22, 3.23 entries are **stale** — still at `11.0.30_7`
+- GitCommit changed on updated entries (Dockerfiles updated)
+- arm64v8 missing on ubi entries; arm32v7 + arm64v8 missing on ubuntu entries
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | jdk + jre | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.22 | jdk + jre | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| alpine/3.23 | jdk + jre | amd64 | amd64 | 17.0.19_10 | ✅ Complete |
+| ubi/ubi10-minimal | jdk + jre | amd64, ppc64le | amd64, **arm64v8**, ppc64le, **s390x** | 17.0.19_10 | ⚠️ Missing `arm64v8`, `s390x` |
+| ubi/ubi9-minimal | jdk + jre | amd64, ppc64le | amd64, **arm64v8**, ppc64le, **s390x** | 17.0.19_10 | ⚠️ Missing `arm64v8`, `s390x` |
+| ubuntu/jammy | jdk + jre | amd64, ppc64le | amd64, **arm32v7**, **arm64v8**, ppc64le, **s390x** | 17.0.19_10 | ⚠️ Missing `arm32v7`, `arm64v8`, `s390x` |
+| ubuntu/noble | jdk + jre | amd64, ppc64le | amd64, **arm32v7**, **arm64v8**, ppc64le, **riscv64**, **s390x** | 17.0.19_10 | ⚠️ Missing `arm32v7`, `arm64v8`, `riscv64`, `s390x` |
+| windows/nanoserver-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/nanoserver-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/windowsservercore-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+| windows/windowsservercore-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated (still at `17.0.18_8`) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` to `17.0.19_10` (Linux entries only — all 4 Windows entries not yet updated)
+- GitCommit changed on Linux entries (Dockerfiles updated)
+- arm64v8 + s390x missing on ubi entries; arm32v7 + arm64v8 + s390x missing on ubuntu/jammy; arm32v7 + arm64v8 + riscv64 + s390x missing on ubuntu/noble
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| alpine/3.22 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| alpine/3.23 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete |
+| ubi/ubi10-minimal | jdk + jre | amd64 | amd64, **arm64v8**, **ppc64le**, **s390x** | 21.0.11_10 | ⚠️ Missing `arm64v8`, `ppc64le`, `s390x` |
+| ubi/ubi9-minimal | jdk + jre | amd64 | amd64, **arm64v8**, **ppc64le**, **s390x** | 21.0.11_10 | ⚠️ Missing `arm64v8`, `ppc64le`, `s390x` |
+| ubuntu/jammy | jdk + jre | amd64 | amd64, **arm64v8**, **ppc64le**, **s390x** | 21.0.11_10 | ⚠️ Missing `arm64v8`, `ppc64le`, `s390x` |
+| ubuntu/noble | jdk + jre | amd64 | amd64, **arm64v8**, **ppc64le**, **riscv64**, **s390x** | 21.0.11_10 | ⚠️ Missing `arm64v8`, `ppc64le`, `riscv64`, `s390x` |
+| windows/nanoserver-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete |
+| windows/nanoserver-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete |
+| windows/windowsservercore-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete |
+| windows/windowsservercore-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10` — **all entries updated consistently**, including Windows ✓
+- GitCommit changed (Dockerfiles updated)
+- arm64v8 + ppc64le + s390x missing on ubi/ubuntu entries; riscv64 also missing on ubuntu/noble
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | Package | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|---------|-------------|-----------------|--------------|--------|
+| alpine/3.21 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.22 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| alpine/3.23 | jdk + jre | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete |
+| ubi/ubi10-minimal | jdk + jre | amd64, ppc64le, s390x | amd64, **arm64v8**, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing `arm64v8` |
+| ubuntu/jammy | jdk + jre | amd64, ppc64le, s390x | amd64, **arm64v8**, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing `arm64v8` |
+| ubuntu/noble | jdk + jre | amd64, ppc64le, riscv64, s390x | amd64, **arm64v8**, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing `arm64v8` |
+| windows/nanoserver-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/nanoserver-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/windowsservercore-ltsc2022 | jdk + jre | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+| windows/windowsservercore-ltsc2025 | jdk + jre | windows-amd64 | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated (still at `25.0.2_10`) |
+
+**Changes from upstream:**
+- Version bumped from `25.0.2_10` to `25.0.3_9` (Linux entries only — all 4 Windows entries not yet updated)
+- GitCommit changed on Linux entries (Dockerfiles updated)
+- arm64v8 missing on ubi10-minimal and both ubuntu distros
+
+**Intentionally skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` → skipped for all versions ≥ 25 ✓
+
+---
+
+#### JDK/JRE 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+> **Note:** Missing architectures are informational only. This repository uses automated PRs that are auto-merged when CI passes — missing architectures will be added in subsequent automated PRs.
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25079666986/agentic_workflow) for issue #922 · ● 390.4K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 25079666986, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25079666986 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:04Z
+adoptium/containers,922,issue_comment,4342019071,github-actions[bot],Bot,2026-04-29T08:24:36Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Arches | Notes |
+|---------|--------|-------------|----------------|-------|
+| 8 | ⏭️ No Updates | 8u482-b08 | — | Unchanged from upstream |
+| 11 | ✅ Ready to Ship | 11.0.31_11 | — | Version bumped from 11.0.30_7 |
+| 17 | ⚠️ Partially Ready | 17.0.19_10 | noble: arm32v7, arm64v8, riscv64, s390x; jammy: arm32v7, arm64v8, s390x; ubi: arm64v8, s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partially Ready | 21.0.11_10 | noble: arm64v8, ppc64le, riscv64, s390x; jammy/ubi: arm64v8, ppc64le, s390x | Version bumped from 21.0.10_7; Windows updated |
+| 25 | ⚠️ Partially Ready | 25.0.3_9 | noble/jammy/ubi: arm64v8 | Linux bumped; Windows stale at 25.0.2_10 |
+| 26 | ⏭️ No Updates | 26_35 | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### Java 8 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+---
+
+#### Java 11 — ✅ Ready to Ship
+
+**Java Version:** `11.0.31_11` (upstream: `11.0.30_7` — version bump)
+
+| Distro | Arches | Entry Version | Status |
+|--------|--------|--------------|--------|
+| alpine | amd64 | 11.0.31_11 | ✅ Complete (JDK: 3.21, 3.22 · JRE: 3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 11.0.31_11 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped `11.0.30_7` → `11.0.31_11` across all entries (Linux + Windows)
+- GitCommit updated
+
+---
+
+#### Java 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Arches | Entry Version | Status |
+|--------|--------|--------------|--------|
+| alpine | amd64 | 17.0.19_10 | ✅ Complete (JDK: 3.21, 3.22 · JRE: 3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/jammy | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubi | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm64v8, s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated — all 4 variants still at 17.0.18_8 |
+
+**Changes from upstream:**
+- Version bumped `17.0.18_8` → `17.0.19_10` on Linux entries; Windows not yet updated
+- GitCommit updated for Linux entries
+
+---
+
+#### Java 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Arches | Entry Version | Status |
+|--------|--------|--------------|--------|
+| alpine | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (JDK: 3.21, 3.22 · JRE: 3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/jammy | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 21.0.11_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped `21.0.10_7` → `21.0.11_10` across all entries (Linux + Windows)
+- GitCommit updated
+
+---
+
+#### Java 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump)
+
+| Distro | Arches | Entry Version | Status |
+|--------|--------|--------------|--------|
+| alpine | amd64, arm64v8 | 25.0.3_9 | ✅ Complete (JDK: 3.21, 3.22 · JRE: 3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/jammy | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubi | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 (ubi10-minimal only) |
+| windows | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated — all 4 variants still at 25.0.2_10 |
+
+**Changes from upstream:**
+- Version bumped `25.0.2_10` → `25.0.3_9` on Linux entries; Windows not yet updated
+- GitCommit updated for Linux entries
+
+**Skipped distros (deprecated per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25`, intentionally absent for v25 and above
+
+---
+
+#### Java 26 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are all identical to upstream. This version was not updated in this PR.
+
+> **Note:** `ubi/ubi9-minimal` is absent (deprecated for v25+). Alpine JDK is absent (alpine/3.21 and alpine/3.22 have `deprecated: 26`); only JRE alpine/3.23 is present, consistent with upstream.
+
+---
+
+> _This report compares `eclipse-temurin` (this PR) against `official-eclipse-temurin` (upstream Docker Hub manifest). Missing architectures will be added in subsequent automated PRs — the report is informational only._
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25098135085/agentic_workflow) for issue #922 · ● 678.3K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 25098135085, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25098135085 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:04Z
+adoptium/containers,922,issue_comment,4342133934,github-actions[bot],Bot,2026-04-29T08:43:59Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Distros | Missing Arches | Notes |
+|---------|--------|-------------|-----------------|----------------|-------|
+| 8 | ⏭️ No Updates | 8u482-b08 | — | — | Unchanged from upstream |
+| 11 | ✅ Ready to Ship | 11.0.31_11 | — | — | Version bumped from 11.0.30_7 |
+| 17 | ⚠️ Partial | 17.0.19_10 | — | noble: arm32v7, arm64v8, riscv64, s390x; jammy: arm32v7, arm64v8, s390x; ubi: arm64v8, s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partial | 21.0.11_10 | — | noble: arm64v8, ppc64le, riscv64, s390x; jammy: arm64v8, ppc64le, s390x; ubi: arm64v8, ppc64le, s390x | Version bumped from 21.0.10_7 |
+| 25 | ⚠️ Partial | 25.0.3_9 | — | noble/jammy/ubi: arm64v8 | Linux bumped; Windows stale at 25.0.2_10; ubi9-minimal skipped (deprecated ≥25) |
+| 26 | ⏭️ No Updates | 26_35 | — | — | Unchanged from upstream |
+
+---
+
+### Version Details
+
+#### JDK 8 — ⏭️ No Updates
+
+No changes detected — Java version, architectures, and GitCommit are all identical to upstream. This version was not touched in this PR.
+
+---
+
+#### JDK 11 — ✅ Ready to Ship
+
+**Java Version:** `11.0.31_11` (upstream: `11.0.30_7` — version bump)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|----------------|--------------|--------|
+| alpine | amd64 | 11.0.31_11 | ✅ Complete (3.21 jdk; 3.21, 3.22, 3.23 jre) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 11.0.31_11 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped from `11.0.30_7` to `11.0.31_11` across all entries including Windows
+- GitCommit changed on all entries
+
+---
+
+#### JDK 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump; Windows not yet updated)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|----------------|--------------|--------|
+| alpine | amd64 | 17.0.19_10 | ✅ Complete (3.21 jdk; 3.21, 3.22, 3.23 jre) |
+| ubuntu/noble | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, riscv64, s390x |
+| ubuntu/jammy | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, arm64v8, s390x |
+| ubi | amd64, ppc64le | 17.0.19_10 | ⚠️ Missing arm64v8, s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated — all 4 variants still at 17.0.18_8 |
+
+**Changes from upstream:**
+- Linux entries: version bumped from `17.0.18_8` to `17.0.19_10`, GitCommit changed
+- Windows entries: unchanged from upstream (still at `17.0.18_8`)
+- Several Linux distros are missing architectures compared to upstream — will follow in subsequent automated PRs
+
+---
+
+#### JDK 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|----------------|--------------|--------|
+| alpine | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (3.21 jdk; 3.21, 3.22, 3.23 jre) |
+| ubuntu/noble | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, riscv64, s390x |
+| ubuntu/jammy | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x |
+| ubi | amd64 | 21.0.11_10 | ⚠️ Missing arm64v8, ppc64le, s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 21.0.11_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10` across all entries including Windows
+- GitCommit changed on all entries
+- Several Linux distros are missing architectures compared to upstream — will follow in subsequent automated PRs
+
+---
+
+#### JDK 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (upstream: `25.0.2_10` — version bump; Windows not yet updated)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|----------------|--------------|--------|
+| alpine | amd64, arm64v8 | 25.0.3_9 | ✅ Complete (3.21, 3.22 jdk; 3.21, 3.22, 3.23 jre) |
+| ubuntu/noble | amd64, ppc64le, riscv64, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubuntu/jammy | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 |
+| ubi | amd64, ppc64le, s390x | 25.0.3_9 | ⚠️ Missing arm64v8 (ubi10-minimal only) |
+| windows | windows-amd64 | 25.0.2_10 | ⏳ Not yet updated — all 4 variants still at 25.0.2_10 |
+
+**Changes from upstream:**
+- Linux entries: version bumped from `25.0.2_10` to `25.0.3_9`, GitCommit changed
+- Windows entries: unchanged from upstream (still at `25.0.2_10`)
+- `arm64v8` missing from ubi and ubuntu entries — will follow in subsequent automated PRs
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25`, intentionally absent for versions ≥ 25
+
+---
+
+#### JDK 26 — ⏭️ No Updates
+
+No changes detected — Java version (`26_35`), architectures, and GitCommit are all identical to upstream. This version was not touched in this PR.
+
+> **Note:** Missing architectures listed above are informational only. This repository uses automated PRs that are auto-merged when CI passes; missing architectures will be added in subsequent automated PRs.
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25098970663/agentic_workflow) for issue #922 · ● 405.8K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, model: auto, id: 25098970663, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25098970663 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:04Z
+adoptium/containers,922,review,4192733387,github-actions[bot],Bot,2026-04-28T21:54:04Z,APPROVED,,,2026-11-25T02:17:04Z
+adoptium/containers,922,review,4195150512,gdams,User,2026-04-29T08:12:15Z,APPROVED,,,2026-11-25T02:17:04Z
+adoptium/containers,933,issue_comment,4358958772,gdams,User,2026-05-01T10:49:53Z,,,"@copilot it should be resolute, not pluckty (that was 25.04)",2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4358963684,Copilot,Bot,2026-05-01T10:51:33Z,,,"
+> @copilot it should be resolute, not pluckty (that was 25.04)
+
+Fixed in 9108aa0 — renamed all directories and config from `plucky` to `resolute`.",2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4358969985,gdams,User,2026-05-01T10:53:42Z,,,/merge,2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4358970685,github-actions[bot],Bot,2026-05-01T10:53:57Z,,,"Approval to merge during the lockdown cycle
+
+Please can two [Adoptium PMC](https://projects.eclipse.org/projects/adoptium/who#project-role-PL) members comment `/approve`?",2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4358983875,github-actions[bot],Bot,2026-05-01T10:58:19Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | New Distros | Missing Arches | Notes |
+|---------|--------|-------------|-------------|----------------|-------|
+| 8 | ⚠️ Partial | 8u482-b08 | ubuntu/resolute | resolute: riscv64, s390x | New distro added; existing entries unchanged |
+| 11 | ⚠️ Partial | 11.0.31_11 | ubuntu/resolute | resolute: riscv64 | New distro added; existing entries unchanged |
+| 17 | ⚠️ Partial | 17.0.19_10 | ubuntu/resolute | noble/jammy: arm32v7, s390x; ubi: s390x; resolute: arm32v7, s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partial | 21.0.11_10 | ubuntu/resolute | noble: riscv64, s390x; jammy/ubi: s390x; resolute: arm32v7, riscv64, s390x | All entries bumped including Windows |
+| 25 | ⚠️ Partial | 25.0.3_9 | ubuntu/resolute | resolute: arm32v7 | New distro added; existing entries unchanged; ubi9-minimal skipped (deprecated) |
+| 26 | ⚠️ Partial | 26_35 | ubuntu/resolute | resolute: arm32v7 | New distro added; existing entries unchanged; ubi9-minimal + alpine/3.21/3.22 skipped (deprecated) |
+
+> **Note:** Missing architectures will be added in subsequent automated PRs. This report is purely informational.
+
+---
+
+### Version Details
+
+#### JDK 8 — ⚠️ Partially Ready
+
+**Java Version:** `8u482-b08` (unchanged from upstream)
+
+| Distro | Local Arches | Upstream Arches | Status |
+|--------|-------------|-----------------|--------|
+| alpine | amd64 | amd64 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le | *(new)* | ⚠️ New — missing riscv64, s390x |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le | amd64, arm32v7, arm64v8, ppc64le | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le | amd64, arm32v7, arm64v8, ppc64le | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New distro `ubuntu/resolute` added (jdk + jre) — partial arch coverage (riscv64, s390x not yet built)
+
+---
+
+#### JDK 11 — ⚠️ Partially Ready
+
+**Java Version:** `11.0.31_11` (unchanged from upstream)
+
+| Distro | Local Arches | Upstream Arches | Status |
+|--------|-------------|-----------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, s390x | *(new)* | ⚠️ New — missing riscv64 |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, arm32v7, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, arm32v7, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New distro `ubuntu/resolute` added (jdk + jre) — partial arch coverage (riscv64 not yet built)
+
+---
+
+#### JDK 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump for Linux only)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 17.0.19_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64 | *(new)* | 17.0.19_10 | ⚠️ New — missing arm32v7, s390x |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64 | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, s390x |
+| ubuntu/jammy | amd64, arm64v8, ppc64le | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing arm32v7, s390x |
+| ubi | amd64, arm64v8, ppc64le | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ⚠️ Missing s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated — all 4 variants still at 17.0.18_8 |
+
+**Changes from upstream:**
+- Linux entries bumped from `17.0.18_8` to `17.0.19_10`
+- Windows entries not yet updated (still at `17.0.18_8`)
+- New distro `ubuntu/resolute` added (jdk + jre)
+- Several architectures not yet built (arm32v7, s390x across ubuntu and ubi)
+
+---
+
+#### JDK 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump, all entries including Windows)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le | *(new)* | 21.0.11_10 | ⚠️ New — missing arm32v7, riscv64, s390x |
+| ubuntu/noble | amd64, arm64v8, ppc64le | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ⚠️ Missing riscv64, s390x |
+| ubuntu/jammy | amd64, arm64v8, ppc64le | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing s390x |
+| ubi | amd64, arm64v8, ppc64le | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ⚠️ Missing s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10` across all entries (Linux + Windows)
+- New distro `ubuntu/resolute` added (jdk + jre)
+- Several architectures not yet built (riscv64, s390x across ubuntu and ubi)
+
+---
+
+#### JDK 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (unchanged from upstream)
+
+| Distro | Local Arches | Upstream Arches | Status |
+|--------|-------------|-----------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | *(new)* | ⚠️ New — missing arm32v7 |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New distro `ubuntu/resolute` added (jdk + jre) — partial arch coverage (arm32v7 not yet built)
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (skipped for versions ≥ 25)
+
+---
+
+#### JDK 26 — ⚠️ Partially Ready
+
+**Java Version:** `26_35` (unchanged from upstream)
+
+| Distro | Local Arches | Upstream Arches | Status |
+|--------|-------------|-----------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | ✅ Complete (3.23 only) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | *(new)* | ⚠️ New — missing arm32v7 |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New distro `ubuntu/resolute` added (jdk + jre) — partial arch coverage (arm32v7 not yet built)
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (skipped for versions ≥ 25)
+- `alpine/3.21` — `deprecated: 26` (skipped for versions ≥ 26)
+- `alpine/3.22` — `deprecated: 26` (skipped for versions ≥ 26)
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25211809696/agentic_workflow) for issue #933 · ● 322.5K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, version: 1.0.35, model: auto, id: 25211809696, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25211809696 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4372506823,smlambert,User,2026-05-04T15:57:55Z,,,/approve,2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4375078739,karianna,User,2026-05-04T22:50:04Z,,,/approve,2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4375362781,karianna,User,2026-05-04T23:39:38Z,,,hmm GH Actions bot still blocking even after asking it to re-review,2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4375377830,github-actions[bot],Bot,2026-05-04T23:42:26Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Missing Distros | Missing Arches | Notes |
+|---------|--------|--------------|-----------------|----------------|-------|
+| 8 | ✅ Ready to Ship | 8u482-b08 | — | — | New ubuntu/resolute added; no version bump |
+| 11 | ✅ Ready to Ship | 11.0.31_11 | — | — | New ubuntu/resolute added; no version bump |
+| 17 | ⚠️ Partially Ready | 17.0.19_10 | — | noble: arm32v7, s390x · jammy: arm32v7, s390x · ubi: s390x | Linux bumped; Windows stale at 17.0.18_8 |
+| 21 | ⚠️ Partially Ready | 21.0.11_10 | — | noble: riscv64, s390x · jammy: s390x · ubi: s390x | Version bumped from 21.0.10_7; new ubuntu/resolute |
+| 25 | ✅ Ready to Ship | 25.0.3_9 | — | — | New ubuntu/resolute added; no version bump |
+| 26 | ✅ Ready to Ship | 26_35 | — | — | New ubuntu/resolute added; no version bump |
+
+---
+
+### Version Details
+
+#### JDK 8 — ✅ Ready to Ship
+
+**Java Version:** `8u482-b08` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | amd64 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le | ✅ Complete |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Added new `ubuntu/resolute` (Ubuntu 26.04) entries — no version bump, existing entries identical to upstream
+
+---
+
+#### JDK 11 — ✅ Ready to Ship
+
+**Java Version:** `11.0.31_11` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | amd64 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, s390x | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Added new `ubuntu/resolute` (Ubuntu 26.04) entries — no version bump, existing entries identical to upstream
+
+---
+
+#### JDK 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Local Arches | Entry Version | Status |
+|--------|-------------|--------------|--------|
+| alpine | amd64 | 17.0.19_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64 | 17.0.19_10 | ⚠️ Missing arm32v7, s390x |
+| ubuntu/jammy | amd64, arm64v8, ppc64le | 17.0.19_10 | ⚠️ Missing arm32v7, s390x |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64 | 17.0.19_10 | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le | 17.0.19_10 | ⚠️ Missing s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 17.0.18_8 | ⏳ Not yet updated — all 4 variants still at 17.0.18_8 |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` to `17.0.19_10` (Linux only — Windows not yet updated)
+- Added new `ubuntu/resolute` entries
+- Missing arches vs upstream: `ubuntu/noble` and `ubuntu/jammy` lost `arm32v7` and `s390x`; `ubi` lost `s390x`
+
+---
+
+#### JDK 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Local Arches | Entry Version | Status |
+|--------|-------------|--------------|--------|
+| alpine | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm64v8, ppc64le | 21.0.11_10 | ⚠️ Missing riscv64, s390x |
+| ubuntu/jammy | amd64, arm64v8, ppc64le | 21.0.11_10 | ⚠️ Missing s390x |
+| ubuntu/resolute | amd64, arm64v8, ppc64le | 21.0.11_10 | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le | 21.0.11_10 | ⚠️ Missing s390x (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 21.0.11_10 | ✅ Complete — all 4 variants updated |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10` (all entries including Windows)
+- Added new `ubuntu/resolute` entries
+- Missing arches vs upstream: `ubuntu/noble` lost `riscv64` and `s390x`; `ubuntu/jammy` and `ubi` lost `s390x`
+
+---
+
+#### JDK 25 — ✅ Ready to Ship
+
+**Java Version:** `25.0.3_9` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | amd64, arm64v8 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Notes:**
+- `ubi/ubi9-minimal` intentionally absent — deprecated for versions ≥ 25 (`config/temurin.yml`)
+- Added new `ubuntu/resolute` entries — no version bump, existing entries identical to upstream
+
+---
+
+#### JDK 26 — ✅ Ready to Ship
+
+**Java Version:** `26_35` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | amd64, arm64v8 | ✅ Complete (3.23 only — 3.21 and 3.22 deprecated for versions ≥ 26) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | ✅ Complete |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | 🆕 New distro |
+| ubi | amd64, arm64v8, ppc64le, s390x | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | ✅ Complete (all 4 variants) |
+
+**Notes:**
+- `ubi/ubi9-minimal` intentionally absent — deprecated for versions ≥ 25 (`config/temurin.yml`)
+- `alpine/3.21` and `alpine/3.22` intentionally absent — deprecated for versions ≥ 26 (`config/temurin.yml`)
+- Added new `ubuntu/resolute` entries — no version bump, existing entries identical to upstream
+
+---
+
+> i️ Missing architectures in partially-ready versions are expected and will be added in subsequent automated PRs as builds complete. This report is informational only.
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25349480282/agentic_workflow) for issue #933 · ● 287.4K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, version: 1.0.35, model: auto, id: 25349480282, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25349480282 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:06Z
+adoptium/containers,933,issue_comment,4377314508,github-actions[bot],Bot,2026-05-05T07:29:35Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Notes |
+|---------|--------|-------------|-------|
+| 8 | ✅ Ready | `8u482-b08` | New `ubuntu/resolute` added; all other entries unchanged |
+| 11 | ✅ Ready | `11.0.31_11` | New `ubuntu/resolute` added; all other entries unchanged |
+| 17 | ⚠️ Partial | `17.0.19_10` | Version bumped from `17.0.18_8`; noble/jammy missing `arm32v7`, `s390x`; ubi missing `s390x`; resolute missing `arm32v7`, `s390x`; Windows stale at `17.0.18_8` |
+| 21 | ⚠️ Partial | `21.0.11_10` | Version bumped from `21.0.10_7`; noble missing `riscv64`, `s390x`; jammy/ubi missing `s390x`; resolute missing `riscv64`, `s390x` |
+| 25 | ✅ Ready | `25.0.3_9` | New `ubuntu/resolute` added; all other entries unchanged |
+| 26 | ✅ Ready | `26_35` | New `ubuntu/resolute` added; all other entries unchanged |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ✅ Ready
+
+**Java Version:** `8u482-b08` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | `amd64` | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | `amd64, arm32v7, arm64v8, ppc64le` | ✅ Complete |
+| ubuntu/jammy | `amd64, arm32v7, arm64v8, ppc64le` | ✅ Complete |
+| ubuntu/resolute | `amd64, arm32v7, arm64v8, ppc64le` | ✅ New — matches available arches |
+| ubi | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | `windows-amd64` | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New `ubuntu/resolute` (Ubuntu 26.04) entries added for jdk and jre
+
+---
+
+#### JDK/JRE 11 — ✅ Ready
+
+**Java Version:** `11.0.31_11` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | `amd64` | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | `amd64, arm32v7, arm64v8, ppc64le, s390x` | ✅ Complete |
+| ubuntu/jammy | `amd64, arm32v7, arm64v8, ppc64le, s390x` | ✅ Complete |
+| ubuntu/resolute | `amd64, arm32v7, arm64v8, ppc64le, s390x` | ✅ New — matches available arches |
+| ubi | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | `windows-amd64` | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- New `ubuntu/resolute` (Ubuntu 26.04) entries added for jdk and jre
+
+---
+
+#### JDK/JRE 17 — ⚠️ Partially Ready
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|----------------|--------------|--------|
+| alpine | `amd64, arm64v8` | `amd64, arm64v8` | `17.0.19_10` | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | `amd64, arm64v8, ppc64le, riscv64` | `amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x` | `17.0.19_10` | ⚠️ Missing `arm32v7`, `s390x` |
+| ubuntu/jammy | `amd64, arm64v8, ppc64le` | `amd64, arm32v7, arm64v8, ppc64le, s390x` | `17.0.19_10` | ⚠️ Missing `arm32v7`, `s390x` |
+| ubuntu/resolute | `amd64, arm64v8, ppc64le, riscv64` | — (new) | `17.0.19_10` | ⚠️ New — missing `arm32v7`, `s390x` vs noble |
+| ubi | `amd64, arm64v8, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | `17.0.19_10` | ⚠️ Missing `s390x` (ubi9-minimal, ubi10-minimal) |
+| windows | `windows-amd64` | `windows-amd64` | `17.0.18_8` | ⏳ Not yet updated — all 4 variants still at `17.0.18_8` |
+
+**Changes from upstream:**
+- Version bumped `17.0.18_8` → `17.0.19_10` on all Linux/Alpine/UBI entries
+- New `ubuntu/resolute` entries added for jdk and jre
+- Windows entries unchanged (still at `17.0.18_8`) — built on a separate schedule
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|----------------|--------------|--------|
+| alpine | `amd64, arm64v8` | `amd64, arm64v8` | `21.0.11_10` | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | `amd64, arm64v8, ppc64le` | `amd64, arm64v8, ppc64le, riscv64, s390x` | `21.0.11_10` | ⚠️ Missing `riscv64`, `s390x` |
+| ubuntu/jammy | `amd64, arm64v8, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | `21.0.11_10` | ⚠️ Missing `s390x` |
+| ubuntu/resolute | `amd64, arm64v8, ppc64le` | — (new) | `21.0.11_10` | ⚠️ New — missing `riscv64`, `s390x` vs noble |
+| ubi | `amd64, arm64v8, ppc64le` | `amd64, arm64v8, ppc64le, s390x` | `21.0.11_10` | ⚠️ Missing `s390x` (ubi9-minimal, ubi10-minimal) |
+| windows | `windows-amd64` | `windows-amd64` | `21.0.11_10` | ✅ Complete — all 4 variants updated |
+
+**Changes from upstream:**
+- Version bumped `21.0.10_7` → `21.0.11_10` on all entries (Linux, Windows, Alpine, UBI)
+- New `ubuntu/resolute` entries added for jdk and jre
+
+---
+
+#### JDK/JRE 25 — ✅ Ready
+
+**Java Version:** `25.0.3_9` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | `amd64, arm64v8` | ✅ Complete (3.22, 3.23) |
+| ubuntu/noble | `amd64, arm64v8, ppc64le, riscv64, s390x` | ✅ Complete |
+| ubuntu/jammy | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete |
+| ubuntu/resolute | `amd64, arm64v8, ppc64le, riscv64, s390x` | ✅ New — matches available arches |
+| ubi | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete (ubi10-minimal only — ubi9-minimal deprecated for v25+) |
+| windows | `windows-amd64` | ✅ Complete (all 4 variants) |
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (intentionally omitted for versions ≥ 25)
+- `alpine/3.21` — `deprecated: 26` (still included for 25)
+- `alpine/3.22` — `deprecated: 26` (still included for 25)
+
+**Changes from upstream:**
+- New `ubuntu/resolute` (Ubuntu 26.04) entries added for jdk and jre
+
+---
+
+#### JDK/JRE 26 — ✅ Ready
+
+**Java Version:** `26_35` (unchanged from upstream)
+
+| Distro | Local Arches | Status |
+|--------|-------------|--------|
+| alpine | `amd64, arm64v8` | ✅ Complete (3.23 only — 3.21 and 3.22 deprecated for v26+) |
+| ubuntu/noble | `amd64, arm64v8, ppc64le, riscv64, s390x` | ✅ Complete |
+| ubuntu/jammy | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete |
+| ubuntu/resolute | `amd64, arm64v8, ppc64le, riscv64, s390x` | ✅ New — matches available arches |
+| ubi | `amd64, arm64v8, ppc64le, s390x` | ✅ Complete (ubi10-minimal only) |
+| windows | `windows-amd64` | ✅ Complete (all 4 variants) |
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (intentionally omitted for versions ≥ 25)
+- `alpine/3.21` — `deprecated: 26` (intentionally omitted for versions ≥ 26)
+- `alpine/3.22` — `deprecated: 26` (intentionally omitted for versions ≥ 26)
+
+**Changes from upstream:**
+- New `ubuntu/resolute` (Ubuntu 26.04) entries added for jdk and jre
+
+---
+
+> i️ Missing architectures across versions 17 and 21 are expected to arrive via subsequent automated PRs as builds become available. This report is informational only.
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25363333851/agentic_workflow) for issue #933 · ● 339.3K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, version: 1.0.35, model: auto, id: 25363333851, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25363333851 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:06Z
+adoptium/containers,933,review,4210879980,github-actions[bot],Bot,2026-05-01T10:47:43Z,DISMISSED,,"A block has been put on this Pull Request as this repository is temporarily under a code freeze due to an ongoing release cycle.
+
+If this pull request needs to be merged during the release cycle then please comment `/merge` and a [PMC member](https://projects.eclipse.org/projects/adoptium/who#project-role-PL) will be able to remove the block.
+
+If the code freeze is over you can remove this block by commenting `/thaw`.",2026-11-25T02:17:06Z
+adoptium/containers,933,review,4210891941,gdams,User,2026-05-01T10:53:26Z,APPROVED,,,2026-11-25T02:17:06Z
+adoptium/containers,933,review,4211138499,andrew-m-leonard,User,2026-05-01T12:42:08Z,COMMENTED,,,2026-11-25T02:17:06Z
+adoptium/containers,933,review,4211839449,gdams,User,2026-05-01T15:31:21Z,COMMENTED,,,2026-11-25T02:17:06Z
+adoptium/containers,933,review,4221513240,smlambert,User,2026-05-04T15:54:56Z,APPROVED,,,2026-11-25T02:17:06Z
+adoptium/containers,933,review,4221522471,smlambert,User,2026-05-04T15:56:11Z,APPROVED,,,2026-11-25T02:17:06Z
+adoptium/containers,933,review,4226052093,steelhead31,User,2026-05-05T07:26:23Z,APPROVED,,LGTM,2026-11-25T02:17:06Z
+adoptium/containers,933,review_comment,3173183530,andrew-m-leonard,User,2026-05-01T12:39:32Z,,.github/workflows/dockerfile-readiness.lock.yml,"There seems to be still a few of /tmp/gh-aw, should that use ${RUNNER_TEMP} ?",2026-11-25T02:17:06Z
+adoptium/containers,933,review_comment,3173812735,gdams,User,2026-05-01T15:31:21Z,,.github/workflows/dockerfile-readiness.lock.yml,This is an auto generated file so I can't make any changes,2026-11-25T02:17:06Z
+adoptium/containers,939,issue_comment,4378848489,github-actions[bot],Bot,2026-05-05T11:38:49Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Notes |
+|---------|--------|--------------|-------|
+| 8 | ⚠️ Partial | 8u492-b09 | noble/jammy/ubi bumped but missing `ppc64le`; alpine & windows stale at `8u482-b08`; resolute added (partial arches) |
+| 11 | ⚠️ Partial | 11.0.31_11 | No version change to existing entries; resolute added (missing `riscv64`) |
+| 17 | ✅ Ready | 17.0.19_10 | Version bumped from `17.0.18_8`; resolute added (all arches complete) |
+| 21 | ⚠️ Partial | 21.0.11_10 | Version bumped from `21.0.10_7`; resolute added (missing `arm32v7`) |
+| 25 | ⚠️ Partial | 25.0.3_9 | No version change to existing entries; resolute added (missing `arm32v7`) |
+| 26 | ⚠️ Partial | 26_35 | No version change to existing entries; resolute added (missing `arm32v7`) |
+
+---
+
+### Version Details
+
+#### JDK/JRE 8 — ⚠️ Partially Ready
+
+**Java Version:** `8u492-b09` (upstream: `8u482-b08` — version bump, Linux ubuntu/ubi only)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 8u482-b08 | ⏳ Not yet updated — all 3 variants (3.21, 3.22, 3.23) still at `8u482-b08` |
+| ubuntu/resolute | amd64, arm32v7, arm64v8 | *(new)* | 8u492-b09 | 🆕 New — missing `ppc64le`, `s390x`, `riscv64` |
+| ubuntu/noble | amd64, arm32v7, arm64v8 | amd64, arm32v7, arm64v8, ppc64le | 8u492-b09 | ⚠️ Missing `ppc64le` |
+| ubuntu/jammy | amd64, arm32v7, arm64v8 | amd64, arm32v7, arm64v8, ppc64le | 8u492-b09 | ⚠️ Missing `ppc64le` |
+| ubi | amd64, arm64v8 | amd64, arm64v8, ppc64le | 8u492-b09 | ⚠️ Missing `ppc64le` (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 8u482-b08 | ⏳ Not yet updated — all 4 variants still at `8u482-b08` |
+
+**Changes from upstream:**
+- Version bumped `8u482-b08` → `8u492-b09` for ubuntu (noble, jammy) and ubi variants only
+- `ppc64le` is missing from noble, jammy, ubi9-minimal, ubi10-minimal — not yet built for this release
+- Alpine (3.21, 3.22, 3.23) and all Windows variants not yet updated
+- New distro `ubuntu/resolute` added with partial arch coverage
+
+---
+
+#### JDK/JRE 11 — ⚠️ Partially Ready
+
+**Java Version:** `11.0.31_11` (same as upstream — no version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 11.0.31_11 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, s390x | *(new)* | 11.0.31_11 | 🆕 New — missing `riscv64` |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 11.0.31_11 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 11.0.31_11 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- No version bump; all existing entries are unchanged (same Java version, architectures, and GitCommit)
+- New distro `ubuntu/resolute` added — missing `riscv64`
+
+---
+
+#### JDK/JRE 17 — ✅ Ready to Ship
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 17.0.19_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | *(new)* | 17.0.19_10 | ✅ Complete |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 17.0.19_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped `17.0.18_8` → `17.0.19_10` across all Linux and Windows entries
+- New distro `ubuntu/resolute` added with full arch coverage
+- GitCommit updated
+
+---
+
+#### JDK/JRE 21 — ⚠️ Partially Ready
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | *(new)* | 21.0.11_10 | 🆕 New — missing `arm32v7` |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | amd64, arm32v7, arm64v8, ppc64le, s390x | 21.0.11_10 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | windows-amd64 | 21.0.11_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped `21.0.10_7` → `21.0.11_10` across all Linux and Windows entries
+- New distro `ubuntu/resolute` added — missing `arm32v7`
+- GitCommit updated
+
+---
+
+#### JDK/JRE 25 — ⚠️ Partially Ready
+
+**Java Version:** `25.0.3_9` (same as upstream — no version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 25.0.3_9 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | *(new)* | 25.0.3_9 | 🆕 New — missing `arm32v7` |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | windows-amd64 | 25.0.3_9 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- No version bump; all existing entries unchanged
+- New distro `ubuntu/resolute` added — missing `arm32v7`
+
+**Skipped distros (per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (intentionally skipped for versions ≥ 25)
+
+---
+
+#### JDK/JRE 26 — ⚠️ Partially Ready
+
+**Java Version:** `26_35` (same as upstream — no version bump)
+
+| Distro | Local Arches | Upstream Arches | Entry Version | Status |
+|--------|-------------|-----------------|--------------|--------|
+| alpine | amd64, arm64v8 | amd64, arm64v8 | 26_35 | ✅ Complete (3.23 only) |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | *(new)* | 26_35 | 🆕 New — missing `arm32v7` |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | amd64, arm64v8, ppc64le, riscv64, s390x | 26_35 | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 26_35 | ✅ Complete |
+| ubi | amd64, arm64v8, ppc64le, s390x | amd64, arm64v8, ppc64le, s390x | 26_35 | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | windows-amd64 | 26_35 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- No version bump; all existing entries unchanged
+- New distro `ubuntu/resolute` added — missing `arm32v7`
+
+**Skipped distros (per `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — `deprecated: 25` (intentionally skipped for versions ≥ 25)
+- `alpine/3.21` — `deprecated: 26` (intentionally skipped for versions ≥ 26)
+- `alpine/3.22` — `deprecated: 26` (intentionally skipped for versions ≥ 26)
+
+---
+
+> i️ Missing architectures on new entries (`ubuntu/resolute`) and stale entries will be addressed in subsequent automated PRs. This report is informational only.
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25373869474/agentic_workflow) for issue #939 · ● 308.7K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, version: 1.0.35, model: auto, id: 25373869474, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25373869474 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:09Z
+adoptium/containers,939,issue_comment,4378904646,github-actions[bot],Bot,2026-05-05T11:48:17Z,,,"## Dockerfile Readiness Report
+
+### Summary
+
+| Version | Status | Java Version | Notes |
+|---------|--------|--------------|-------|
+| 8 | ⚠️ Partial | 8u492 | Alpine stale at 8u482; Windows stale at 8u482; `ppc64le` missing from ubuntu+ubi entries |
+| 11 | ✅ Ready | 11.0.31_11 | `ubuntu/resolute` added; all other entries unchanged |
+| 17 | ✅ Ready | 17.0.19_10 | Version bumped from `17.0.18_8`; `ubuntu/resolute` added |
+| 21 | ✅ Ready | 21.0.11_10 | Version bumped from `21.0.10_7`; `ubuntu/resolute` added |
+| 25 | ✅ Ready | 25.0.3_9 | `ubuntu/resolute` added; all other entries unchanged; `ubi9-minimal` skipped (deprecated ≥ 25) |
+| 26 | ✅ Ready | 26_35 | `ubuntu/resolute` added; all other entries unchanged; `ubi9-minimal`, `alpine/3.21`, `alpine/3.22` skipped (deprecated ≥ 26) |
+
+---
+
+### Version Details
+
+#### JDK 8 — ⚠️ Partially Ready
+
+**Java Version:** `8u492` (upstream: `8u482` — version bump, but only for ubuntu + ubi entries)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64 | 8u482 | ⏳ Not yet updated (still at 8u482) — all 3 variants (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8 | 8u492 | ⚠️ Missing `ppc64le` (present upstream) |
+| ubuntu/jammy | amd64, arm32v7, arm64v8 | 8u492 | ⚠️ Missing `ppc64le` (present upstream) |
+| ubuntu/resolute | amd64, arm32v7, arm64v8 | 8u492 | ✅ Complete (new entry, arches match siblings) |
+| ubi | amd64, arm64v8 | 8u492 | ⚠️ Missing `ppc64le` (present upstream) — ubi9-minimal + ubi10-minimal |
+| windows | windows-amd64 | 8u482 | ⏳ Not yet updated (still at 8u482) — all 4 variants |
+
+**Changes from upstream:**
+- Version bumped from `8u482` to `8u492` for ubuntu (jammy, noble, resolute) and ubi entries
+- Alpine (3.21, 3.22, 3.23) not yet updated — still at `8u482`
+- Windows (all 4 variants) not yet updated — still at `8u482`
+- `ppc64le` missing from ubuntu/jammy, ubuntu/noble, ubi9-minimal, ubi10-minimal
+- `ubuntu/resolute` added as new distro (jdk + jre)
+
+---
+
+#### JDK 11 — ✅ Ready to Ship
+
+**Java Version:** `11.0.31_11` (unchanged — no version bump in this PR)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64 | 11.0.31_11 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete (new entry, arches match siblings) |
+| ubi | amd64, arm64v8, ppc64le, s390x | 11.0.31_11 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 11.0.31_11 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- `ubuntu/resolute` added as new distro (jdk + jre); all existing entries unchanged
+
+---
+
+#### JDK 17 — ✅ Ready to Ship
+
+**Java Version:** `17.0.19_10` (upstream: `17.0.18_8` — version bump)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64 | 17.0.19_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ✅ Complete |
+| ubuntu/jammy | amd64, arm32v7, arm64v8, ppc64le, s390x | 17.0.19_10 | ✅ Complete |
+| ubuntu/resolute | amd64, arm32v7, arm64v8, ppc64le, riscv64, s390x | 17.0.19_10 | ✅ Complete (new entry, arches match noble) |
+| ubi | amd64, arm64v8, ppc64le, s390x | 17.0.19_10 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 17.0.19_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped from `17.0.18_8` to `17.0.19_10` across all entries (including windows)
+- `ubuntu/resolute` added as new distro (jdk + jre)
+- GitCommit changed (Dockerfiles updated)
+
+---
+
+#### JDK 21 — ✅ Ready to Ship
+
+**Java Version:** `21.0.11_10` (upstream: `21.0.10_7` — version bump)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64, arm64v8 | 21.0.11_10 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ✅ Complete |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | 21.0.11_10 | ✅ Complete (new entry, arches match noble) |
+| ubi | amd64, arm64v8, ppc64le, s390x | 21.0.11_10 | ✅ Complete (ubi9-minimal, ubi10-minimal) |
+| windows | windows-amd64 | 21.0.11_10 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- Version bumped from `21.0.10_7` to `21.0.11_10` across all entries (including windows)
+- `ubuntu/resolute` added as new distro (jdk + jre)
+- GitCommit changed (Dockerfiles updated)
+
+---
+
+#### JDK 25 — ✅ Ready to Ship
+
+**Java Version:** `25.0.3_9` (unchanged — no version bump in this PR)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64, arm64v8 | 25.0.3_9 | ✅ Complete (3.21, 3.22, 3.23) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ✅ Complete |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | 25.0.3_9 | ✅ Complete (new entry, arches match noble) |
+| ubi | amd64, arm64v8, ppc64le, s390x | 25.0.3_9 | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | 25.0.3_9 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- `ubuntu/resolute` added as new distro (jdk + jre); all existing entries unchanged
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — deprecated for versions ≥ 25
+
+---
+
+#### JDK 26 — ✅ Ready to Ship
+
+**Java Version:** `26_35` (unchanged — no version bump in this PR)
+
+| Distro | Arches (local) | Entry Version | Status |
+|--------|---------------|--------------|--------|
+| alpine | amd64, arm64v8 | 26_35 | ✅ Complete (3.23 only) |
+| ubuntu/noble | amd64, arm64v8, ppc64le, riscv64, s390x | 26_35 | ✅ Complete |
+| ubuntu/jammy | amd64, arm64v8, ppc64le, s390x | 26_35 | ✅ Complete |
+| ubuntu/resolute | amd64, arm64v8, ppc64le, riscv64, s390x | 26_35 | ✅ Complete (new entry, arches match noble) |
+| ubi | amd64, arm64v8, ppc64le, s390x | 26_35 | ✅ Complete (ubi10-minimal only) |
+| windows | windows-amd64 | 26_35 | ✅ Complete (all 4 variants) |
+
+**Changes from upstream:**
+- `ubuntu/resolute` added as new distro (jdk + jre); all existing entries unchanged
+
+**Skipped distros (deprecated in `config/temurin.yml`):**
+- `ubi/ubi9-minimal` — deprecated for versions ≥ 25
+- `alpine/3.21` — deprecated for versions ≥ 26
+- `alpine/3.22` — deprecated for versions ≥ 26
+
+
+
+> Generated by [Dockerfile Readiness Report](https://github.com/adoptium/containers/actions/runs/25374328800/agentic_workflow) for issue #939 · ● 206.9K · [◷](https://github.com/search?q=repo%3Aadoptium%2Fcontainers+%22gh-aw-workflow-call-id%3A+adoptium%2Fcontainers%2Fdockerfile-readiness%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: Dockerfile Readiness Report, engine: copilot, version: 1.0.35, model: auto, id: 25374328800, workflow_id: dockerfile-readiness, run: https://github.com/adoptium/containers/actions/runs/25374328800 -->
+<!-- gh-aw-workflow-call-id: adoptium/containers/dockerfile-readiness -->",2026-11-25T02:17:09Z
+adoptium/containers,939,review,4227541551,github-actions[bot],Bot,2026-05-05T11:33:10Z,APPROVED,,,2026-11-25T02:17:09Z
+adoptium/containers,939,review,4227675102,gdams,User,2026-05-05T11:54:21Z,APPROVED,,,2026-11-25T02:17:09Z
+adoptium/containers,970,review,4493531085,smlambert,User,2026-06-14T20:30:34Z,APPROVED,,,2026-11-25T02:17:11Z
+adoptium/containers,970,review,4493689458,karianna,User,2026-06-14T22:09:20Z,APPROVED,,,2026-11-25T02:17:11Z

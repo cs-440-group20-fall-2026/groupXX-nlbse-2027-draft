@@ -1,0 +1,75 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/Microsoft-AI-Decision-Framework,1e81be831fc34302c5d0dc004ae8f45a7c653bb2,no_pr,ci: add GitHub Agentic workflow for link-checker (TaskOps/weekly),ChrisMcKee1,User,2026-02-27T21:40:24Z,2026-02-27T21:40:24Z,1,3,1230,0,"["".github/aw/actions-lock.json"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:49Z
+microsoft/Microsoft-AI-Decision-Framework,45fe32bf6aae588cbc574f5414c67f9962da2417,no_pr,"ci(link-checker): use lychee for deterministic URL validation outside firewall
+
+- Agent sandbox can't curl arbitrary external URLs (firewall blocks them).
+- Run lycheeverse/lychee-action@v2.4.1 in pre-agent steps with full network access.
+- Agent now reads /tmp/gh-aw/lychee-report.json and proposes fixes only.
+- Resolves missing_tool failure on previous run.",ChrisMcKee1,User,2026-05-11T18:04:43Z,2026-05-11T18:04:43Z,1,2,103,68,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:50Z
+microsoft/Microsoft-AI-Decision-Framework,a475e456e4115e6df0c2a56b399e49ac5a15f1ef,no_pr,"ci(gh-aw): modernize link-checker workflow and upgrade actions lock
+
+- Update actions-lock.json to gh-aw v0.71.5 via gh aw compile
+- Replace strict:false with strict (default) + explicit network allowlist
+- Add fallback-as-issue for Microsoft-org PR creation policy
+- Add roles, timeout, description, draft PRs, model pinning
+- Rewrite prompt into discover/validate/plan/execute phases
+- Add .github/aw/README.md with token + SSO setup notes",ChrisMcKee1,User,2026-05-11T17:23:26Z,2026-05-11T17:23:26Z,1,4,983,601,"["".github/aw/README.md"", "".github/aw/actions-lock.json"", "".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:52Z
+microsoft/Microsoft-AI-Decision-Framework,baf9f495bbaec8a16ac13ac78f4399484dd6e373,ok,"Teach link-checker agent about CI rate-limiting hosts (#32)
+
+* Exclude Azure pricing pages from lychee link check
+
+Azure pricing pages (azure.microsoft.com/*/pricing/) actively rate-limit and block CI crawlers, causing transient timeouts in the lychee link check workflow. The URL flagged in issue #31 (Azure OpenAI Service pricing) is live and remains the canonical reference cited by Microsoft Learn itself; the failure is environmental, not a broken link.
+
+Follows recommendation #3 in the auto-generated link-checker report: exclude these URLs from lychee rather than swap to a Microsoft Learn alternative that doesn't carry the same pricing detail.
+
+Closes #31
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Teach link-checker agent about CI rate-limiting hosts
+
+Revert the lychee --exclude for azure.microsoft.com pricing pages and
+instead update the agent prompt so the workflow keeps full URL coverage
+while no longer recycling the same false-positive into a new issue each
+week.
+
+The rate-limiting allowlist (azure.microsoft.com/pricing, /products,
+learn.microsoft.com, techcommunity, devblogs, microsoft.com legal)
+tells the triage agent to route Timeout/403/429 from these hosts into
+'Skip' with a one-line audit note, rather than 'Needs review'. lychee
+still checks them, so a genuine future breakage will still surface --
+it just won't masquerade as one when the host is throttling the runner.
+
+Closes #31
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ChrisMcKee1,User,2026-05-18T14:20:43Z,2026-05-18T14:20:43Z,1,1,18,2,"["".github/workflows/link-checker.md""]",32,Teach link-checker agent about CI rate-limiting hosts,"## Context
+
+Issue #31 flagged three ""broken"" links — all the same URL: `https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/` (Azure OpenAI Service pricing). The page is live and is still the canonical pricing URL cited by Microsoft Learn. Azure pricing pages just rate-limit the GitHub-hosted lychee runner.
+
+## Approach
+
+Rather than excluding the URL from lychee (which removes coverage and hides any *real* future breakage), this PR **teaches the triage agent about known CI rate-limiting hosts** so it sorts those failures into `Skip` instead of `Needs review`.
+
+lychee still hits every URL — we just stop pretending a 429/timeout from `azure.microsoft.com/*/pricing/` is a broken link.
+
+### Changes in `.github/workflows/link-checker.md`
+
+- Adds a ""Rate-limiting hosts"" subsection under Phase 2 with an allowlist:
+  - `azure.microsoft.com/**/pricing/**`
+  - `azure.microsoft.com/**/products/**`
+  - `learn.microsoft.com/**`
+  - `techcommunity.microsoft.com/**`
+  - `devblogs.microsoft.com/**` and `*.microsoft.com/en-us/legal/**`
+- Heuristic: `Timeout` / `403` / `429` + matching host → **Skip**, with a one-line note in the report's Skipped section for audit (""known CI rate-limiting, link verified canonical"").
+- Escalates to `Needs review` only when the URL fails on multiple consecutive runs *or* the host isn't on the allowlist.
+
+The lychee args in `.github/workflows/link-checker.lock.yml` are left untouched — coverage is unchanged.
+
+Closes #31",closed,ChrisMcKee1,User,[],chrismckee1/fix-issue-31-link,main,2026-05-18T14:16:27Z,2026-05-18T14:20:44Z,https://github.com/microsoft/Microsoft-AI-Decision-Framework/pull/32,2026-11-25T01:48:53Z
+microsoft/Microsoft-AI-Decision-Framework,d6258413956ff27342d704df16e913048ec1caea,no_pr,fix: remove wildcard from network allowed domains per awf proxy rules,ChrisMcKee1,User,2026-02-27T22:09:37Z,2026-02-27T22:09:37Z,1,2,7,10,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:55Z
+microsoft/Microsoft-AI-Decision-Framework,f4c14b76ec29edba97e8548ea4da0df818861b8a,no_pr,ci(link-checker): fix lychee args conflict (use output/format inputs),ChrisMcKee1,User,2026-05-11T18:12:59Z,2026-05-11T18:13:17Z,1,2,20,18,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:56Z
+microsoft/Microsoft-AI-Decision-Framework,f934e554b1255acf733f570aa674f015c3dc0527,no_pr,fix: remove invalid engine version param,ChrisMcKee1,User,2026-02-27T22:02:49Z,2026-02-27T22:02:49Z,1,2,4,6,"["".github/workflows/link-checker.lock.yml"", "".github/workflows/link-checker.md""]",,,,,,,,,,,,,2026-11-25T01:48:58Z

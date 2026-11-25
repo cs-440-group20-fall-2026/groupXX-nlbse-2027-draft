@@ -1,0 +1,816 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+rancher/dashboard,2be2fc41732030bc5710056aaa156e1e035070e2,ok,"Rename stale issue manager to weekly, add project status check (#17981)
+
+- Rename daily-stale-issue-manager to weekly-stale-issue-manager
+- Switch schedule from daily to weekly, keep workflow_dispatch for manual runs
+- Remove reaction trigger
+- Bump safe-output limits and API budget from 50 to 80
+- Add project status check against rancher org project #57 using
+  the projects MCP toolset: skip issues with status at or beyond
+  Review (Review, QA Blocked, To Test, QA Working, QA Review,
+  Reopened, Done)
+- Fail fast if the project status check fails
+
+Ref: https://github.com/rancher/dashboard/issues/9963#issuecomment-4632809314",codyrancher,User,2026-06-07T01:41:30Z,2026-06-07T01:41:30Z,1,2,97,83,"["".github/workflows/weekly-stale-issue-manager.lock.yml"", "".github/workflows/weekly-stale-issue-manager.md""]",17981,"Rename stale issue manager to weekly, add project status check","### Summary
+Adding more filtering, and making it a weekly automation.
+
+Mostly driven by this comment: https://github.com/rancher/dashboard/issues/9963#issuecomment-4632809314
+
+### Occurred changes and/or fixed issues
+
+- Rename to weekly, bump limits from 50 to 80, remove reaction trigger
+- Skip issues with project #57 status >= Review using the `projects` MCP toolset
+- Fail fast if the project status check fails
+
+
+
+### Technical notes summary
+
+- The `projects` toolset requires `GH_AW_GITHUB_MCP_SERVER_TOKEN` with `read:project` scope (classic PAT, not fine-grained). I don't know if rancher/dashboard actions already have this setup but other workflows do reference this token.
+- Only project #57 (""UI Project Board"") is checked; other boards are ignored
+- Test run performed here: https://github.com/codyrancher/dashboard/actions/runs/27033839810
+
+### Areas or cases that should be tested
+
+- Issues with project status >= Review are skipped
+- Issues below Review or not in the project are still marked stale
+- Workflow fails if the token lacks `read:project` scope
+
+### Areas which could experience regressions
+
+- Existing stale issue detection (unchanged)
+
+### Screenshot/Video
+
+N/A 
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels,
+or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User
+Base`",closed,codyrancher,User,[],issue-9963,master,2026-06-05T19:16:34Z,2026-06-07T01:41:30Z,https://github.com/rancher/dashboard/pull/17981,2026-11-25T02:01:17Z
+rancher/dashboard,2d95e8ba725b4c903724ba628df19670c3142a77,ok,[17894] Add a variable to disable the Agentic Workflows (#17895),marcelofukumoto,User,2026-05-29T17:42:12Z,2026-05-29T17:42:12Z,1,16,142,127,"["".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/daily-stale-issue-manager.lock.yml"", "".github/workflows/daily-stale-issue-manager.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/duplicate-code-detector.lock.yml"", "".github/workflows/duplicate-code-detector.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md""]",17895,[17894] Add a disable switch to the agentic workflows,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #17894
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Because of the new cost, it would be better to remove the ones that we are not actively using in the process, we already have many executions and we can check that already.
+- Specially the daily accessibility since it uses MCP.
+- I added an variable that we can setup on the REPO level to disable them as needed
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,"[""kind/tech-debt"", ""QA/None""]",17894-agentic-remove-unused-agentic-workflow,master,2026-05-29T15:48:54Z,2026-05-29T17:42:13Z,https://github.com/rancher/dashboard/pull/17895,2026-11-25T02:01:19Z
+rancher/dashboard,30e824431d72c404d0bced31ed2ed2216f2be417,ok,"Add workflow description
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-11T22:35:48Z,2026-03-11T22:35:48Z,1,2,4,2,"["".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md""]",16869,Add issue grooming agentic workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+
+This adds a daily automated issue grooming bot powered by GitHub agentic workflows.
+
+Fixes #16815
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+The bot runs once per day and processes issues in two passes:
+
+ - Evaluates any issue opened in the last 24 hours that hasn't already been groomed
+    -  Adds a groomed label or asks follow-up questions and applies a needs-info label
+ - Re-evaluates open issues with the needs-info that have seen user activity since the bot last commented
+    - Promotes to groomed if the criteria are now met, otherwise asks follow-up questions
+
+The current approach opts for the use of labels to determine if an issue is groomed or needs info. Relying on labels helps us to validate and assess the usefulness of the bot without interrupting our existing workflows.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+After the bot is merged, we will want to review automated assessments of new issues as they come in. Issues that are marked as ""groomed"" will be reviewed by select members of the development and QA team to determine if the issue does have enough information to begin work.
+
+If an issue has been marked as groomed while it still requires more information, we will take this as an opportunity to refine the prompt to improve the output of the bot. 
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+NA
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+Example outputs of issues created in my fork:
+
+- https://github.com/rak-phillip/dashboard/issues/318
+- https://github.com/rak-phillip/dashboard/issues/319
+- https://github.com/rak-phillip/dashboard/issues/320
+- https://github.com/rak-phillip/dashboard/issues/321
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],feature/grooming-bot-clean,master,2026-03-05T23:06:01Z,2026-03-12T23:48:13Z,https://github.com/rancher/dashboard/pull/16869,2026-11-25T02:01:20Z
+rancher/dashboard,421d64c6c3b3437659e49bf23d46e3daca9780cc,ok,"Hide previous comments left by the bot
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-11T22:22:47Z,2026-03-11T22:22:47Z,1,2,3,2,"["".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md""]",16869,Add issue grooming agentic workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+
+This adds a daily automated issue grooming bot powered by GitHub agentic workflows.
+
+Fixes #16815
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+The bot runs once per day and processes issues in two passes:
+
+ - Evaluates any issue opened in the last 24 hours that hasn't already been groomed
+    -  Adds a groomed label or asks follow-up questions and applies a needs-info label
+ - Re-evaluates open issues with the needs-info that have seen user activity since the bot last commented
+    - Promotes to groomed if the criteria are now met, otherwise asks follow-up questions
+
+The current approach opts for the use of labels to determine if an issue is groomed or needs info. Relying on labels helps us to validate and assess the usefulness of the bot without interrupting our existing workflows.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+After the bot is merged, we will want to review automated assessments of new issues as they come in. Issues that are marked as ""groomed"" will be reviewed by select members of the development and QA team to determine if the issue does have enough information to begin work.
+
+If an issue has been marked as groomed while it still requires more information, we will take this as an opportunity to refine the prompt to improve the output of the bot. 
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+NA
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+Example outputs of issues created in my fork:
+
+- https://github.com/rak-phillip/dashboard/issues/318
+- https://github.com/rak-phillip/dashboard/issues/319
+- https://github.com/rak-phillip/dashboard/issues/320
+- https://github.com/rak-phillip/dashboard/issues/321
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],feature/grooming-bot-clean,master,2026-03-05T23:06:01Z,2026-03-12T23:48:13Z,https://github.com/rancher/dashboard/pull/16869,2026-11-25T02:01:22Z
+rancher/dashboard,4639a919108660af87b6a7e4d1bb227dce824df7,ok,"Exclude discussions:write permission
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-12T15:21:27Z,2026-03-12T15:21:27Z,1,2,2,3,"["".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md""]",16869,Add issue grooming agentic workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+
+This adds a daily automated issue grooming bot powered by GitHub agentic workflows.
+
+Fixes #16815
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+The bot runs once per day and processes issues in two passes:
+
+ - Evaluates any issue opened in the last 24 hours that hasn't already been groomed
+    -  Adds a groomed label or asks follow-up questions and applies a needs-info label
+ - Re-evaluates open issues with the needs-info that have seen user activity since the bot last commented
+    - Promotes to groomed if the criteria are now met, otherwise asks follow-up questions
+
+The current approach opts for the use of labels to determine if an issue is groomed or needs info. Relying on labels helps us to validate and assess the usefulness of the bot without interrupting our existing workflows.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+After the bot is merged, we will want to review automated assessments of new issues as they come in. Issues that are marked as ""groomed"" will be reviewed by select members of the development and QA team to determine if the issue does have enough information to begin work.
+
+If an issue has been marked as groomed while it still requires more information, we will take this as an opportunity to refine the prompt to improve the output of the bot. 
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+NA
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+Example outputs of issues created in my fork:
+
+- https://github.com/rak-phillip/dashboard/issues/318
+- https://github.com/rak-phillip/dashboard/issues/319
+- https://github.com/rak-phillip/dashboard/issues/320
+- https://github.com/rak-phillip/dashboard/issues/321
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],feature/grooming-bot-clean,master,2026-03-05T23:06:01Z,2026-03-12T23:48:13Z,https://github.com/rancher/dashboard/pull/16869,2026-11-25T02:01:24Z
+rancher/dashboard,476226c7e4b488f8c4d609881492e6b2583e5245,ok,"Agentic workflows add main repo constrain (#17560)
+
+* Added step on agentic workflows
+
+* Added min-integrity to none to avoid the NOTEs, the configuration is not set properly so it is ok to allow it all for now.",marcelofukumoto,User,2026-05-11T08:37:38Z,2026-05-11T08:37:38Z,1,15,1919,722,"["".github/aw/actions-lock.json"", "".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/duplicate-code-detector.lock.yml"", "".github/workflows/duplicate-code-detector.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md""]",17560,Agentic workflows add main repo constrain,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #17489
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Added 2 changes to avoid problems on the agentic workflow
+  - Added the integrity to none for now until we can figure out about the NOTEs added (it was initially working with that config)
+  - Added a prestep to stop fork execution
+- Updated the version as well
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+- For now there is no way to remove those PR messages, so it is going to mark them, to avoid that, the best is to put integrity none for now. The flows were created with that and the config is not enough currently to allow more configuration.
+- The documentation says fork will not execute it, but it is executing right now, so to avoid it added a pre step
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],agentic-workflows-add-main-repo-constrain,master,2026-05-08T09:47:42Z,2026-05-11T08:37:39Z,https://github.com/rancher/dashboard/pull/17560,2026-11-25T02:01:25Z
+rancher/dashboard,56e02d4702a53fc006e186718779d82a6ef251ba,ok,"Add daily issue grooming workflow
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-05T23:10:30Z,2026-03-05T23:10:40Z,1,4,1332,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md""]",16869,Add issue grooming agentic workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+
+This adds a daily automated issue grooming bot powered by GitHub agentic workflows.
+
+Fixes #16815
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+The bot runs once per day and processes issues in two passes:
+
+ - Evaluates any issue opened in the last 24 hours that hasn't already been groomed
+    -  Adds a groomed label or asks follow-up questions and applies a needs-info label
+ - Re-evaluates open issues with the needs-info that have seen user activity since the bot last commented
+    - Promotes to groomed if the criteria are now met, otherwise asks follow-up questions
+
+The current approach opts for the use of labels to determine if an issue is groomed or needs info. Relying on labels helps us to validate and assess the usefulness of the bot without interrupting our existing workflows.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+After the bot is merged, we will want to review automated assessments of new issues as they come in. Issues that are marked as ""groomed"" will be reviewed by select members of the development and QA team to determine if the issue does have enough information to begin work.
+
+If an issue has been marked as groomed while it still requires more information, we will take this as an opportunity to refine the prompt to improve the output of the bot. 
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+NA
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+Example outputs of issues created in my fork:
+
+- https://github.com/rak-phillip/dashboard/issues/318
+- https://github.com/rak-phillip/dashboard/issues/319
+- https://github.com/rak-phillip/dashboard/issues/320
+- https://github.com/rak-phillip/dashboard/issues/321
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],feature/grooming-bot-clean,master,2026-03-05T23:06:01Z,2026-03-12T23:48:13Z,https://github.com/rancher/dashboard/pull/16869,2026-11-25T02:01:27Z
+rancher/dashboard,5a9e74d53c497fa84efbb730e9f68eee4af4a3ab,ok,[17183] Increase timeout to 1 hour (#17187),marcelofukumoto,User,2026-04-09T15:49:35Z,2026-04-09T15:49:35Z,1,2,18,18,"["".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md""]",17187,[17183] Increase timeout to 1 hour,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #17183
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- When running using the MCP for Playwright it timed out for 15min
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],17183-aw-daily-accessibility-review-failed,master,2026-04-09T08:37:46Z,2026-04-09T15:49:36Z,https://github.com/rancher/dashboard/pull/17187,2026-11-25T02:01:29Z
+rancher/dashboard,7a121218823f2225adffbe9d4f1192e2589b0891,ok,"[Agentic] Change to have it skipped instead of failed for fork execution. (#17650)
+
+* Apply the WORKFLOW on a FORK as a SUCCESS and skip the other steps
+
+* Recompiled after rebase
+
+* test agentic workflow if condition",marcelofukumoto,User,2026-05-14T18:03:46Z,2026-05-14T18:03:46Z,1,16,338,434,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/duplicate-code-detector.lock.yml"", "".github/workflows/duplicate-code-detector.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md""]",17650,[Agentic] Change to have it skipped instead of failed for fork execution.,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Changed so the SKIP of the WORKFLOW on forks doesn't finish as a FAILURE, but triggers as a SUCCESS and skip the other process.
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+- I tried to find a way to show as SKIPPED, but couldn't find.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+- Test Result: https://github.com/marcelofukumoto/dashboard/actions/runs/25808129402 
+
+AS-IS
+<img width=""2267"" height=""679"" alt=""image"" src=""https://github.com/user-attachments/assets/f80196ea-c46f-4c5b-8ac6-3937f5cac1f8"" />
+
+TO-BE
+<img width=""2276"" height=""678"" alt=""image"" src=""https://github.com/user-attachments/assets/a8ebc186-cbcb-408e-9881-bf8a6c297fbc"" />
+
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,"[""QA/None""]",check-main-repo-skip,master,2026-05-13T22:19:27Z,2026-05-14T18:03:47Z,https://github.com/rancher/dashboard/pull/17650,2026-11-25T02:01:30Z
+rancher/dashboard,84863f0950f2eceffcbb23c5c41e056caadac710,ok,Fix daily accessibility workflow PORT error (#17647),marcelofukumoto,User,2026-05-13T22:10:51Z,2026-05-13T22:10:51Z,1,2,20,20,"["".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md""]",17647,[Agentic] Fix accessiblity error workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #17605
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- MCP on Daily Accessibility review started using the wrong PORT for the execution after the update.
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+-  It was previously using 80. Now changed to 8080. Rancher was previously using 80 and changed to 8080 to fix the situation. Now after some changes both are using it. The PORT needs to be different.
+- 
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+Test done on my fork: https://github.com/marcelofukumoto/dashboard/actions/runs/25808566956
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],fix-daily-accessibility-port-error,master,2026-05-13T17:39:49Z,2026-05-13T22:10:52Z,https://github.com/rancher/dashboard/pull/17647,2026-11-25T02:01:32Z
+rancher/dashboard,90fd5233bb6954179c785c840e8c135c17c131b6,ok,"[agentic] Update to 0.68.0 (#17208)
+
+* [agentic] Update to 0.68.0
+
+* Improvement workflow to just change the labels added
+
+* Changed the label for test-improver, changed workflow for relabel to run hourly
+
+* Added new condition to add skip grooming for daily-test-improver
+
+* Added the bot/skip-grooming to the duplicate-code-detector and the daily-test-improver when creating issues.
+Deleted the relabel-agentic-issues
+
+* Assigned copilot option bugged, removed
+
+* Update version to update the github-scripts and fix the conflict
+
+* Update the version automatically thorugh gh-aw
+
+* Updated to latest gh aw update | gh aw compile",marcelofukumoto,User,2026-04-29T10:55:44Z,2026-04-29T10:55:44Z,1,13,3253,2267,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/duplicate-code-detector.lock.yml"", "".github/workflows/duplicate-code-detector.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/pr-fix.lock.yml""]",17208,[agentic] Update to 0.68.0,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #17192 #17194 #17200 #17202 #17213
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Updated the version to 0.68.0. The previous version had a bug with the improper validation of the configuration of the permissions. It seems updating made it work properly. 
+- Added a new workflow to rename some of the flags
+  - If has `agentic-workflows` 
+    - Remove `agentic-workflows` 
+    - Add `bot/agentic-workflows` and `bot/skip-grooming`
+  - If has `bot/daily-test-improver` -> Add `bot/skip-grooming`
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+- Another possibility is the downgrade, but it seems to be working fine now.
+- I tried to run triggering directly after a label is added, but didnt work because it is an agent triggering another one. To do that we need a specific token, so for now I made it run hourly.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+- https://github.com/marcelofukumoto/dashboard/actions/runs/24249508629 
+- https://github.com/marcelofukumoto/dashboard/actions/runs/24249517179
+- https://github.com/marcelofukumoto/dashboard/actions/runs/24249528182
+Workflows executed on the fork for confirmation.
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+- Change unnecessary labels
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],17192-17194-17200-17202-agentic-update-fix,master,2026-04-10T16:25:00Z,2026-04-29T10:55:45Z,https://github.com/rancher/dashboard/pull/17208,2026-11-25T02:01:33Z
+rancher/dashboard,a1dbc29afd8e47f4955473747b1262e31a333baa,ok,"Update exclusion rules for issue grooming workflow
+
+This adds new exclusion rules for the daily issue grooming workflow:
+
+1. Skips issues with `RFD`, `kind/question`, or `bot/skip-grooming` labels
+2. Skips backport issues
+3. Logs each skipped issue
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-24T20:08:04Z,2026-03-24T20:11:14Z,1,1,45,6,"["".github/workflows/daily-issue-grooming.md""]",17005,Add exclusion rules for issue grooming workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+This adds new exclusion rules for the daily issue grooming workflow.
+
+Fixes #17004 
+
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+- Skips issues with `RFD`, `kind/question`, or `bot/skip-grooming` labels
+- Skips backport issues
+- Logs each skipped issue
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+For this iteration, I'm opting to keep the current approach of specifying the rules like we have previously defined them. Once we have settled on a good set of rules for which issues to exclude, we can then migrate to a more deterministic approach.  
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+We will need to manually run the daily issue grooming workflow/monitor daily runs.
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+I think that this change is low risk, but we will need to monitor the daily workflow to ensure that it is behaving as expected.
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+NA
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],task/17004-issue-grooming,master,2026-03-24T20:17:05Z,2026-03-27T09:11:00Z,https://github.com/rancher/dashboard/pull/17005,2026-11-25T02:01:35Z
+rancher/dashboard,addd511635de035d063b39c3d2ebe5ec90b7cf0a,ok,"[16661] ai add the GitHub workflow for daily repo status pr fix and a test improvement agent so we can use it on our repository (#16662)
+
+* Add agentic workflow daily-repo-status
+
+* Add agentic workflow daily-test-improver
+
+* Add agentic workflow daily-accessibility-review
+
+* Add agentic workflow pr-fix
+
+* [16661] Remove the daily repo status as it is
+
+* Add agentic workflow daily-repo-status
+
+* [16661] Added duplicate-code-detector and issue-triage
+
+* [16661] Upgrade of the previous scripts
+
+* [16661] Issue triage changed priority flags | daily-test-improver recompiled
+
+* [16661] Fixed the build and run of accessibility review
+
+* [16661] Update .gitattributes to remove merge=ours
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* [16661] Recompiled and changed to have a special priority label
+
+* [16661] Added a second option for pr-fix
+
+* [16661] Updated bot tags, recompiled as well with newer version
+
+* test-accessibility
+
+* Add --ignore-engines to yarn install for Node 24 compat
+
+* Bootstrap Rancher first-login via API before agent runs
+
+- Add step to complete first-login setup (login, set server-url, accept EULA)
+- Provide admin credentials (admin/password) in agent prompt
+- Agent can now browse a fully functional dashboard
+
+* [16661] Update to latest version 0.65.5
+
+* [16661] Update to latest version of the action scripts
+
+---------
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",marcelofukumoto,User,2026-04-08T08:28:54Z,2026-04-08T08:28:54Z,1,17,8373,8,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/daily-accessibility-review.lock.yml"", "".github/workflows/daily-accessibility-review.md"", "".github/workflows/daily-repo-status.lock.yml"", "".github/workflows/daily-repo-status.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/duplicate-code-detector.lock.yml"", "".github/workflows/duplicate-code-detector.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-fix.lock.yml"", "".github/workflows/pr-fix.md"", ""package.json"", ""scripts/e2e-docker-start""]",16662,[16661] ai add the GitHub workflow for daily repo status pr fix and a test improvement agent so we can use it on our repository,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes #16661
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Add 4 new Agentic Workflow
+- Added additional 2 Agentic Workflows
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+- Added the Accessiblity one, to try to use and to try to disable if required to have an example of that as well
+- 
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+- Check if works properly when merged to master
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+Examples of usage:
+DAILY REPO: https://github.com/marcelofukumoto/dashboard/issues/9
+
+DAILY TEST REPORTER: 
+  https://github.com/marcelofukumoto/dashboard/discussions/16 **outdated**
+  https://github.com/marcelofukumoto/dashboard/issues/45 **new execution**
+
+ACCESSIBILITY: https://github.com/marcelofukumoto/dashboard/discussions/15
+PR-FIX: https://github.com/marcelofukumoto/dashboard/pull/8
+PR-FIX: https://github.com/marcelofukumoto/dashboard/pull/5
+ISSUE-TRIAGE: https://github.com/marcelofukumoto/dashboard/issues/33
+DUPLICATED-CODE: https://github.com/marcelofukumoto/dashboard/issues/31
+
+Create issues if fails:
+https://github.com/marcelofukumoto/dashboard/issues/14
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],16661-ai-add-the-github-workflow-for-daily-repo-status-pr-fix-and-a-test-improvement-agent-so-we-can-use-it-on-our-repository,master,2026-02-13T12:10:08Z,2026-04-08T08:28:54Z,https://github.com/rancher/dashboard/pull/16662,2026-11-25T02:01:37Z
+rancher/dashboard,b4adb11debcec2ae41a8e11963288a06a83278fd,ok,"Improve the Agentic Workflow for Daily Test Improver with the finding on the previous tests (#17660)
+
+* Improvements to daily test improver based on previous tests created
+
+* Add QA/None since we always adds it
+
+* Recompiled",marcelofukumoto,User,2026-05-14T13:47:21Z,2026-05-14T13:47:21Z,1,2,51,19,"["".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md""]",17660,Improve the Agentic Workflow for Daily Test Improver with the finding on the previous tests,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+Fixes https://github.com/rancher/dashboard/issues/17659
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+- Added some new rules for the agentic workflow based on best practices to follow
+- Added QA/None tag
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,marcelofukumoto,User,[],ghaw-daily-test-20260511-improvement,master,2026-05-14T13:06:10Z,2026-05-14T13:47:22Z,https://github.com/rancher/dashboard/pull/17660,2026-11-25T02:01:38Z
+rancher/dashboard,d3118842614c4bf45b76dc622afacf75299e5e6c,ok,"Update label from `groomed` to `bot/ready-for-triage`
+
+Signed-off-by: Phillip Rak <rak.phillip@gmail.com>",rak-phillip,User,2026-03-11T21:43:03Z,2026-03-11T21:43:03Z,1,2,8,8,"["".github/workflows/daily-issue-grooming.lock.yml"", "".github/workflows/daily-issue-grooming.md""]",16869,Add issue grooming agentic workflow,"<!-- This template is for Devs to give QA details before moving the issue To-Test -->
+### Summary
+
+This adds a daily automated issue grooming bot powered by GitHub agentic workflows.
+
+Fixes #16815
+<!-- Define findings related to the feature or bug issue. -->
+
+### Occurred changes and/or fixed issues
+<!-- Include information of the changes, including collateral areas which have been affected by this PR as requirement or for convenience. -->
+
+### Technical notes summary
+<!-- Outline technical changes which may pass unobserved or may help to understand the process of solving the issue -->
+
+The bot runs once per day and processes issues in two passes:
+
+ - Evaluates any issue opened in the last 24 hours that hasn't already been groomed
+    -  Adds a groomed label or asks follow-up questions and applies a needs-info label
+ - Re-evaluates open issues with the needs-info that have seen user activity since the bot last commented
+    - Promotes to groomed if the criteria are now met, otherwise asks follow-up questions
+
+The current approach opts for the use of labels to determine if an issue is groomed or needs info. Relying on labels helps us to validate and assess the usefulness of the bot without interrupting our existing workflows.
+
+### Areas or cases that should be tested
+<!-- Areas that should be tested can include Airgap checks, Rancher upgrades, K8s upgrade, etc. -->
+<!-- Which browser did you use for local testing? The reviewer should test with a different browser. -->
+<!-- Add missing steps or rewrite them if have been missed or to complement existing information. This should define a clear way to reproduce it and not an approximation. -->
+
+After the bot is merged, we will want to review automated assessments of new issues as they come in. Issues that are marked as ""groomed"" will be reviewed by select members of the development and QA team to determine if the issue does have enough information to begin work.
+
+If an issue has been marked as groomed while it still requires more information, we will take this as an opportunity to refine the prompt to improve the output of the bot. 
+
+### Areas which could experience regressions
+<!-- Create a detailed list of areas to be analyzed which may be affected by the changes, which would require a prior research to avoid regressions. -->
+
+NA
+
+### Screenshot/Video
+<!-- Attach screenshot or video of the changes and eventual comparison if you find it necessary -->
+
+Example outputs of issues created in my fork:
+
+- https://github.com/rak-phillip/dashboard/issues/318
+- https://github.com/rak-phillip/dashboard/issues/319
+- https://github.com/rak-phillip/dashboard/issues/320
+- https://github.com/rak-phillip/dashboard/issues/321
+
+### Checklist
+- [x] The PR is linked to an issue and the linked issue has a Milestone, or no issue is needed
+- [x] The PR has a Milestone <!-- The milestone should automatically be assigned if the linked issue has one, but does not always happen (incorrectly linked, issue has no milestone, etc) -->
+- [x] The PR template has been filled out
+- [x] The PR has been self reviewed <!-- There are no TODOs, no incorrect files in the PR, all the required files are there, no commented out code, etc-->
+- [x] The PR has a reviewer assigned
+- [x] The PR has automated tests or clear instructions for manual tests and the linked issue has appropriate QA labels, or tests are not needed
+- [x] The PR has reviewed with UX and tested in light and dark mode, or there are no UX changes
+- [x] The PR has been reviewed in terms of Accessibility
+- [x] The PR has considered, and if applicable tested with, the three Global Roles `Admin`, `Standard User` and `User Base`
+",closed,rak-phillip,User,[],feature/grooming-bot-clean,master,2026-03-05T23:06:01Z,2026-03-12T23:48:13Z,https://github.com/rancher/dashboard/pull/16869,2026-11-25T02:01:40Z

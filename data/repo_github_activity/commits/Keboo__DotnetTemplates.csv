@@ -1,0 +1,80 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Keboo/DotnetTemplates,1ae5690af81b14cdf221027bf12c846d3fd6e181,no_pr,"Add GitHub Agentic Workflows and dependency update workflow
+
+Initializes the repository for GitHub Agentic Workflows (gh-aw). This includes adding the agent dispatcher instructions, MCP server configurations for VS Code, and a new markdown-based workflow to automate updates for NuGet, npm, GitHub Actions, and Terraform providers across project templates.",Keboo,User,2026-04-07T05:52:29Z,2026-04-07T05:52:29Z,1,8,1628,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/update-dependencies.lock.yml"", "".github/workflows/update-dependencies.md"", "".vscode/mcp.json"", "".vscode/settings.json""]",,,,,,,,,,,,,2026-11-25T01:13:41Z
+Keboo/DotnetTemplates,5887fc2b87bc3e99925b441eb6c8b7bf25aa69b8,ok,"Add auto-merge to dependency update PRs (#506)
+
+- Enable auto-merge for PRs created by the dependency update workflow
+- PRs will automatically merge when all required checks pass
+- Helps ensure dependency updates don't stall the pipeline
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Keboo,User,2026-05-14T04:19:31Z,2026-05-14T04:19:31Z,1,3,52,46,"["".github/aw/actions-lock.json"", "".github/workflows/update-dependencies.lock.yml"", "".github/workflows/update-dependencies.md""]",506,Enable auto-merge and CI triggering for dependency update PRs,"Dependency update PRs were being opened, but they were not set to auto-merge and CI was not being triggered as expected for automated PR activity. This change updates the agentic workflow configuration so dependency PR automation aligns with the intended merge flow.
+
+## What changed
+- Enabled `auto-merge: true` in `.github/workflows/update-dependencies.md` under `safe-outputs.create-pull-request`.
+- Recompiled the workflow lockfile so the generated safe-outputs config now includes `""auto_merge"": true`.
+- Updated `.github/aw/actions-lock.json` as part of the workflow compile output.
+
+## Notes
+- `GH_AW_CI_TRIGGER_TOKEN` is now configured in repository secrets and will be used by Agentic Workflows to trigger CI for PRs it creates/updates.
+- The lockfile and actions lock changes are generated artifacts from `gh aw compile update-dependencies`.",closed,Keboo,User,[],keboo/fix-dependency-workflow,main,2026-05-14T04:11:36Z,2026-05-14T04:19:32Z,https://github.com/Keboo/DotnetTemplates/pull/506,2026-11-25T01:13:43Z
+Keboo/DotnetTemplates,95589ca868ec79bef7c275622226f67302af214d,ok,"Allow dependency files in safe outputs
+
+Restrict the Update Dependencies workflow to the manifest, template workflow, tool, Terraform, and SDK files it is meant to manage, while explicitly permitting protected dependency files like Directory.Packages.props, package.json, package-lock.json, and global.json.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",KebooIntelliTect,User,2026-04-15T23:44:20Z,2026-04-15T23:45:29Z,1,3,29,17,"["".github/prompts/update-dependencies.prompt.md"", "".github/workflows/update-dependencies.lock.yml"", "".github/workflows/update-dependencies.md""]",469,Allow dependency files in safe outputs,"## Summary
+- allow the dependency updater to create PRs for the manifest and template files it is designed to manage
+- keep root .github/workflows files out of scope so the workflow can run without elevated workflow-write credentials
+- preserve the containerized NuGet MCP setup from the prior fix
+
+## Why
+The previous run reached the agent successfully, but the safe_outputs job blocked PR creation because dependency manifests like Directory.Packages.props, package.json, package-lock.json, and global.json are protected by default in gh-aw. This narrows the workflow to an explicit allowlist and permits only those protected files the workflow is supposed to touch.",closed,Keboo,User,[],keboo/fix-update-dependencies-workflow,main,2026-04-15T23:44:23Z,2026-04-15T23:57:07Z,https://github.com/Keboo/DotnetTemplates/pull/469,2026-11-25T01:13:44Z
+Keboo/DotnetTemplates,c99eca340ab247517cab23db140ee8cc16921908,ok,"Switch Aspire React template to pnpm
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",KebooIntelliTect,User,2026-05-08T17:26:43Z,2026-05-08T17:26:43Z,1,11,5546,8139,"["".github/aw/actions-lock.json"", "".github/prompts/update-dependencies.prompt.md"", "".github/workflows/update-dependencies.lock.yml"", "".github/workflows/update-dependencies.md"", ""templates/Aspire/ReactApp/.github/dependabot.yml"", ""templates/Aspire/ReactApp/.github/workflows/build-and-deploy.yml"", ""templates/Aspire/ReactApp/ReactApp.Web/ReactApp.Web.csproj"", ""templates/Aspire/ReactApp/ReactApp.Web/package-lock.json"", ""templates/Aspire/ReactApp/ReactApp.Web/package.json"", ""templates/Aspire/ReactApp/ReactApp.Web/pnpm-lock.yaml"", ""templates/Aspire/ReactApp/ReactApp/ReactApp.csproj""]",496,Switch Aspire React template from npm to pnpm,"## Why
+The Aspire React template still used npm for local build/publish, SPA proxy startup, and GitHub Actions. This change makes the template consistently use pnpm so generated projects and automation align on a single package manager.
+
+## What changed
+- Switched template runtime/build commands from npm to pnpm:
+  - `ReactApp/ReactApp.csproj`: `SpaProxyLaunchCommand` is now `pnpm dev`
+  - `ReactApp.Web/ReactApp.Web.csproj`: install/build steps now use `pnpm install --frozen-lockfile` and `pnpm run build`
+  - Added an explicit pnpm availability check in `ReactApp.Web.csproj`
+- Replaced npm lock usage with pnpm lock usage:
+  - Removed `ReactApp.Web/package-lock.json`
+  - Added `ReactApp.Web/pnpm-lock.yaml`
+  - Added `packageManager` in `ReactApp.Web/package.json`
+- Updated Aspire GitHub Actions workflow to pnpm:
+  - Cache switched to `pnpm`
+  - Lockfile path switched to `pnpm-lock.yaml`
+  - Added `pnpm/action-setup@v4`
+  - Replaced npm commands with pnpm equivalents
+- Updated dependency automation docs/workflow prompt to pnpm terminology and lockfile paths.
+- Recompiled the agentic workflow lock file after prompt changes.
+- Updated Aspire Dependabot group naming to reflect pnpm usage (ecosystem remains `npm` because Dependabot uses that ecosystem key for JS dependencies).
+
+## Notes for reviewers
+- The lockfile migration (`package-lock.json` -> `pnpm-lock.yaml`) is the largest diff chunk by design.
+- Generated projects now require pnpm to be installed; the template emits a clear build-time error if it is missing.",closed,Keboo,User,[],keboo/switch-to-pnpm,main,2026-05-08T17:27:01Z,2026-05-08T18:03:15Z,https://github.com/Keboo/DotnetTemplates/pull/496,2026-11-25T01:13:46Z
+Keboo/DotnetTemplates,d276f9635ccd03cb425b90d0cbde38c885c0cab4,ok,"Fix update-dependencies workflow (#467)
+
+* Fix update-dependencies workflow
+
+Remove the custom NuGet MCP server from the agentic dependency workflow and use built-in tools for package lookup instead.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Run NuGet MCP in container
+
+Keep the NuGet MCP server in the Update Dependencies workflow, but configure it as a container-backed MCP server so the generated MCP Gateway config satisfies the current schema.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Keboo,User,2026-04-15T23:26:02Z,2026-04-15T23:26:02Z,1,3,321,246,"["".github/aw/actions-lock.json"", "".github/workflows/update-dependencies.lock.yml"", "".github/workflows/update-dependencies.md""]",467,Fix update-dependencies workflow,"## Summary
+- remove the custom NuGet stdio MCP server from the Update Dependencies agentic workflow
+- update the workflow instructions to use built-in bash and web-fetch tooling for NuGet lookups
+- regenerate the compiled lock file and action cache
+
+## Why
+The workflow was failing in Start MCP Gateway because the generated MCP Gateway config for the custom NuGet server did not satisfy the gateway schema, so the dependency update run never reached the agent step.",closed,Keboo,User,[],keboo/fix-update-dependencies-workflow,main,2026-04-15T23:14:45Z,2026-04-15T23:26:03Z,https://github.com/Keboo/DotnetTemplates/pull/467,2026-11-25T01:13:47Z

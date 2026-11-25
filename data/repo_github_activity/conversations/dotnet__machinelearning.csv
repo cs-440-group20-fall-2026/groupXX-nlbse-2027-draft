@@ -1,0 +1,349 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+dotnet/machinelearning,7583,review,3905575727,copilot-pull-request-reviewer[bot],Bot,2026-03-06T19:23:30Z,COMMENTED,,"## Pull request overview
+
+This PR adds a 3-tier agentic repo health monitoring system to the `dotnet/machinelearning` repository using GitHub's `gh-aw` (agentic workflows) framework. The system automatically monitors issues, PRs, and CI pipelines, and takes automated actions on the dashboard.
+
+**Changes:**
+- Adds an **Orchestrator** workflow (`repo-health-check`) that runs daily at 6:00 UTC, collects health data, diffs against previous runs, updates a pinned dashboard issue, and dispatches investigators for critical findings.
+- Adds an **Investigator** workflow (`repo-health-investigate`) dispatched for critical/high findings to perform deep-dive analysis and post results back to the dashboard.
+- Adds a **Groomer** workflow (`repo-health-groom`) that runs daily at 9:00 UTC, links investigation results, hides stale comments, and enforces dashboard structure.
+- Adds `.github/health-baseline.md` cataloguing 24 known P0/P1 issues and 6 long-running PRs to suppress false positives.
+
+### Reviewed changes
+
+Copilot reviewed 8 out of 8 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/repo-health-check.md` | Orchestrator prompt/playbook for the daily health check agentic workflow |
+| `.github/workflows/repo-health-check.lock.yml` | Auto-generated compiled workflow for the orchestrator |
+| `.github/workflows/repo-health-investigate.md` | Investigator prompt/playbook for deep-dive analysis |
+| `.github/workflows/repo-health-investigate.lock.yml` | Auto-generated compiled workflow for the investigator |
+| `.github/workflows/repo-health-groom.md` | Groomer prompt/playbook for dashboard maintenance |
+| `.github/workflows/repo-health-groom.lock.yml` | Auto-generated compiled workflow for the groomer |
+| `.github/health-baseline.md` | Known baseline of accepted issues/PRs to suppress from new finding alerts |
+| `.github/aw/actions-lock.json` | Action version pins for gh-aw toolchain |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/repo-health-groom.md:155**
+* The `repo-health-groom.md` playbook instructs the agent to hide comments using `gh api graphql` (line 145), but the compiled lock file's agent prompt explicitly states ""The gh CLI is NOT authenticated. Do NOT use gh commands for GitHub operations."" The agent cannot use `gh api graphql` for the minimize mutation; instead it should use the `hide_comment` safe-output tool (which is defined in the lock file's safe outputs config). The `hide-comment` operation in the playbook should reference the safe-output tool call rather than a `gh` command, otherwise the hide operation will silently fail or error on every run.
+```
+### Hide Operation
+
+```bash
+# Minimize comment (hide with reason)
+gh api graphql -f query='
+  mutation {
+    minimizeComment(input: {
+      subjectId: ""COMMENT_NODE_ID"",
+      classifier: OUTDATED
+    }) {
+      minimizedComment { isMinimized }
+    }
+  }
+'
+```
+```
+**.github/workflows/repo-health-check.md:413**
+* In `repo-health-check.md`, Step 5 instructs the agent to dispatch the investigator using `gh workflow run repo-health-investigate.lock.yml ...`. However, the gh CLI is not authenticated, so this command will fail. The agent should instead use the `repo_health_investigate` safe-output tool (which is defined in the lock file as a `dispatch_workflow` safe output) to trigger the investigation workflow.
+```
+```bash
+# Budget: max 5 dispatches
+DISPATCHED=0
+
+for finding in critical_and_high_findings; do
+  if [ $DISPATCHED -ge 5 ]; then
+    break
+  fi
+
+  gh workflow run repo-health-investigate.lock.yml \
+    --repo dotnet/machinelearning \
+    -f finding_id=""$FINDING_ID"" \
+    -f category=""$CATEGORY"" \
+    -f severity=""$SEVERITY"" \
+    -f summary=""$SUMMARY"" \
+    -f health_issue_number=""$ISSUE""
+
+  DISPATCHED=$((DISPATCHED + 1))
+done
+```
+```
+</details>
+
+
+
+---
+
+💡 <a href=""/dotnet/machinelearning/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:23:08Z
+dotnet/machinelearning,7583,review_comment,2897460614,Copilot,Bot,2026-03-06T19:23:28Z,,.github/workflows/repo-health-groom.md,"In `repo-health-groom.md`, Step 6 instructs the agent to apply the issue body update via `gh issue edit ...` (line 204). Since the gh CLI is not authenticated, this will always fail. The agent should instead use the `update_issue` safe-output tool to apply the validated update, consistent with how the safe-outputs config is set up in the lock file.
+
+This issue also appears on line 141 of the same file.
+```suggestion
+# Only if validation passes; use the safe-output tool to apply the update
+update_issue ""$ISSUE"" ""$UPDATED_BODY""
+```",2026-11-25T02:23:08Z
+dotnet/machinelearning,7583,review_comment,2897460657,Copilot,Bot,2026-03-06T19:23:29Z,,.github/workflows/repo-health-check.md,"The AzDO bash code in the orchestrator instructions is split across three separate fenced code blocks (A1, A2, A3), but the `if/else` control flow spans all three:
+
+- A1 block opens `if [ -z ""$AZDO_PAT"" ]; then ... else` but has no `fi` and no closing of the block.
+- A2 block contains just the `else` body (two `for` loops) with no `if`/`fi`.
+- A3 block contains the final `for` loop followed by `fi` to close the A1 `if`.
+
+Since these are separate fenced Markdown code blocks, the agent will treat them as distinct snippets. The `fi` at the end of A3 appears to close a non-existent `if`, and A2 has no guard at all. If the agent executes A2 or A3 as standalone blocks, the A2 and A3 `curl` commands will run unconditionally even when `AZDO_PAT` is not set, causing authentication errors on every run. The entire `if/else/fi` guard should be contained within a single code block, or each block should have its own `if [ -n ""$AZDO_PAT"" ]` guard.",2026-11-25T02:23:08Z
+dotnet/machinelearning,7583,review_comment,2897460670,Copilot,Bot,2026-03-06T19:23:29Z,,.github/workflows/repo-health-check.md,"The `repo-health-check.md` orchestrator instructs the agent to use `gh issue create` and `gh issue pin` to create/pin the dashboard issue (lines 356–362), and `gh issue comment` (line 379), but the compiled lock file explicitly states ""The gh CLI is NOT authenticated."" The agent should instead use the `create_issue`, `update_issue`, and `add_comment` safe-output tool calls for these operations. As written, these `gh` commands will fail silently on every run, meaning the dashboard issue will never be created or commented on.
+
+This issue also appears on line 394 of the same file.",2026-11-25T02:23:08Z
+dotnet/machinelearning,7583,review_comment,2897460684,Copilot,Bot,2026-03-06T19:23:29Z,,.github/workflows/repo-health-investigate.md,"In `repo-health-investigate.md`, the Step 5 report-back uses a `gh issue comment` command (line 199) to post to the dashboard issue. However, the compiled lock file explicitly notes ""The gh CLI is NOT authenticated."" The agent should instead use the `add_comment` safe-output tool to post the investigation report. As written, this command will fail and the investigation result will never be posted back to the dashboard.
+```suggestion
+add_comment ""$REPORT""
+```",2026-11-25T02:23:08Z
+dotnet/machinelearning,7585,issue_comment,4038559476,kotlarmilos,User,2026-03-11T11:27:41Z,,,"@copilot+claude-opus-4.6 Remove the skills for now. Merge README-AI.md and copilot-instructios.md, refine it with https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md. For issues triage use https://github.github.com/gh-aw/ instead.
+",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,issue_comment,4038746073,kotlarmilos,User,2026-03-11T12:02:15Z,,,"@copilot+claude-opus-4.6 Remove the skills for now. Merge README-AI.md and copilot-instructios.md, refine it with https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md. For issues triage use https://github.github.com/gh-aw/ instead.
+",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,issue_comment,4056080837,codecov[bot],Bot,2026-03-13T15:39:47Z,,,"## [Codecov](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 69.54%. Comparing base ([`f79b8fa`](https://app.codecov.io/gh/dotnet/machinelearning/commit/f79b8fa46965cd945e61151a6a67b885a6325b5a?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet)) to head ([`8232a34`](https://app.codecov.io/gh/dotnet/machinelearning/commit/8232a3470c03c5b400725510e031d2a3320ae101?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet)).
+:warning: Report is 4 commits behind head on main.
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff             @@
+##             main    #7585      +/-   ##
+==========================================
+- Coverage   69.54%   69.54%   -0.01%     
+==========================================
+  Files        1484     1484              
+  Lines      273209   273209              
+  Branches    27919    27919              
+==========================================
+- Hits       190007   190003       -4     
+- Misses      75837    75842       +5     
++ Partials     7365     7364       -1     
+```
+
+| [Flag](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585/flags?src=pr&el=flags&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet) | Coverage Δ | |
+|---|---|---|
+| [Debug](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet) | `69.54% <ø> (-0.01%)` | :arrow_down: |
+| [production](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet) | `63.81% <ø> (-0.01%)` | :arrow_down: |
+| [test](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585/flags?src=pr&el=flag&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet) | `89.59% <ø> (ø)` | |
+
+Flags with carried forward coverage won't be shown. [Click here](https://docs.codecov.io/docs/carryforward-flags?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet#carryforward-flags-in-the-pull-request-comment) to find out more.
+[see 5 files with indirect coverage changes](https://app.codecov.io/gh/dotnet/machinelearning/pull/7585/indirect-changes?src=pr&el=tree-more&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=dotnet)
+</details>
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,issue_comment,4099885931,JanKrivanek,User,2026-03-20T17:46:16Z,,,Looks good to go as is!,2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review,3929044335,copilot-pull-request-reviewer[bot],Bot,2026-03-11T11:49:10Z,COMMENTED,,"## Pull request overview
+
+Adds “AI-native” repository scaffolding to help GitHub Copilot/agents build, test, and contribute to ML.NET, plus new GitHub Actions workflows for issue similarity detection and comment tone/heat monitoring.
+
+**Changes:**
+- Added Copilot/AI instruction docs (global + scoped) and an onboarding README.
+- Introduced agent/skill markdown definitions to standardize PR/test workflows for AI agents.
+- Added two GitHub Actions workflows: AI similar-issue detection and an “inclusive heat sensor” for comments.
+
+### Reviewed changes
+
+Copilot reviewed 22 out of 22 changed files in this pull request and generated 8 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| README-AI.md | Documents the added AI-native infrastructure and how to use it. |
+| .github/workflows/inclusive-heat-sensor.yml | Adds a workflow to detect heated/offensive language in issues/PR comments. |
+| .github/workflows/find-similar-issues.yml | Adds an AI-assisted workflow to comment with similar issues on new issue creation. |
+| .github/skills/verify-tests-fail/SKILL.md | Adds a skill definition to verify tests fail without a fix and pass with it. |
+| .github/skills/try-fix/SKILL.md | Adds a single-attempt “try fix + test + revert” skill definition. |
+| .github/skills/run-tests/SKILL.md | Adds guidance/commands for running builds and tests with filtering. |
+| .github/skills/pr-finalize/SKILL.md | Adds a PR finalization/review checklist skill definition. |
+| .github/skills/pr-build-status/SKILL.md | Adds guidance for reading CI status from Azure Pipelines and GitHub Actions. |
+| .github/skills/learn-from-pr/SKILL.md | Adds a skill definition for extracting lessons from completed PRs. |
+| .github/skills/issue-triage/SKILL.md | Adds a skill definition for triaging issues via `gh`. |
+| .github/skills/find-reviewable-pr/SKILL.md | Adds a skill definition to find/prioritize PRs for review. |
+| .github/skills/ai-summary-comment/SKILL.md | Adds a skill definition for posting/updating a unified PR progress comment. |
+| .github/prompts/release-notes.prompt.md | Adds a prompt template for generating categorized release notes. |
+| .github/instructions/tokenizers.instructions.md | Adds scoped Copilot guidance for the Tokenizers area. |
+| .github/instructions/tests.instructions.md | Adds scoped Copilot guidance for test conventions and commands. |
+| .github/instructions/genai.instructions.md | Adds scoped Copilot guidance for GenAI/TorchSharp projects. |
+| .github/copilot-instructions.md | Adds repo-wide Copilot guidance: build/test commands, structure, conventions. |
+| .github/agents/write-tests-agent.md | Adds an agent workflow for locating/writing tests per repo conventions. |
+| .github/agents/pr/SHARED-RULES.md | Adds shared rules/config for the PR agent’s multi-phase workflow. |
+| .github/agents/pr/post-gate.md | Adds post-gate phases for multi-model fix exploration and reporting. |
+| .github/agents/pr.md | Adds pre-flight + gate phases for the PR agent workflow. |
+| .github/agents/learn-from-pr.md | Adds an agent workflow to apply improvements based on PR retrospectives. |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/dotnet/machinelearning/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review,3983609120,rokonec,User,2026-03-20T19:22:21Z,APPROVED,,,2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858659,Copilot,Bot,2026-03-11T11:49:07Z,,README-AI.md,"Markdown tables are written with a leading double pipe (`|| ...`), which creates an extra empty first column and renders incorrectly in most markdown viewers. Use a single leading pipe (or no leading pipe) consistently for the table header/separator rows.",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858686,Copilot,Bot,2026-03-11T11:49:08Z,,.github/workflows/inclusive-heat-sensor.yml,"This workflow calls a reusable workflow from an external repository and also uses `secrets: inherit`, which forwards *all* available secrets to that third-party workflow. For security, avoid inheriting secrets to external workflows; explicitly pass only the minimal secrets required (often none beyond the default `GITHUB_TOKEN`) and consider pinning the reusable workflow to an immutable commit SHA.
+```suggestion
+
+```",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858710,Copilot,Bot,2026-03-11T11:49:08Z,,.github/workflows/find-similar-issues.yml,"`npm install @octokit/rest` without a version (and without a lockfile) makes the workflow non-deterministic and increases supply-chain risk, especially since the job has `issues: write`. Prefer `actions/github-script` (built-in Octokit) or pin a specific package version and use a checked-in lockfile (`npm ci`).
+```suggestion
+      - run: npm init -y && npm install @octokit/rest@20.0.2
+```",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858738,Copilot,Bot,2026-03-11T11:49:08Z,,.github/workflows/find-similar-issues.yml,"This workflow can make up to ~30 model inference calls per newly opened issue (one per candidate in the `candidates` list). On a high-traffic repo this can become slow/expensive and may hit rate limits. Consider reducing the candidate cap, adding an opt-in label/command gate, and/or early-exiting after collecting enough high-confidence matches.",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858766,Copilot,Bot,2026-03-11T11:49:09Z,,.github/skills/find-reviewable-pr/SKILL.md,"`date -v-14d` is macOS/BSD-specific and will fail on Linux, which is a common environment for running these commands. Use a portable alternative (e.g., GNU `date -d '14 days ago' ...`) or document separate commands per OS.
+```suggestion
+# Recent needing review (created in last 14 days)
+# macOS / BSD:
+gh pr list --search ""review:none created:>=$(date -v-14d +%Y-%m-%d)"" --json number,title,author,createdAt
+# Linux (GNU date):
+gh pr list --search ""review:none created:>=$(date -d '14 days ago' +%Y-%m-%d)"" --json number,title,author,createdAt
+```",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858792,Copilot,Bot,2026-03-11T11:49:09Z,,.github/skills/try-fix/SKILL.md,"This skill relies on `git stash`/`git stash pop`. If there are no local changes when `git stash` runs, it won't create a stash entry and `git stash pop` will fail. Consider making the workflow robust (check for changes / stash existence) or use a deterministic cleanup approach like `git checkout HEAD -- .` + `git clean -fd` (which you already recommend elsewhere).",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858812,Copilot,Bot,2026-03-11T11:49:09Z,,.github/agents/pr/SHARED-RULES.md,"There’s an internal inconsistency: SHARED-RULES forbids `git stash`/`git checkout` during PR review, but the `try-fix` and `verify-tests-fail` skills instruct using `git stash` (and `post-gate.md` instructs `git checkout HEAD -- .`). Please align these docs (either broaden the allowed git commands for these phases, or update the skills to use the permitted cleanup commands) so the agent isn’t guided to violate its own rules.
+```suggestion
+The agent should not run git commands that change branches, rewrite history, or otherwise alter repository state beyond what is needed for local cleanup during PR review.
+
+- ✅ Read-only: `gh pr diff`, `gh pr view`, `gh issue view`
+- ✅ Cleanup-only on the current branch (between try-fix / verify-tests-fail attempts): `git checkout HEAD -- .`, `git clean -fd`, `git stash push -u`, `git stash pop` (or `git stash apply`)
+- ❌ Branch / history changes: `git checkout <branch>`, `git switch <branch>`, `git reset`, `git rebase`, `git commit --amend`, `git push --force`
+
+**Rules for cleanup commands:**
+
+- Use them only to restore a clean working tree between automated attempts on the **current** branch.
+- Never use them to switch branches or modify commit history.
+- Do not leave changes stashed at the end of a phase; if you `git stash push`, you must immediately `git stash pop`/`apply` (or otherwise ensure the stash is cleared as part of the cleanup flow).
+```",2026-11-25T02:23:10Z
+dotnet/machinelearning,7585,review_comment,2917858844,Copilot,Bot,2026-03-11T11:49:10Z,,.github/skills/verify-tests-fail/SKILL.md,"This verification flow assumes `git stash push ...` always creates a stash, but if `<FIX_FILES>` have no local modifications (e.g., fix already committed or working tree clean), `git stash pop` will fail. Consider adding a guard/check for a created stash entry or documenting an alternative revert path (`git checkout HEAD -- <FIX_FILES>`).",2026-11-25T02:23:10Z
+dotnet/machinelearning,7588,review,3921667680,copilot-pull-request-reviewer[bot],Bot,2026-03-10T11:26:55Z,COMMENTED,,"## Pull request overview
+
+Adds explicit `target: ""*""` safe-output scopes to the repo health gh-aw workflows so they can post/update content on the pinned dashboard issue (not just the event-triggering issue/PR context).
+
+**Changes:**
+- Allow `add-comment` safe outputs to target arbitrary issues/PRs/discussions (needed for scheduled/dispatch runs).
+- Allow `update-issue` safe outputs to target arbitrary issues (needed to update the pinned dashboard issue).
+- Regenerate the compiled `.lock.yml` workflows to reflect the updated safe-outputs configuration.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/repo-health-investigate.md | Adds `target: ""*""` for `add-comment` safe outputs. |
+| .github/workflows/repo-health-investigate.lock.yml | Compiled workflow updated to include `target:""*""` in safe-outputs config/handler config. |
+| .github/workflows/repo-health-groom.md | Adds `target: ""*""` for `update-issue` safe outputs. |
+| .github/workflows/repo-health-groom.lock.yml | Compiled workflow updated to include `target:""*""` in safe-outputs config/handler config. |
+| .github/workflows/repo-health-check.md | Adds `target: ""*""` for `update-issue` and `add-comment` safe outputs. |
+| .github/workflows/repo-health-check.lock.yml | Compiled workflow updated to include `target:""*""` in safe-outputs config/handler config. |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/dotnet/machinelearning/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.<br><br>You can also share your feedback on Copilot code review. [Take the survey](https://www.surveymonkey.com/r/XP6L3XJ).",2026-11-25T02:23:12Z
+dotnet/machinelearning,7614,issue_comment,4646523399,kotlarmilos,User,2026-06-08T07:52:18Z,,,/ba-g build analysis timeouts,2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review,4401823446,copilot-pull-request-reviewer[bot],Bot,2026-06-01T14:01:34Z,COMMENTED,,"## Pull request overview
+
+Adds GitHub Agentic Workflows (gh-aw) automation to improve PR review signal, recurring CI failure triage, Dependabot auto-merge throughput, and “need info” issue hygiene in the `dotnet/machinelearning` repo.
+
+**Changes:**
+- Introduces 3 new gh-aw agent workflows (`code-review`, `ci-scan`, `needs-info-sweeper`) with compiled lock workflows.
+- Adds a Dependabot reviewer agent plus a scheduled finalize workflow to auto-merge eligible Dependabot PRs.
+- Updates `.github/aw/actions-lock.json` to include an additional pinned action entry.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/needs-info-sweeper.agent.md | Defines the “need info” issue sweep policy and fixed comment wording/caps. |
+| .github/workflows/needs-info-sweeper.agent.lock.yml | Compiled gh-aw workflow implementing the sweeper with Safe Outputs enforcement. |
+| .github/workflows/dependabot-auto-merge.agent.md | Reviewer agent that labels safe Dependabot PRs as auto-merge candidates. |
+| .github/workflows/dependabot-auto-merge-finalize.yml | Scheduled job that merges labeled Dependabot PRs after checks/age gates. |
+| .github/workflows/code-review.agent.md | Read-only PR review agent prompt/config for high-signal correctness feedback. |
+| .github/workflows/code-review.agent.lock.yml | Compiled gh-aw workflow for the code review agent. |
+| .github/workflows/ci-scan.agent.md | Agent prompt/config for detecting recurring CI failures and filing issues. |
+| .github/workflows/ci-scan.agent.lock.yml | Compiled gh-aw workflow for the CI failure scanner. |
+| .github/aw/actions-lock.json | Updates pinned action references used by gh-aw compilation/execution. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 10/10 changed files
+- **Comments generated:** 7
+
+
+",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review,4416213168,rosebyte,User,2026-06-03T06:54:03Z,COMMENTED,,,2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review,4416214075,rosebyte,User,2026-06-03T06:54:13Z,APPROVED,,,2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review,4436774435,kotlarmilos,User,2026-06-05T13:47:18Z,COMMENTED,,,2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334698763,Copilot,Bot,2026-06-01T14:01:31Z,,.github/workflows/needs-info-sweeper.agent.md,"This nudge message says the issue will be closed in 14 days, but the workflow rules close at 30 days of inactivity and nudge at 14 days (so closure would be 16 days after the nudge). The sentence also starts with a lowercase ""please"" after a period.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334698849,Copilot,Bot,2026-06-01T14:01:32Z,,.github/workflows/needs-info-sweeper.agent.md,"The hard rule requires closing issues with reason `not planned`, but the compiled workflow's `close_issue` safe-output tool only accepts a body/issue_number/repo (no state/reason parameter). As written, the agent can't actually enforce the required close reason.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334698893,Copilot,Bot,2026-06-01T14:01:32Z,,.github/workflows/needs-info-sweeper.agent.md,"The criteria for removing the `need info` label is internally inconsistent: the top description says to remove it ""if the original requester (or maintainer) has replied since the label was applied"", but the process step says to remove it if there was a comment from someone *other than* the requester after the label was applied. These two conditions can't both be correct, and it affects which issues get unlabeled.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334698942,Copilot,Bot,2026-06-01T14:01:32Z,,.github/workflows/dependabot-auto-merge.agent.md,"This gate says pending required checks will be handled because the `synchronize` event re-runs the workflow when CI completes, but `synchronize` only fires when the PR branch changes (new commits), not when checks finish. As a result, a PR that is safe but still running CI may never get labeled unless another commit is pushed or someone manually re-runs the workflow.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334698992,Copilot,Bot,2026-06-01T14:01:33Z,,.github/workflows/dependabot-auto-merge-finalize.yml,"The PR description says finalize re-validates diff scope before merging, but the finalize job currently only checks author/title/mergeability/required checks/age. Adding a lightweight file-scope validation here would provide defense-in-depth in case `auto-merge-candidate` is applied incorrectly.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334699036,Copilot,Bot,2026-06-01T14:01:33Z,,.github/workflows/code-review.agent.md,"`web-fetch` is enabled in the tool list, but the workflow prompt/instructions don't call for any web browsing and the network allowlist is intended to be tight. If `web-fetch` isn't required, removing it reduces attack surface and avoids unexpected outbound requests.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3334699075,Copilot,Bot,2026-06-01T14:01:33Z,,.github/workflows/needs-info-sweeper.agent.md,"The description says ""3 times per week"", but the schedule is configured as `every 2d` (≈3.5 times/week). Either the description or the schedule should be updated so they match.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3346507772,rosebyte,User,2026-06-03T06:54:03Z,,.github/workflows/needs-info-sweeper.agent.lock.yml,non blocking: I don't see the advantage of the agentic workflow here as everything seems well deterministic.,2026-11-25T02:23:15Z
+dotnet/machinelearning,7614,review_comment,3363062088,kotlarmilos,User,2026-06-05T13:47:18Z,,.github/workflows/needs-info-sweeper.agent.lock.yml,"Agree, dropped from this PR.",2026-11-25T02:23:15Z
+dotnet/machinelearning,7620,issue_comment,4658399124,kotlarmilos,User,2026-06-09T09:31:26Z,,,/ba-g build analysis is taking too long (>1h),2026-11-25T02:23:17Z
+dotnet/machinelearning,7620,review,4450695774,copilot-pull-request-reviewer[bot],Bot,2026-06-08T14:57:20Z,COMMENTED,,"## Pull request overview
+
+This PR adjusts the gh-aw safe-outputs configuration for the `CI Failure Scanner - Feedback (machinelearning)` agentic workflow so scheduled runs (which have no triggering PR context) can correctly push updates to an already-open `[ci-scan-feedback]` feedback PR.
+
+**Changes:**
+- Configure `push-to-pull-request-branch` to use `target: ""*""` and restrict pushes to PRs whose titles start with `[ci-scan-feedback] `.
+- Configure `update-pull-request` to use `target: ""*""` so it can update the discovered feedback PR on scheduled runs.
+- Regenerate the compiled `.agent.lock.yml` with the updated safe-outputs settings.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/ci-scan-feedback.agent.md | Updates safe-outputs configuration to support scheduled runs updating an existing feedback PR. |
+| .github/workflows/ci-scan-feedback.agent.lock.yml | Regenerated compiled workflow reflecting the updated safe-outputs configuration. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:23:17Z
+dotnet/machinelearning,7620,review,4452301781,anicka-net,User,2026-06-08T18:25:12Z,APPROVED,,,2026-11-25T02:23:17Z
+dotnet/machinelearning,7620,review,4569390332,anicka-net,User,2026-06-25T08:55:54Z,APPROVED,,,2026-11-25T02:23:17Z
+dotnet/machinelearning,7620,review_comment,3374210103,Copilot,Bot,2026-06-08T14:57:19Z,,.github/workflows/ci-scan-feedback.agent.md,"`update-pull-request` is now configured with `target: ""*""`, which means the agent can update any discovered PR. Since the workflow instructions only require appending a section to the PR body (not renaming the PR), allowing title edits is unnecessary risk. Consider explicitly disabling title updates for this safe-output to reduce blast radius if the agent selects the wrong PR.",2026-11-25T02:23:17Z

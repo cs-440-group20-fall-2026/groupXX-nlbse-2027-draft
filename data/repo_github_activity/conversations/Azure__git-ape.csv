@@ -1,0 +1,138 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+Azure/git-ape,56,review,4235310442,sendtoshailesh,User,2026-05-06T10:34:11Z,APPROVED,,,2026-11-25T02:09:47Z
+Azure/git-ape,58,review,4235425389,sendtoshailesh,User,2026-05-06T10:53:18Z,APPROVED,,,2026-11-25T02:09:49Z
+Azure/git-ape,60,review,4235941739,sendtoshailesh,User,2026-05-06T12:18:54Z,APPROVED,,,2026-11-25T02:09:51Z
+Azure/git-ape,119,issue_comment,4532081008,sendtoshailesh,User,2026-05-25T06:33:26Z,,,"## ✅ Review — LGTM
+
+Verified the 3-file change:
+
+- `issue-triage-agent.md`: `noop: report-as-issue: false` correctly opts out of #63 noise
+- `issue-triage-agent.lock.yml`: recompiled with `v0.72.1`, config JSON shows `""report-as-issue"":""false""` in both `config.json` heredoc and `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` env var
+- `actions-lock.json`: SHA pin for `gh-aw-actions/setup@v0.72.1` (`bc56a0cad2f450c562810785ef38649c04db812a`) — nice hardening side effect
+
+No functional concerns. Ready to merge.",2026-11-25T02:09:54Z
+Azure/git-ape,119,review,4354764331,sendtoshailesh,User,2026-05-25T06:55:54Z,APPROVED,,,2026-11-25T02:09:54Z
+Azure/git-ape,127,issue_comment,4552489120,sendtoshailesh,User,2026-05-27T07:40:46Z,,,"## Review summary
+
+Targeted, low-risk schedule change. Reviewed the diff against `daily-repo-status.md` and `daily-repo-status.lock.yml`:
+
+**Correctness**
+- Time math checks out: `cron: ""0 0 * * *""` UTC + 8h = **08:00 SGT** ✅
+- Source `.md` and compiled `.lock.yml` cron values are in sync (`0 0 * * *` in both) ✅
+- All 5 checks pass (Analyze, Markdown Lint, Structural Validation, actionlint, CLA) ✅
+- Skipping a full `gh aw compile` to avoid sweeping in unrelated drift is a reasonable trade-off given the single-line nature of the change
+
+**Minor nits (non-blocking)**
+1. Stale comment in `daily-repo-status.lock.yml:58`:
+   ```yaml
+   - cron: ""0 0 * * *""
+     # Friendly format: daily (scattered)
+   ```
+   The ""(scattered)"" hint described the old `schedule: daily` fuzzy default; with an explicit cron it's now misleading. Either drop the comment or replace it with ""08:00 SGT (00:00 UTC)"" to match the source `.md`.
+
+2. Heads-up on top-of-hour scheduling: `0 0 * * *` lands on the highest-traffic GH Actions cron slot, which is the slot most prone to delays/drops. If reliability is the actual goal (the PR body cites recent missed runs), an off-peak minute like `7 0 * * *` would still give an ~08:07 SGT start but with a notably better hit rate. Worth keeping in mind if days continue to be skipped after this lands.
+
+Otherwise LGTM — clean fix for the missed-runs symptom and easier to monitor than the fuzzy default. 👍
+",2026-11-25T02:09:56Z
+Azure/git-ape,127,review,4368918195,copilot-pull-request-reviewer[bot],Bot,2026-05-27T02:18:10Z,COMMENTED,,"## Pull request overview
+
+This PR updates the daily repo status agentic workflow schedule from a fuzzy daily trigger to an explicit UTC cron intended to run at 08:00 SGT.
+
+**Changes:**
+- Replaces `schedule: daily` in the workflow source with an explicit cron schedule.
+- Mirrors the cron change in the compiled lock workflow.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/daily-repo-status.md` | Updates the source workflow schedule to `0 0 * * *` with an SGT/UTC comment. |
+| `.github/workflows/daily-repo-status.lock.yml` | Updates the compiled workflow cron to match the intended schedule. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:09:56Z
+Azure/git-ape,127,review,4370404950,sendtoshailesh,User,2026-05-27T07:42:03Z,APPROVED,,,2026-11-25T02:09:56Z
+Azure/git-ape,127,review_comment,3308026416,Copilot,Bot,2026-05-27T02:18:09Z,,.github/workflows/daily-repo-status.lock.yml,"This generated lock file was hand-edited instead of regenerated, leaving the gh-aw metadata/frontmatter hash and the adjacent friendly-format comment stale. The file header says to update the source and run `gh aw compile`, and this workflow has a `Check workflow lock file` step that can surface stale lock-file state; please regenerate the lock file (or otherwise update all generated metadata/comments consistently) so the compiled artifact matches the source.",2026-11-25T02:09:56Z
+Azure/git-ape,127,review_comment,3308026440,Copilot,Bot,2026-05-27T02:18:10Z,,.github/workflows/daily-repo-status.md,"Scheduling this at minute 0 puts the workflow on the top of the hour, which GitHub Actions documents as a high-load period where scheduled workflows are more likely to be delayed or dropped. Since this change is intended to make the daily run more reliable, consider using a non-zero minute such as `5 0` or `10 0` UTC while still keeping the run near 08:00 SGT.
+",2026-11-25T02:09:56Z
+Azure/git-ape,127,review_comment,3308026458,Copilot,Bot,2026-05-27T02:18:10Z,,.github/workflows/daily-repo-status.lock.yml,The workflow documentation snapshot is generated from this lock file and still embeds the old `25 10 * * *` cron. Please run the docs generator and commit the updated `website/docs/workflows/daily-repo-status-lock.md` so the published workflow reference matches the new schedule.,2026-11-25T02:09:56Z
+Azure/git-ape,180,issue_comment,4704868344,github-actions[bot],Bot,2026-06-15T05:33:23Z,,,"<!-- workshop-quality-check -->
+## Workshop quality check (advisory)
+
+This advisory checks: prereq script syntax, lab transcript presence, deck render scripts.
+
+See `workshops/CUSTOMER-READINESS-CHECKLIST.md` for the full pre-customer checklist.
+
+_Non-blocking._",2026-11-25T02:09:58Z
+Azure/git-ape,180,issue_comment,4738322033,sendtoshailesh,User,2026-06-18T05:27:13Z,,,"Thanks for the thorough review @arnaudlh — all six items addressed in `582c24d`.
+
+**🔒 Gating: `lockdown: false` on a public repo → fixed.** You're right; the ""private repo"" premise was wrong. Set **`lockdown: true`** (the safe default) on `git-ape-workshop-content-updater`, rewrote the comment to explain the XPIA rationale, and recompiled the lock — the compiled output now carries `GITHUB_LOCKDOWN_MODE: ""1""` + `GITHUB_MCP_LOCKDOWN_EXPLICIT: ""true""`. Recompile is version-clean (gh-aw **v0.76.1**, the repo's pinned version; no churn — and I reverted the incidental v0.78.3→v0.76.1 downgrade `gh aw compile` tried to apply to the two *unrelated* lock files).
+
+**Nits (all addressed):**
+
+1. **`workshop-sync.yml` HEAD~1 range** — now diffs the push-event range `${{ github.event.before }}..${{ github.sha }}` with a zero-SHA fallback to `HEAD~1`, exactly mirroring `git-ape-deck-build.yml`. Multi-commit / non-squash pushes are now fully covered.
+2. **`workshop-quality-check.yml` red on fork PRs** — added `continue-on-error: true` to the advisory comment step so a fork's read-only token (403) never turns the check red for community contributors.
+3. **Marp caret pin** — pinned to exact `@marp-team/marp-cli@4.4.0` for reproducible renders.
+4. **`eval ""$2""`** — documented the static-literal invariant in `check()` (track 1 & 2) and `warn_check()` (track 2), noting that `$cmd` is never externally-derived.
+5. **Unused `WORKSHOPS_DIR`** (bot) — removed from `verify-workshop-decks.js`. (Kept in `render-workshop-decks.js`, where it's actually used.)
+
+**Validation:** `gh aw compile` 0 errors · `actionlint` clean on both edited workflows · `node --check` on both JS files · `bash -n` + `shellcheck --severity=warning` on both prereq scripts · `markdownlint` clean on the updater source. The lock diff is lockdown-scoped only (plus the expected fuzzy-schedule cron re-distribution from the frontmatter hash change).
+
+The PR description never actually carried the ""private repo"" claim, so nothing to correct there. PTAL 🙏
+",2026-11-25T02:09:58Z
+Azure/git-ape,180,review,4494675086,github-code-quality[bot],Bot,2026-06-15T05:34:07Z,COMMENTED,,,2026-11-25T02:09:58Z
+Azure/git-ape,180,review,4504306957,arnaudlh,User,2026-06-16T07:53:02Z,COMMENTED,,"Thorough, well-structured PR — source-only approach is the right call, and I verified the headline claims: Docusaurus build passes, 0 rendered binaries, 0 `git-ape-private` references, and the new Workshops sidebar category resolves cleanly.
+
+Strong engineering throughout: the deck-build loop-guard (`actor` + `[skip deck-build]`), `--force-with-lease` pushes, SHA-pinned actions + digest-pinned containers, least-privilege `permissions: {}`, the gh-aw safe-outputs pattern (read-only agent, draft-PR-only writes), and `spawnSync` with arg arrays (no shell injection).
+
+I left 5 inline comments. One needs a decision before merge:
+
+- **`lockdown: false` on the agentic updater** is justified by a ""private repo"" claim, but the repo is public. The egress firewall + draft-PR gating limit the blast radius, but please either flip to `lockdown: true` or correct the rationale (and the PR description). 🔒
+
+The rest are low-severity hardening / nits:
+- `workshop-sync.yml` only diffs `HEAD~1` (misses multi-commit pushes).
+- `workshop-quality-check.yml` advisory comment will fail/red on fork PRs.
+- Marp caret-range pin (reproducibility nit).
+- `eval` in the prereq scripts (safe today, style nit).
+
+None of the nits block; the lockdown item is the one I'd like resolved or explicitly waived.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review,4524601719,arnaudlh,User,2026-06-18T11:53:32Z,APPROVED,,,2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3411225453,github-code-quality[bot],Bot,2026-06-15T05:34:07Z,,scripts/verify-workshop-decks.js,"## Unused variable, import, function or class
+
+Unused variable WORKSHOPS_DIR.
+
+---
+
+General fix: remove unused declarations that are not referenced, to keep code clean and avoid confusion.</p>
+<p>Best fix here without changing behavior: delete the unused constant declaration for <code>WORKSHOPS_DIR</code> in <code>scripts/verify-workshop-decks.js</code>. This is a no-op behaviorally because the variable is not used. Keep all other constants/imports unchanged.</p>
+<p>Specific edit:</p>
+<ul>
+<li>File: <code>scripts/verify-workshop-decks.js</code></li>
+<li>Region: constants block near lines 36–39</li>
+<li>Change: remove <code>const WORKSHOPS_DIR = path.join(ROOT, 'workshops');</code></li>
+</ul>
+<p>No new imports, methods, or definitions are needed.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3419002075,arnaudlh,User,2026-06-16T07:52:48Z,,.github/workflows/workshop-quality-check.yml,"**This ""advisory / non-blocking"" check will go red on fork PRs.** The workflow correctly uses `pull_request` (not `pull_request_target`), which avoids secret exposure — but that also means fork-originated PRs run with a read-only `GITHUB_TOKEN`. The `issues.createComment` call here will then throw a 403 and fail the job, surfacing a red check to external contributors despite the stated ""_Non-blocking._"" intent.
+
+Recommendation: add `continue-on-error: true` to this step, or guard it with `if: github.event.pull_request.head.repo.fork == false` so the advisory never blocks community contributions.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3419002106,arnaudlh,User,2026-06-16T07:52:48Z,,workshops/shared/check-track-1-prereqs.sh,"**Nit (style):** `eval ""$2""` is a code smell. Here it's safe — every check command passed in is a static, in-script literal (no user input), so there's no injection risk. Worth a brief comment noting that invariant, or running the command without `eval`. Non-blocking; flagging so it isn't copied into a context where `$2` could become untrusted.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3419002115,arnaudlh,User,2026-06-16T07:52:48Z,,scripts/render-workshop-decks.js,"**Nit (supply chain / reproducibility):** Marp is pinned to a caret range (`^4.4.0`) and resolved via `npx` at build time, so a minor/patch release could subtly change rendered deck output between runs. For a render tool this is acceptable, but pinning an exact version would make deck builds deterministic. Non-blocking.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3419002122,arnaudlh,User,2026-06-16T07:52:48Z,,.github/workflows/git-ape-workshop-sync.yml,"**Multi-commit pushes can be missed.** This diffs only `HEAD~1..HEAD`, so a push containing more than one commit (or a non-squash merge) will only inspect the final commit and can miss feature files changed in earlier commits of the same push — meaning no workshop-sync issue is filed for them.
+
+The sibling `git-ape-deck-build.yml` already handles this correctly using the push event range (`github.event.before..github.sha`, with a zero-SHA fallback to `HEAD~1`). Recommend reusing that same range logic here for consistency and completeness.",2026-11-25T02:09:58Z
+Azure/git-ape,180,review_comment,3419002130,arnaudlh,User,2026-06-16T07:52:48Z,,.github/workflows/git-ape-workshop-content-updater.md,"**`lockdown: false` rests on an incorrect premise.** The comment states ""Private repo, so lockdown has no effect,"" but `Azure/git-ape` is **public** (`isPrivate: false`). The same claim appears in the PR description.
+
+The blast radius is limited by good defaults in the compiled `.lock.yml` — the squid egress firewall is enabled (`GH_AW_INFO_FIREWALL_ENABLED: ""true""`, allowed domains `[""defaults""]`), top-level `permissions: {}`, and all output is gated to a draft PR via read-only toolsets. But with lockdown off on a *public* repo, untrusted issue/PR content the agent reads (issues/pull_requests toolsets) is not sanitized, which leaves a cross-prompt-injection (XPIA) surface.
+
+Recommendation: set `lockdown: true` (the safe default for public repos). If you intentionally want it off, please correct the ""private repo"" rationale here and in the PR body and document why it's acceptable.",2026-11-25T02:09:58Z

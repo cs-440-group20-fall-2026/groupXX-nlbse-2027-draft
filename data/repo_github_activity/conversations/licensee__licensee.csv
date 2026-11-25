@@ -1,0 +1,96 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+licensee/licensee,940,none,,,,,,,,2026-11-25T02:39:30Z
+licensee/licensee,944,issue_comment,4014702964,mlinksva,User,2026-03-06T23:13:46Z,,,@copilot fix the rubocop complaints,2026-11-25T02:39:32Z
+licensee/licensee,944,issue_comment,4014703575,Copilot,Bot,2026-03-06T23:13:52Z,,,"@mlinksva I've opened a new pull request, #945, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:39:32Z
+licensee/licensee,944,issue_comment,4014778524,Copilot,Bot,2026-03-06T23:32:27Z,,,"@mlinksva I've opened a new pull request, #946, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:39:32Z
+licensee/licensee,944,review,3906582156,copilot-pull-request-reviewer[bot],Bot,2026-03-06T23:29:02Z,COMMENTED,,"## Pull request overview
+
+Updates Licensee’s package-manager license matching to recognize SPDX `-or-later` / `-only` suffixes (e.g., `LGPL-3.0-or-later`) by falling back to the base SPDX key when the exact key isn’t present in the vendored license set, addressing issue #631.
+
+**Changes:**
+- Add SPDX suffix stripping fallback logic to `Licensee::Matchers::Package`.
+- Add RSpec coverage for `-or-later` and `-only` suffix handling (base matcher) plus an end-to-end-ish NPM/Bower case.
+- Update Repo Assist workflow allowlist to include Ruby.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| `lib/licensee/matchers/package.rb` | Adds fallback matching by stripping `-or-later` / `-only` when exact key lookup fails. |
+| `spec/licensee/matchers/package_matcher_spec.rb` | Adds tests ensuring suffixed SPDX IDs resolve to their base license key. |
+| `spec/licensee/matchers/npm_bower_matcher_spec.rb` | Adds a test for `LGPL-3.0-or-later` in `package.json`-style content. |
+| `.github/workflows/repo-assist.md` | Adds `ruby` to the workflow network allowlist languages. |
+
+
+
+
+
+---
+
+💡 <a href=""/licensee/licensee/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:39:32Z
+licensee/licensee,944,review,3906588673,mlinksva,User,2026-03-06T23:32:20Z,COMMENTED,,,2026-11-25T02:39:32Z
+licensee/licensee,944,review,3906617964,mlinksva,User,2026-03-06T23:45:47Z,APPROVED,,"Incremental improvement. Doesn't output suffix, but the output is still accurate, and consistent with how licensee behaves otherwise. More precision is future work.",2026-11-25T02:39:32Z
+licensee/licensee,944,review_comment,2898362760,Copilot,Bot,2026-03-06T23:29:02Z,,lib/licensee/matchers/package.rb,"`match` calls `license_property` multiple times (including inside `find` and again in `match_by_spdx_base_key`), so subclasses may re-run their regex parsing several times per `match` call. Consider storing `license_property` in a local variable (and reusing the same `licenses` collection) and passing the value into the helper so parsing happens once.",2026-11-25T02:39:32Z
+licensee/licensee,944,review_comment,2898369157,mlinksva,User,2026-03-06T23:32:20Z,,lib/licensee/matchers/package.rb,@copilot open a new pull request to apply changes based on [this feedback](https://github.com/licensee/licensee/pull/944#discussion_r2898362760),2026-11-25T02:39:32Z
+licensee/licensee,953,review,3972801033,copilot-pull-request-reviewer[bot],Bot,2026-03-19T04:39:00Z,COMMENTED,,"## Pull request overview
+
+Updates the Repo Assist workflow guidance to explicitly require bootstrapping the test environment and successfully running the repo’s required checks before opening pull requests, preventing untested PRs from being created.
+
+**Changes:**
+- Adds explicit Ruby/bootstrap commands (e.g., Bundler + `script/bootstrap`) prior to running checks.
+- Tightens gating so PR creation is blocked unless required checks are actually executed and pass (including blocking on inability to run tests).
+
+
+
+
+
+---
+
+💡 <a href=""/licensee/licensee/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:39:35Z
+licensee/licensee,953,review_comment,2957814513,Copilot,Bot,2026-03-19T04:38:59Z,,.github/workflows/repo-assist.md,"Line 153 is indented one space less than the other sub-steps (a–c/e–g). In Markdown this can break the nested list formatting and make step (d) render incorrectly. Align the indentation with the surrounding items (same leading spaces as lines 150–152 and 154–156).
+",2026-11-25T02:39:35Z
+licensee/licensee,953,review_comment,2957814532,Copilot,Bot,2026-03-19T04:38:59Z,,.github/workflows/repo-assist.md,"The wording ""for Ruby projects"" reads like generic guidance, but the commands that follow (e.g., `script/bootstrap`) are repository-specific. Consider rephrasing to clearly scope this to this repository (e.g., ""For this repo (Ruby)..."") or otherwise indicate these are example commands, to avoid confusion if this workflow guidance is reused elsewhere.
+",2026-11-25T02:39:35Z
+licensee/licensee,961,none,,,,,,,,2026-11-25T02:39:37Z
+licensee/licensee,962,none,,,,,,,,2026-11-25T02:39:39Z
+licensee/licensee,979,review,4065050451,copilot-pull-request-reviewer[bot],Bot,2026-04-06T23:39:11Z,COMMENTED,,"## Pull request overview
+
+Adds an order-sensitive bigram Dice similarity check to the existing wordset-based Dice matcher to prevent adversarially scrambled license text from falsely matching (per #602).
+
+**Changes:**
+- Add `ContentHelper#bigrams` to generate consecutive word-pair sets from normalized content.
+- Add `SimilarityMethods#bigram_similarity` (bigram Dice coefficient) and gate Dice matcher results with a minimum bigram threshold.
+- Add regression/unit tests covering bigram generation and rejecting alphabetically-sorted license word content.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| lib/licensee/content_helper.rb | Introduces `bigrams` generation from normalized content. |
+| lib/licensee/content_helper/similarity_methods.rb | Adds `bigram_similarity` computation used as a secondary similarity guard. |
+| lib/licensee/matchers/dice.rb | Tightens `matches` filtering to require both wordset and bigram similarity thresholds. |
+| spec/licensee/content_helper_spec.rb | Adds unit tests for bigrams and bigram similarity behavior. |
+| spec/licensee/matchers/dice_matcher_spec.rb | Adds a regression test ensuring scrambled (sorted) GPL words do not match. |
+</details>
+
+## Copilot's findings
+
+> [!TIP]
+> <a href=""/licensee/licensee/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.
+
+
+
+
+- **Files reviewed:** 5/5 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:39:41Z
+licensee/licensee,979,review,4065260754,mlinksva,User,2026-04-07T01:08:01Z,APPROVED,,,2026-11-25T02:39:41Z
+licensee/licensee,979,review_comment,3042190665,Copilot,Bot,2026-04-06T23:39:11Z,,lib/licensee/content_helper/similarity_methods.rb,"In the docstring for `bigram_similarity`, the sentence “Unlike wordset similarity this is sensitive …” is missing a comma after “similarity”, which makes it read awkwardly. Please adjust the punctuation (and optionally reflow the sentence) for clarity.
+```suggestion
+      # over bigrams (consecutive word pairs).  Unlike wordset similarity, this
+```",2026-11-25T02:39:41Z

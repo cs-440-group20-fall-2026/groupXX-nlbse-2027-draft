@@ -1,0 +1,41 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+zircote/rlm-rs,0db1c7756c4a1fcce90c78ff108bbf9317389134,ok,Add agentic workflow issue-triage,zircote,User,2026-02-17T02:34:33Z,2026-02-17T02:34:33Z,1,2,1152,0,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",25,Add agentic workflow issue-triage,Add agentic workflow issue-triage,closed,zircote,User,[],add-workflow-workflows-issue-triage.md-7114,main,2026-02-17T02:34:35Z,2026-02-17T02:34:37Z,https://github.com/zircote/rlm-rs/pull/25,2026-11-25T02:03:42Z
+zircote/rlm-rs,944be82311f8f1c0367f37804df3ecb42fea5e0d,no_pr,"fix(ci): resolve workflow failures and standardize reporting
+
+- ci.yml: conditional features on Windows to avoid POSIX-only usearch
+- update-docs.md: add edit tool for patch file generation
+- daily-qa.md: change discussion category from q-a to project-reports
+- ci-doctor.md: monitor correct workflows, use create-discussion,
+  renumber duplicate Phase 6 to Phase 7
+- Recompile all lock files with gh-aw v0.47.1",zircote,User,2026-02-27T18:58:05Z,2026-02-27T18:58:27Z,1,9,1145,919,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/ci.yml"", "".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/q.lock.yml"", "".github/workflows/update-docs.lock.yml"", "".github/workflows/update-docs.md""]",,,,,,,,,,,,,2026-11-25T02:03:44Z
+zircote/rlm-rs,b8e9c69d40a1b0d7c3a9ad8ea82cad25498bb103,ok,"chore: remove daily-perf-improver, daily-test-improver, and q workflows (#213)
+
+chore: remove agentic daily-improver and q workflows
+
+- Delete daily-perf-improver workflow (md + lock)
+- Delete daily-test-improver workflow (md + lock)
+- Delete q (agentic Q&A) workflow (md + lock)
+- Trim ci-doctor monitor list to just CI",zircote,User,2026-05-15T13:22:59Z,2026-05-15T13:22:59Z,1,8,1,5692,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md"", "".github/workflows/daily-perf-improver.lock.yml"", "".github/workflows/daily-perf-improver.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/q.lock.yml"", "".github/workflows/q.md""]",213,"chore: remove daily-perf-improver, daily-test-improver, and q workflows","## Summary
+
+Remove three agentic workflows that have been creating noise on every PR (showing up as `activation` / `agent` / `pre_activation` / `detection` / `conclusion` skipping jobs) without providing value:
+
+- **`daily-perf-improver`** (md + lock) — daily performance optimizer
+- **`daily-test-improver`** (md + lock) — daily test coverage improver
+- **`q`** (md + lock) — slash-command Q&A / workflow optimizer
+
+Also trims `ci-doctor` to monitor only `CI` (the other two workflows it was watching are now deleted).
+
+5,692 lines removed, 1 added.
+
+## Test plan
+
+- [x] No remaining references to deleted workflow names in `.github/` (`grep -rn`)
+- [ ] CI green
+",closed,zircote,User,[],chore/remove-daily-perf-and-q-workflows,main,2026-05-15T13:22:05Z,2026-05-15T13:23:00Z,https://github.com/zircote/rlm-rs/pull/213,2026-11-25T02:03:45Z
+zircote/rlm-rs,e71b8fc9187d82c069f82dbc40ec5925b547bcff,ok,Add agentic workflow ci-doctor,zircote,User,2026-02-17T02:34:49Z,2026-02-17T02:34:49Z,1,2,1369,0,"["".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",26,Add agentic workflow ci-doctor,Add agentic workflow ci-doctor,closed,zircote,User,[],add-workflow-workflows-ci-doctor.md-6891,main,2026-02-17T02:34:51Z,2026-02-17T02:34:53Z,https://github.com/zircote/rlm-rs/pull/26,2026-11-25T02:03:47Z
+zircote/rlm-rs,f247a42d36066d77b15954743fd9fa3e5e26b1b5,ok,Add agentic workflow daily-qa,zircote,User,2026-02-17T03:05:52Z,2026-02-17T03:05:52Z,1,2,1229,0,"["".github/workflows/daily-qa.lock.yml"", "".github/workflows/daily-qa.md""]",31,Add agentic workflow daily-qa,Add agentic workflow daily-qa,closed,zircote,User,[],add-workflow-workflows-daily-qa.md-8748,main,2026-02-17T03:05:54Z,2026-02-17T03:05:55Z,https://github.com/zircote/rlm-rs/pull/31,2026-11-25T02:03:49Z
+zircote/rlm-rs,fc9091ee6c57ff1294cda7b13b9e02df3cd39361,no_pr,"ci: add GitHub Pages deployment and docs freshness workflows
+
+- docs-deploy.yml: build Astro Starlight site + rustdoc, deploy to Pages
+- docs-freshness.md: weekly gh-aw check for stale generated content
+- docs-freshness.lock.yml: compiled agentic workflow",zircote,User,2026-02-26T21:36:38Z,2026-02-26T21:36:38Z,1,4,1306,0,"["".github/aw/actions-lock.json"", "".github/workflows/docs-deploy.yml"", "".github/workflows/docs-freshness.lock.yml"", "".github/workflows/docs-freshness.md""]",,,,,,,,,,,,,2026-11-25T02:03:50Z

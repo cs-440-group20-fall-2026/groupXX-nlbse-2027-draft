@@ -1,0 +1,310 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/SqlClient,377f5bf0e197626e4dee637451017bf0704b184c,ok,"Auto-triage: label-gated follow-up, partial-progress acknowledgement, and /triage on-demand command (#4324)
+
+* Add one-time follow-up triage when author provides missing env info
+
+Extends the issue auto-triage workflow so a second (and final) triage
+summary is produced when:
+  1. The first triage flagged missing environment fields, AND
+  2. The original issue author responds with a follow-up comment.
+
+No further triage runs after the second summary. Comments from other
+users, bots, or on PRs do not trigger re-triage.
+
+NOTE: Maintainers must run 'gh aw compile' to regenerate
+.github/workflows/issue-triage.lock.yml from this .md source.
+
+* Regenerate issue-triage.lock.yml (gh aw compile v0.72.1)
+
+* Add label gate, /triage on-demand, and partial-progress follow-up routing
+
+* Silence noop tracking issue (report-as-issue: false)
+
+* Exclude /triage prefix from author follow-up branch
+
+Prevents non-maintainer issue authors from invoking the on-demand /triage command via the author+label follow-up branch. Lock file regenerated with gh aw compile v0.72.1.
+
+* Potential fix for pull request finding
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* Tighten /triage command matching to strict token
+
+Replace startsWith(body, '/triage') with strict token match (body == '/triage' || startsWith(body, '/triage ')) in both maintainer and author branches of the workflow-level if: gate so /triage-foo, /triagery, etc. no longer falsely match. Lock file regenerated with gh aw compile v0.72.1.
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",priyankatiwari08,User,2026-06-11T07:53:35Z,2026-06-11T07:53:35Z,1,2,247,29,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4324,"Auto-triage: label-gated follow-up, partial-progress acknowledgement, and /triage on-demand command","## Summary
+
+Today the `SqlClient Issue Auto-Triage` workflow runs exactly once — when an issue is opened. When that initial summary reports `⚠️ Missing:` and asks the author to supply more info, the author's reply currently produces no new triage analysis, even though the previous summary is effectively stale.
+
+This change extends the workflow with three new capabilities, all controlled cheaply at the YAML `if:` level so the Copilot agent only boots when worthwhile:
+
+1. **Label-gated follow-up triage** — when an initial triage flags `⚠️ Missing:`, the workflow applies an internal-state label and the issue author's subsequent comments re-trigger the workflow until the env is complete.
+2. **Partial-progress acknowledgement** — if the author supplies some but not all required env fields, the follow-up posts an updated summary acknowledging what's now present and re-asking for what's still missing, keeping the label on.
+3. **`/triage` on-demand command** — repo maintainers can comment `/triage` on any issue to force a fresh triage analysis, bypassing label state and prior-summary counts.
+
+## Behavior
+
+| Situation | Activation gate (`if:`) | Agent action |
+|---|---|---|
+| Issue opened | runs | Initial triage; adds `Auto-Triage: Waiting for Author` label if env is missing |
+| Author comment, label present, supplies **no** new env field (""will share soon"") | runs (boots agent) | Silent `noop` — no comment posted, label stays |
+| Author comment, label present, supplies **some** new env fields | runs | Posts `⚠️ Partial: received X, Y; still missing: A, B` summary, label stays |
+| Author comment, label present, supplies **all** remaining env fields | runs | Posts complete summary, removes label |
+| Author comment after label was removed | **skipped (`$0`)** | — |
+| Comment from anyone other than the issue author | **skipped (`$0`)** | — |
+| Comment on a pull request (not an issue) | **skipped (`$0`)** | — |
+| Bot-authored comment | **skipped (`$0`)** | — |
+| `/triage` from a repo `OWNER` / `MEMBER` / `COLLABORATOR` | runs | Fresh triage regardless of label state; label untouched |
+| `/triage` from a non-maintainer (drive-by commenter) | **skipped (`$0`)** | — |
+
+## How it's enforced
+
+**Layer 1 — Workflow-level `if:` (free, $0 if it returns false):**
+
+```yaml
+if: |
+  github.event_name == 'issues' ||
+  (github.event_name == 'issue_comment'
+   && github.event.issue.pull_request == null
+   && !endsWith(github.event.comment.user.login, '[bot]')
+   && (
+     (startsWith(github.event.comment.body, '/triage')
+      && contains(fromJSON('[""OWNER"",""MEMBER"",""COLLABORATOR""]'), github.event.comment.author_association))
+     ||
+     (github.event.comment.user.login == github.event.issue.user.login
+      && contains(github.event.issue.labels.*.name, 'Auto-Triage: Waiting for Author'))
+   ))
+```
+
+This filters out the obvious non-matches (bot commenter, non-author commenter on un-labeled issue, PR comments, non-maintainer `/triage`) before the agent activation job runs. Skipped activation jobs use zero compute.
+
+**Layer 2 — Prompt-level ""Follow-up routing"":** instructs the agent to compute `BEFORE` and `AFTER` env-field snapshots and route into one of three sub-cases — `No progress` → silent `noop`, `Partial progress` → fresh summary + keep label, `Complete` → fresh summary + remove label. The agent is responsible for adding/removing the label via the new `add-labels` / `remove-labels` safe-outputs (both restricted to the single label `Auto-Triage: Waiting for Author` via `allowed:`).
+
+`safe-outputs.add-comment.max` stays at `1` per run (the workflow simply runs multiple times, once per author comment that passes the gate). `hide-older-comments: true` collapses the previous summary so only the latest is visible.
+
+## New label
+
+This PR introduces one new internal-state label:
+
+- **`Auto-Triage: Waiting for Author`** — applied by the workflow when env fields are missing, removed when they are complete. Maintainers should not apply/remove it manually; the workflow manages it.
+
+The `safe-outputs.add-labels.allowed` / `remove-labels.allowed` lists restrict the workflow to managing only this one label.
+
+## Files changed
+
+- `.github/workflows/issue-triage.md` — new `if:` expression, `add-labels` / `remove-labels` safe-outputs, three-scenario overview (Initial / Follow-up / On-demand), Label-managed state section, Follow-up routing section, `⚠️ Partial:` env-row format, label-management actions.
+- `.github/workflows/issue-triage.lock.yml` — regenerated by `gh aw compile v0.72.1`. **Included in this PR — no maintainer compile step required.**
+
+## Validation
+
+End-to-end tested on a personal fork (`priyankatiwari08/SqlClient-test-prtiwar`):
+
+| Test | Expected | Observed |
+|---|---|---|
+| Open issue with missing env | Initial summary `⚠️ Missing:` + label added | ✅ |
+| Author comments ""okay will share details"" | Silent noop, no comment, label stays | ✅ |
+| Author comments with some env fields | `⚠️ Partial:` summary, label stays | ✅ |
+| Author comments with remaining fields | Complete summary, label removed | ✅ |
+| Author comments again after label removed | Activation skipped ($0) | ✅ |
+| Maintainer comments `/triage` on any issue | Fresh triage runs, label untouched | ✅ |
+
+## Cost shape
+
+- Initial triage: 1 agent run per opened issue (unchanged from today).
+- Follow-up triage: bounded by author comments while the label is present. Non-substantive author comments cost a single inference call (no public spam); substantive ones post a fresh summary.
+- All other comment events (non-author, non-maintainer, bots, PR comments, author comments after label removal): **skipped at the YAML `if:` level, zero compute cost.**
+
+",closed,priyankatiwari08,User,"[""Area\\Engineering""]",issue-triage-followup,main,2026-05-29T12:49:44Z,2026-06-11T07:53:36Z,https://github.com/dotnet/SqlClient/pull/4324,2026-11-25T01:22:23Z
+dotnet/SqlClient,97b2c47283ee01f9d129f04acf69bcbe928cce4b,ok,"Upgrade and regenerate outdated agentic workflow artifacts (#4279)
+
+* Upgrade and regenerate outdated aw artifacts
+
+* + update other gh workflows",cheenamalhotra,User,2026-05-13T07:21:37Z,2026-05-13T07:21:37Z,1,7,515,112,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/cherry-pick-hotfix.yml"", "".github/workflows/codeql.yml"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4279,Upgrade and regenerate outdated agentic workflow artifacts,"Addresses failed workflow test run:
+https://github.com/dotnet/SqlClient/actions/runs/25766994342/job/75698304809#step:6:152
+
+`Error: ERR_CONFIG: Lock file '.github/workflows/issue-triage.lock.yml' is outdated! The workflow file '.github/workflows/issue-triage.md' frontmatter has changed. Run 'gh aw compile' to regenerate the lock file.`
+
+Performed:
+
+```
+gh aw compile // Compile agentic workflow Markdown files into GitHub Actions YAML
+gh aw upgrade // Upgrade repository with latest agent files and apply codemods to all workflows 
+```",closed,cheenamalhotra,User,[],dev/cheena/upgrade-gh-aw,main,2026-05-13T01:35:56Z,2026-05-13T07:21:38Z,https://github.com/dotnet/SqlClient/pull/4279,2026-11-25T01:22:25Z
+dotnet/SqlClient,b700269fb1be1b8882738d8172107b954a0b3647,ok,"Add agentic workflow for automated issue triage (#4177)
+
+* Add agentic workflow for automated issue triage
+
+Introduces a GitHub Agentic Workflow (gh-aw) that automatically triages
+new issues using Copilot. The workflow:
+
+- Classifies issue type (Bug/Feature/Question/Task)
+- Validates environment details for bugs
+- Assigns area labels based on issue content
+- Searches for duplicate issues in the repo
+- Checks for regressions
+- Posts a single consolidated triage summary comment
+- Assigns Copilot coding agent for confirmed bugs with complete info
+
+Files added:
+- .github/workflows/issue-triage.md (workflow definition)
+- .github/workflows/issue-triage.lock.yml (compiled Actions YAML)
+- .github/aw/actions-lock.json (pinned action versions)
+
+* Align triage label names with issue template conventions
+
+* Constrain to single area label to stay within max:5 safe-outputs limit
+
+* Address PR review: roles:all, min-integrity:none, explicit permissions, fix Bug classification wording, fix Needs More Info label format
+
+* Recompile triage workflow with gh-aw v0.68.1 (MCP gateway v0.2.17, AWF v0.25.18)
+
+* Update issue-triage: add Required Context, Phase 2 assign-to-agent, AI disclaimer
+
+* Fix label name: align 'Triage Needed :new:' with repo convention",priyankatiwari08,User,2026-05-12T21:12:23Z,2026-05-12T21:12:23Z,1,4,1325,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4177,Add agentic workflow for automated issue triage,"## Summary
+
+This PR introduces a **GitHub Agentic Workflow (gh-aw)** that automatically triages new issues using Copilot.
+
+### What it does
+
+When a new issue is opened, the workflow:
+
+**Phase 1 (this PR):**
+1. **Classifies issue type** — Bug, Feature, Question, or Task
+2. **Validates environment details** (bugs only) — checks for SqlClient version, .NET target framework, SQL Server version, OS, repro steps, expected/actual behavior
+3. **Assigns area labels** — matches issue content against 14 area labels (e.g. `Area\Async`, `Area\Connection Pooling`, `Area\Managed SNI`)
+4. **Searches for duplicates** — searches `repo:dotnet/SqlClient` for similar issues
+5. **Checks for regressions** — if the reporter mentions a previously working version
+6. **Posts a single consolidated triage summary** — one comment with a structured table (issue type, environment, area, duplicates, regression) + analysis + next steps
+
+**Phase 2 (future):**
+7. **Assigns Copilot coding agent** — for confirmed bugs with complete environment info. The `assign-to-agent` safe-output is commented out in the workflow and can be re-enabled when the team is ready to enable automatic agent assignment.
+
+### Files added
+
+#### 1. `.github/workflows/issue-triage.md` — Workflow Definition
+This is the **only file that needs to be maintained**. It contains:
+- **YAML frontmatter**: Defines the trigger (`issues: opened`), the AI engine (`copilot`), and safety limits (max 1 comment, max 5 labels).
+- **Markdown body**: Natural language instructions that tell the Copilot agent how to triage each issue — role definition, analysis steps (classify type, validate environment, match area labels, search duplicates, check regression), area label lookup table, comment template, and action sequence.
+
+This file is written in plain Markdown because GitHub Agentic Workflows use an LLM (Copilot) to interpret instructions, unlike traditional YAML workflows that use scripted steps. When changes to the triage logic are needed (e.g. adding a new area label, changing the comment format), only this file is edited, then recompiled.
+
+#### 2. `.github/workflows/issue-triage.lock.yml` — Compiled Actions YAML (~61KB)
+This is the **auto-generated GitHub Actions workflow file** produced by running `gh aw compile issue-triage.md`. It is what GitHub Actions actually executes when triggered. It contains:
+- The full multi-job Actions YAML infrastructure (activation + agentic + detection + safe-output processor + conclusion)
+- The instructions from `issue-triage.md` embedded as runtime imports
+- Safe-outputs enforcement configuration (max limits, allowed actions)
+- MCP server setup (read-only GitHub MCP + write-sink safe-outputs MCP)
+
+**This file should never be edited manually.** It is regenerated every time `issue-triage.md` is compiled. The edit-compile-push cycle is: edit `.md` → run `gh aw compile` → commit both files → push.
+
+#### 3. `.github/aw/actions-lock.json` — Pinned Action Versions
+This is a **lockfile generated by `gh aw compile`** that pins the exact versions of the GitHub Actions used by the agentic workflow runtime. Similar to `package-lock.json` in Node.js or `Cargo.lock` in Rust, it ensures the workflow uses the same action versions on every run, preventing unexpected behavior from upstream action updates.
+
+**This file should never be edited manually.** It is regenerated automatically during compilation.
+
+### Architecture
+
+The workflow uses the **safe-outputs** pattern:
+- **Job 1 (Agentic):** Copilot agent reads the issue via read-only GitHub MCP, reasons about it, and proposes actions (labels, comment) written to NDJSON files
+- **Job 2 (Safe-output Processor):** A separate privileged job validates proposed actions against configured limits (max 1 comment, max 5 labels) and executes them
+
+This ensures the AI agent never has direct write access to the repository.
+
+### Safety limits configured
+
+- `add-comment: max: 1` — at most 1 comment per issue
+- `add-labels: max: 5` — at most 5 labels per issue
+- `hide-older-comments: true` — collapses previous triage comments if re-triggered
+
+### Prerequisites (post-merge)
+
+#### Phase 1 — Auto-Triage (required now)
+
+The following setup is required by a repo admin after merging:
+
+1. **Set agentic workflow secret:**
+   ```
+   gh aw secrets set COPILOT_GITHUB_TOKEN --value <token>
+   ```
+
+2. **Create missing label** (does not exist yet on this repo):
+   - `Triage Needed :new:` — applied to all new issues
+
+3. **Ensure gh-aw is enabled** for the dotnet org / SqlClient repo
+
+**Labels that already exist** and are used by this workflow (no action needed):
+- `Needs More Info :information_source:`
+- `Repro Available :heavy_check_mark:`
+- `Regression :boom:`
+- All `Area\*` labels
+
+#### Phase 2 — Copilot Coding Agent Assignment (deferred)
+
+When the team is ready to enable automatic agent assignment for confirmed bugs:
+
+1. **Set agent assignment secret:**
+   ```
+   gh aw secrets set GH_AW_AGENT_TOKEN --value <token>
+   ```
+
+2. **Uncomment `assign-to-agent`** in `issue-triage.md` frontmatter and body, then recompile:
+   ```
+   gh aw compile .github/workflows/issue-triage.md
+   ```
+
+### Tested on
+
+This workflow was developed and tested on [priyankatiwari08/SqlClient-test-prtiwar](https://github.com/priyankatiwari08/SqlClient-test-prtiwar) with multiple test issues covering:
+- Complete bug reports (all env details present) — correctly triaged with area labels
+- Incomplete bug reports (missing OS, .NET TF, SQL Server version) — correctly flagged missing fields + `Needs More Info` label
+- Various area classifications (Async, Managed SNI, Sql Bulk Copy) — correctly matched",closed,priyankatiwari08,User,[],feature/agentic-issue-triage,main,2026-04-10T08:10:29Z,2026-05-12T21:12:24Z,https://github.com/dotnet/SqlClient/pull/4177,2026-11-25T01:22:26Z
+dotnet/SqlClient,c92d901238b129c88341da94c7daa37ae9bf5304,ok,"Remove labeling from auto-triage workflow (#4289)
+
+- Remove add-labels safe-output from frontmatter
+- Remove add_labels action instructions from workflow body
+- Remove Required Context section (full .github/ scan)
+- Update triage comment template (area from table, not label)
+- Move AI disclaimer before Next Steps
+- Recompile lock.yml
+
+Labels will be managed via GitHub Projects and human triage instead.",priyankatiwari08,User,2026-05-19T07:46:56Z,2026-05-19T07:46:56Z,1,2,22,54,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4289,Remove labeling from agentic issue triage workflow,"## Summary
+
+Follow-up to #4177. Removes all label-related functionality from the agentic issue triage workflow per team decision to manage labels via GitHub Projects and human triage instead.
+
+### Changes
+
+**Frontmatter:**
+- Removed `add-labels: max: 5` from safe-outputs (workflow can no longer apply labels)
+
+**Workflow instructions:**
+- Removed `add_labels` from the task list (now: read → comment only)
+- Added explicit instruction: ""Do NOT call `add_labels`. Do NOT apply any labels.""
+- Removed ""Required Context"" section (no longer scans all `.github/` markdown files)
+- Removed entire `add_labels` action block (Triage Needed, Area, Needs More Info, Repro Available, Regression labels)
+- Updated triage summary template: Area field now says ""Best matching area from classification table"" instead of ""Area label applied""
+- Moved AI disclaimer note before Next Steps guidance
+- Refined Next Steps to be maintainer-focused guidance
+
+**Lock file:**
+- Recompiled `issue-triage.lock.yml` via `gh aw compile`
+- `safe_outputs` job no longer includes label-related steps
+
+### What the workflow still does
+
+1. Reads the new issue via GitHub MCP (read-only)
+2. Classifies: issue type, area, environment completeness, duplicates, regression
+3. Posts **one** triage summary comment with structured analysis table
+
+### Prerequisites simplified
+
+With labeling removed, the only prerequisite for this workflow is:
+1. **`COPILOT_GITHUB_TOKEN` secret** — required for Copilot inference
+
+The `Triage Needed :new:` label creation is **no longer required**.
+
+### Tested on
+
+Developed on [priyankatiwari08/SqlClient-test-prtiwar](https://github.com/priyankatiwari08/SqlClient-test-prtiwar)",closed,priyankatiwari08,User,[],feature/agentic-issue-triage-removelabel,main,2026-05-14T10:37:17Z,2026-05-19T07:46:57Z,https://github.com/dotnet/SqlClient/pull/4289,2026-11-25T01:22:28Z
+dotnet/SqlClient,e85a83fbee0623cc33ce56049209db405ee7a5d4,ok,Update issue-triage workflow with environment config (#4361),cheenamalhotra,User,2026-06-15T17:21:09Z,2026-06-15T17:21:09Z,1,2,18,20,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",4361,Update issue-triage workflow with environment config,Addresses config updates necessary for compliance for accessing secrets.,closed,cheenamalhotra,User,[],dev/cheena/workflow-updates,main,2026-06-12T20:37:01Z,2026-06-15T17:21:10Z,https://github.com/dotnet/SqlClient/pull/4361,2026-11-25T01:22:30Z

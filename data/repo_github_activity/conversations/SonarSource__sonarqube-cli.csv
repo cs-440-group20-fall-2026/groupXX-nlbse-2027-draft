@@ -1,0 +1,166 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+SonarSource/sonarqube-cli,325,issue_comment,4556521192,hashicorp-vault-sonar-prod[bot],Bot,2026-05-27T16:31:03Z,,,"[CLI-535](https://sonarsource.atlassian.net/browse/CLI-535)
+
+[CLI-535]: https://sonarsource.atlassian.net/browse/CLI-535?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,issue_comment,4556545231,gitar-bot[bot],Bot,2026-05-27T16:34:13Z,,,"<details>
+<summary><b>Code Review</b> <kbd>✅ Approved</kbd> <kbd>2 resolved / 2 findings</kbd></summary>
+
+Introduces the CI Failure Triage Agent to automate investigation and remediation of build failures. Please remove the hardcoded dev branch from the workflow trigger and ensure the jq command for Slack notifications handles multiple messages safely.
+
+<details>
+<summary><kbd>✅ 2 resolved</kbd></summary>
+
+<details>
+<summary>✅ <b>Quality:</b> Dev branch hardcoded in workflow_run trigger branches</summary>
+
+> <kbd>📄 .github/workflows/ci-failure-triage-agent.md:13-15</kbd>
+> The `workflow_run` trigger in the frontmatter includes `task/dam/enable-ci-failure-triager` alongside `master`. After merging this PR, the workflow will still listen for completions on that dev branch even though it no longer exists. This is dead configuration that should be cleaned up before (or shortly after) merging to master.
+
+</details>
+
+<details>
+<summary>✅ <b>Edge Case:</b> jq may concatenate multiple slack_notify messages silently</summary>
+
+> <kbd>📄 .github/workflows/ci-failure-triage-agent.md:61</kbd>
+> The `Extract message from agent output` step uses `jq -r '.items[] | select(.type == ""slack_notify"") | .message'` which will concatenate all matching items' messages into a single string (newline-separated) if multiple `slack_notify` outputs exist. While the safe-outputs config doesn't explicitly cap `slack_notify` invocations, this could produce garbled Slack messages. Consider using `first` or `limit(1;...)` to extract only one entry, or handle multi-message scenarios explicitly.
+
+</details>
+
+</details>
+
+</details>
+
+<details>
+<summary><b>Options</b> </summary>
+
+<kbd>Auto-apply is off</kbd> → Gitar will not commit updates to this branch.<br><kbd>Display: compact</kbd> → Showing less information.
+
+Comment with these commands to change:
+
+<table>
+<tr>
+<td><kbd>Auto-apply</kbd></td>
+<td><kbd>Compact</kbd></td>
+</tr>
+<tr>
+<td>
+
+```
+gitar auto-apply:on         
+```
+</td>
+<td>
+
+```
+gitar display:verbose         
+```
+</td>
+</tr>
+</table>
+
+</details>
+
+<sub>Was this helpful? React with 👍 / 👎 | [Gitar](https://gitar.ai)</sub>",2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,issue_comment,4556602137,sonarqubecloud[bot],Bot,2026-05-27T16:41:48Z,,,"## [![Quality Gate Passed](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/checks/QualityGateBadge/qg-passed-20px.png 'Quality Gate Passed')](https://sonarcloud.io/dashboard?id=SonarSource_sonarqube-cli&pullRequest=325) **Quality Gate passed**  
+Issues  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0 New issues](https://sonarcloud.io/project/issues?id=SonarSource_sonarqube-cli&pullRequest=325&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/accepted-16px.png '') [0 Accepted issues](https://sonarcloud.io/project/issues?id=SonarSource_sonarqube-cli&pullRequest=325&issueStatuses=ACCEPTED)
+
+Measures  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0 Security Hotspots](https://sonarcloud.io/project/security_hotspots?id=SonarSource_sonarqube-cli&pullRequest=325&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0.0% Coverage on New Code](https://sonarcloud.io/component_measures?id=SonarSource_sonarqube-cli&pullRequest=325&metric=new_coverage&view=list)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0.0% Duplication on New Code](https://sonarcloud.io/component_measures?id=SonarSource_sonarqube-cli&pullRequest=325&metric=new_duplicated_lines_density&view=list)  
+  
+<!-- sqra-placement-anchor -->
+[See analysis details on SonarQube Cloud](https://sonarcloud.io/dashboard?id=SonarSource_sonarqube-cli&pullRequest=325)
+
+",2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,review,4374203946,gitar-bot[bot],Bot,2026-05-27T16:34:09Z,COMMENTED,,,2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,review,4374204063,gitar-bot[bot],Bot,2026-05-27T16:34:10Z,COMMENTED,,,2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,review,4374704513,nquinquenel,User,2026-05-27T17:46:34Z,APPROVED,,🤖 ,2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,review_comment,3312312135,gitar-bot[bot],Bot,2026-05-27T16:34:09Z,,.github/workflows/ci-failure-triage-agent.md,"<details>
+<summary>💡 <b>Quality:</b> Dev branch hardcoded in workflow_run trigger branches</summary>
+
+The `workflow_run` trigger in the frontmatter includes `task/dam/enable-ci-failure-triager` alongside `master`. After merging this PR, the workflow will still listen for completions on that dev branch even though it no longer exists. This is dead configuration that should be cleaned up before (or shortly after) merging to master.
+
+
+**Remove the dev branch from the trigger before merging to master:**
+````
+branches:
+  - 'master'
+````
+
+<sub><!-- gitar:footer-start -->Was this helpful? React with 👍 / 👎<!-- gitar:footer-end --></sub>
+
+</details>",2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,325,review_comment,3312312253,gitar-bot[bot],Bot,2026-05-27T16:34:10Z,,.github/workflows/ci-failure-triage-agent.md,"<details>
+<summary>💡 <b>Edge Case:</b> jq may concatenate multiple slack_notify messages silently</summary>
+
+The `Extract message from agent output` step uses `jq -r '.items[] | select(.type == ""slack_notify"") | .message'` which will concatenate all matching items' messages into a single string (newline-separated) if multiple `slack_notify` outputs exist. While the safe-outputs config doesn't explicitly cap `slack_notify` invocations, this could produce garbled Slack messages. Consider using `first` or `limit(1;...)` to extract only one entry, or handle multi-message scenarios explicitly.
+
+
+**Use jq's 'first' to extract only the first slack_notify message:**
+````
+MESSAGE=$(cat ""$GH_AW_AGENT_OUTPUT"" | jq -r '[.items[] | select(.type == ""slack_notify"") | .message] | first // empty')
+````
+
+<sub><!-- gitar:footer-start -->Was this helpful? React with 👍 / 👎<!-- gitar:footer-end --></sub>
+
+</details>",2026-11-25T02:16:07Z
+SonarSource/sonarqube-cli,402,issue_comment,4631425824,hashicorp-vault-sonar-prod[bot],Bot,2026-06-05T12:11:44Z,,,"[CLI-612](https://sonarsource.atlassian.net/browse/CLI-612)
+
+[CLI-612]: https://sonarsource.atlassian.net/browse/CLI-612?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",2026-11-25T02:16:09Z
+SonarSource/sonarqube-cli,402,issue_comment,4631433309,gitar-bot[bot],Bot,2026-06-05T12:13:00Z,,,"<details>
+<summary><b>Code Review</b> <kbd>✅ Approved</kbd></summary>
+
+Migration to the shared CI failure triage workflow centralizes maintenance and adds a guard step to suppress Slack notifications for successful runs. No issues found.
+
+</details>
+
+<details>
+<summary><b>Options</b> </summary>
+
+<kbd>Auto-apply is off</kbd> → Gitar will not commit updates to this branch.<br><kbd>Display: compact</kbd> → Showing less information.
+
+Comment with these commands to change:
+
+<table>
+<tr>
+<td><kbd>Auto-apply</kbd></td>
+<td><kbd>Compact</kbd></td>
+</tr>
+<tr>
+<td>
+
+```
+gitar auto-apply:on         
+```
+</td>
+<td>
+
+```
+gitar display:verbose         
+```
+</td>
+</tr>
+</table>
+
+</details>
+
+<sub>Was this helpful? React with 👍 / 👎 | [Gitar](https://gitar.ai)</sub>",2026-11-25T02:16:09Z
+SonarSource/sonarqube-cli,402,issue_comment,4631510026,sonarqubecloud[bot],Bot,2026-06-05T12:24:30Z,,,"## [![Quality Gate Passed](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/checks/QualityGateBadge/qg-passed-20px.png 'Quality Gate Passed')](https://sonarcloud.io/dashboard?id=SonarSource_sonarqube-cli&pullRequest=402) **Quality Gate passed**  
+Issues  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0 New issues](https://sonarcloud.io/project/issues?id=SonarSource_sonarqube-cli&pullRequest=402&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/accepted-16px.png '') [0 Accepted issues](https://sonarcloud.io/project/issues?id=SonarSource_sonarqube-cli&pullRequest=402&issueStatuses=ACCEPTED)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0 New dependency risks](https://sonarcloud.io/dependency-risks?id=SonarSource_sonarqube-cli&pullRequest=402&riskStatuses=OPEN%2CCONFIRM)
+
+Measures  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0 Security Hotspots](https://sonarcloud.io/project/security_hotspots?id=SonarSource_sonarqube-cli&pullRequest=402&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0.0% Coverage on New Code](https://sonarcloud.io/component_measures?id=SonarSource_sonarqube-cli&pullRequest=402&metric=new_coverage&view=list)  
+![](https://sonarsource.github.io/sonarcloud-github-static-resources/v2/common/passed-16px.png '') [0.0% Duplication on New Code](https://sonarcloud.io/component_measures?id=SonarSource_sonarqube-cli&pullRequest=402&metric=new_duplicated_lines_density&view=list)  
+  
+<!-- sqra-placement-anchor -->
+[See analysis details on SonarQube Cloud](https://sonarcloud.io/dashboard?id=SonarSource_sonarqube-cli&pullRequest=402)
+
+",2026-11-25T02:16:09Z
+SonarSource/sonarqube-cli,402,review,4447679953,vnaskos-sonar,User,2026-06-08T08:24:07Z,APPROVED,,🚀 ,2026-11-25T02:16:09Z

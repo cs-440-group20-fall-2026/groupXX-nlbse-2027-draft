@@ -1,0 +1,517 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+lablup/backend.ai-webui,0177ac94755a2fab39b6c3b6de4e3ba3352fa78a,ok,"chore(FR-2865): disable scheduled runs for E2E Watchdog and Healer (#7356)
+
+Resolves #7355(FR-2865)
+
+## Summary
+
+Disable the weekday cron (`0 0 * * 1-5`, 09:00 KST) that drives the **E2E Watchdog** and **E2E Healer** agentic workflows. They become manual-only (still launchable via `workflow_dispatch` from the Actions tab).
+
+## Why
+
+These scheduled runs are currently noisy / not actively maintained. We'd rather suspend the cron than keep filing automated failure issues. Re-enabling is a one-line revert.
+
+## Changes
+
+- `.github/workflows/e2e-healer.md` — drop the `schedule:` trigger from the gh-aw source.
+- `.github/workflows/e2e-healer.lock.yml` — drop the `schedule:` trigger from the generated lock.
+- `.github/workflows/e2e-watchdog.md` — same.
+- `.github/workflows/e2e-watchdog.lock.yml` — same.
+
+`workflow_dispatch:` and the e2e-healer self-test `pull_request:` (path-scoped to the healer files) are kept.
+
+## Verification
+
+- `grep -n ""schedule:\|cron:"" .github/workflows/e2e-{healer,watchdog}.{md,lock.yml}` returns nothing.
+- After merge, the workflows should not appear in the next day's scheduled run list.",yomybaby,User,2026-05-12T01:46:05Z,2026-05-12T01:46:06Z,1,4,0,8,"["".github/workflows/e2e-healer.lock.yml"", "".github/workflows/e2e-healer.md"", "".github/workflows/e2e-watchdog.lock.yml"", "".github/workflows/e2e-watchdog.md""]",7356,chore(FR-2865): disable scheduled runs for E2E Watchdog and Healer,"Resolves #7355(FR-2865)
+
+## Summary
+
+Disable the weekday cron (`0 0 * * 1-5`, 09:00 KST) that drives the **E2E Watchdog** and **E2E Healer** agentic workflows. They become manual-only (still launchable via `workflow_dispatch` from the Actions tab).
+
+## Why
+
+These scheduled runs are currently noisy / not actively maintained. We'd rather suspend the cron than keep filing automated failure issues. Re-enabling is a one-line revert.
+
+## Changes
+
+- `.github/workflows/e2e-healer.md` — drop the `schedule:` trigger from the gh-aw source.
+- `.github/workflows/e2e-healer.lock.yml` — drop the `schedule:` trigger from the generated lock.
+- `.github/workflows/e2e-watchdog.md` — same.
+- `.github/workflows/e2e-watchdog.lock.yml` — same.
+
+`workflow_dispatch:` and the e2e-healer self-test `pull_request:` (path-scoped to the healer files) are kept.
+
+## Verification
+
+- `grep -n ""schedule:\|cron:"" .github/workflows/e2e-{healer,watchdog}.{md,lock.yml}` returns nothing.
+- After merge, the workflows should not appear in the next day's scheduled run list.",closed,yomybaby,User,"[""size:XS""]",chore/FR-2865-disable-e2e-watchdog-healer-schedule,main,2026-05-12T01:37:40Z,2026-05-12T01:47:27Z,https://github.com/lablup/backend.ai-webui/pull/7356,2026-11-25T01:46:49Z
+lablup/backend.ai-webui,0d3547e7b231fb5eed8df429016c419287bde23d,ok,chore: extend gh-aw workflow stop-after period from 1mo to 6mo (#4940),yomybaby,User,2026-01-06T00:32:56Z,2026-01-06T00:32:56Z,1,6,1856,14516,"["".github/aw/actions-lock.json"", "".github/workflows/daily-team-status.lock.yml"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md"", "".github/workflows/weekly-team-status.lock.yml"", "".github/workflows/weekly-team-status.md""]",4940,chore: extend gh-aw workflow stop-after period from 1mo to 6mo,"## Summary
+
+- Extend GitHub Agentic Workflows (gh-aw) stop-after period from `+1mo` to `+6mo` in `daily-test-improver.md` and `weekly-team-status.md`
+- Regenerated lock files using `gh aw compile`
+
+## Changes
+
+- **daily-test-improver.md**: `stop-after: +1mo` → `stop-after: +6mo`
+- **weekly-team-status.md**: `stop-after: +1mo` → `stop-after: +6mo`
+- Lock files regenerated with updated gh-aw version
+
+## Test plan
+
+- [ ] Verify workflows continue to trigger on schedule
+- [ ] Confirm lock files are valid YAML",closed,yomybaby,User,"[""size:XL""]",chore/extend-gh-aw-workflow-stop-after,main,2026-01-06T00:31:54Z,2026-01-06T00:32:57Z,https://github.com/lablup/backend.ai-webui/pull/4940,2026-11-25T01:46:51Z
+lablup/backend.ai-webui,25d709face1b084ab76c29858527fe256639fde2,ok,chore(FR-1027): add E2E watchdog and healer workflow (#5145),yomybaby,User,2026-02-09T15:12:35Z,2026-02-09T15:12:35Z,1,8,1885,322,"["".github/aw/actions-lock.json"", "".github/workflows/e2e-healer.lock.yml"", "".github/workflows/e2e-healer.md"", "".github/workflows/storybook-coverage-checker.lock.yml"", ""e2e/auth/login.spec.ts"", ""e2e/config/config.spec.ts"", ""e2e/user/user-crud.spec.ts"", ""e2e/utils/test-util.ts""]",5145,chore(FR-1027): add E2E watchdog and healer workflow,"Resolves #3703 ([FR-1027](https://lablup.atlassian.net/browse/FR-1027))
+
+## Summary
+
+- Add GitHub Agentic Workflow for automated E2E testing
+- Run Playwright tests on weekdays at 09:00 KST (00:00 UTC)
+- Report failures as GitHub issues with detailed diagnostics
+- Attempt automated healing via Playwright planner (currently disabled)
+- Create draft PRs for successful fixes
+- Update workflow configurations to use repository variables instead of secrets for non-sensitive endpoints
+- Exclude visual regression tests (@visual tag) from automated E2E runs
+
+## Test plan
+
+- [ ] Verify workflow file syntax is valid
+- [ ] Trigger workflow manually via `workflow_dispatch`
+- [ ] Confirm E2E tests run correctly
+- [ ] Check issue creation on test failures
+- [ ] Verify endpoint configuration uses repository variables
+
+🤖 Generated with [Claude Code](https://claude.ai/code)
+
+[FR-1027]: https://lablup.atlassian.net/browse/FR-1027?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",closed,yomybaby,User,"[""size:XL""]",01-28-chore_fr-1027_add_e2e_watchdog_and_healer_workflow,main,2026-01-28T07:23:50Z,2026-02-09T15:12:35Z,https://github.com/lablup/backend.ai-webui/pull/5145,2026-11-25T01:46:52Z
+lablup/backend.ai-webui,46cfb1e60e5ca3a9f6ed185fbae0039b11ea897a,ok,refactor(FR-1027): rename e2e-healer to e2e-watchdog and remove healing features (#5280),yomybaby,User,2026-02-09T15:14:22Z,2026-02-09T15:14:22Z,1,2,1269,0,"["".github/workflows/e2e-watchdog.lock.yml"", "".github/workflows/e2e-watchdog.md""]",5280,refactor(FR-1027): rename e2e-healer to e2e-watchdog and remove healing features,"Resolves #3703 ([FR-1027](https://lablup.atlassian.net/browse/FR-1027))
+
+# Rename E2E Healer workflow to E2E Watchdog and remove healing functionality
+
+This PR renames the E2E testing workflow from ""E2E Watchdog & Healer"" to simply ""E2E Watchdog"" and removes the automated healing functionality. The workflow now focuses solely on running E2E tests and reporting failures as GitHub issues.
+
+Key changes:
+- Renamed workflow files from `e2e-healer.*` to `e2e-watchdog.*`
+- Removed PR creation capabilities and related tools
+- Removed Playwright planner integration
+- Expanded test coverage from a single test file to all E2E tests (excluding visual tests)
+- Simplified concurrency settings and permissions
+- Updated workflow description and documentation to reflect the new focused purpose
+
+[FR-1027]: https://lablup.atlassian.net/browse/FR-1027?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",closed,yomybaby,User,"[""size:L""]",02-09-refactor_fr-1027_rename_e2e-healer_to_e2e-watchdog_and_remove_healing_features,main,2026-02-09T15:03:08Z,2026-02-09T15:14:22Z,https://github.com/lablup/backend.ai-webui/pull/5280,2026-11-25T01:46:54Z
+lablup/backend.ai-webui,4968a7fd1260c2da7f549e7b05547b4dbf241c86,ok,"feat(FR-2840): migrate to pnpm v11 (#7307)
+
+Resolves #7296(FR-2840)
+
+## Summary
+
+Upgrade the repo from pnpm v10 to pnpm v11 in a single PR. Predecessor PR #7297 (FR-2839) temporarily pinned CI workflows to pnpm v10 to unblock CI; this PR completes the migration so we don't get stuck on v10.
+
+## Key decisions and rationale
+
+The migration ran into several pnpm 11 behavior changes and upstream bugs that required explicit decisions. These were discussed and chosen during implementation; this section is the lasting record so the decisions don't have to be re-derived in review.
+
+### 1. Single PR for the whole migration
+
+**Decision**: deliver as one PR (config moves + workflow updates + lockfile regen).
+
+**Rationale**: lockfile regen, config moves (`pnpm.overrides` → `pnpm-workspace.yaml`), `onlyBuiltDependencies` → `allowBuilds` conversion, and the workflow `version: 11` bump must land **atomically** — splitting forces an intermediate commit where either CI is on v10 with v11 config (breaks) or on v11 with v10 config (breaks). The dev plan documents this reasoning at `.specs/FR-2840-pnpm-v11-migration/dev-plan.md`.
+
+### 2. Drop `package.json` `pnpm` field; absorb `overrides` into `pnpm-workspace.yaml`
+
+**Decision**: move the three `overrides` (`tar-fs@2`, `node-forge`, `@codemirror/state`) into `pnpm-workspace.yaml` and delete the top-level `pnpm` block from `package.json`.
+
+**Rationale**: pnpm 11 no longer reads the `pnpm` field in `package.json`. Leaving it would silently lose those overrides at install time.
+
+### 3. `onlyBuiltDependencies` (list) → `allowBuilds` (map)
+
+**Decision**: 1:1 conversion — same 9 packages (`bufferutil`, `core-js`, `core-js-pure`, `electron`, `es5-ext`, `esbuild`, `sharp`, `unrs-resolver`, `utf-8-validate`).
+
+**Rationale**: `onlyBuiltDependencies` was removed in pnpm 11; `allowBuilds` is its replacement.
+
+### 4. Drop `minimumReleaseAgeExclude` block entirely
+
+**Decision**: remove the seven entries (`react@19.2.4`, `i18next@25.7.4`, `antd@6.1.3`, …).
+
+**Rationale**: those entries pinned exact versions that the catalog has long since moved past. Under pnpm 11 the entries no longer match anything in the resolved tree, so they're dead config.
+
+### 5. Drop `engine-strict=true` from `.npmrc`
+
+**Decision**: remove the line; replace `.npmrc` with a one-line comment about scope.
+
+**Rationale**: pnpm 11 enforces `engines.pnpm` natively when set, and v11 narrows `.npmrc` to auth/registry settings only.
+
+### 6. Bump `pnpm/action-setup` references to `@v5` everywhere (also fixes `vitest.yml@v4`)
+
+**Decision**: every `pnpm/action-setup` reference uses `@v5` or the matching v5 SHA; `.github/aw/actions-lock.json` is updated to the v5 SHA (`a8198c4bff370c8506180b035930dea56dbd5288`).
+
+**Rationale**: `vitest.yml:146` was on `@v4` while siblings were `@v5` — flagged as cleanup during PR #7297 review. While in the area, also bumped agentic `e2e-watchdog.md`/`e2e-healer.md` and the SHA-pinned `.lock.yml` siblings so the next gh-aw regen doesn't re-introduce v4.
+
+### 7. CI: every install lane uses `--frozen-lockfile`; `--config.minimum-release-age=0` only on the weekly-merge job
+
+**Decision**: see the table below. Every CI `pnpm install` runs `--frozen-lockfile`. The single intrinsic exception is `weekly-merge-branch-lockfiles.yml`, whose purpose **is** to re-resolve and merge per-branch lockfiles.
+
+| Workflow | Mode | Override needed? |
+|---|---|---|
+| `vitest.yml` (3 jobs) | `--frozen-lockfile` (was `--merge-git-branch-lockfiles --no-frozen-lockfile`) | ❌ No |
+| `package.yml` (5 lines) | `--frozen-lockfile` (was `--no-frozen-lockfile`) | ❌ No |
+| `daily-test-improver/coverage-steps/action.yml` | `--frozen-lockfile` (was `--no-frozen-lockfile`) | ❌ No |
+| `publish-backend.ai-{ui,docs-toolkit}.yml` | `--frozen-lockfile` | ❌ No |
+| `e2e-{watchdog,healer}.{md,lock.yml}` | `--frozen-lockfile --prefer-offline` | ❌ No |
+| `weekly-merge-branch-lockfiles.yml` | `--merge-git-branch-lockfiles --no-frozen-lockfile --config.minimum-release-age=0` | ✅ Yes (intrinsic) |
+
+**Rationale**: pnpm 11's stricter `minimumReleaseAge` enforcement breaks `pnpm install` against this dep tree in two ways the upstream does not yet fix:
+
+1. **`ERR_PNPM_MISSING_TIME` (cache/metadata bug)** — pnpm 11 fatals on packages whose npm registry abbreviated metadata is missing the `time` field, even though the full metadata file has it. Tracked in [pnpm/pnpm#9963](https://github.com/pnpm/pnpm/issues/9963) (closed but recurring) and [pnpm/pnpm#9968](https://github.com/pnpm/pnpm/issues/9968) (10.16.1 fix is partial). Maintainer comment on #9963: *""the error should not happen at all. The full metadata and the abbreviated one are stored at different locations.""* The recommended `pnpm store prune` workaround did not produce stable results — re-tested after each iteration and the error reappeared on different packages.
+2. **Optional/platform binaries fataling** — `vitest`/`rollup`'s `optionalDependencies` declares 15+ `@rollup/rollup-*` platform binaries. Pnpm 11 fatals on each one's missing `time` metadata. Same shape as [pnpm/pnpm#10699 (open)](https://github.com/pnpm/pnpm/issues/10699).
+
+These bugs only fire during **resolution**. Once the lockfile is generated, `--frozen-lockfile` installs from it without re-resolving and never touches the time check — so 99% of CI lanes don't need any workaround at all. Only `weekly-merge-branch-lockfiles.yml` has to re-resolve (its purpose is to merge per-branch lockfiles into the canonical), so it's the only place that carries the override.
+
+This decision was the result of three rounds of refinement: started with override on every install, narrowed to ""only re-resolve lanes"" after empirical scoping, then narrowed again to ""only the one re-resolve lane that exists"" by switching the rest to `--frozen-lockfile`. The earlier exclude-list approach (add offending packages to `minimumReleaseAgeExclude`) was attempted and abandoned — empirical iteration grew the list past 30 entries without converging because every new rollup architecture binary, every metadata corruption, and every recent typescript-eslint family bump re-broke it.
+
+### 8. Trade-off accepted with `--frozen-lockfile`
+
+**Decision**: PRs that change deps must run `pnpm install` locally and commit the updated lockfile (or branch lockfile) before pushing. CI no longer auto-resolves on those PRs.
+
+**Rationale**: stricter contract, but more honest. CI's role is to verify, not to silently mutate the lockfile. Local devs that hit MISSING_TIME / NO_MATURE during their manual install can use `pnpm install --config.minimum-release-age=0` as a one-off until upstream pnpm fixes #9963 / #10699.
+
+### 9. Keep `minimumReleaseAge: 10080` in `pnpm-workspace.yaml`
+
+**Decision**: don't lower the policy value to 0 or 1440 just because pnpm 11 makes it painful.
+
+**Rationale**: the 7-day supply-chain protection is a deliberate project policy. The pnpm 11 enforcement bugs are temporary upstream issues; the policy outlives them. Workflow-level override scopes the relaxation to the one place that genuinely needs it (the merge job, which a human reviews before merging the resulting PR).
+
+### 10. Out of scope (deliberate)
+
+- Per-branch `pnpm-lock.<branch>.yaml` files for other developers' branches are intentionally **not** consolidated in this PR. The `weekly-merge-branch-lockfiles` workflow already handles that on its own cadence.
+- Pre-existing TypeScript errors (`packages/backend.ai-client/src/client.ts` implicit-`any`s, `DeleteForeverVFolderModalV2.tsx` `BulkPurgeVFoldersV2Input.options`) — verified to exist on `main`, not introduced by this migration.
+- Re-evaluating the long-term `minimumReleaseAge` policy. Spec §5.4.1 documents the single CI exception; a strategic decision can come in a follow-up once pnpm fixes the upstream bugs.
+
+## Test plan
+
+- [x] `pnpm install --frozen-lockfile` succeeds locally under pnpm 11.0.8 against the regenerated lockfile (~10s, no MISSING_TIME / NO_MATURE errors).
+- [x] `bash scripts/verify.sh` — Relay/Lint/Format pass; TypeScript failures are confirmed pre-existing on `main` (verified by checking out `main` and re-running). Out of scope for this PR.
+- [ ] CI on this PR — `Analyze`/`CodeQL`/`triage`/`mergeability_check`/`auto-label`/`sync-project-status` pass.
+- [ ] After merge, re-run failed CI on a recent PR (e.g. on top of this) and confirm `pnpm -v` reports 11.x and the install step passes.
+
+## Spec
+
+Full migration spec is committed in this PR at `.specs/FR-2840-pnpm-v11-migration/spec.md` with the §8 acceptance checklist for the reviewer to tick.",yomybaby,User,2026-05-08T14:41:34Z,2026-05-08T14:41:34Z,1,16,355,60,"["".github/actions/daily-test-improver/coverage-steps/action.yml"", "".github/aw/actions-lock.json"", "".github/workflows/e2e-healer.lock.yml"", "".github/workflows/e2e-healer.md"", "".github/workflows/e2e-watchdog.lock.yml"", "".github/workflows/e2e-watchdog.md"", "".github/workflows/package.yml"", "".github/workflows/publish-backend.ai-docs-toolkit.yml"", "".github/workflows/publish-backend.ai-ui.yml"", "".github/workflows/vitest.yml"", "".github/workflows/weekly-merge-branch-lockfiles.yml"", "".npmrc"", "".specs/FR-2840-pnpm-v11-migration/dev-plan.md"", "".specs/FR-2840-pnpm-v11-migration/spec.md"", ""package.json"", ""pnpm-workspace.yaml""]",7307,feat(FR-2840): migrate to pnpm v11,"Resolves #7296(FR-2840)
+
+## Summary
+
+Upgrade the repo from pnpm v10 to pnpm v11 in a single PR. Predecessor PR #7297 (FR-2839) temporarily pinned CI workflows to pnpm v10 to unblock CI; this PR completes the migration so we don't get stuck on v10.
+
+## Key decisions and rationale
+
+The migration ran into several pnpm 11 behavior changes and upstream bugs that required explicit decisions. These were discussed and chosen during implementation; this section is the lasting record so the decisions don't have to be re-derived in review.
+
+### 1. Single PR for the whole migration
+
+**Decision**: deliver as one PR (config moves + workflow updates + lockfile regen).
+
+**Rationale**: lockfile regen, config moves (`pnpm.overrides` → `pnpm-workspace.yaml`), `onlyBuiltDependencies` → `allowBuilds` conversion, and the workflow `version: 11` bump must land **atomically** — splitting forces an intermediate commit where either CI is on v10 with v11 config (breaks) or on v11 with v10 config (breaks). The dev plan documents this reasoning at `.specs/FR-2840-pnpm-v11-migration/dev-plan.md`.
+
+### 2. Drop `package.json` `pnpm` field; absorb `overrides` into `pnpm-workspace.yaml`
+
+**Decision**: move the three `overrides` (`tar-fs@2`, `node-forge`, `@codemirror/state`) into `pnpm-workspace.yaml` and delete the top-level `pnpm` block from `package.json`.
+
+**Rationale**: pnpm 11 no longer reads the `pnpm` field in `package.json`. Leaving it would silently lose those overrides at install time.
+
+### 3. `onlyBuiltDependencies` (list) → `allowBuilds` (map)
+
+**Decision**: 1:1 conversion — same 9 packages (`bufferutil`, `core-js`, `core-js-pure`, `electron`, `es5-ext`, `esbuild`, `sharp`, `unrs-resolver`, `utf-8-validate`).
+
+**Rationale**: `onlyBuiltDependencies` was removed in pnpm 11; `allowBuilds` is its replacement.
+
+### 4. Drop `minimumReleaseAgeExclude` block entirely
+
+**Decision**: remove the seven entries (`react@19.2.4`, `i18next@25.7.4`, `antd@6.1.3`, …).
+
+**Rationale**: those entries pinned exact versions that the catalog has long since moved past. Under pnpm 11 the entries no longer match anything in the resolved tree, so they're dead config.
+
+### 5. Drop `engine-strict=true` from `.npmrc`
+
+**Decision**: remove the line; replace `.npmrc` with a one-line comment about scope.
+
+**Rationale**: pnpm 11 enforces `engines.pnpm` natively when set, and v11 narrows `.npmrc` to auth/registry settings only.
+
+### 6. Bump `pnpm/action-setup` references to `@v5` everywhere (also fixes `vitest.yml@v4`)
+
+**Decision**: every `pnpm/action-setup` reference uses `@v5` or the matching v5 SHA; `.github/aw/actions-lock.json` is updated to the v5 SHA (`a8198c4bff370c8506180b035930dea56dbd5288`).
+
+**Rationale**: `vitest.yml:146` was on `@v4` while siblings were `@v5` — flagged as cleanup during PR #7297 review. While in the area, also bumped agentic `e2e-watchdog.md`/`e2e-healer.md` and the SHA-pinned `.lock.yml` siblings so the next gh-aw regen doesn't re-introduce v4.
+
+### 7. CI: every install lane uses `--frozen-lockfile`; `--config.minimum-release-age=0` only on the weekly-merge job
+
+**Decision**: see the table below. Every CI `pnpm install` runs `--frozen-lockfile`. The single intrinsic exception is `weekly-merge-branch-lockfiles.yml`, whose purpose **is** to re-resolve and merge per-branch lockfiles.
+
+| Workflow | Mode | Override needed? |
+|---|---|---|
+| `vitest.yml` (3 jobs) | `--frozen-lockfile` (was `--merge-git-branch-lockfiles --no-frozen-lockfile`) | ❌ No |
+| `package.yml` (5 lines) | `--frozen-lockfile` (was `--no-frozen-lockfile`) | ❌ No |
+| `daily-test-improver/coverage-steps/action.yml` | `--frozen-lockfile` (was `--no-frozen-lockfile`) | ❌ No |
+| `publish-backend.ai-{ui,docs-toolkit}.yml` | `--frozen-lockfile` | ❌ No |
+| `e2e-{watchdog,healer}.{md,lock.yml}` | `--frozen-lockfile --prefer-offline` | ❌ No |
+| `weekly-merge-branch-lockfiles.yml` | `--merge-git-branch-lockfiles --no-frozen-lockfile --config.minimum-release-age=0` | ✅ Yes (intrinsic) |
+
+**Rationale**: pnpm 11's stricter `minimumReleaseAge` enforcement breaks `pnpm install` against this dep tree in two ways the upstream does not yet fix:
+
+1. **`ERR_PNPM_MISSING_TIME` (cache/metadata bug)** — pnpm 11 fatals on packages whose npm registry abbreviated metadata is missing the `time` field, even though the full metadata file has it. Tracked in [pnpm/pnpm#9963](https://github.com/pnpm/pnpm/issues/9963) (closed but recurring) and [pnpm/pnpm#9968](https://github.com/pnpm/pnpm/issues/9968) (10.16.1 fix is partial). Maintainer comment on #9963: *""the error should not happen at all. The full metadata and the abbreviated one are stored at different locations.""* The recommended `pnpm store prune` workaround did not produce stable results — re-tested after each iteration and the error reappeared on different packages.
+2. **Optional/platform binaries fataling** — `vitest`/`rollup`'s `optionalDependencies` declares 15+ `@rollup/rollup-*` platform binaries. Pnpm 11 fatals on each one's missing `time` metadata. Same shape as [pnpm/pnpm#10699 (open)](https://github.com/pnpm/pnpm/issues/10699).
+
+These bugs only fire during **resolution**. Once the lockfile is generated, `--frozen-lockfile` installs from it without re-resolving and never touches the time check — so 99% of CI lanes don't need any workaround at all. Only `weekly-merge-branch-lockfiles.yml` has to re-resolve (its purpose is to merge per-branch lockfiles into the canonical), so it's the only place that carries the override.
+
+This decision was the result of three rounds of refinement: started with override on every install, narrowed to ""only re-resolve lanes"" after empirical scoping, then narrowed again to ""only the one re-resolve lane that exists"" by switching the rest to `--frozen-lockfile`. The earlier exclude-list approach (add offending packages to `minimumReleaseAgeExclude`) was attempted and abandoned — empirical iteration grew the list past 30 entries without converging because every new rollup architecture binary, every metadata corruption, and every recent typescript-eslint family bump re-broke it.
+
+### 8. Trade-off accepted with `--frozen-lockfile`
+
+**Decision**: PRs that change deps must run `pnpm install` locally and commit the updated lockfile (or branch lockfile) before pushing. CI no longer auto-resolves on those PRs.
+
+**Rationale**: stricter contract, but more honest. CI's role is to verify, not to silently mutate the lockfile. Local devs that hit MISSING_TIME / NO_MATURE during their manual install can use `pnpm install --config.minimum-release-age=0` as a one-off until upstream pnpm fixes #9963 / #10699.
+
+### 9. Keep `minimumReleaseAge: 10080` in `pnpm-workspace.yaml`
+
+**Decision**: don't lower the policy value to 0 or 1440 just because pnpm 11 makes it painful.
+
+**Rationale**: the 7-day supply-chain protection is a deliberate project policy. The pnpm 11 enforcement bugs are temporary upstream issues; the policy outlives them. Workflow-level override scopes the relaxation to the one place that genuinely needs it (the merge job, which a human reviews before merging the resulting PR).
+
+### 10. Out of scope (deliberate)
+
+- Per-branch `pnpm-lock.<branch>.yaml` files for other developers' branches are intentionally **not** consolidated in this PR. The `weekly-merge-branch-lockfiles` workflow already handles that on its own cadence.
+- Pre-existing TypeScript errors (`packages/backend.ai-client/src/client.ts` implicit-`any`s, `DeleteForeverVFolderModalV2.tsx` `BulkPurgeVFoldersV2Input.options`) — verified to exist on `main`, not introduced by this migration.
+- Re-evaluating the long-term `minimumReleaseAge` policy. Spec §5.4.1 documents the single CI exception; a strategic decision can come in a follow-up once pnpm fixes the upstream bugs.
+
+## Test plan
+
+- [x] `pnpm install --frozen-lockfile` succeeds locally under pnpm 11.0.8 against the regenerated lockfile (~10s, no MISSING_TIME / NO_MATURE errors).
+- [x] `bash scripts/verify.sh` — Relay/Lint/Format pass; TypeScript failures are confirmed pre-existing on `main` (verified by checking out `main` and re-running). Out of scope for this PR.
+- [ ] CI on this PR — `Analyze`/`CodeQL`/`triage`/`mergeability_check`/`auto-label`/`sync-project-status` pass.
+- [ ] After merge, re-run failed CI on a recent PR (e.g. on top of this) and confirm `pnpm -v` reports 11.x and the install step passes.
+
+## Spec
+
+Full migration spec is committed in this PR at `.specs/FR-2840-pnpm-v11-migration/spec.md` with the §8 acceptance checklist for the reviewer to tick.
+",closed,yomybaby,User,"[""size:L""]",feat/FR-2840-pnpm-v11-migration,main,2026-05-08T05:10:37Z,2026-05-08T14:44:07Z,https://github.com/lablup/backend.ai-webui/pull/7307,2026-11-25T01:46:55Z
+lablup/backend.ai-webui,4f5711e5ce1fe6bed98852b5707491b7e12bf7c6,ok,"fix(FR-3080): pin awf firewall to v0.25.60 in gh-aw lock files to fix install 404 (#7888)
+
+Resolves #7803 (FR-3080)
+
+Fixes two distinct bugs that break the repo's gh-aw agentic workflows.
+
+## Bug 1 — awf install 404 (the original FR-3080)
+
+The installer (`gh-aw-firewall/main/install.sh`) downloads the `awf-bundle.js` asset, but `AWF_VERSION` was pinned to **v0.7.0**, a release that does **not** ship `awf-bundle.js`. Result: `curl .../releases/download/v0.7.0/awf-bundle.js` returns **404** and the job fails.
+
+`storybook-coverage-checker` was already unblocked in #7667 (pin bumped to **v0.25.60**). The other four lock files were left on `v0.7.0`. This PR pins them to **v0.25.60** too, in the three generated spots per file (install `AWF_VERSION=` line, `awf_version` safe-outputs config, `--image-tag`):
+
+- `e2e-healer.lock.yml`
+- `e2e-watchdog.lock.yml`
+- `weekly-team-status.lock.yml`
+- `daily-test-improver.lock.yml`
+
+All five gh-aw workflows now pin the same `awf` version.
+
+## Bug 2 — Node 20 vs pnpm 11 crash (E2E workflows)
+
+Surfaced on this PR's CI: the `E2E Watchdog & Healer` `agent` job dies at `pnpm install`, before the awf step:
+
+```
+warn: This version of pnpm requires at least Node.js v22.13
+warn: The current version of Node.js is v20.20.2
+Error [ERR_UNKNOWN_BUILTIN_MODULE]: No such built-in module: node:sqlite
+```
+
+The repo pins `packageManager: pnpm@11.1.1`, which requires Node ≥ v22.13 (it loads the `node:sqlite` builtin). But `e2e-watchdog.md` / `e2e-healer.md` hardcoded `node-version: '20'`, so pnpm crashes on load.
+
+Every other workflow in the repo reads the Node version from `.nvmrc` (currently `24`) via `node-version-file: '.nvmrc'` instead of hardcoding. This PR aligns the two E2E workflows with that convention — in both the `.md` sources and their `.lock.yml` files:
+
+```diff
+-      node-version: '20'
++      node-version-file: '.nvmrc'
+```
+
+This also prevents the same drift from recurring whenever `.nvmrc` is bumped.
+
+## Why hand-edit the generated `.lock.yml` files?
+
+These `.lock.yml` files are generated artifacts (""DO NOT EDIT""), but recompiling via `gh aw compile` is currently non-viable: the local compiler (`gh aw` v0.68.1, vs. the v0.34.5 that generated these locks) fails strict-mode validation because the workflow `.md` sources declare secrets in their `env:` section — a newer rule that would require migrating each workflow's secret handling to engine-specific config. That is a separate toolchain migration, out of scope here. The hand-edit matches the existing repo precedent (#7667), and both the `.md` source (the real input) and the generated `.lock.yml` are updated so they stay consistent.
+
+## Notes
+
+- Non-blocking infra fix — these agentic workflows are not required PR checks.
+- A follow-up issue should track the proper `gh aw` toolchain migration (secrets-in-env) so future `gh aw compile` runs work and these lock files can be regenerated rather than hand-edited.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",nowgnuesLee,User,2026-06-14T11:28:53Z,2026-06-14T11:28:53Z,1,6,20,20,"["".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/e2e-healer.lock.yml"", "".github/workflows/e2e-healer.md"", "".github/workflows/e2e-watchdog.lock.yml"", "".github/workflows/e2e-watchdog.md"", "".github/workflows/weekly-team-status.lock.yml""]",7888,fix(FR-3080): pin awf firewall to v0.25.60 in gh-aw lock files to fix install 404,"Resolves #7803 (FR-3080)
+
+Fixes two distinct bugs that break the repo's gh-aw agentic workflows.
+
+## Bug 1 — awf install 404 (the original FR-3080)
+
+The installer (`gh-aw-firewall/main/install.sh`) downloads the `awf-bundle.js` asset, but `AWF_VERSION` was pinned to **v0.7.0**, a release that does **not** ship `awf-bundle.js`. Result: `curl .../releases/download/v0.7.0/awf-bundle.js` returns **404** and the job fails.
+
+`storybook-coverage-checker` was already unblocked in #7667 (pin bumped to **v0.25.60**). The other four lock files were left on `v0.7.0`. This PR pins them to **v0.25.60** too, in the three generated spots per file (install `AWF_VERSION=` line, `awf_version` safe-outputs config, `--image-tag`):
+
+- `e2e-healer.lock.yml`
+- `e2e-watchdog.lock.yml`
+- `weekly-team-status.lock.yml`
+- `daily-test-improver.lock.yml`
+
+All five gh-aw workflows now pin the same `awf` version.
+
+## Bug 2 — Node 20 vs pnpm 11 crash (E2E workflows)
+
+Surfaced on this PR's CI: the `E2E Watchdog & Healer` `agent` job dies at `pnpm install`, before the awf step:
+
+```
+warn: This version of pnpm requires at least Node.js v22.13
+warn: The current version of Node.js is v20.20.2
+Error [ERR_UNKNOWN_BUILTIN_MODULE]: No such built-in module: node:sqlite
+```
+
+The repo pins `packageManager: pnpm@11.1.1`, which requires Node ≥ v22.13 (it loads the `node:sqlite` builtin). But `e2e-watchdog.md` / `e2e-healer.md` hardcoded `node-version: '20'`, so pnpm crashes on load.
+
+Every other workflow in the repo reads the Node version from `.nvmrc` (currently `24`) via `node-version-file: '.nvmrc'` instead of hardcoding. This PR aligns the two E2E workflows with that convention — in both the `.md` sources and their `.lock.yml` files:
+
+```diff
+-      node-version: '20'
++      node-version-file: '.nvmrc'
+```
+
+This also prevents the same drift from recurring whenever `.nvmrc` is bumped.
+
+## Why hand-edit the generated `.lock.yml` files?
+
+These `.lock.yml` files are generated artifacts (""DO NOT EDIT""), but recompiling via `gh aw compile` is currently non-viable: the local compiler (`gh aw` v0.68.1, vs. the v0.34.5 that generated these locks) fails strict-mode validation because the workflow `.md` sources declare secrets in their `env:` section — a newer rule that would require migrating each workflow's secret handling to engine-specific config. That is a separate toolchain migration, out of scope here. The hand-edit matches the existing repo precedent (#7667), and both the `.md` source (the real input) and the generated `.lock.yml` are updated so they stay consistent.
+
+## Notes
+
+- Non-blocking infra fix — these agentic workflows are not required PR checks.
+- A follow-up issue should track the proper `gh aw` toolchain migration (secrets-in-env) so future `gh aw compile` runs work and these lock files can be regenerated rather than hand-edited.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,nowgnuesLee,User,"[""size:M""]",06-14-fix_fr-3080_pin_awf_firewall_to_v0.25.60_in_gh-aw_lock_files_to_fix_install_404,main,2026-06-14T02:45:04Z,2026-06-14T11:30:54Z,https://github.com/lablup/backend.ai-webui/pull/7888,2026-11-25T01:46:57Z
+lablup/backend.ai-webui,af6d9c56d74c3cf833e0211f1b28b80e23ec3edf,ok,chore: update cron schedule for daily workflows to run at 9am KST (#4765),yomybaby,User,2025-12-03T01:51:22Z,2025-12-03T01:51:22Z,1,4,4,4,"["".github/workflows/daily-team-status.lock.yml"", "".github/workflows/daily-team-status.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md""]",4765,chore: update cron schedule for daily workflows to run at 9am KST,"# Update cron schedules for daily workflows
+
+This PR updates the cron schedules for the daily team status and test coverage improver workflows to run at midnight UTC 0:00 (KST 9am) on weekdays instead of their previous times (9:00 and 2:00 UTC respectively).
+",closed,yomybaby,User,"[""size:XS""]",chore/update-schedule-daily-aw-workflows,main,2025-12-03T01:50:14Z,2025-12-03T01:51:22Z,https://github.com/lablup/backend.ai-webui/pull/4765,2026-11-25T01:46:58Z
+lablup/backend.ai-webui,bb9c84eecb14194262dad3c7c5f925c56059cc09,ok,Add agentic workflow daily-test-improver (#4705),yomybaby,User,2025-11-25T09:26:02Z,2025-11-25T09:26:02Z,1,5,6838,0,"["".github/aw/actions-lock.json"", "".github/aw/imports/.gitattributes"", "".github/aw/imports/githubnext/agentics/de988487053cfa3bed1c3027d414490cd9dd0096/workflows_shared_reporting.md"", "".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md""]",4705,Add agentic workflow daily-test-improver,Add agentic workflow daily-test-improver,closed,yomybaby,User,"[""size:XL""]",add-workflow-workflows-daily-test-improver.md-8047,main,2025-11-25T09:13:43Z,2025-11-25T09:26:02Z,https://github.com/lablup/backend.ai-webui/pull/4705,2026-11-25T01:47:00Z
+lablup/backend.ai-webui,d3b1453c2acd135a5007be3e2b809f4e9ee453f8,ok,"feat(FR-1909): add storybook coverage checker and update story command (#5135)
+
+Resolves #5038 ([FR-1909](https://lablup.atlassian.net/browse/FR-1909))
+
+## What Changed
+
+This PR adds automated Storybook story generation and coverage checking functionality:
+
+1. **Enhanced `/create-bui-component-story` command**
+   - Now supports batch processing of multiple components
+   - Added UPDATE mode to sync existing stories with component props changes
+   - Detects added/removed/changed props using +/-/~ notation
+
+2. **New Storybook Coverage Checker workflow**
+   - Automatically analyzes PR changes when ready for review
+   - Compares component props with story argTypes
+   - Posts detailed coverage report as PR comment
+   - Provides commands to create/update missing or outdated stories
+
+## Why This Change
+
+Manually writing Story files for every component is time-consuming and often skipped under tight deadlines. This automation ensures consistent documentation while developers can focus on review and refinement.
+
+## Files Changed
+
+- `.claude/commands/create-bui-component-story.md` - Updated command to support batch and UPDATE mode
+- `.github/workflows/storybook-check.yml` - Modified workflow trigger
+- `.github/workflows/storybook-coverage-checker.md` - New coverage checker workflow
+- `.github/workflows/storybook-coverage-checker.lock.yml` - Generated lock file
+
+**Checklist:**
+
+- [x] Documentation - Workflow instructions included in markdown files
+- [x] Test case(s) - Will be tested when PR transitions to ready for review
+
+[FR-1909]: https://lablup.atlassian.net/browse/FR-1909?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",limshyun,User,2026-02-04T07:07:34Z,2026-02-04T07:07:34Z,1,4,1478,67,"["".claude/commands/manage-bui-component-story.md"", "".github/workflows/storybook-check.yml"", "".github/workflows/storybook-coverage-checker.lock.yml"", "".github/workflows/storybook-coverage-checker.md""]",5135,feat(FR-1909): add storybook coverage checker and update story command,"Resolves #5038 ([FR-1909](https://lablup.atlassian.net/browse/FR-1909))
+
+## What Changed
+
+This PR adds automated Storybook story generation and coverage checking functionality:
+
+1. **Enhanced `/create-bui-component-story` command**
+   - Now supports batch processing of multiple components
+   - Added UPDATE mode to sync existing stories with component props changes
+   - Detects added/removed/changed props using +/-/~ notation
+
+2. **New Storybook Coverage Checker workflow**
+   - Automatically analyzes PR changes when ready for review
+   - Compares component props with story argTypes
+   - Posts detailed coverage report as PR comment
+   - Provides commands to create/update missing or outdated stories
+
+## Why This Change
+
+Manually writing Story files for every component is time-consuming and often skipped under tight deadlines. This automation ensures consistent documentation while developers can focus on review and refinement.
+
+## Files Changed
+
+- `.claude/commands/create-bui-component-story.md` - Updated command to support batch and UPDATE mode
+- `.github/workflows/storybook-check.yml` - Modified workflow trigger
+- `.github/workflows/storybook-coverage-checker.md` - New coverage checker workflow
+- `.github/workflows/storybook-coverage-checker.lock.yml` - Generated lock file
+
+**Checklist:**
+
+- [x] Documentation - Workflow instructions included in markdown files
+- [x] Test case(s) - Will be tested when PR transitions to ready for review
+
+[FR-1909]: https://lablup.atlassian.net/browse/FR-1909?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",closed,limshyun,User,"[""size:XL"", ""Intern-OKR""]",feat/FR-1909-storybook-auto-generation,main,2026-01-27T04:39:46Z,2026-02-04T07:08:27Z,https://github.com/lablup/backend.ai-webui/pull/5135,2026-11-25T01:47:01Z
+lablup/backend.ai-webui,de5e85cdd693afba1a2b7c0d7f03207fcafdd5e2,ok,chore(FR-1771): set up automated weekly team status reporting with GitHub Agentic Workflows (#4788),yomybaby,User,2025-12-08T08:40:32Z,2025-12-08T08:40:32Z,1,5,4989,0,"["".github/workflows/weekly-team-status.lock.yml"", "".github/workflows/weekly-team-status.md"", ""react/.github/aw/actions-lock.json"", ""react/.github/aw/imports/.gitattributes"", ""react/.github/aw/imports/githubnext/agentics/de988487053cfa3bed1c3027d414490cd9dd0096/workflows_shared_reporting.md""]",4788,chore(FR-1771): set up automated weekly team status reporting with GitHub Agentic Workflows,"Resolves #4787 ([FR-1771](https://lablup.atlassian.net/browse/FR-1771))
+
+## Changes
+
+This PR sets up automated weekly team status reporting using GitHub Agentic Workflows (gh-aw).
+
+### What's Added
+
+- Weekly team status workflow configuration (`.github/workflows/weekly-team-status.md`)
+- Compiled workflow lock file (`.github/workflows/weekly-team-status.lock.yml`)
+- GitHub Actions lock configuration for version pinning
+- Workflow imports for shared reporting functionality
+
+### How It Works
+
+- Scheduled to run weekly (every Friday at midnight UTC)
+- Automatically gathers repository activity (issues, PRs, discussions, releases)
+- Creates GitHub discussions with team status updates
+- Uses positive, encouraging tone with productivity insights
+
+### Technical Details
+
+- Uses gh-aw (GitHub Agentic Workflows) framework
+- Workflow runs with `contents:read`, `issues:read`, `pull-requests:read` permissions
+- Creates discussions in 'announcements' category with '[team-status]' prefix
+- Includes stop-time configuration (+1 month) for automatic workflow expiration
+
+**Checklist:**
+
+- [x] Documentation (workflow configuration includes inline documentation)
+- [ ] Test the workflow by manual trigger after merge
+
+[FR-1771]: https://lablup.atlassian.net/browse/FR-1771?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",closed,yomybaby,User,"[""size:XL""]",chore/FR-1771-setup-weekly-team-status-workflow,main,2025-12-08T08:34:39Z,2025-12-08T08:40:32Z,https://github.com/lablup/backend.ai-webui/pull/4788,2026-11-25T01:47:03Z
+lablup/backend.ai-webui,eb2a1cf6f9ae502d1b0a79a8f7979040600cae3f,ok,chore: update Daily Test Coverage Improver to focus on React projects (#4759),yomybaby,User,2025-12-02T10:04:22Z,2025-12-02T10:04:22Z,1,2,3,0,"["".github/workflows/daily-test-improver.lock.yml"", "".github/workflows/daily-test-improver.md""]",4759,chore: update Daily Test Coverage Improver to focus on React projects,"## Summary
+This PR updates the Daily Test Coverage Improver workflow to focus research exclusively on React-based projects.
+
+## Changes
+- Updated workflow instructions in `.github/workflows/daily-test-improver.md`
+- Updated compiled workflow in `.github/workflows/daily-test-improver.lock.yml`
+- Added guidance to focus on `/react` directory and `/packages/backend.ai-ui` directory only
+
+## Rationale
+The workflow was previously analyzing the entire repository, which includes legacy Lit-Element components. By focusing on React projects, the AI can provide more targeted and valuable test coverage improvements for our modern codebase.
+
+**Checklist:**
+
+- [x] Documentation - Workflow documentation updated
+- [ ] Minimum required manager version - N/A
+- [ ] Specific setting for review - N/A
+- [x] Minimum requirements to check during review - Verify workflow scope is correctly limited
+- [ ] Test case(s) - Will be validated when workflow runs next",closed,yomybaby,User,"[""size:XS""]",chore/update-daily-test-improver-scope,main,2025-12-02T10:02:52Z,2025-12-02T10:04:23Z,https://github.com/lablup/backend.ai-webui/pull/4759,2026-11-25T01:47:04Z

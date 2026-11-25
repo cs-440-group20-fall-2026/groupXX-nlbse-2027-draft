@@ -1,0 +1,94 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+meteostat/meteostat,273,issue_comment,3897557379,clampr,User,2026-02-13T14:36:04Z,,,@copilot fix typing issues,2026-11-25T02:39:56Z
+meteostat/meteostat,273,issue_comment,3897558247,Copilot,Bot,2026-02-13T14:36:13Z,,,"@clampr I've opened a new pull request, #274, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:39:56Z
+meteostat/meteostat,273,issue_comment,3897563916,codecov[bot],Bot,2026-02-13T14:37:18Z,,,"## [Codecov](https://app.codecov.io/gh/meteostat/meteostat/pull/273?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) Report
+:x: Patch coverage is `63.33333%` with `11 lines` in your changes missing coverage. Please review.
+| [Files with missing lines](https://app.codecov.io/gh/meteostat/meteostat/pull/273?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) | Patch % | Lines |
+|---|---|---|
+| [meteostat/providers/eccc/hourly.py](https://app.codecov.io/gh/meteostat/meteostat/pull/273?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat#diff-bWV0ZW9zdGF0L3Byb3ZpZGVycy9lY2NjL2hvdXJseS5weQ==) | 53.33% | [5 Missing and 2 partials :warning: ](https://app.codecov.io/gh/meteostat/meteostat/pull/273?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) |
+| [meteostat/providers/dwd/hourly.py](https://app.codecov.io/gh/meteostat/meteostat/pull/273?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat#diff-bWV0ZW9zdGF0L3Byb3ZpZGVycy9kd2QvaG91cmx5LnB5) | 33.33% | [4 Missing :warning: ](https://app.codecov.io/gh/meteostat/meteostat/pull/273?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) |
+
+:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",2026-11-25T02:39:56Z
+meteostat/meteostat,273,issue_comment,3897662166,Copilot,Bot,2026-02-13T14:57:54Z,,,"@clampr I've opened a new pull request, #275, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review,3797651270,copilot-pull-request-reviewer[bot],Bot,2026-02-13T14:39:55Z,COMMENTED,,"## Pull request overview
+
+This PR hardens DataFrame concatenation across multiple providers by introducing a shared `safe_concat()` helper, and adds additional robustness fixes in provider implementations (notably ECCC hourly) plus a new unit test.
+
+**Changes:**
+- Add `meteostat.utils.data.safe_concat()` to concatenate sequences of optional DataFrames safely.
+- Replace several unsafe `pd.concat(...)` call sites in providers and core data assembly with `safe_concat(...)`.
+- Improve ECCC hourly provider resilience (timezone handling, empty API payload handling) and add unit tests for specific ECCC hourly edge cases.
+
+### Reviewed changes
+
+Copilot reviewed 11 out of 11 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| tests/unit/test_eccc_hourly.py | Adds unit tests for ECCC hourly edge cases (empty features, missing metadata). |
+| meteostat/utils/data.py | Introduces `safe_concat()` helper for optional-DataFrame concatenation. |
+| meteostat/providers/noaa/isd_lite.py | Uses `safe_concat()` to avoid concat failures when yearly fetches return None. |
+| meteostat/providers/meteostat/monthly_derived.py | Normalizes monthly index handling using `DatetimeIndex` + timezone removal. |
+| meteostat/providers/eccc/hourly.py | Adds timezone abbreviation mapping, guards unknown timezones, returns None for empty payloads, uses `safe_concat()`. |
+| meteostat/providers/eccc/daily.py | Uses `safe_concat()` when merging yearly frames. |
+| meteostat/providers/dwd/monthly.py | Uses `safe_concat()` and returns empty DataFrame when no data is available. |
+| meteostat/providers/dwd/hourly.py | Uses `safe_concat()` for parameter merges and avoids lazy `map` concat pattern. |
+| meteostat/providers/dwd/daily.py | Uses `safe_concat()` and returns empty DataFrame when no data is available. |
+| meteostat/providers/dwd/climat.py | Switches to `safe_concat()` for axis=1 merges (but currently has a pandas truthiness bug). |
+| meteostat/core/data.py | Uses `safe_concat()` when combining provider fragments in `concat_fragments()`. |
+</details>
+
+
+
+
+",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review,3797739473,clampr,User,2026-02-13T14:57:44Z,COMMENTED,,,2026-11-25T02:39:56Z
+meteostat/meteostat,273,review,3797960769,copilot-pull-request-reviewer[bot],Bot,2026-02-13T15:38:02Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 16 out of 16 changed files in this pull request and generated no new comments.
+
+
+
+",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review_comment,2804556117,Copilot,Bot,2026-02-13T14:39:55Z,,meteostat/providers/eccc/hourly.py,"The PR title is focused on “safe concat”, but this hunk also introduces new timezone-abbreviation handling for ECCC. Consider updating the PR title/description (or splitting the change) so reviewers and release notes reflect the additional behavior change.",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review_comment,2804556152,Copilot,Bot,2026-02-13T14:39:55Z,,meteostat/providers/dwd/climat.py,"`safe_concat(data_frames, axis=1) or pd.DataFrame()` will try to evaluate the truthiness of a pandas DataFrame, which raises `ValueError: The truth value of a DataFrame is ambiguous` when `safe_concat` returns a DataFrame. Assign the result to a variable and explicitly check `is None` instead (e.g., return the DataFrame if not None, else return an empty DataFrame).
+```suggestion
+    df = safe_concat(data_frames, axis=1)
+    return df if df is not None else pd.DataFrame()
+```",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review_comment,2804556181,Copilot,Bot,2026-02-13T14:39:55Z,,tests/unit/test_eccc_hourly.py,"Patching `meteostat.providers.eccc.hourly.cache_service` here does not disable caching for `get_df` because the `@cache_service.cache(...)` decorator is applied at import time. This test can still hit the real filesystem cache and/or become order-dependent. Prefer calling `get_df.__wrapped__(...)` (as done in other tests) or temporarily set `meteostat.api.config.config.cache_enable = False` in the test to avoid disk I/O.
+```suggestion
+    def test_get_df_returns_none_when_features_empty(self, mock_network):
+        """"""When ECCC returns empty features list, get_df should return None instead of KeyError""""""
+
+        mock_response = MagicMock()
+        mock_response.json.return_value = {""features"": []}
+        mock_network.get.return_value = mock_response
+
+        result = get_df.__wrapped__(""1234567"", 2023, ""America/Toronto"")
+
+        assert result is None
+
+    @patch(""meteostat.providers.eccc.hourly.network_service"")
+    def test_get_df_returns_none_when_no_features_key(self, mock_network):
+        """"""When ECCC response has no features key at all, get_df should return None""""""
+
+        mock_response = MagicMock()
+        mock_response.json.return_value = {}
+        mock_network.get.return_value = mock_response
+
+        result = get_df.__wrapped__(""1234567"", 2023, ""America/Toronto"")
+```",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review_comment,2804556201,Copilot,Bot,2026-02-13T14:39:56Z,,meteostat/utils/data.py,"`safe_concat()` is a new shared utility and is now used by multiple providers and the core data service, but there are no unit tests covering its behavior (e.g., all-None input, mixed None/DataFrames, axis passthrough). Adding tests alongside the existing utils.data tests will help prevent regressions.",2026-11-25T02:39:56Z
+meteostat/meteostat,273,review_comment,2804639238,clampr,User,2026-02-13T14:57:44Z,,meteostat/utils/data.py,@copilot open a new pull request to apply changes based on [this feedback](https://github.com/meteostat/meteostat/pull/273#discussion_r2804556201),2026-11-25T02:39:56Z
+meteostat/meteostat,283,issue_comment,3902233105,codecov[bot],Bot,2026-02-14T17:40:50Z,,,"## [Codecov](https://app.codecov.io/gh/meteostat/meteostat/pull/283?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+
+:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",2026-11-25T02:39:58Z
+meteostat/meteostat,284,issue_comment,3902280085,codecov[bot],Bot,2026-02-14T18:05:44Z,,,"## [Codecov](https://app.codecov.io/gh/meteostat/meteostat/pull/284?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=meteostat) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+
+:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",2026-11-25T02:40:00Z

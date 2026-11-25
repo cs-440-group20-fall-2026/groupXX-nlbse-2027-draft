@@ -1,0 +1,112 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+popey/sbom-vm,2645a2c5cf058d4eb067cbffaf4c23f1bc1b7572,ok,Fix repo assist scheduled PR check auth,minnielove2026,User,2026-06-04T07:57:02Z,2026-06-04T07:57:02Z,1,2,7,2,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",25,Fix Repo Assist scheduled PR check auth,"## Summary
+
+- set `GH_TOKEN` for the Repo Assist pre-activation `gh pr list` check
+- update the compiled workflow metadata so the lock file stays current
+
+## Validation
+
+- `gh aw compile --no-emit`
+- parsed `.github/workflows/repo-assist.lock.yml` with Python YAML
+- reproduced the formerly failing `gh pr list` command locally with `GH_TOKEN` set
+
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Fixes the scheduled Repo Assist PR check by setting an auth token so `gh pr list` runs authenticated and stops failing on schedule. Also refreshes the compiled workflow metadata to keep the lock file current.
+
+- **Bug Fixes**
+  - Set `GH_TOKEN: ${{ github.token }}` in the pre-activation check step (source and lock) so `gh pr list` authenticates during scheduled runs.
+
+<sup>Written for commit 2645a2c5cf058d4eb067cbffaf4c23f1bc1b7572. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/sbom-vm/pull/25?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,minnielove2026,User,"[""size/XS""]",fix/repo-assist-gh-token,main,2026-06-04T07:57:16Z,2026-06-04T08:00:14Z,https://github.com/popey/sbom-vm/pull/25,2026-11-25T01:58:12Z
+popey/sbom-vm,305d8466e77613b1bc1b17f0b7b3a909d96dfad2,ok,"fix: use gpt-5-mini model for repo-assist workflow
+
+Replaces the claude-sonnet-4.6 fallback model with gpt-5-mini, which
+is supported by the account's Copilot subscription. Fixes issue #23.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",popey,User,2026-06-03T10:30:35Z,2026-06-03T10:30:35Z,1,2,5,3,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",24,fix: use gpt-5-mini model for repo-assist workflow,"## Summary
+
+- Replaces `claude-sonnet-4.6` (unsupported by this Copilot subscription tier) with `gpt-5-mini` as the fallback model in the repo-assist workflow
+- Updates all three occurrences in `repo-assist.lock.yml` (GH_AW_INFO_MODEL + both COPILOT_MODEL env vars)
+- Adds `engine: copilot` and `model: gpt-5-mini` to the `repo-assist.md` source frontmatter, matching the fix guidance in issue #23
+
+Closes #23
+
+## Test plan
+
+- [ ] Merge and confirm the next scheduled repo-assist run completes without a ""Model Not Supported"" error
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Switches repo-assist to the supported `gpt-5-mini` Copilot model. Uses `engine.id`/`engine.model` in `repo-assist.md` and recompiled `repo-assist.lock.yml` to hardcode the model (GH_AW_INFO_MODEL, both COPILOT_MODEL envs, and agent_model) to prevent ""Model Not Supported"" errors.
+
+<sup>Written for commit 98c19815b9fe22940d4cca217c3ecf6a356ca808. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/sbom-vm/pull/24?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XS""]",fix/workflow-model-gpt5mini,main,2026-06-03T10:31:03Z,2026-06-03T11:17:57Z,https://github.com/popey/sbom-vm/pull/24,2026-11-25T01:58:14Z
+popey/sbom-vm,98c19815b9fe22940d4cca217c3ecf6a356ca808,ok,"fix: use extended engine form for model override in repo-assist
+
+Addresses cubic's review: use nested engine.id/engine.model syntax
+instead of a top-level model key, so gh aw compile picks up the
+override. Recompiled lock.yml now hardcodes gpt-5-mini directly.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",popey,User,2026-06-03T11:02:36Z,2026-06-03T11:02:36Z,1,2,22,21,"["".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",24,fix: use gpt-5-mini model for repo-assist workflow,"## Summary
+
+- Replaces `claude-sonnet-4.6` (unsupported by this Copilot subscription tier) with `gpt-5-mini` as the fallback model in the repo-assist workflow
+- Updates all three occurrences in `repo-assist.lock.yml` (GH_AW_INFO_MODEL + both COPILOT_MODEL env vars)
+- Adds `engine: copilot` and `model: gpt-5-mini` to the `repo-assist.md` source frontmatter, matching the fix guidance in issue #23
+
+Closes #23
+
+## Test plan
+
+- [ ] Merge and confirm the next scheduled repo-assist run completes without a ""Model Not Supported"" error
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Switches repo-assist to the supported `gpt-5-mini` Copilot model. Uses `engine.id`/`engine.model` in `repo-assist.md` and recompiled `repo-assist.lock.yml` to hardcode the model (GH_AW_INFO_MODEL, both COPILOT_MODEL envs, and agent_model) to prevent ""Model Not Supported"" errors.
+
+<sup>Written for commit 98c19815b9fe22940d4cca217c3ecf6a356ca808. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/sbom-vm/pull/24?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XS""]",fix/workflow-model-gpt5mini,main,2026-06-03T10:31:03Z,2026-06-03T11:17:57Z,https://github.com/popey/sbom-vm/pull/24,2026-11-25T01:58:15Z
+popey/sbom-vm,bbd41a8b6b1fbcb574787f33201be1edb227af4c,ok,Add agentic workflow repo-assist,popey,User,2026-06-02T16:18:52Z,2026-06-02T16:18:52Z,1,3,2538,0,"["".gitattributes"", "".github/workflows/repo-assist.lock.yml"", "".github/workflows/repo-assist.md""]",22,Add agentic workflow repo-assist,"Add agentic workflow repo-assist
+
+<!-- This is an auto-generated description by cubic. -->
+---
+## Summary by cubic
+Add `repo-assist` GitHub Actions workflow to triage issues, propose fixes, and maintain a monthly activity summary. Runs every 12 hours and can be triggered on-demand with `/repo-assist <instructions>`.
+
+- **New Features**
+  - Added `.github/workflows/repo-assist.lock.yml` with guardrails: caps open `[repo-assist]` PRs, creates draft PRs with label allowlist, and maintains repo memory.
+  - Supports schedule, manual dispatch, `/repo-assist` slash command, and 👀 reaction triggers.
+  - Automates issue labeling, helpful comments, small fix PRs, engineering/test/perf improvements, stale PR nudges, and a monthly activity issue with run history.
+  - Added `.github/workflows/repo-assist.md` with tasks, safety rules, and formatting requirements for comments and PRs.
+  - Marked `*.lock.yml` as generated and `merge=ours` via `.gitattributes` to avoid merge conflicts.
+
+<sup>Written for commit bbd41a8b6b1fbcb574787f33201be1edb227af4c. Summary will update on new commits.</sup>
+
+<a href=""https://cubic.dev/pr/popey/sbom-vm/pull/22?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+
+<!-- End of auto-generated description by cubic. -->
+
+",closed,popey,User,"[""size/XXL""]",add-workflow-repo-assist-8122,main,2026-06-02T16:18:57Z,2026-06-02T23:45:32Z,https://github.com/popey/sbom-vm/pull/22,2026-11-25T01:58:16Z

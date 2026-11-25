@@ -1,0 +1,974 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+elastic/kibana,038e3366e4f97e102732c9a032579609adff0a00,ok,"[CI] Add flaky test workflow (#260381)
+
+Signed-off-by: Tyler Smalley <tyler.smalley@elastic.co>",tylersmalley,User,2026-05-05T13:21:28Z,2026-05-05T13:21:28Z,1,4,1533,1,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",260381,[CI] Add flaky test workflow,,closed,tylersmalley,User,"[""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",flaky-test-info,main,2026-03-31T05:40:12Z,2026-05-05T13:21:29Z,https://github.com/elastic/kibana/pull/260381,2026-11-25T01:29:47Z
+elastic/kibana,0ab8cb8cc9a6931cf6de3fca69ce656b263d24ef,ok,"[CI] Disable failed test investigator from creating issues for noop (#269491)
+
+## Summary
+Closes #268911
+I'm assuming these issues aren't needed from the `gh-aw`",Ikuni17,User,2026-05-15T13:29:27Z,2026-05-15T13:29:27Z,1,2,18,16,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",269491,[CI] Disable failed test investigator from creating issues for noop,"## Summary
+Closes #268911
+I'm assuming these issues aren't needed from the `gh-aw`
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ci/remove-noop-investigator-issues,main,2026-05-15T12:05:57Z,2026-05-15T13:29:28Z,https://github.com/elastic/kibana/pull/269491,2026-11-25T01:29:48Z
+elastic/kibana,20259b1581f786113207346a90b8dfc1f4ce6156,ok,"[Flaky Test Fixer] Open a draft fix PR for issues labeled `ai:auto-flaky-fix` (#268810)
+
+This PR adds a new agentic workflow that fires when a `failed-test`
+issue is labeled `ai:auto-flaky-fix`.
+
+- It reads the latest Failed Test Investigator comment to pick up the
+suspected root cause
+- It applies the smallest test-side patch it can justify
+- It verifies the fix locally and opens a draft PR labeled
+`auto:flaky-fix` if successful.
+
+> [!NOTE]
+> As of today, we're expecting the `ai:auto-flaky-fix` label to me added
+**manually** - as a next step, the failed test investigator workflow
+will add the label once we're confident flaky test fix PRs quality is
+good enough.",csr,User,2026-06-10T06:32:14Z,2026-06-10T06:32:14Z,1,4,1817,70,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",268810,[Flaky Test Fixer] Open a draft fix PR for issues labeled `ai:auto-flaky-fix`,"This PR adds a new agentic workflow that fires when a `failed-test` issue is labeled `ai:auto-flaky-fix`. 
+
+- It reads the latest Failed Test Investigator comment to pick up the suspected root cause
+- It applies the smallest test-side patch it can justify
+- It verifies the fix locally and opens a draft PR labeled `auto:flaky-fix` if successful. 
+
+> [!NOTE]
+> As of today, we're expecting the `ai:auto-flaky-fix` label to me added **manually** - as a next step, the failed test investigator workflow will add the label once we're confident flaky test fix PRs quality is good enough.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",flaky-test-fixer-m2,main,2026-05-12T07:20:40Z,2026-06-10T06:32:15Z,https://github.com/elastic/kibana/pull/268810,2026-11-25T01:29:50Z
+elastic/kibana,216f9afc567061174555689adecf7317626766a6,ok,"[aw] backport resolver: add subagent name, pr temp id (#270069)
+
+## Summary
+
+More fixes based on
+https://github.com/elastic/kibana/actions/runs/26137602479",Ikuni17,User,2026-05-20T03:21:53Z,2026-05-20T03:21:53Z,1,1,13,8,"["".github/workflows/failed-backport-resolver.md""]",270069,"[aw] backport resolver: add subagent name, pr temp id","## Summary
+
+More fixes based on https://github.com/elastic/kibana/actions/runs/26137602479
+
+
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ai/backport-resolver-subagent-fix,main,2026-05-20T03:19:46Z,2026-05-20T03:21:54Z,https://github.com/elastic/kibana/pull/270069,2026-11-25T01:29:51Z
+elastic/kibana,25fd084766fe43b01ec0db0eccde55ad80542799,ok,"[GH Workflow] Add Node Version (#271578)
+
+## Summary
+
+Workflow is failing because Kibana expects node v24.14.1 and `gh aw`
+injects v24.15.0 which means that the env is incompatible. This PR
+hardcodes the version to be what Kibana expects.",hannahbrooks,User,2026-05-27T22:37:42Z,2026-05-27T22:37:42Z,1,2,22,24,"["".github/workflows/backlog-groom.lock.yml"", "".github/workflows/backlog-groom.md""]",271578,[GH Workflow] Add Node Version,"## Summary
+
+Workflow is failing because Kibana expects node v24.14.1 and `gh aw` injects v24.15.0 which means that the env is incompatible. This PR hardcodes the version to be what Kibana expects.",closed,hannahbrooks,User,"[""release_note:fix"", ""backport:skip"", ""v9.5.0""]",fix-backlog-groom,main,2026-05-27T19:16:57Z,2026-05-27T22:37:43Z,https://github.com/elastic/kibana/pull/271578,2026-11-25T01:29:53Z
+elastic/kibana,2cecdaa748295d57507f59f86b63e06a3815a42d,ok,"[aw] Fix Claude reviewer Opus 4.8 params (#272929)
+
+## Summary
+
+The Claude reviewer is failing after the bump to `Opus 4.8` due to
+incompatibility with the CLI version. Example:
+
+https://github.com/elastic/kibana/actions/runs/27033997321/job/79794420739#step:28:317
+
+- Bumps the Claude CLI to `2.1.165`.
+- Sets `CLAUDE_CODE_EFFORT_LEVEL=high` so Opus 4.8 uses the expected
+adaptive-thinking effort control.
+
+### Testing
+Workflow dispatch with this branch as ref:
+https://github.com/elastic/kibana/actions/runs/27034793333
+
+---------
+
+Co-authored-by: Cursor <cursoragent@cursor.com>",Ikuni17,User,2026-06-05T19:22:42Z,2026-06-05T19:22:42Z,1,2,28,25,"["".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md""]",272929,[aw] Fix Claude reviewer Opus 4.8 params,"## Summary
+
+The Claude reviewer is failing after the bump to `Opus 4.8` due to incompatibility with the CLI version. Example:
+https://github.com/elastic/kibana/actions/runs/27033997321/job/79794420739#step:28:317
+
+- Bumps the Claude CLI to `2.1.165`.
+- Sets `CLAUDE_CODE_EFFORT_LEVEL=high` so Opus 4.8 uses the expected adaptive-thinking effort control.
+
+### Testing
+Workflow dispatch with this branch as ref:
+https://github.com/elastic/kibana/actions/runs/27034793333",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",fix-claude-reviewer-opus-4-8,main,2026-06-05T18:52:39Z,2026-06-05T19:22:42Z,https://github.com/elastic/kibana/pull/272929,2026-11-25T01:29:54Z
+elastic/kibana,400f3b5a0c01644af68552a2bc7a9c601ac32a51,ok,"[AI] Enable agentic backport resolver, bump to Opus 4.8 (#269574)
+
+## Summary
+
+Removes `staging` (read-only) mode from `failed-backport-resolver`
+agentic workflow. Bumps the model to `Opus 4.8`. It has been running for
+a few days and I have been tracking and analyzing the behaviors. There
+were many PRs below to iterate on it and I think it's in a good place to
+allow PR creation and gather additional live feedback.
+
+#### Note
+There are still many ""failing"" runs in the history. This failure is
+caused because `create_pr` and `assign_author` are separate dependent
+`safe-outputs`. Since we're in staged mode, the actual PR creation does
+not happen and thus the author assignment ""fails"".
+
+### Workflow iteration PRs
+[Original PR](https://github.com/elastic/kibana/pull/267858)
+https://github.com/elastic/kibana/pull/269567
+https://github.com/elastic/kibana/pull/269781
+https://github.com/elastic/kibana/pull/270069
+https://github.com/elastic/kibana/pull/270271
+https://github.com/elastic/kibana/pull/270285
+
+### Testing
+- `noop` workflow that should detect existing backports for [this
+PR](https://github.com/elastic/kibana/pull/269462)
+    - https://github.com/elastic/kibana/actions/runs/26182931171
+- workflow that should properly resolve backports for [large
+PR](https://github.com/elastic/kibana/pull/267546)
+    - https://github.com/elastic/kibana/actions/runs/26182987347
+    - Detects that `9.2` is out of date
+- Falls back to ```needs manual backport — `@kbn/api-contracts` package
+not present` on some branches```
+- Simple backport with single branch,
+[PR](https://github.com/elastic/kibana/pull/269514)
+    - https://github.com/elastic/kibana/actions/runs/26182114600
+- [renovate pr](https://github.com/elastic/kibana/pull/266767) to
+resolve `package.json` and `yarn.lock` conflicts
+    - https://github.com/elastic/kibana/actions/runs/26187651857
+- successfully validated patch artifacts against against source PR. the
+patch is only the cherry-pick in the target branch.
+     - https://github.com/elastic/kibana/actions/runs/26191109012
+     - https://github.com/elastic/kibana/actions/runs/26194318758",Ikuni17,User,2026-06-23T19:51:27Z,2026-06-23T19:51:27Z,1,3,117,44,"["".claude/agents/backport-branch-worker.md"", "".github/workflows/failed-backport-resolver.lock.yml"", "".github/workflows/failed-backport-resolver.md""]",269574,"[AI] Enable agentic backport resolver, bump to Opus 4.8","## Summary
+
+Removes `staging` (read-only) mode from `failed-backport-resolver` agentic workflow. Bumps the model to `Opus 4.8`. It has been running for a few days and I have been tracking and analyzing the behaviors. There were many PRs below to iterate on it and I think it's in a good place to allow PR creation and gather additional live feedback.
+
+#### Note
+There are still many ""failing"" runs in the history. This failure is caused because `create_pr` and `assign_author` are separate dependent `safe-outputs`. Since we're in staged mode, the actual PR creation does not happen and thus the author assignment ""fails"".
+
+### Workflow iteration PRs
+[Original PR](https://github.com/elastic/kibana/pull/267858)
+https://github.com/elastic/kibana/pull/269567
+https://github.com/elastic/kibana/pull/269781
+https://github.com/elastic/kibana/pull/270069
+https://github.com/elastic/kibana/pull/270271
+https://github.com/elastic/kibana/pull/270285
+
+### Testing
+- `noop` workflow that should detect existing backports for [this PR](https://github.com/elastic/kibana/pull/269462)
+    - https://github.com/elastic/kibana/actions/runs/26182931171
+- workflow that should properly resolve backports for [large PR](https://github.com/elastic/kibana/pull/267546)
+    - https://github.com/elastic/kibana/actions/runs/26182987347
+    - Detects that `9.2` is out of date
+    - Falls back to ```needs manual backport — `@kbn/api-contracts` package not present` on some branches```
+- Simple backport with single branch, [PR](https://github.com/elastic/kibana/pull/269514)
+    - https://github.com/elastic/kibana/actions/runs/26182114600
+- [renovate pr](https://github.com/elastic/kibana/pull/266767) to resolve `package.json` and `yarn.lock` conflicts
+    - https://github.com/elastic/kibana/actions/runs/26187651857
+ - successfully validated patch artifacts against against source PR. the patch is only the cherry-pick in the target branch.
+     - https://github.com/elastic/kibana/actions/runs/26191109012
+     - https://github.com/elastic/kibana/actions/runs/26194318758",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",ai/enable-backport-resolver,main,2026-05-15T19:04:39Z,2026-06-23T19:51:28Z,https://github.com/elastic/kibana/pull/269574,2026-11-25T01:29:56Z
+elastic/kibana,438073ea3aaf361b207f60adafebb5fde0d3b373,ok,"[Flaky Test Fixer] Let the agent read Buildkite artifacts (#271916)
+
+This PR equips the Failed Test Investigator workflow with a `bk` CLI and
+a repository-provided Buildkite token so it can read failure
+screenshots, DOM snapshots, or `kibana.log` from the failing build. We
+also tighten the comment format for an improved reading experience.
+
+All changes were tested with the `gh aw trial` command using a sample
+GitHub issue. Sample command:
+
+```
+gh aw trial ./.github/workflows/failed-test-investigator.md \
+  --logical-repo elastic/kibana \
+  --trigger-context https://github.com/elastic/kibana/issues/271915
+```",csr,User,2026-06-01T08:26:08Z,2026-06-01T08:26:08Z,1,4,105,64,"["".agents/skills/flaky-test-investigator/SKILL.md"", "".github/CODEOWNERS"", "".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",271916,[Flaky Test Fixer] Let the agent read Buildkite artifacts,"This PR equips the Failed Test Investigator workflow with a `bk` CLI and a repository-provided Buildkite token so it can read failure screenshots, DOM snapshots, or `kibana.log` from the failing build. We also tighten the comment format for an improved reading experience. 
+
+All changes were tested with the `gh aw trial` command using a sample GitHub issue. Sample command:
+
+```
+gh aw trial ./.github/workflows/failed-test-investigator.md \
+  --logical-repo elastic/kibana \
+  --trigger-context https://github.com/elastic/kibana/issues/271915
+```",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0"", ""reviewer:codex""]",failed-test-investigator-minor-tweaks,main,2026-05-29T12:48:00Z,2026-06-01T08:26:10Z,https://github.com/elastic/kibana/pull/271916,2026-11-25T01:29:57Z
+elastic/kibana,43e12b87848c7512c74ad3b2445691be079242aa,ok,"[Security Solution] Add Backlog Grooming Workflow (#267615)
+
+## Summary
+
+Adds a `gh-aw` backlog grooming workflow in
+`.github/workflows/backlog-groom.md`.
+
+- Triggers when an issue is labeled `backlog-groom`
+- Produces exactly one outcome: `noop` (needs clarification) or one
+draft PR
+- Enforces minimal, issue-scoped fixes with required validation commands",hannahbrooks,User,2026-05-19T17:08:05Z,2026-05-19T17:08:05Z,1,2,1656,0,"["".github/workflows/backlog-groom.lock.yml"", "".github/workflows/backlog-groom.md""]",267615,[Security Solution] Add Backlog Grooming Workflow,"## Summary
+
+Adds a `gh-aw` backlog grooming workflow in `.github/workflows/backlog-groom.md`.
+
+- Triggers when an issue is labeled `backlog-groom`
+- Produces exactly one outcome: `noop` (needs clarification) or one draft PR
+- Enforces minimal, issue-scoped fixes with required validation commands
+
+
+## Security review
+
+- Uses `LITELLM_API_KEY` via `ANTHROPIC_API_KEY`
+- Uses Elastic LiteLLM proxy: `https://elastic.litellm-prod.ai`
+- Network allowlist includes `elastic.litellm-prod.ai`
+- GitHub permissions are read-only (`contents`, `issues`, `pull-requests`)",closed,hannahbrooks,User,"[""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",backlog-groom-poc,main,2026-05-04T21:35:58Z,2026-05-19T17:08:06Z,https://github.com/elastic/kibana/pull/267615,2026-11-25T01:29:59Z
+elastic/kibana,487d488abe3861746b272b6f70dde8a268151bb3,ok,"[AI / CI] fix concurrency and worktrees in artifacts (#269567)
+
+## Summary
+
+`.github/workflows/failed-backport-resolver.md` is still in `staging`
+mode to prevent writes while testing.
+
+- The subagents created worktrees in a path that gets uploaded
+automatically, this creates a giant artifact. Subagents are now directed
+to a different directory to create the worktrees.
+-
+https://github.com/elastic/kibana/actions/runs/25931726923/job/76227092281#step:40:122
+- The concurrency settings were not resolving correctly for
+`kibanamachine` comments that were not about failed backports
+- There was metadata missing for cross referenced PRs in the parent PR,
+this causes existing backports to be missed and the agents try to create
+another.
+
+### Testing
+- Validated prefetch workflow changes locally.",Ikuni17,User,2026-05-15T18:58:06Z,2026-05-15T18:58:06Z,1,3,125,26,"["".github/workflows/failed-backport-resolver.lock.yml"", "".github/workflows/failed-backport-resolver.md"", "".github/workflows/prefetch-pr-context.yml""]",269567,[AI / CI] fix concurrency and worktrees in artifacts,"## Summary
+
+`.github/workflows/failed-backport-resolver.md` is still in `staging` mode to prevent writes while testing.
+
+- The subagents created worktrees in a path that gets uploaded automatically, this creates a giant artifact. Subagents are now directed to a different directory to create the worktrees.
+    - https://github.com/elastic/kibana/actions/runs/25931726923/job/76227092281#step:40:122
+- The concurrency settings were not resolving correctly for `kibanamachine` comments that were not about failed backports
+- There was metadata missing for cross referenced PRs in the parent PR, this causes existing backports to be missed and the agents try to create another.
+
+### Testing
+- Validated prefetch workflow changes locally.",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",ai/fix-backport-resolver,main,2026-05-15T18:35:58Z,2026-05-15T18:58:07Z,https://github.com/elastic/kibana/pull/269567,2026-11-25T01:30:01Z
+elastic/kibana,49517fe3d84c72b69b5911be43e6535a0e8da8b1,ok,"[AI] Codex Reviewer GH-AW (#266502)
+
+## Summary
+
+Closes #254716 
+
+- Adds a Codex reviewer using [GH Agentic
+Workflows](https://github.github.com/gh-aw/introduction/how-they-work/)
+- Reuses
+[code-reviewer](https://github.com/elastic/kibana/blob/main/.github/agents/code-reviewer.md)
+subagent and strongly based on [claude
+reviewer](https://github.com/elastic/kibana/actions/workflows/reviewer-claude.lock.yml).
+The main difference is just the `engine` config.
+- Proxies through OpenRouter for `gpt-5.5` model
+- LiteLLM has significant issue with our Azure `gpt` models, see
+[Slack](https://elastic.slack.com/archives/C0A901FFPHB/p1777505904699619)
+
+### Testing
+
+https://github.com/elastic/kibana/actions/workflows/reviewer-codex.lock.yml?query=is%3Asuccess
+
+---------
+
+Co-authored-by: Tyler Smalley <tyler.smalley@elastic.co>
+Co-authored-by: Cursor <cursoragent@cursor.com>",Ikuni17,User,2026-05-05T23:21:51Z,2026-05-05T23:21:51Z,1,3,1777,3,"["".github/aw/actions-lock.json"", "".github/workflows/reviewer-codex.lock.yml"", "".github/workflows/reviewer-codex.md""]",266502,[AI] Codex Reviewer GH-AW,"## Summary
+
+Closes #254716 
+
+- Adds a Codex reviewer using [GH Agentic Workflows](https://github.github.com/gh-aw/introduction/how-they-work/)
+- Reuses [code-reviewer](https://github.com/elastic/kibana/blob/main/.github/agents/code-reviewer.md) subagent and strongly based on [claude reviewer](https://github.com/elastic/kibana/actions/workflows/reviewer-claude.lock.yml). The main difference is just the `engine` config.
+- Proxies through OpenRouter for `gpt-5.5` model
+    - LiteLLM has significant issue with our Azure `gpt` models, see [Slack](https://elastic.slack.com/archives/C0A901FFPHB/p1777505904699619)
+
+### Testing
+https://github.com/elastic/kibana/actions/workflows/reviewer-codex.lock.yml?query=is%3Asuccess",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0"", ""reviewer:codex""]",ai/254716/codex-reviewer-aw,main,2026-04-29T19:37:22Z,2026-05-05T23:21:52Z,https://github.com/elastic/kibana/pull/266502,2026-11-25T01:30:02Z
+elastic/kibana,49915dab35ecee56d66981ddf402a72b7c73c5e8,ok,"[AI] Add failed backport resolver gh-aw (#267858)
+
+## Summary
+
+- Closes #266213
+- This was originally a skill in #261080, but it seems much more
+appropriate as a `gh-aw`.
+- Set to [staged
+mode](https://github.github.com/gh-aw/reference/staged-mode/) currently,
+letting us test the workflow in prod without any write operations.
+- Add a Claude-based gh-aw workflow that reacts to `kibanamachine`
+failed backport comments and supports manual `workflow_dispatch` by PR
+number.
+- Resolve each failed active branch through an inline branch-worker
+sub-agent using isolated worktrees and `create-pull-request` safe
+outputs. With Claude, subagents default to the parent agent's model
+
+---------
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",Ikuni17,User,2026-05-15T17:23:37Z,2026-05-15T17:23:37Z,1,3,1828,1,"["".github/workflows/failed-backport-resolver.lock.yml"", "".github/workflows/failed-backport-resolver.md"", "".github/workflows/prefetch-pr-context.yml""]",267858,[AI] Add failed backport resolver gh-aw,"## Summary
+
+- Closes #266213
+- This was originally a skill in #261080, but it seems much more appropriate as a `gh-aw`.
+- Set to [staged mode](https://github.github.com/gh-aw/reference/staged-mode/) currently, letting us test the workflow in prod without any write operations.
+- Add a Claude-based gh-aw workflow that reacts to `kibanamachine` failed backport comments and supports manual `workflow_dispatch` by PR number.
+- Resolve each failed active branch through an inline branch-worker sub-agent using isolated worktrees and `create-pull-request` safe outputs. With Claude, subagents default to the parent agent's model",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",feature/failed-backport-gh-aw,main,2026-05-06T03:24:04Z,2026-05-15T17:23:37Z,https://github.com/elastic/kibana/pull/267858,2026-11-25T01:30:04Z
+elastic/kibana,4cc7bf95c0a3e61872930ea1c7af0f6342437f01,no_pr,fix claude comment trigger,Ikuni17,User,2026-04-29T04:49:32Z,2026-04-29T04:49:32Z,1,2,29,17,"["".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md""]",,,,,,,,,,,,,2026-11-25T01:30:05Z
+elastic/kibana,562a2ae433f51a74eff09477ce2c18d08991fed1,ok,"[aw] backport resolver: allow yarn registry through firewall. add better guidance for pkg.json conflicts (#270285)
+
+## Summary
+
+The agent tried to `yarn kbn bootstrap` but the yarn registry was
+blocked in the firewall, and it waited for 40 minutes to abort. The
+agent is a bit aggressive in falling back to ""manual backport needed""
+with `package.json` conflicts, so adding more guidance there.
+https://github.com/elastic/kibana/actions/runs/26183648643",Ikuni17,User,2026-05-20T20:19:56Z,2026-05-20T20:19:56Z,1,3,25,21,"["".claude/agents/backport-branch-worker.md"", "".github/workflows/failed-backport-resolver.lock.yml"", "".github/workflows/failed-backport-resolver.md""]",270285,[aw] backport resolver: allow yarn registry through firewall. add better guidance for pkg.json conflicts,"## Summary
+
+The agent tried to `yarn kbn bootstrap` but the yarn registry was blocked in the firewall, and it waited for 40 minutes to abort. The agent is a bit aggressive in falling back to ""manual backport needed"" with `package.json` conflicts, so adding more guidance there.
+https://github.com/elastic/kibana/actions/runs/26183648643
+
+",closed,Ikuni17,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ai/backport-resolver-fix-renovate-bp,main,2026-05-20T20:18:36Z,2026-05-20T20:19:57Z,https://github.com/elastic/kibana/pull/270285,2026-11-25T01:30:07Z
+elastic/kibana,5bdf4e1fd4404d3523240e9c84b9152a546b6594,ok,"[Scout] Add Scout test reviewer agentic workflow (#268871)
+
+This PR adds a new GitHub Agentic Workflow that performs Scout test
+reviews for PRs that have the `reviewer:scout` label. The goal is to
+provide very similar functionality to the the existing Macroscope [Scout
+Test Review check run
+agent](https://github.com/elastic/kibana/blob/main/.macroscope/scout-review.md).
+
+Inspired by the existing
+[Claude](https://github.com/elastic/kibana/blob/main/.github/workflows/reviewer-claude.md)
+and
+[Codex](https://github.com/elastic/kibana/blob/main/.github/workflows/reviewer-codex.md)
+workflows.",csr,User,2026-06-19T13:38:01Z,2026-06-19T13:38:01Z,1,6,1975,0,"["".github/CODEOWNERS"", "".github/agents/scout-reviewer.md"", "".github/scripts/reviewer_comment.js"", "".github/workflows/reviewer-comment-router.yml"", "".github/workflows/reviewer-scout.lock.yml"", "".github/workflows/reviewer-scout.md""]",268871,[Scout] Add Scout test reviewer agentic workflow,"This PR adds a new GitHub Agentic Workflow that performs Scout test reviews for PRs that have the `reviewer:scout` label. The goal is to provide very similar functionality to the the existing Macroscope [Scout Test Review check run agent](https://github.com/elastic/kibana/blob/main/.macroscope/scout-review.md).
+
+Inspired by the existing [Claude](https://github.com/elastic/kibana/blob/main/.github/workflows/reviewer-claude.md) and [Codex](https://github.com/elastic/kibana/blob/main/.github/workflows/reviewer-codex.md) workflows.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",scout-test-review,main,2026-05-12T11:46:44Z,2026-06-19T13:38:02Z,https://github.com/elastic/kibana/pull/268871,2026-11-25T01:30:08Z
+elastic/kibana,6424694f803837934ac1d0fe7854c427eec933c4,ok,"[aw] reviewers: add thread resolution, tighten final comment (#270328)
+
+## Summary
+
+Closes #270272
+Closes #271773
+
+- Adds previous comment thread resolution when the author addresses the
+feedback
+- Comment threads required a GQL context fetch, making
+`prefetch-pr-context.yml` too messy for an inline script. Converted it
+to a JS script.
+- Adjusts prompt to keep the agent from creating repetitive final
+comments.
+
+
+### Testing
+- Validated baseline prefetched context vs new script output",Ikuni17,User,2026-06-03T17:38:02Z,2026-06-03T17:38:02Z,1,7,506,161,"["".github/agents/code-reviewer.md"", "".github/scripts/prefetch_pr_context.js"", "".github/workflows/prefetch-pr-context.yml"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-codex.lock.yml"", "".github/workflows/reviewer-codex.md""]",270328,"[aw] reviewers: add thread resolution, tighten final comment","## Summary
+
+Closes #270272
+Closes #271773
+
+- Adds previous comment thread resolution when the author addresses the feedback
+- Comment threads required a GQL context fetch, making `prefetch-pr-context.yml` too messy for an inline script. Converted it to a JS script.
+- Adjusts prompt to keep the agent from creating repetitive final comments.
+
+
+### Testing
+- Validated baseline prefetched context vs new script output",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",ai/270272/reviewer-feedback,main,2026-05-21T03:04:23Z,2026-06-03T17:38:03Z,https://github.com/elastic/kibana/pull/270328,2026-11-25T01:30:10Z
+elastic/kibana,67c9bdd91b44a0fde78d6b041a4335387653e334,ok,"[Scout Reviewer] Fix redacted links in Scout reviewer comments (#274194)
+
+The Scout reviewer was posting its best-practices doc links as
+`(www.elastic.co/redacted)` because gh-aw sanitizes any URL whose domain
+isn't in `network.allowed`. The links it's told to emit all point at
+`www.elastic.co`, which wasn't on the list.",csr,User,2026-06-19T15:11:48Z,2026-06-19T15:11:48Z,1,3,20,19,"["".github/agents/scout-reviewer.md"", "".github/workflows/reviewer-scout.lock.yml"", "".github/workflows/reviewer-scout.md""]",274194,[Scout Reviewer] Fix redacted links in Scout reviewer comments,"The Scout reviewer was posting its best-practices doc links as `(www.elastic.co/redacted)` because gh-aw sanitizes any URL whose domain isn't in `network.allowed`. The links it's told to emit all point at `www.elastic.co`, which wasn't on the list.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",scout-reviewer-fix-link-censoring,main,2026-06-19T14:30:37Z,2026-06-19T15:11:49Z,https://github.com/elastic/kibana/pull/274194,2026-11-25T01:30:11Z
+elastic/kibana,78bcabb2264a44e790d6b3b4b75d7e448aade4f2,ok,"[Flaky Test Fixer] Downgrade model effort from `xhigh` to `high`, increase timeout, allow bash commands (#273882)
+
+This PR:
+
+- Downgrades the model effort from `xhigh` to `high` for faster thinking
+loops (and no overthinking when the confidence is already high)
+- Increases the failed test investigator workflow timeout from 20 to 30
+minutes to allow for enough exploration (and reduce the likelihoods of
+timeouts)
+- Allows most bash commands (the agent is sandboxes anyways, with a
+network allow-list and GitHub permissions in place)",csr,User,2026-06-18T09:49:03Z,2026-06-18T09:49:03Z,1,4,47,128,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",273882,"[Flaky Test Fixer] Downgrade model effort from `xhigh` to `high`, increase timeout, allow bash commands","This PR:
+
+- Downgrades the model effort from `xhigh` to `high` for faster thinking loops (and no overthinking when the confidence is already high)
+- Increases the failed test investigator workflow timeout from 20 to 30 minutes to allow for enough exploration (and reduce the likelihoods of timeouts)
+- Allows most bash commands (the agent is sandboxes anyways, with a network allow-list and GitHub permissions in place)",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",flaky-test-fixer-enhancements,main,2026-06-18T08:20:31Z,2026-06-18T09:49:04Z,https://github.com/elastic/kibana/pull/273882,2026-11-25T01:30:13Z
+elastic/kibana,83b9bedd788358a0a4a7415a18c6ebb8f3e125a2,ok,"[AI] Fix Claude reviewer trigger race, 1M context window and adjust max-turns (#266250)
+
+## Summary
+
+### Fixes
+
+- When first creating a PR with `reviewer:claude` label along with other
+labels, it fires a separate ""labelled"" workflow event for each label.
+Since some labels did not match `reviewer:claude`, the actual review run
+would be cancelled due to concurrency settings. This fixes the
+concurrency group to only match on `reviewer:claude` and
+`reviewer:skip-ai` label events.
+- Large PRs will hit `max-turns: 30` quite easily. I've bumped this
+substantially to 120. We don't want this to be open ended for cost
+reasons, but the `max-budget-usd` flag is not supported in `gh-aw` yet.
+120 turns should be approximately $10.
+- Removes `opened` trigger for PRs. This creates a redundant cancelled
+run when the PR is opened with the reviewer label and will be triggered
+by the labelled event in this scenario anyways. If a PR is opened
+without the label, we shouldn't run reviews anyways.
+- Updates to the 1M context window models:
+[logs](https://github.com/elastic/kibana/actions/runs/25089032329/job/73510937313#step:24:239)
+
+### Testing
+Retested trigger events and concurrency and didn't find any issues.",Ikuni17,User,2026-04-29T03:56:24Z,2026-04-29T03:56:24Z,1,2,86,30,"["".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md""]",266250,"[AI] Fix Claude reviewer trigger race, 1M context window and adjust max-turns","## Summary
+
+### Fixes
+
+- When first creating a PR with `reviewer:claude` label along with other labels, it fires a separate ""labelled"" workflow event for each label. Since some labels did not match `reviewer:claude`, the actual review run would be cancelled due to concurrency settings. This fixes the concurrency group to only match on `reviewer:claude` and `reviewer:skip-ai` label events.
+- Large PRs will hit `max-turns: 30` quite easily. I've bumped this substantially to 120. We don't want this to be open ended for cost reasons, but the `max-budget-usd` flag is not supported in `gh-aw` yet. 120 turns should be approximately $10.
+- Removes `opened` trigger for PRs. This creates a redundant cancelled run when the PR is opened with the reviewer label and will be triggered by the labelled event in this scenario anyways. If a PR is opened without the label, we shouldn't run reviews anyways.
+- Updates to the 1M context window models: [logs](https://github.com/elastic/kibana/actions/runs/25089032329/job/73510937313#step:24:239)
+
+### Testing
+Retested trigger events and concurrency and didn't find any issues.",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",fix/claude-reviewer-trigger-race,main,2026-04-29T02:32:47Z,2026-04-29T03:56:24Z,https://github.com/elastic/kibana/pull/266250,2026-11-25T01:30:14Z
+elastic/kibana,8b690f0fd414aaf2697220bfe86050adeff87565,ok,"[Flaky Test Fixer] Bump Claude model to Opus 4.8 (#273298)
+
+This PR bumps the Claude CLI version to 2.1.165 and the Claude Opus
+models to 4.8.",csr,User,2026-06-15T12:46:40Z,2026-06-15T12:46:40Z,1,4,64,58,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",273298,[Flaky Test Fixer] Bump Claude model to Opus 4.8,This PR bumps the Claude CLI version to 2.1.165 and the Claude Opus models to 4.8.,closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",upgrade-claude-models-flaky-workflows,main,2026-06-15T08:55:19Z,2026-06-15T12:46:41Z,https://github.com/elastic/kibana/pull/273298,2026-11-25T01:30:16Z
+elastic/kibana,8c624481610c3cd472dd8f4b7d76e580f4f943cc,ok,"[Flaky test fixer] Use `am` git patch mode to avoid unshallow timeout in safe outputs step (#273676)
+
+I noticed the latest flaky test fixer `safe-outputs` step [timed
+out](https://github.com/elastic/kibana/actions/runs/27675349698)
+(causing the flaky fix PR not to be created for issue
+https://github.com/elastic/kibana/issues/273615):
+
+```
+08:23:39.041  [command]/usr/bin/git rev-parse --is-shallow-repository
+08:23:39.046  Repository is shallow; fetching full history before applying bundle
+08:23:39.047  [command]/usr/bin/git fetch --unshallow origin
+08:37:03.315  ##[error]The operation was canceled.
+```
+
+Error (find it in the job summary):
+
+```
+The job has exceeded the maximum execution time of 15m0s
+```
+
+I learned the GitHub agentic workflow use the bundle patch transport (in
+a repo like Kibana this is effectively a full clone: rather unnecessary
+and time-consuming). Let's use the `am` patch format instead (it will
+apply the patch with the `git am --3way` command, no full history
+needed).
+
+Learn more about how the PR creation process works in the
+[docs](https://github.github.com/gh-aw/reference/safe-outputs-pull-requests/#how-it-works).",csr,User,2026-06-17T12:04:25Z,2026-06-17T12:04:25Z,1,2,21,17,"["".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",273676,[Flaky test fixer] Use `am` git patch mode to avoid unshallow timeout in safe outputs step,"I noticed the latest flaky test fixer `safe-outputs` step [timed out](https://github.com/elastic/kibana/actions/runs/27675349698) (causing the flaky fix PR not to be created for issue https://github.com/elastic/kibana/issues/273615):
+
+```
+08:23:39.041  [command]/usr/bin/git rev-parse --is-shallow-repository
+08:23:39.046  Repository is shallow; fetching full history before applying bundle
+08:23:39.047  [command]/usr/bin/git fetch --unshallow origin
+08:37:03.315  ##[error]The operation was canceled.
+```
+
+Error (find it in the job summary):
+
+```
+The job has exceeded the maximum execution time of 15m0s
+```
+
+I learned the GitHub agentic workflow use the bundle patch transport (in a repo like Kibana this is effectively a full clone: rather unnecessary and time-consuming). Let's use the `am` patch format instead (it will apply the patch with the `git am --3way` command, no full history needed).
+
+Learn more about how the PR creation process works in the [docs](https://github.github.com/gh-aw/reference/safe-outputs-pull-requests/#how-it-works).",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",flaky-test-fixer-update-safe-outputs,main,2026-06-17T10:37:26Z,2026-06-17T12:04:25Z,https://github.com/elastic/kibana/pull/273676,2026-11-25T01:30:17Z
+elastic/kibana,997ff854604ddb182668956989c2eec5bb45964e,ok,"[gh-aw] Bump compiler to v0.71.5 and firewall pins to v0.25.40 (#268254)
+
+The gh-aw-firewall releases for v0.25.28 / v0.25.29 were unpublished, so
+`install_awf_binary.sh` 404s on `checksums.txt` and the agent job fails
+before the investigator/reviewer agents can start. Recompiled the three
+agentic workflows with gh-aw v0.71.5, which pins firewall v0.25.40 (a
+real published release).
+
+The Claude workflows additionally needed `engine.model: opus[1m]` ->
+`opus`, since gh-aw v0.71.4+ enforces the Model Alias Format grammar
+which rejects `[` in identifiers. The 1M context window is preserved at
+runtime via the existing `ANTHROPIC_DEFAULT_OPUS_MODEL` and
+`CLAUDE_CODE_SUBAGENT_MODEL` env vars (both still carry `[1m]`).",tylersmalley,User,2026-05-07T17:01:57Z,2026-05-07T17:01:57Z,1,6,471,240,"["".github/aw/actions-lock.json"", "".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-codex.lock.yml""]",268254,[gh-aw] Bump compiler to v0.71.5 and firewall pins to v0.25.40,"The gh-aw-firewall releases for v0.25.28 / v0.25.29 were unpublished, so `install_awf_binary.sh` 404s on `checksums.txt` and the agent job fails before the investigator/reviewer agents can start. Recompiled the three agentic workflows with gh-aw v0.71.5, which pins firewall v0.25.40 (a real published release).
+
+The Claude workflows additionally needed `engine.model: opus[1m]` ->
+`opus`, since gh-aw v0.71.4+ enforces the Model Alias Format grammar which rejects `[` in identifiers. The 1M context window is preserved at runtime via the existing `ANTHROPIC_DEFAULT_OPUS_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL` env vars (both still carry `[1m]`).
+
+Example failures:
+* https://github.com/elastic/kibana/actions/runs/25509085628/job/74862838069
+* https://github.com/elastic/kibana/actions/runs/25510082920/job/74866340166",closed,tylersmalley,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",fix-gh-aw-version,main,2026-05-07T17:00:09Z,2026-05-07T17:01:58Z,https://github.com/elastic/kibana/pull/268254,2026-11-25T01:30:19Z
+elastic/kibana,9b8cdfa1595964f8d98d27e1c55a73a53f11c1ed,ok,"[Failed Test Investigator] Skip reference links, exit early on deleted tests (#273970)
+
+We have yet another case where the failed test investigator agent timed
+out: https://github.com/elastic/kibana/actions/runs/27753662728
+
+In this example, the agent spent 18 minutes (!) and several GitHub tool
+calls just to find the exact lines of a previously deleted test file,
+even though it did reach to a sound conclusion:
+
+```
+...
+[79] ◆ I have conclusive evidence. Let me compute exact line numbers in the 9.4 test file for precise citations.
+...
+```
+
+Let's update the failed test investigator so that we don't calculate /
+require references at all (after all, we don't even surface them in the
+failed test investigator comment).",csr,User,2026-06-19T08:37:17Z,2026-06-19T08:37:17Z,1,4,23,31,"["".agents/skills/flaky-test-investigator/SKILL.md"", "".github/CODEOWNERS"", "".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",273970,"[Failed Test Investigator] Skip reference links, exit early on deleted tests","We have yet another case where the failed test investigator agent timed out: https://github.com/elastic/kibana/actions/runs/27753662728
+
+In this example, the agent spent 18 minutes (!) and several GitHub tool calls just to find the exact lines of a previously deleted test file, even though it did reach to a sound conclusion:
+
+```
+...
+[79] ◆ I have conclusive evidence. Let me compute exact line numbers in the 9.4 test file for precise citations.
+...
+```
+
+Let's update the failed test investigator so that we don't calculate / require references at all (after all, we don't even surface them in the failed test investigator comment). ",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",failed-test-investigator-simplify,main,2026-06-18T13:06:41Z,2026-06-19T08:37:18Z,https://github.com/elastic/kibana/pull/273970,2026-11-25T01:30:20Z
+elastic/kibana,9c1b2d3159ce07e9156c93cc3875e1a59732b28f,ok,"[AI] Claude reviewer GH-AW (#265641)
+
+## Summary
+
+Closes #254714 
+
+- Adds Claude reviewer using [GH Agentic
+Workflows](https://github.github.com/gh-aw/introduction/how-they-work/)
+- Adds workflow handling of @/claude mentions in comments
+- Adds a `code-reviewer` subagent for reuse in workflows.
+- Proxies through LiteLLM for Opus 4.7 model
+
+### Testing
+
+https://github.com/elastic/kibana/actions/workflows/reviewer-claude.lock.yml
+
+This branch is directly in `elastic/kibana` rather than my fork and has
+been running the workflow for reviews during development with
+`pull_request` as the event, rather than the final state of
+`pull_request_target` events. You can see comments Claude has posted and
+responses to being mentioned. ""No issues found"" comments have been moved
+to a `no-op` instead, the status checks reflect when the agent runs
+anyways.
+
+Will need to follow up with a proper `pull_request_target` run after
+merge. There are some security settings automatically applied during
+compilation that we cannot verify yet. Since we're gated behind the
+label, there shouldn't be any issues immediately post merge with the
+workflow running unnecessarily.
+
+### Note for Reviewers
+- It isn't necessary to review the two `lock` files. They are compiled
+and generated files, but must be committed for the workflow to run.
+- Open to different model versions, don't have a strong preference
+towards Opus 4.7
+
+## Cache and cost analysis
+
+Tested ten Opus 4.7 (`llm-gateway/claude-opus-4-7`) reviewer runs with
+`ENABLE_PROMPT_CACHING_1H` enabled. The cache is active, but the data
+includes dirty cases: prompt changes, long gaps outside the useful cache
+window, regular PR review runs, and comment-reply runs.
+
+| Run | Event | Head | Cost | Turns | Cache read | Cache write | Output
+| Effective tokens |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [#15](https://github.com/elastic/kibana/actions/runs/25011054153) |
+`pull_request` | `2076d4f` | $1.04 | 14 | 809,672 | 80,897 | 5,169 |
+182,559 |
+| [#16](https://github.com/elastic/kibana/actions/runs/25011557405) |
+`pull_request` | `382357b` | $1.32 | 21 | 1,495,919 | 70,406 | 5,226 |
+240,928 |
+| [#17](https://github.com/elastic/kibana/actions/runs/25012064350) |
+`pull_request` | `e93fe0b` | $1.33 | 23 | 1,378,836 | 50,413 | 13,022 |
+240,413 |
+| [#18](https://github.com/elastic/kibana/actions/runs/25013588252) |
+`pull_request` | `04ded1d` | $1.20 | 24 | 1,453,092 | 39,648 | 8,876 |
+220,490 |
+| [#19](https://github.com/elastic/kibana/actions/runs/25030187214) |
+`pull_request` | `88a2c7e` | $1.41 | 16 | 1,165,558 | 99,949 | 8,171 |
+249,210 |
+| [#21](https://github.com/elastic/kibana/actions/runs/25030484848) |
+`pr_review_comment` | `88a2c7e` | $0.45 | 9 | 512,383 | 19,390 | 3,035 |
+82,782 |
+| [#23](https://github.com/elastic/kibana/actions/runs/25031202052) |
+`pull_request` | `66b198f` | $1.39 | 18 | 1,230,107 | 78,104 | 11,420 |
+246,818 |
+| [#26](https://github.com/elastic/kibana/actions/runs/25033088024) |
+`pull_request` | `d59d8c0` | $1.50 | 22 | 1,428,302 | 90,868 | 8,885 |
+269,265 |
+| [#27](https://github.com/elastic/kibana/actions/runs/25034181833) |
+`pull_request` | `d1052ef` | $1.73 | 24 | 2,016,691 | 81,113 | 8,737 |
+317,759 |
+| [#28](https://github.com/elastic/kibana/actions/runs/25034226594) |
+`pr_review_comment` | `d1052ef` | $1.18 | 23 | 1,453,250 | 36,528 |
+7,788 | 213,038 |
+
+| Run | First request cache read | First request cache write | Notes |
+| --- | ---: | ---: | --- |
+| 15 | 0 | 51,751 | Cold 1-hour cache write. |
+| 16 | 35,886 | 15,905 | Stable prefix reused. |
+| 17 | 35,886 | 15,907 | Same prefix hit pattern. |
+| 18 | 35,886 | 15,911 | Same prefix hit pattern. |
+| 19 | 0 | 53,676 | Cold again after long gap + prompt/head changes. |
+| 21 | 45,471 | 8,375 | Comment-reply flow reused 19 prefix and wrote a
+smaller suffix. |
+| 23 | 37,245 | 16,587 | New commit/prompt still reused part of the
+1-hour prefix. |
+| 26 | 0 | 53,761 | Cold again after another gap + prompt/head changes.
+|
+| 27 | 37,245 | 16,511 | Warm PR run on a new head/prompt hash. |
+| 28 | 45,465 | 8,461 | Comment-reply flow reused 27 prefix, but still
+ran long. |
+
+Summary:
+- All observed cache creation was 1-hour (`ephemeral_1h_input_tokens`);
+no 5-minute writes were observed.
+- Average observed cost is about $1.26/run across all ten runs, or about
+$1.37 for normal `pull_request` runs excluding comment replies.
+- Comment replies are not inherently cheap: run 21 was $0.45 because it
+was narrow and 9 turns, while run 28 was $1.18 because it took 23 turns.
+- Cold starts appear after long gaps or prompt churn (runs 15, 19, 26);
+warm runs still reuse partial prefixes even when the commit/prompt hash
+changes.
+- Next tuning is comparing 5-minute vs 1-hour caching, testing cheaper
+models against review quality, and auditing trace data for unnecessary
+output or artifact reads.
+
+---------
+
+Co-authored-by: Tyler Smalley <tyler.smalley@elastic.co>
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",Ikuni17,User,2026-04-28T21:00:30Z,2026-04-28T21:00:30Z,1,7,1819,0,"["".gitattributes"", "".github/CODEOWNERS"", "".github/agents/code-reviewer.md"", "".github/aw/actions-lock.json"", "".github/workflows/prefetch-pr-context.yml"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md""]",265641,[AI] Claude reviewer GH-AW,"## Summary
+
+Closes #254714 
+
+- Adds Claude reviewer using [GH Agentic Workflows](https://github.github.com/gh-aw/introduction/how-they-work/)
+- Adds workflow handling of @/claude mentions in comments
+- Adds a `code-reviewer` subagent for reuse in workflows.
+- Proxies through LiteLLM for Opus 4.7 model
+
+### Testing
+https://github.com/elastic/kibana/actions/workflows/reviewer-claude.lock.yml
+
+This branch is directly in `elastic/kibana` rather than my fork and has been running the workflow for reviews during development with `pull_request` as the event, rather than the final state of `pull_request_target` events. You can see comments Claude has posted and responses to being mentioned. ""No issues found"" comments have been moved to a `no-op` instead, the status checks reflect when the agent runs anyways.
+
+Will need to follow up with a proper `pull_request_target` run after merge. There are some security settings automatically applied during compilation that we cannot verify yet. Since we're gated behind the label, there shouldn't be any issues immediately post merge with the workflow running unnecessarily.
+
+### Note for Reviewers
+- It isn't necessary to review the two `lock` files. They are compiled and generated files, but must be committed for the workflow to run.
+- Open to different model versions, don't have a strong preference towards Opus 4.7
+
+## Cache and cost analysis
+
+Tested ten Opus 4.7 (`llm-gateway/claude-opus-4-7`) reviewer runs with `ENABLE_PROMPT_CACHING_1H` enabled. The cache is active, but the data includes dirty cases: prompt changes, long gaps outside the useful cache window, regular PR review runs, and comment-reply runs.
+
+| Run | Event | Head | Cost | Turns | Cache read | Cache write | Output | Effective tokens |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [#15](https://github.com/elastic/kibana/actions/runs/25011054153) | `pull_request` | `2076d4f` | $1.04 | 14 | 809,672 | 80,897 | 5,169 | 182,559 |
+| [#16](https://github.com/elastic/kibana/actions/runs/25011557405) | `pull_request` | `382357b` | $1.32 | 21 | 1,495,919 | 70,406 | 5,226 | 240,928 |
+| [#17](https://github.com/elastic/kibana/actions/runs/25012064350) | `pull_request` | `e93fe0b` | $1.33 | 23 | 1,378,836 | 50,413 | 13,022 | 240,413 |
+| [#18](https://github.com/elastic/kibana/actions/runs/25013588252) | `pull_request` | `04ded1d` | $1.20 | 24 | 1,453,092 | 39,648 | 8,876 | 220,490 |
+| [#19](https://github.com/elastic/kibana/actions/runs/25030187214) | `pull_request` | `88a2c7e` | $1.41 | 16 | 1,165,558 | 99,949 | 8,171 | 249,210 |
+| [#21](https://github.com/elastic/kibana/actions/runs/25030484848) | `pr_review_comment` | `88a2c7e` | $0.45 | 9 | 512,383 | 19,390 | 3,035 | 82,782 |
+| [#23](https://github.com/elastic/kibana/actions/runs/25031202052) | `pull_request` | `66b198f` | $1.39 | 18 | 1,230,107 | 78,104 | 11,420 | 246,818 |
+| [#26](https://github.com/elastic/kibana/actions/runs/25033088024) | `pull_request` | `d59d8c0` | $1.50 | 22 | 1,428,302 | 90,868 | 8,885 | 269,265 |
+| [#27](https://github.com/elastic/kibana/actions/runs/25034181833) | `pull_request` | `d1052ef` | $1.73 | 24 | 2,016,691 | 81,113 | 8,737 | 317,759 |
+| [#28](https://github.com/elastic/kibana/actions/runs/25034226594) | `pr_review_comment` | `d1052ef` | $1.18 | 23 | 1,453,250 | 36,528 | 7,788 | 213,038 |
+
+| Run | First request cache read | First request cache write | Notes |
+| --- | ---: | ---: | --- |
+| 15 | 0 | 51,751 | Cold 1-hour cache write. |
+| 16 | 35,886 | 15,905 | Stable prefix reused. |
+| 17 | 35,886 | 15,907 | Same prefix hit pattern. |
+| 18 | 35,886 | 15,911 | Same prefix hit pattern. |
+| 19 | 0 | 53,676 | Cold again after long gap + prompt/head changes. |
+| 21 | 45,471 | 8,375 | Comment-reply flow reused 19 prefix and wrote a smaller suffix. |
+| 23 | 37,245 | 16,587 | New commit/prompt still reused part of the 1-hour prefix. |
+| 26 | 0 | 53,761 | Cold again after another gap + prompt/head changes. |
+| 27 | 37,245 | 16,511 | Warm PR run on a new head/prompt hash. |
+| 28 | 45,465 | 8,461 | Comment-reply flow reused 27 prefix, but still ran long. |
+
+Summary:
+- All observed cache creation was 1-hour (`ephemeral_1h_input_tokens`); no 5-minute writes were observed.
+- Average observed cost is about $1.26/run across all ten runs, or about $1.37 for normal `pull_request` runs excluding comment replies.
+- Comment replies are not inherently cheap: run 21 was $0.45 because it was narrow and 9 turns, while run 28 was $1.18 because it took 23 turns.
+- Cold starts appear after long gaps or prompt churn (runs 15, 19, 26); warm runs still reuse partial prefixes even when the commit/prompt hash changes.
+- Next tuning is comparing 5-minute vs 1-hour caching, testing cheaper models against review quality, and auditing trace data for unnecessary output or artifact reads.
+
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",ai/254312/reviewer-gh-aw,main,2026-04-25T00:42:50Z,2026-04-28T21:00:31Z,https://github.com/elastic/kibana/pull/265641,2026-11-25T01:30:22Z
+elastic/kibana,ab0411f834cc8d339344e82c38ff3e78c6cf019b,ok,"[aw / ai] backport resolver: move to claude subagent directly. fix temp id flow (#270271)
+
+## Summary
+
+The subagent prompt which is nested within the `aw` is a Copilot
+directive and is being ignored by Claude. The name field is stripped as
+a unsupproted frontmatter value, then Claude won't use the subagent
+because it does not have a name field.
+
+https://github.com/elastic/kibana/actions/runs/26139224836",Ikuni17,User,2026-05-20T18:30:21Z,2026-05-20T18:30:21Z,1,2,115,116,"["".claude/agents/backport-branch-worker.md"", "".github/workflows/failed-backport-resolver.md""]",270271,[aw / ai] backport resolver: move to claude subagent directly. fix temp id flow,"## Summary
+
+The subagent prompt which is nested within the `aw` is a Copilot directive and is being ignored by Claude. The name field is stripped as a unsupproted frontmatter value, then Claude won't use the subagent because it does not have a name field.
+
+https://github.com/elastic/kibana/actions/runs/26139224836",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ai/backport-resolver-move-subagent,main,2026-05-20T18:27:52Z,2026-05-20T18:30:22Z,https://github.com/elastic/kibana/pull/270271,2026-11-25T01:30:23Z
+elastic/kibana,ac86ab5c47d9ea752dd71104df081e1ef2ec8e0e,ok,"[aw] disable failure reports (#272402)
+
+## Summary
+
+`gh-aw` can create issues when the workflows fail, examples:
+https://github.com/elastic/kibana/issues/271779
+https://github.com/elastic/kibana/issues/271342
+
+These are mostly benign failures and create noise. We can always
+reenable if we want them in the future, but I think proper observability
+at some point for all GH workflows is more appropriate.",Ikuni17,User,2026-06-03T13:00:11Z,2026-06-03T13:00:11Z,1,6,57,54,"["".github/workflows/backlog-groom.lock.yml"", "".github/workflows/backlog-groom.md"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-codex.lock.yml"", "".github/workflows/reviewer-codex.md""]",272402,[aw] disable failure reports,"## Summary
+
+`gh-aw` can create issues when the workflows fail, examples:
+https://github.com/elastic/kibana/issues/271779
+https://github.com/elastic/kibana/issues/271342
+
+These are mostly benign failures and create noise. We can always reenable if we want them in the future, but I think proper observability at some point for all GH workflows is more appropriate.
+
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ci/remove-gh-aw-issue-reporting,main,2026-06-02T20:28:05Z,2026-06-03T13:00:12Z,https://github.com/elastic/kibana/pull/272402,2026-11-25T01:30:25Z
+elastic/kibana,bdfcef3e08c6b00b38d9318d7ada300f68f13455,ok,"[AI] add bot permissions to reviewers (#269823)
+
+## Summary
+
+router and dispatch worked correctly for a comment, but the reviewer
+failed due to bot permissions
+
+https://github.com/elastic/kibana/actions/runs/26061899734/job/76623884698",Ikuni17,User,2026-05-18T21:52:29Z,2026-05-18T21:52:29Z,1,4,52,36,"["".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-codex.lock.yml"", "".github/workflows/reviewer-codex.md""]",269823,[AI] add bot permissions to reviewers,"## Summary
+
+router and dispatch worked correctly for a comment, but the reviewer failed due to bot permissions
+https://github.com/elastic/kibana/actions/runs/26061899734/job/76623884698
+
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ai/fix-bot-permissions-for-dispatch,main,2026-05-18T21:49:18Z,2026-05-18T21:52:30Z,https://github.com/elastic/kibana/pull/269823,2026-11-25T01:30:27Z
+elastic/kibana,c18bfee15afc627634d9b48844acf1e55f652da0,ok,"[AI] Fixes for backport resolver (#269781)
+
+## Summary
+
+- Fixes an issue where allowed base branches glob was incorrect
+- The [failed backport
+resolver](https://github.com/elastic/kibana/actions/workflows/failed-backport-resolver.lock.yml?query=is%3Afailure+is%3Asuccess)
+has been running for a few days in `staged` mode and I had `gpt` analyze
+all the success/failure runs for patterns in incorrect behavior. Then
+adjusted the prompt based on the analysis.
+- The workflow is still in `staged` mode
+
+
+<details>
+
+<summary>GPT Analysis</summary>
+
+The biggest agent behavior issue is PR assignment drift. The workflow
+requires assigning each created backport PR to the source PR author, but
+only 7 assign_to_user outputs were emitted for 38 create_pull_request
+outputs. 16 of 23 PR-producing runs created PR outputs with no
+assignment.
+
+The second pattern is worker prompt drift. Parent agents often rewrote
+the branch-worker task instead of following the exact
+backport-branch-worker contract in
+.github/workflows/failed-backport-resolver.md: some used safeoutputs
+CLI, custom PR bodies, direct git push, optional base fallback, or
+skipped assignment.
+
+The clearest behavioral regression was run 26108613801 / workflow 3634
+for PR 265094: it requested a PR while preserving conflict markers,
+despite reporting needs manual backport. Later runs 26112478517 and
+26112485880 for the same PR corrected this by aborting and posting only
+the manual-backport summary.
+
+Positive pattern: I did not find broad PR searches. The agents generally
+stayed within source-PR-local metadata/comments for existing-backport
+detection, which matches the workflow instructions.
+
+</details>",Ikuni17,User,2026-05-20T00:28:22Z,2026-05-20T00:28:22Z,1,2,50,27,"["".github/workflows/failed-backport-resolver.lock.yml"", "".github/workflows/failed-backport-resolver.md""]",269781,[AI] Fixes for backport resolver,"## Summary
+
+- Fixes an issue where allowed base branches glob was incorrect
+- The [failed backport resolver](https://github.com/elastic/kibana/actions/workflows/failed-backport-resolver.lock.yml?query=is%3Afailure+is%3Asuccess) has been running for a few days in `staged` mode and I had `gpt` analyze all the success/failure runs for patterns in incorrect behavior. Then adjusted the prompt based on the analysis.
+- The workflow is still in `staged` mode
+
+
+<details>
+
+<summary>GPT Analysis</summary>
+
+The biggest agent behavior issue is PR assignment drift. The workflow requires assigning each created backport PR to the source PR author, but only 7 assign_to_user outputs were emitted for 38 create_pull_request outputs. 16 of 23 PR-producing runs created PR outputs with no assignment.
+
+The second pattern is worker prompt drift. Parent agents often rewrote the branch-worker task instead of following the exact backport-branch-worker contract in .github/workflows/failed-backport-resolver.md: some used safeoutputs CLI, custom PR bodies, direct git push, optional base fallback, or skipped assignment.
+
+The clearest behavioral regression was run 26108613801 / workflow 3634 for PR 265094: it requested a PR while preserving conflict markers, despite reporting needs manual backport. Later runs 26112478517 and 26112485880 for the same PR corrected this by aborting and posting only the manual-backport summary.
+
+Positive pattern: I did not find broad PR searches. The agents generally stayed within source-PR-local metadata/comments for existing-backport detection, which matches the workflow instructions.
+
+</details>",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0"", ""reviewer:codex""]",ai/fix-base-branches-backport-resolver,main,2026-05-18T16:15:18Z,2026-05-20T00:28:23Z,https://github.com/elastic/kibana/pull/269781,2026-11-25T01:30:28Z
+elastic/kibana,cf5eee550ecc917afce26c58b0c474ae91de6a04,ok,"[Flaky Test Fixer] Disable `staged` mode, add classification labels (#273352)
+
+This PR disables [staged
+mode](https://github.github.com/gh-aw/reference/staged-mode/) so that
+flaky test fixer agentic workflow will actually create a PR
+`ai:auto-flaky-fix` (instead of only outputting the PR it _would_ create
+in the GitHub Workflow page details). We also nudge developers to add
+the label in the failed test investigator comment itself.
+
+This PR updates the workflows so they add classification labels to the
+`failed-test` issue and the PR that is created (more details in the PR
+diff itself).",csr,User,2026-06-17T08:13:43Z,2026-06-17T08:13:43Z,1,5,198,59,"["".github/CODEOWNERS"", "".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",273352,"[Flaky Test Fixer] Disable `staged` mode, add classification labels","This PR disables [staged mode](https://github.github.com/gh-aw/reference/staged-mode/) so that flaky test fixer agentic workflow will actually create a PR `ai:auto-flaky-fix` (instead of only outputting the PR it _would_ create in the GitHub Workflow page details). We also nudge developers to add the label in the failed test investigator comment itself. 
+
+This PR updates the workflows so they add classification labels to the `failed-test` issue and the PR that is created (more details in the PR diff itself).",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",flaky-test-workflows-disable-staged-mode,main,2026-06-15T12:52:50Z,2026-06-17T08:13:44Z,https://github.com/elastic/kibana/pull/273352,2026-11-25T01:30:29Z
+elastic/kibana,d026d4b91fad6173ba5daac78f57f7938d4062ae,ok,"[AI] Route reviewer comments through fork-safe bridge (#267857)
+
+## Summary
+When commenting on a fork PR with `@claude` or `@codex`, the comment
+triggers do not have secret access and thus the agent fails to
+initialize. Example:
+https://github.com/elastic/kibana/actions/runs/25410260706. This was
+missed in initial testing because the PRs were in the org's repo instead
+of my fork.
+
+From what I can tell the only way around this permission issue:
+1. Low permission comment trigger `reviewer-command-router.yml`
+2. `reviewer-command-dispatcher.yml` is a `workflow_run` which triggers
+when (1) completes successfully
+3. `reviewer-<engine>` will be triggered with proper permissions via
+`workflow_dispatch` and proceed in comment follow up mode
+
+### Testing
+Local `act` testing exercised:
+
+1. router matching `issue_comment` path and produced the expected
+`reviewer-comment/comment.json`
+2. router non-matching `issue_comment` skip path and skipped cleanly
+3. dispatcher `workflow_run` path with a temporary local mock that read
+the synthetic comment artifact and reached the workflow-dispatch logic
+
+---------
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
+Co-authored-by: Tyler Smalley <tylersmalley@gmail.com>",Ikuni17,User,2026-05-18T21:22:50Z,2026-05-18T21:22:50Z,1,8,502,240,"["".github/agents/code-reviewer.md"", "".github/scripts/reviewer_comment.js"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-codex.lock.yml"", "".github/workflows/reviewer-codex.md"", "".github/workflows/reviewer-comment-dispatcher.yml"", "".github/workflows/reviewer-comment-router.yml""]",267857,[AI] Route reviewer comments through fork-safe bridge,"## Summary
+When commenting on a fork PR with `@claude` or `@codex`, the comment triggers do not have secret access and thus the agent fails to initialize. Example: https://github.com/elastic/kibana/actions/runs/25410260706. This was missed in initial testing because the PRs were in the org's repo instead of my fork.
+
+From what I can tell the only way around this permission issue:
+1. Low permission comment trigger `reviewer-command-router.yml`
+2. `reviewer-command-dispatcher.yml` is a `workflow_run` which triggers when (1) completes successfully
+3. `reviewer-<engine>` will be triggered with proper permissions via `workflow_dispatch` and proceed in comment follow up mode
+
+### Testing
+Local `act` testing exercised:
+
+1. router matching `issue_comment` path and produced the expected `reviewer-comment/comment.json`
+2. router non-matching `issue_comment` skip path and skipped cleanly
+3. dispatcher `workflow_run` path with a temporary local mock that read the synthetic comment artifact and reached the workflow-dispatch logic",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0"", ""reviewer:codex""]",ci/fork-reviewer-command-bridge-9f4a2c7b,main,2026-05-06T03:23:39Z,2026-05-18T21:22:51Z,https://github.com/elastic/kibana/pull/267857,2026-11-25T01:30:31Z
+elastic/kibana,d74bcda6e65f3d9795f516fcea57f35f2ca8a37f,ok,"[ci] enable claude reviewer by default (#274743)
+
+## Summary
+
+- Closes #274055 
+- Enables Claude reviewer by default on all PRs
+- Adjusts other workflows so that the `reviewer:claude` label is not
+required for commenting",Ikuni17,User,2026-06-23T22:54:19Z,2026-06-23T22:54:19Z,1,4,37,82,"["".github/scripts/reviewer_comment.js"", "".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md"", "".github/workflows/reviewer-comment-router.yml""]",274743,[ci] enable claude reviewer by default,"## Summary
+
+- Closes #274055 
+- Enables Claude reviewer by default on all PRs
+- Adjusts other workflows so that the `reviewer:claude` label is not required for commenting
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",feature/274055/enable-claude-reviewer-by-default,main,2026-06-23T22:09:54Z,2026-06-23T22:54:19Z,https://github.com/elastic/kibana/pull/274743,2026-11-25T01:30:33Z
+elastic/kibana,db5ba681b0eb3222be1cd6989b7eba82ca49d0a7,ok,"[Failed Test Investigator] Stop workflow from cancelling its own runs due to unrelated label events (#274141)
+
+I noticed the failed test investigator workflow did not post any comment
+for issue #274131.
+
+Upon further investigation, it looks like multiple label events (e.g.,
+`failed-test`, and then `needs-team`) ran one after the other using the
+same ""lane"" and the only valid labeling event that would have triggered
+the workflow (aka `failed-test`) was cancelled because of the following
+`needs-team` label event. This PR computes a different lane name for
+`failed-test` label events so they won't be ""overridden"" by other
+events.
+
+The fix mirrors what we already do in the Codex/Claude PR reviewers:
+give unrelated label events their own concurrency lane (suffixed by the
+label name) so they skip harmlessly.",csr,User,2026-06-19T14:39:53Z,2026-06-19T14:39:53Z,1,2,34,16,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",274141,[Failed Test Investigator] Stop workflow from cancelling its own runs due to unrelated label events,"I noticed the failed test investigator workflow did not post any comment for issue #274131. 
+
+Upon further investigation, it looks like multiple label events (e.g., `failed-test`, and then `needs-team`) ran one after the other using the same ""lane"" and the only valid labeling event that would have triggered the workflow (aka `failed-test`) was cancelled because of the following `needs-team` label event. This PR computes a different lane name for `failed-test` label events so they won't be ""overridden"" by other events.
+
+The fix mirrors what we already do in the Codex/Claude PR reviewers: give unrelated label events their own concurrency lane (suffixed by the label name) so they skip harmlessly.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",fix/failed-test-investigator-self-cancel,main,2026-06-19T10:45:39Z,2026-06-19T14:39:54Z,https://github.com/elastic/kibana/pull/274141,2026-11-25T01:30:34Z
+elastic/kibana,dd7e3c7e96a9a278d9c9f45820e75326f4a8e8fa,ok,"[Flaky test fixer] Fix failed test investigator trigger, tweak flaky test fixer PR output (#273711)
+
+This PR updates the failed test investigator workflow so that it won't
+trigger on `ai:fix-flaky` label add (we harden the trigger, there's no
+need to run the investigator after that label add - in most cases the
+investigator should already have provided an analysis). It also updates
+the flaky test fixer so that the PR output is more readable.",csr,User,2026-06-17T15:56:46Z,2026-06-17T15:56:46Z,1,4,60,46,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md"", "".github/workflows/flaky-test-fixer.lock.yml"", "".github/workflows/flaky-test-fixer.md""]",273711,"[Flaky test fixer] Fix failed test investigator trigger, tweak flaky test fixer PR output","This PR updates the failed test investigator workflow so that it won't trigger on `ai:fix-flaky` label add (we harden the trigger, there's no need to run the investigator after that label add - in most cases the investigator should already have provided an analysis). It also updates the flaky test fixer so that the PR output is more readable.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""reviewer:claude"", ""v9.5.0""]",fix-failed-test-investigator-trigger,main,2026-06-17T12:46:37Z,2026-06-17T15:56:47Z,https://github.com/elastic/kibana/pull/273711,2026-11-25T01:30:36Z
+elastic/kibana,e05de013822270e59aaacf01e94280720dbef4bd,ok,"[Flaky Test Investigator] Add label to `failed-test` issues if a suggested fix is found (#268702)
+
+This PR updates the existing Flaky Test Workflow to:
+
+- Post a shorter comment on `failed-test` GitHub issues, with the rest
+of the details tucked behind an expandable ""More details"" section.
+- Apply an `ai:auto-flaky-fix` label to Scout test failures on
+`kibana-on-merge` when the agent can propose a fix. A separate workflow
+(coming in a follow-up) will pick up issues with this label.
+
+---------
+
+Co-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",csr,User,2026-05-18T09:10:31Z,2026-05-18T09:10:31Z,1,2,138,96,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",268702,[Flaky Test Investigator] Add label to `failed-test` issues if a suggested fix is found,"This PR updates the existing Flaky Test Workflow to:
+
+- Post a shorter comment on `failed-test` GitHub issues, with the rest of the details tucked behind an expandable ""More details"" section.
+- Apply an `ai:auto-flaky-fix` label to Scout test failures on `kibana-on-merge` when the agent can propose a fix. A separate workflow (coming in a follow-up) will pick up issues with this label.",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0"", ""reviewer:codex""]",classify-flaky-test-failures,main,2026-05-11T15:04:12Z,2026-05-18T09:10:32Z,https://github.com/elastic/kibana/pull/268702,2026-11-25T01:30:37Z
+elastic/kibana,e648653401442d7f3c7fdee2367dfca0a1744c09,ok,"[Flaky Test Fixer] Pass issue number to `add-labels` and `add-comment` safe outputs (#269929)
+
+### Context
+
+The `safe_outputs` step in the Failed Test Investigator workflow
+occasionally fails with this error:
+
+```
+Target is ""*"" but no item_number/issue_number specified in add_comment item
+```
+
+See failing run
+[here](https://github.com/elastic/kibana/actions/runs/26093745165/job/76727040910)
+and
+[here](https://github.com/elastic/kibana/actions/runs/26086628430/job/76702372554),
+causing the flaky test investigation comment not to be posted. [Full
+list of failing
+checks](https://github.com/elastic/kibana/actions/workflows/failed-test-investigator.lock.yml?query=is%3Afailure).
+
+This PR fixes this issue by pinning the issue number via a YAML anchor
+(same pattern as `failed-backport-resolver.md`, `reviewer-claude.md`,
+and `reviewer-codex.md`), so the target is fixed at workflow start and
+the agent never needs to supply it.",csr,User,2026-05-19T13:27:15Z,2026-05-19T13:27:15Z,1,2,28,19,"["".github/workflows/failed-test-investigator.lock.yml"", "".github/workflows/failed-test-investigator.md""]",269929,[Flaky Test Fixer] Pass issue number to `add-labels` and `add-comment` safe outputs,"### Context
+
+The `safe_outputs` step in the Failed Test Investigator workflow occasionally fails with this error:
+
+```
+Target is ""*"" but no item_number/issue_number specified in add_comment item
+```
+
+See failing run [here](https://github.com/elastic/kibana/actions/runs/26093745165/job/76727040910) and [here](https://github.com/elastic/kibana/actions/runs/26086628430/job/76702372554), causing the flaky test investigation comment not to be posted. [Full list of failing checks](https://github.com/elastic/kibana/actions/workflows/failed-test-investigator.lock.yml?query=is%3Afailure).
+
+This PR fixes this issue by pinning the issue number via a YAML anchor (same pattern as `failed-backport-resolver.md`, `reviewer-claude.md`, and `reviewer-codex.md`), so the target is fixed at workflow start and the agent never needs to supply it.
+",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0"", ""reviewer:codex""]",fix-failed-test-investigator-workflow,main,2026-05-19T12:24:29Z,2026-05-19T13:27:15Z,https://github.com/elastic/kibana/pull/269929,2026-11-25T01:30:39Z
+elastic/kibana,eb743555eb8f1845f57eb3f122b8b47d32cb47fb,ok,"[Flaky Test Fixer] Use `flaky-test-investigator` skill in Failed Test Investigator workflow (#271443)
+
+This PR updates the existing Failed Test Investigator workflow to use
+the [newly introduced](https://github.com/elastic/kibana/pull/269071)
+`flaky-test-investigator` skill. The skill is being picked up correctly:
+see sample output
+[here](https://github.com/elastic/sdh-kibana-automated-issue-triage/issues/18#issuecomment-4555843774).
+
+### Local testing
+
+You can test the workflow by invoking it locally:
+
+```
+gh aw trial ./.github/workflows/failed-test-investigator.md \
+  --logical-repo elastic/kibana \
+  --trigger-context https://github.com/elastic/kibana/issues/270988
+```
+
+The command above will create a private repository and invoke the
+workflow for you. You'll first need to add a `LITELLM_API_KEY` secret to
+the private/test repository that `gh aw trial` creates for you for the
+workflow to work (generate it via LiteLLM, for example).",csr,User,2026-05-28T12:06:02Z,2026-05-28T12:06:02Z,1,1,22,54,"["".github/workflows/failed-test-investigator.md""]",271443,[Flaky Test Fixer] Use `flaky-test-investigator` skill in Failed Test Investigator workflow,"This PR updates the existing Failed Test Investigator workflow to use the [newly introduced](https://github.com/elastic/kibana/pull/269071) `flaky-test-investigator` skill. The skill is being picked up correctly: see sample output [here](https://github.com/elastic/sdh-kibana-automated-issue-triage/issues/18#issuecomment-4555843774).
+
+### Local testing
+
+You can test the workflow by invoking it locally:
+
+```
+gh aw trial ./.github/workflows/failed-test-investigator.md \
+  --logical-repo elastic/kibana \
+  --trigger-context https://github.com/elastic/kibana/issues/270988
+```
+
+The command above will create a private repository and invoke the workflow for you. You'll first need to add a `LITELLM_API_KEY` secret to the private/test repository that `gh aw trial` creates for you for the workflow to work (generate it via LiteLLM, for example).",closed,csr,User,"[""release_note:skip"", ""backport:skip"", ""v9.5.0""]",update-flaky-test-investigator-workflow,main,2026-05-27T12:40:26Z,2026-05-28T12:06:03Z,https://github.com/elastic/kibana/pull/271443,2026-11-25T01:30:40Z
+elastic/kibana,f48814641a94b8482acaffc54f7c875cd3ba729d,ok,"[aw] bump claude reviewer model to opus 4.8 (#272774)
+
+## Summary
+
+Move the reviewer to `Opus 4.8`. From what I can tell in LiteLLM it is
+the same cost as `4.7`",Ikuni17,User,2026-06-05T18:10:51Z,2026-06-05T18:10:51Z,1,2,16,16,"["".github/workflows/reviewer-claude.lock.yml"", "".github/workflows/reviewer-claude.md""]",272774,[aw] bump claude reviewer model to opus 4.8,"## Summary
+
+Move the reviewer to `Opus 4.8`. From what I can tell in LiteLLM it is the same cost as `4.7`
+",closed,Ikuni17,User,"[""Team:Operations"", ""release_note:skip"", ""backport:skip"", ""v9.5.0""]",ai/bump-to-opus-4-8,main,2026-06-04T23:18:05Z,2026-06-05T18:10:52Z,https://github.com/elastic/kibana/pull/272774,2026-11-25T01:30:42Z

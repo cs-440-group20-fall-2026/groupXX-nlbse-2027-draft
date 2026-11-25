@@ -1,0 +1,181 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+doggy8088/Apptopia,1,issue_comment,3913014328,doggy8088,User,2026-02-17T08:19:40Z,,,"@copilot 加入以下特性，更新相關範本、文件與自動化腳步。
+
+## 應用類型分類（需求必選）
+
+為了讓需求更容易評估實作方式、工作量與交付形式，**每個 Issue 必須明確選擇一種主要應用類型**。  
+若需求同時涵蓋多種類型，請指定「主要類型」，其餘作為補充說明。
+
+### 1) 網頁應用程式（Web Application）
+- 形式：網站、Web UI、後台系統、互動式工具頁面
+- 技術範圍：HTML/CSS/JavaScript、前端框架、後端 API
+- 適合情境：
+  - 需要圖形化介面
+  - 需要在瀏覽器中操作
+- 交付形式：
+  - 原始碼
+  - README 操作說明
+  -（視情況）簡易部署方式
+
+---
+
+### 2) 腳本（Script）
+- 形式：單一或少量檔案的自動化程式
+- 技術範圍：Shell、Python、Node.js、PowerShell 等
+- 適合情境：
+  - 自動化重複性工作
+  - 資料轉換、整理、批次處理
+- 交付形式：
+  - 可直接執行的腳本
+  - 使用範例與參數說明
+
+---
+
+### 3) CLI 工具（Command Line Tool）
+- 形式：具備明確指令介面的命令列工具
+- 技術範圍：可編譯或直譯語言皆可
+- 適合情境：
+  - 工程師使用
+  - 可被整合進 CI/CD 或其他工具鏈
+- 交付形式：
+  - CLI 指令說明
+  - 安裝與使用文件
+  - 基本錯誤處理
+
+---
+
+### 4) API 服務（API Service）
+- 形式：提供 HTTP API 或其他程式介面
+- 技術範圍：REST / GraphQL / RPC 等
+- 適合情境：
+  - 供其他系統或程式呼叫
+  - 不需要直接給終端使用者操作介面
+- 交付形式：
+  - API 文件（路由、參數、回傳格式）
+  - 範例請求與回應
+
+---
+
+### 5) 桌面應用程式（Desktop Application）
+- 形式：Windows / macOS / Linux 桌面程式
+- 技術範圍：跨平台或單一平台皆可
+- 適合情境：
+  - 需要本機存取資源
+  - 不適合用瀏覽器完成的操作
+- 交付形式：
+  - 原始碼
+  - 執行方式或封裝說明
+
+---
+
+### 6) 遊戲原型（Game Prototype）
+- 形式：可操作、可遊玩的最小版本
+- 技術範圍：Web、桌面、簡單遊戲引擎或自製框架
+- 適合情境：
+  - 驗證玩法或核心機制
+  - 不以完整內容或美術為目標
+- 交付形式：
+  - 可執行版本或原始碼
+  - 遊戲規則與操作說明
+
+---
+
+### 7) 函式庫／套件（Library / Package）
+- 形式：可被其他專案引用的模組
+- 技術範圍：依語言生態而定
+- 適合情境：
+  - 解決單一明確問題
+  - 強調可重用性
+- 交付形式：
+  - API 說明
+  - 使用範例
+  - 基本測試
+
+---
+
+### Issue 中的填寫方式（新增欄位）
+
+請在 Issue 的「基本資訊」區段新增以下欄位：
+
+- **應用類型**：  
+  - 網頁應用程式 / 腳本 / CLI 工具 / API 服務 / 桌面應用程式 / 遊戲原型 / 函式庫  
+- **是否為混合型**：是 / 否  
+  - 若是，請說明主次關係
+
+---
+
+### 分類使用原則
+
+- 一個需求 **只能有一個主要應用類型**
+- 分類只用來協助評估與交付，不代表技術或品質高低
+- 若分類與實際需求不符，會要求在 Issue 中修正後再進行評估",2026-11-25T02:20:19Z
+doggy8088/Apptopia,1,issue_comment,3913033950,Copilot,Bot,2026-02-17T08:25:01Z,,,"
+> @copilot 加入以下特性，更新相關範本、文件與自動化腳步。
+> 
+> ## 應用類型分類（需求必選）...
+
+已完成所有更新！實作內容：
+
+**Issue Templates 更新：**
+- ✅ 新增「應用類型（必選）」dropdown，包含 7 種類型
+- ✅ 新增「是否為混合型」欄位
+- ✅ 兩個範本（app-tool.yml, app-game.yml）都已更新
+
+**Workflow 自動化更新：**
+- ✅ 新增 7 個應用類型標籤分類邏輯
+- ✅ 更新 safe-outputs 上限至 10 個標籤
+- ✅ 新增詳細的應用類型分類規則
+- ✅ 更新範例展示不同應用類型的標籤
+
+**文件更新：**
+- ✅ README.md 包含所有 7 個新標籤的建立指令
+- ✅ 說明工作流程如何處理應用類型分類
+
+Commit: 893ff39
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v8`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v8 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.45.4`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.45.4 --jq .object.sha` (http block)
+> - `https://api.github.com/user`
+>   - Triggering command: `/usr/bin/gh gh api user --jq .login` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/doggy8088/Apptopia/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+",2026-11-25T02:20:19Z
+doggy8088/Apptopia,1,issue_comment,3913051539,doggy8088,User,2026-02-17T08:29:50Z,,,@copilot Firewall rules is disabled now. Please try again and validate current implementation ,2026-11-25T02:20:19Z
+doggy8088/Apptopia,1,issue_comment,3913060341,Copilot,Bot,2026-02-17T08:32:04Z,,,"
+> @copilot Firewall rules is disabled now. Please try again and validate current implementation 
+
+Validation complete! ✅
+
+**Network Connectivity:**
+- Successfully accessed GitHub API and external resources
+- gh-aw v0.45.4 installed and working
+
+**Implementation Status:**
+- Workflow compiles: 0 errors, 0 warnings
+- Both templates contain all 7 application types + hybrid field
+- YAML syntax validated for all template files
+- Lock file generated successfully (51.8 KB)
+
+**All Components Verified:**
+1. ✅ Issue templates with 7 application types
+2. ✅ Hybrid type classification field
+3. ✅ Workflow labeling logic for all types
+4. ✅ Documentation with label setup commands
+5. ✅ MIT License (Will 保哥, 2026)
+
+The implementation is fully functional and ready for use! No issues found.",2026-11-25T02:20:19Z

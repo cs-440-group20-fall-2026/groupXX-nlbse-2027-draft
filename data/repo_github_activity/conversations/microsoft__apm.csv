@@ -1,0 +1,2234 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/apm,104,issue_comment,3969639538,danielmeppiel,User,2026-02-26T22:36:26Z,,,"## Review Comment Resolution Summary
+
+After thoroughly verifying all 22 review threads against the actual [gh-aw documentation and source](https://github.com/github/gh-aw), here's what was done:
+
+### Fixes Applied (2 commits)
+
+**Commit `0b75ae2` — 3 real issues fixed:**
+
+1. **Agent file synced with upstream `main`** (addresses @SebastienDegodez's comments)
+   - All prompt route URLs updated from stale commit SHAs to `main`
+   - Added `disable-model-invocation: true`
+   - Added all 8 prompt routes (create, update, debug, upgrade, report, shared, dependabot, test-coverage)
+   - Added single-file output note
+
+2. **`pip install -e .` → `uv sync`** in `cli-consistency-checker.md`
+   - Now uses `curl -LsSf https://astral.sh/uv/install.sh | sh && uv sync && source .venv/bin/activate`
+   - Matches project conventions (CONTRIBUTING.md, CI)
+
+3. **Added `auto-merge: true` + `reviewers: [copilot]`** to `daily-doc-updater.md`
+   - PR description claimed auto-merge behavior; config now matches
+
+**Commit `d72a12c` — Version upgrade v0.42.2 → v0.50.5:**
+- All 3 lock files recompiled with `gh aw compile --action-tag v0.50.5`
+- `agentics-maintenance.yml` manually updated to v0.50.5
+- All 18 `actions/setup@` references now at v0.50.5
+
+### Review Comments Assessed as Non-Issues (with rationale)
+
+| Comment | Verdict | Reason |
+|---------|---------|--------|
+| `ubuntu-slim` not a standard runner (×3) | **Non-issue** | Standard gh-aw compiled runner label, used across 900+ public repos. Injected by compiler. |
+| `permissions: read-all` too broad | **Non-issue** | Valid GitHub Actions syntax, appropriate for read-only workflows |
+| `daily` cron shorthand | **Non-issue** | Valid gh-aw frontmatter; compiler translates to randomized cron in lock file |
+| `bash: true` / `grep '*'` patterns | **Non-issue** | Bash allowlist patterns (shell glob), not regex |
+| Slash command `reaction` indentation | **Non-issue** | Correct gh-aw YAML schema — `reaction` is a peer field under `on:` |
+| README.md edits | **Non-issue** | `doc-sync.instructions.md` already guards README as special case |
+| `expires: 2d` too short | **Design choice** | With auto-merge + Copilot reviewer, 2d is reasonable. Will monitor. |
+
+### Verdict
+
+PR is ready to merge. All legitimate issues from both human reviewers and Copilot reviewer have been addressed. The remaining unresolved threads are false positives from the automated reviewer not being familiar with gh-aw's domain-specific conventions.",2026-11-25T02:40:55Z
+microsoft/apm,104,review,3850960305,copilot-pull-request-reviewer[bot],Bot,2026-02-24T22:59:34Z,COMMENTED,,"## Pull request overview
+
+This PR introduces three GitHub Agentic Workflows (gh-aw) that automate documentation maintenance, test improvement, and CLI consistency checking for the APM repository. These workflows use the gh-aw framework's markdown-based workflow syntax, which differs from standard GitHub Actions YAML format and requires compilation via `gh aw compile` before execution.
+
+**Changes:**
+- Adds daily-doc-updater.md to automatically sync documentation with code changes from merged PRs
+- Adds daily-test-improver.md with 7 round-robin testing tasks and /test-assist command support
+- Adds cli-consistency-checker.md to validate CLI help text against documentation
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 11 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/daily-doc-updater.md` | Scans last 24h of commits, identifies doc drift, creates PRs to update docs/ files while flagging README.md changes for human review |
+| `.github/workflows/daily-test-improver.md` | Comprehensive testing assistant with command discovery, opportunity identification, test implementation, PR maintenance, and monthly reporting |
+| `.github/workflows/cli-consistency-checker.md` | Validates all APM CLI commands by running --help, cross-referencing docs, and reporting inconsistencies via consolidated issues |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/daily-test-improver.md:169**
+* The workflow references `src/AGENTS.md` which does not exist in the repository. AGENTS.md is a generated output file, not a source file. Consider removing this reference or replacing it with appropriate documentation files.
+```
+   - Read `src/AGENTS.md` for any coding conventions or guidelines.
+```
+**.github/workflows/daily-test-improver.md:267**
+* The workflow references `src/AGENTS.md` which does not exist in the repository. AGENTS.md is a generated output file, not a source file. Consider removing this reference or replacing it with appropriate documentation files.
+```
+- Read `src/AGENTS.md` before every run to stay aligned with project conventions.
+```
+</details>
+
+",2026-11-25T02:40:55Z
+microsoft/apm,104,review,3851207589,copilot-pull-request-reviewer[bot],Bot,2026-02-25T00:29:03Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 10 out of 10 changed files in this pull request and generated 9 comments.
+
+
+
+",2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863387176,SebastienDegodez,User,2026-02-26T20:31:18Z,APPROVED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863902348,danielmeppiel,User,2026-02-26T22:34:46Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863903367,danielmeppiel,User,2026-02-26T22:35:01Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863903368,danielmeppiel,User,2026-02-26T22:35:01Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863903370,danielmeppiel,User,2026-02-26T22:35:01Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863903379,danielmeppiel,User,2026-02-26T22:35:01Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863904678,danielmeppiel,User,2026-02-26T22:35:23Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863904683,danielmeppiel,User,2026-02-26T22:35:23Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863904686,danielmeppiel,User,2026-02-26T22:35:23Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863904697,danielmeppiel,User,2026-02-26T22:35:23Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863905936,danielmeppiel,User,2026-02-26T22:35:42Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863905940,danielmeppiel,User,2026-02-26T22:35:42Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863905941,danielmeppiel,User,2026-02-26T22:35:42Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3863905965,danielmeppiel,User,2026-02-26T22:35:42Z,COMMENTED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review,3865862929,SebastienDegodez,User,2026-02-27T09:17:57Z,APPROVED,,,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952030,Copilot,Bot,2026-02-24T22:59:31Z,,.github/workflows/daily-test-improver.md,"The workflow references `src/AGENTS.md` multiple times (lines 126, 169, 267) but this file does not exist in the repository. AGENTS.md is a generated output file that lives in the project root or workspace, not in the src/ directory. This should likely reference project documentation files or be removed if not applicable.
+
+This issue also appears in the following locations of the same file:
+- line 169
+- line 267
+```suggestion
+   - Read `AGENTS.md` for any agent-specific testing guidance.
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952067,Copilot,Bot,2026-02-24T22:59:31Z,,.github/workflows/cli-consistency-checker.md,"Installation command uses `pip install -e .` instead of the project-standard `uv` tooling. According to the codebase conventions (see CONTRIBUTING.md and existing CI workflows like ci.yml:76), this project uses `uv` for dependency management. The installation should use `uv sync` or `uv pip install -e .` for consistency. Additionally, since gh-aw workflows may not have uv pre-installed, you may need to install it first or use the Python environment that's provided.
+```suggestion
+# Install uv if not already available
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH=""$HOME/.local/bin:$PATH""
+
+cd ""$GITHUB_WORKSPACE""
+uv pip install -e .
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952076,Copilot,Bot,2026-02-24T22:59:32Z,,.github/workflows/daily-doc-updater.md,"Spelling error: ""succint"" should be ""succinct"" (missing the second 'c'). This typo also exists in the source file `.github/instructions/doc-sync.instructions.md:12` and should be fixed there as well to maintain consistency.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952079,Copilot,Bot,2026-02-24T22:59:32Z,,.github/workflows/cli-consistency-checker.md,"The bash tool permission allows wildcard execution (`""*""`) which permits running any bash command. While this is noted as required for comprehensive CLI testing, consider whether a more restrictive allowlist of specific commands (e.g., `apm --help`, `apm --version`, `pip install`, etc.) would be sufficient. Wildcard permissions increase the attack surface if the workflow is compromised. If wildcard access is genuinely needed, document the security justification.
+```suggestion
+    - ""apm *""
+    - ""uv *""
+    - ""python *""
+    - ""pip *""
+    - ""ls""
+    - ""ls *""
+    - ""cat *""
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952083,Copilot,Bot,2026-02-24T22:59:32Z,,.github/workflows/daily-test-improver.md,"The bash tool permission allows wildcard execution (`- ""*""`) which permits running any bash command. While this may be necessary for comprehensive testing operations, consider whether a more restrictive allowlist would suffice. Wildcard permissions increase the attack surface. If truly required, consider documenting the security justification and ensuring the workflow only runs on trusted events (scheduled runs and manual triggers, not on untrusted PR code).
+```suggestion
+    - ""uv *""
+    - ""pytest *""
+    - ""python *""
+    - ""pip *""
+    - ""bash ./scripts/*""
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952096,Copilot,Bot,2026-02-24T22:59:32Z,,.github/workflows/daily-doc-updater.md,"The `auto-merge: true` configuration may be too aggressive for documentation updates. While the PR description states the original workflow had a 96% merge rate, automatically merging documentation changes without human review could introduce errors or inappropriate content. Consider setting this to `false` and relying on manual approval, or at minimum add additional safeguards like requiring CI checks to pass or limiting auto-merge to minor typo fixes.
+```suggestion
+    auto-merge: false
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952112,Copilot,Bot,2026-02-24T22:59:33Z,,.github/workflows/daily-doc-updater.md,"The `schedule` field uses `daily` as a shorthand, but the description states workflows run at specific times (8 AM UTC for daily-doc-updater). This may cause ambiguity - if the gh-aw framework supports time specification for daily schedules, consider using an explicit time like `daily: ""08:00""` or similar syntax to match the stated behavior in the PR description.
+```suggestion
+    - cron: ""0 8 * * *""
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952125,Copilot,Bot,2026-02-24T22:59:33Z,,.github/workflows/daily-doc-updater.md,"The grep patterns `grep -r '*' docs` and `grep -r '*' src` will literally search for asterisk characters, not match all files. If the intent is to search all content, use `grep -r '.*' docs` for regex or simply `grep -r '' docs` to match all lines. If searching for literal asterisks is intended, this is fine but seems unusual for documentation scanning.
+```suggestion
+    - ""grep -r '' docs""
+    - ""grep -r '' src""
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952141,Copilot,Bot,2026-02-24T22:59:33Z,,.github/workflows/daily-test-improver.md,"The slash_command configuration has `reaction: ""eyes""` at line 17, but this field appears to be at the wrong indentation level. It seems like it should be a sub-field of `slash_command` (indented), not a peer of `on`. Verify that this is the correct syntax for gh-aw slash command reactions.
+```suggestion
+    reaction: ""eyes""
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952157,Copilot,Bot,2026-02-24T22:59:33Z,,.github/workflows/daily-test-improver.md,"The workflow uses `permissions: read-all` which grants read access to all scopes. While safer than write permissions, this is broader than necessary. Following the principle of least privilege (as stated in the CI/CD coding guideline), consider explicitly listing only the required permissions (e.g., `contents: read`, `issues: read`, `pull-requests: read`, `actions: read`) rather than using the blanket `read-all` directive.
+```suggestion
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2849952173,Copilot,Bot,2026-02-24T22:59:34Z,,.github/workflows/daily-test-improver.md,"Incorrect repository reference: the workflow refers to `microsoft/apm` but the actual repository is `danielmeppiel/apm` (as evidenced by README.md line 4 and other references throughout the codebase).
+```suggestion
+You are the **Test Improver** for the APM (Agent Package Manager) repository (`danielmeppiel/apm`). APM is a Python CLI tool for managing AI agent configuration — it discovers, installs, and compiles `.instructions.md`, `.prompt.md`, `AGENTS.md`, and other agent primitives.
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194449,Copilot,Bot,2026-02-25T00:29:01Z,,.github/workflows/daily-test-improver.lock.yml,"In the generated Safe Outputs config, `push_to_pull_request_branch` is configured with `max: 0`, which effectively disables the ability for the agent to push follow-up commits to existing PR branches. This contradicts the workflow frontmatter (which enables `push-to-pull-request-branch`) and will prevent Task 4 (maintain PRs / fix CI) from working. Update the workflow source so the compiled lock sets a non-zero max (or remove the tool entirely if intentional), then re-run `gh aw compile`.
+```suggestion
+          {""add_comment"":{""max"":1,""target"":""*""},""create_issue"":{""max"":1},""create_pull_request"":{},""missing_data"":{},""missing_tool"":{},""noop"":{""max"":1},""push_to_pull_request_branch"":{""max"":1,""target"":""*""},""update_issue"":{""max"":1}}
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194473,Copilot,Bot,2026-02-25T00:29:01Z,,.github/workflows/daily-doc-updater.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (this repo's other workflows use `ubuntu-latest` / `ubuntu-24.04`). If `ubuntu-slim` isn’t configured as a self-hosted runner label in this repo/org, these jobs will never start. Consider switching to a supported runner label (e.g., `ubuntu-latest` or `ubuntu-24.04`) in the workflow source and re-compiling.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194484,Copilot,Bot,2026-02-25T00:29:01Z,,.github/workflows/agentics-maintenance.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label. Unless this repo/org defines `ubuntu-slim` as a self-hosted runner label, this maintenance workflow will never run and expired entities won't be closed. Consider using a supported GitHub-hosted label (e.g., `ubuntu-latest` / `ubuntu-24.04`) and regenerating.
+```suggestion
+    runs-on: ubuntu-latest
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194499,Copilot,Bot,2026-02-25T00:29:02Z,,.github/workflows/daily-doc-updater.md,"`safe-outputs.create-pull-request` is configured with `expires: 2d`, which will cause the generated maintenance workflow to auto-close doc PRs after ~48 hours. That’s likely to drop documentation updates if maintainers don’t merge quickly; consider removing `expires` or increasing it to a more forgiving window.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194514,Copilot,Bot,2026-02-25T00:29:02Z,,.github/workflows/daily-doc-updater.md,"PR description says the Daily Documentation Updater creates PRs with auto-merge enabled, but the workflow config here doesn’t appear to configure auto-merge (only PR creation). If auto-merge is intended, it likely needs an explicit step/tool/config; otherwise, the PR description should be updated to avoid overstating behavior.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194525,Copilot,Bot,2026-02-25T00:29:02Z,,.github/workflows/daily-test-improver.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (this repo's other workflows use `ubuntu-latest` / `ubuntu-24.04`). If `ubuntu-slim` isn’t configured as a self-hosted runner label in this repo/org, these jobs will never start. Consider switching to a supported runner label (e.g., `ubuntu-latest` or `ubuntu-24.04`) in the workflow source and re-compiling.
+```suggestion
+    runs-on: ubuntu-24.04
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194537,Copilot,Bot,2026-02-25T00:29:02Z,,.github/workflows/cli-consistency-checker.lock.yml,"`runs-on: ubuntu-slim` is not a standard GitHub-hosted runner label (this repo's other workflows use `ubuntu-latest` / `ubuntu-24.04`). If `ubuntu-slim` isn’t configured as a self-hosted runner label in this repo/org, these jobs will never start. Consider switching to a supported runner label (e.g., `ubuntu-latest` or `ubuntu-24.04`) in the workflow source and re-compiling.
+```suggestion
+    runs-on: ubuntu-24.04
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194544,Copilot,Bot,2026-02-25T00:29:03Z,,.github/workflows/daily-doc-updater.md,"This workflow’s instructions explicitly allow updating `README.md` as part of “documentation location” discovery/fallback. In this repo, README updates are treated as a special case that should be proposed explicitly and reviewed carefully; consider tightening the prompt to only modify files under `docs/` (and perhaps other non-root docs), and to open an issue/PR note rather than directly editing `README.md`.
+```suggestion
+Determine where documentation is located in this repository, and which locations are safe for automated edits:
+- Prefer `.md` files under `docs/` (and other dedicated documentation directories) for direct updates
+- Treat root-level `README.md` files as read-only for this workflow: never modify them automatically
+- If you detect that `README.md` is out of sync with the documentation under `docs/`, describe the drift and proposed changes in the pull request body instead of editing `README.md` directly
+- Check for additional `*.md` files in subdirectories that are clearly documentation-focused
+- Look for documentation conventions in the repository
+
+Use bash commands to explore documentation structure:
+
+```bash
+# Find markdown files under docs/ (primary location for automated edits)
+find docs -name ""*.md"" -type f 2>/dev/null | head -20
+```",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2850194551,Copilot,Bot,2026-02-25T00:29:03Z,,.github/workflows/cli-consistency-checker.md,"The install instructions use `pip install -e .`, but this repo’s documented/dev workflow and CI use `uv sync` + `uv run` for dependency management. Using uv here would better match how the CLI is expected to be installed/tested in this project and reduce environment drift (especially around extras/dev deps).",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861147869,SebastienDegodez,User,2026-02-26T20:29:46Z,,.github/agents/agentic-workflows.agent.md,since this file was moved,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861150764,SebastienDegodez,User,2026-02-26T20:30:34Z,,.github/agents/agentic-workflows.agent.md,"Si ce this file was moved 
+
+https://github.com/github/gh-aw/commit/0876af63fff47c8848d94f7830a74392a02b55ae#diff-616dd50d61fe41c5ebae6b01545e55aef0e32e4f8c025120328c3e9bd08ca6db",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861151875,SebastienDegodez,User,2026-02-26T20:30:51Z,,.github/agents/agentic-workflows.agent.md,https://github.com/github/gh-aw/commit/0876af63fff47c8848d94f7830a74392a02b55ae#diff-616dd50d61fe41c5ebae6b01545e55aef0e32e4f8c025120328c3e9bd08ca6db,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861609786,danielmeppiel,User,2026-02-26T22:34:46Z,,.github/workflows/cli-consistency-checker.md,"✅ Fixed — updated to use `uv` instead of `pip`. The workflow now installs uv via `curl -LsSf https://astral.sh/uv/install.sh | sh`, then runs `uv sync` and `source .venv/bin/activate` to match the project's standard tooling (per CONTRIBUTING.md and CI).",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861610538,danielmeppiel,User,2026-02-26T22:35:01Z,,.github/agents/agentic-workflows.agent.md,"✅ Fixed — the agent file has been synced with gh-aw upstream `main`. All prompt routes now reference the correct paths (e.g., `prompts/workflows/create.prompt.md` etc.), URLs point to `main` instead of stale commit SHAs, `disable-model-invocation: true` is set, and all 8 prompt routes are included. Thanks for flagging this @SebastienDegodez!",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861610539,danielmeppiel,User,2026-02-26T22:35:01Z,,.github/workflows/cli-consistency-checker.md,✅ Fixed — same as the earlier pip→uv thread. The workflow now uses `uv sync` for installation per project conventions.,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861610541,danielmeppiel,User,2026-02-26T22:35:01Z,,.github/agents/agentic-workflows.agent.md,✅ Addressed in the same fix — see reply above. Agent file fully synced with upstream.,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861610550,danielmeppiel,User,2026-02-26T22:35:01Z,,.github/workflows/daily-doc-updater.md,✅ Fixed — added `auto-merge: true` and `reviewers: [copilot]` to the `create-pull-request` safe-outputs config. The compiled lock file now reflects auto-merge behavior as stated in the PR description.,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861611766,danielmeppiel,User,2026-02-26T22:35:22Z,,.github/workflows/daily-test-improver.md,"Non-issue — the indentation is correct gh-aw frontmatter syntax. `reaction` is a peer field under the `on:` trigger configuration, not nested under `slash_command`. This follows the gh-aw YAML schema for event configuration. The compiled lock file processes this correctly.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861611771,danielmeppiel,User,2026-02-26T22:35:23Z,,.github/workflows/daily-test-improver.md,"Non-issue — `permissions: read-all` is valid GitHub Actions syntax ([docs](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/controlling-permissions-for-github_token#defining-access-for-the-github_token-permissions)). It's a convenient shorthand that grants read access to all scopes without needing to enumerate each one. For a read-only workflow like the test-improver (which needs to read contents, issues, PRs, and actions), this is appropriate and actually more restrictive than the default `write-all`.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861611774,danielmeppiel,User,2026-02-26T22:35:23Z,,.github/workflows/daily-doc-updater.md,"Non-issue — these are bash tool **allowlist patterns** in gh-aw frontmatter, not regex. The `*` here means ""allow this command with any arguments"" (shell glob syntax). `grep -r '*' docs` in the allowlist means ""allow the AI agent to run grep recursively on the docs directory with any pattern"". The actual grep invocation at runtime is determined by the AI agent, not by these patterns.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861611782,danielmeppiel,User,2026-02-26T22:35:23Z,,.github/workflows/daily-doc-updater.md,Non-issue — `daily` is valid gh-aw frontmatter shorthand. The compiler translates it to a randomized daily cron expression in the `.lock.yml` file (you can see this in the compiled output). This is by design to avoid all gh-aw workflows across the platform firing at the same time.,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861612802,danielmeppiel,User,2026-02-26T22:35:42Z,,.github/workflows/daily-doc-updater.md,"Good suggestion, but already handled — the project's `doc-sync.instructions.md` already instructs agents that README.md is a special case requiring user approval. The daily-doc-updater creates PRs (not direct commits), so maintainers review all changes before merge. The workflow's prompt instructs the agent to discover documentation locations, and the PR review process catches any README.md drift. We'll keep this as-is and monitor behavior.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861612804,danielmeppiel,User,2026-02-26T22:35:42Z,,.github/workflows/cli-consistency-checker.lock.yml,"Non-issue — same as above. `ubuntu-slim` is the standard gh-aw compiled runner label, used across the platform. See reply on the other ubuntu-slim thread.",2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861612806,danielmeppiel,User,2026-02-26T22:35:42Z,,.github/workflows/daily-test-improver.lock.yml,Non-issue — `ubuntu-slim` is the standard runner label used by all gh-aw compiled lock files. It is not a self-hosted runner; it's a GitHub-hosted runner optimized for gh-aw workloads (lighter than `ubuntu-latest`). This is injected by the `gh aw compile` compiler and is used across 900+ public repositories running gh-aw workflows. Do not modify — this is managed by the compiler.,2026-11-25T02:40:55Z
+microsoft/apm,104,review_comment,2861612823,danielmeppiel,User,2026-02-26T22:35:42Z,,.github/workflows/daily-doc-updater.md,"Acknowledged — `expires: 2d` is a design choice inherited from the gallery workflow. For a daily-running workflow, a 2-day expiry gives maintainers ~48h to review before the maintenance workflow auto-closes stale PR artifacts. With `auto-merge: true` and `reviewers: [copilot]` now configured, the expectation is that Copilot reviews and auto-merges quickly, so 2d is a reasonable safety net. We can adjust if needed after observing real-world behavior.",2026-11-25T02:40:55Z
+microsoft/apm,144,review,3885314423,copilot-pull-request-reviewer[bot],Bot,2026-03-03T22:05:53Z,COMMENTED,,"## Pull request overview
+
+Updates gh-aw “agentic” workflows to use a fine-grained PAT (`CREATE_PR_PAT`) for PR-creation related operations, addressing Microsoft org restrictions that prevent `GITHUB_TOKEN` from creating/approving PRs.
+
+**Changes:**
+- Add `safe-outputs.github-token: ${{ secrets.CREATE_PR_PAT }}` to the Daily Test Improver and Daily Documentation Updater workflow sources.
+- Recompiled gh-aw workflows so the generated `.lock.yml` workflows consistently use `CREATE_PR_PAT` and redact it.
+- Regenerated gh-aw maintenance workflow and updated the actions lockfile to include the new gh-aw setup action pin.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-test-improver.md | Configures safe-outputs to use `CREATE_PR_PAT` for workflow GitHub operations. |
+| .github/workflows/daily-test-improver.lock.yml | Generated workflow updated to use `CREATE_PR_PAT` in relevant steps and redaction config. |
+| .github/workflows/daily-doc-updater.md | Configures safe-outputs to use `CREATE_PR_PAT` for PR creation. |
+| .github/workflows/daily-doc-updater.lock.yml | Generated workflow updated to use `CREATE_PR_PAT` in relevant steps and redaction config. |
+| .github/workflows/agentics-maintenance.yml | Regenerated maintenance workflow (gh-aw v0.52.1) including new manual operation dispatch path. |
+| .github/aw/actions-lock.json | Adds pinned SHA entry for `github/gh-aw/actions/setup@v0.52.1`. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (5)</summary>
+
+**.github/workflows/daily-test-improver.md:35**
+* This hard-requires the `CREATE_PR_PAT` secret and drops the existing fallback token chain used by other gh-aw workflows in this repo (e.g. `secrets.GH_AW_GITHUB_MCP_SERVER_TOKEN || secrets.GH_AW_GITHUB_TOKEN || secrets.GITHUB_TOKEN`). Consider making `CREATE_PR_PAT` the first option but keeping a fallback (PAT-first) so the workflow still runs in environments where the secret isn’t configured yet, while still fixing the Microsoft org restriction.
+```
+safe-outputs:
+  github-token: ${{ secrets.CREATE_PR_PAT }}
+  add-comment:
+```
+**.github/workflows/daily-test-improver.md:34**
+* This workflow now depends on a new repo secret (`CREATE_PR_PAT`) to function in Microsoft orgs. Per the docs-up-to-date guideline, please add a short note in the `docs/` documentation (e.g., under the GitHub Actions authentication section) explaining when `CREATE_PR_PAT` is required and the minimal permissions it needs.
+```
+
+safe-outputs:
+  github-token: ${{ secrets.CREATE_PR_PAT }}
+```
+**.github/workflows/daily-doc-updater.md:34**
+* Same as daily-test-improver: consider making this PAT-first but not PAT-only. Keeping a fallback chain (CREATE_PR_PAT → existing GH_AW_* secrets → GITHUB_TOKEN) matches the pattern in other compiled gh-aw workflows in this repo and avoids hard failures when the secret isn’t configured yet.
+```
+safe-outputs:
+  github-token: ${{ secrets.CREATE_PR_PAT }}
+  create-pull-request:
+```
+**.github/workflows/daily-doc-updater.md:34**
+* Please document the new `CREATE_PR_PAT` prerequisite in `docs/` (recommended location: the GitHub Actions auth section) so maintainers know how to configure the secret and why `GITHUB_TOKEN` is insufficient in the Microsoft org.
+```
+safe-outputs:
+  github-token: ${{ secrets.CREATE_PR_PAT }}
+  create-pull-request:
+```
+**.github/workflows/agentics-maintenance.yml:103**
+* This recompile introduces new behavior beyond the CREATE_PR_PAT change: a `workflow_dispatch` input plus a new `run_operation` job with `actions: write` / `contents: write` / `pull-requests: write` permissions that can run `disable|enable|update|upgrade`. If this is intended, it should be called out explicitly in the PR description; if it’s unintended, consider compiling with the prior gh-aw version or splitting this into a separate PR for review.
+```
+  schedule:
+    - cron: ""37 */6 * * *""  # Every 6 hours (based on minimum expires: 2 days)
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Optional maintenance operation to run'
+        required: false
+        type: choice
+        default: ''
+        options:
+          - ''
+          - 'disable'
+          - 'enable'
+          - 'update'
+          - 'upgrade'
+
+permissions: {}
+
+jobs:
+  close-expired-entities:
+    if: ${{ !github.event.repository.fork && (github.event_name != 'workflow_dispatch' || github.event.inputs.operation == '') }}
+    runs-on: ubuntu-slim
+    permissions:
+      discussions: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Setup Scripts
+        uses: github/gh-aw/actions/setup@a86e657586e4ac5f549a790628971ec02f6a4a8f # v0.52.1
+        with:
+          destination: /opt/gh-aw/actions
+
+      - name: Close expired discussions
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { setupGlobals } = require('/opt/gh-aw/actions/setup_globals.cjs');
+            setupGlobals(core, github, context, exec, io);
+            const { main } = require('/opt/gh-aw/actions/close_expired_discussions.cjs');
+            await main();
+
+      - name: Close expired issues
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { setupGlobals } = require('/opt/gh-aw/actions/setup_globals.cjs');
+            setupGlobals(core, github, context, exec, io);
+            const { main } = require('/opt/gh-aw/actions/close_expired_issues.cjs');
+            await main();
+
+      - name: Close expired pull requests
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        with:
+          script: |
+            const { setupGlobals } = require('/opt/gh-aw/actions/setup_globals.cjs');
+            setupGlobals(core, github, context, exec, io);
+            const { main } = require('/opt/gh-aw/actions/close_expired_pull_requests.cjs');
+            await main();
+
+  run_operation:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.operation != '' && !github.event.repository.fork }}
+    runs-on: ubuntu-slim
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+```
+</details>
+
+",2026-11-25T02:40:57Z
+microsoft/apm,144,review,3885771578,sergio-sisternes-epam,User,2026-03-03T23:40:31Z,APPROVED,,,2026-11-25T02:40:57Z
+microsoft/apm,824,issue_comment,4292346182,github-actions[bot],Bot,2026-04-21T22:50:11Z,,,"## APM Review Panel Verdict
+
+**Disposition**: APPROVE
+
+---
+
+### Per-persona findings
+
+**Python Architect**: No Python source changes in this PR. The new files are all workflow configuration
+(`.github/workflows/`, `.github/aw/`). Structure is correct: source `.md` and compiled `.lock.yml`
+co-located, `shared/apm.md` lives in the shared workflow directory. The `imports:` pattern is the
+established gh-aw convention. No architectural concerns.
+
+**CLI Logging Expert**: No changes to `CommandLogger`, `_rich_*` helpers, `DiagnosticCollector`, or
+any APM CLI output path. The workflow prompt text in `pr-review-panel.md` uses only ASCII and follows
+the STATUS_SYMBOLS conventions in its instructions to the agent. Not applicable beyond this check.
+
+**DevX UX Expert**: The workflow is maintainer-facing (not end-user), so npm/pip parity is not the
+lens. That said, the design is ergonomically solid:
+- Label gate (`panel-review`) is the correct cost-control UX pattern -- familiar from other
+  GH Actions workflows.
+- `synchronize` re-run behavior is documented inline in the source comment.
+- `timeout-minutes: 30` is reasonable for a multi-agent review.
+- One clarification flag (see below): the source comment asserts ""synchronize re-runs on new pushes
+  once the PR carries the label"" -- the compiled YAML's `activation` condition only checks label name
+  for `labeled` events, not for `synchronize` events. Whether `pre_activation`'s `check_membership.cjs`
+  enforces current label presence for `synchronize` is not visible from the compiled YAML alone.
+  Not blocking (internal tooling, write-access contributors only), but worth a follow-up verification.
+
+**Supply Chain Security Expert**: Strong posture throughout.
+- Trigger is `pull_request` (NOT `pull_request_target`) -- correct for public repo safety.
+- Fork protection enforced: `github.event.pull_request.head.repo.id == github.repository_id` in both
+  `pre_activation` and `activation` conditions.
+- Top-level `permissions: {}` (explicit deny-all). Agent job scoped to `pull-requests: read`.
+  `safe_outputs` job granted write only at the scoped job level (`pull-requests: write`).
+- All action SHAs pinned in both `pr-review-panel.lock.yml` (manifest header) and
+  `.github/aw/actions-lock.json`. Every action reference is commit-SHA pinned with version comment.
+- APM package pinned at a specific commit SHA:
+  `microsoft/apm#4f345ead68e186db861340a50d26242be57a8f5d`. Deterministic install.
+- `COPILOT_GITHUB_TOKEN` explicitly excluded from agent sandbox env (`--exclude-env COPILOT_GITHUB_TOKEN`)
+  -- token cannot leak into agent execution context.
+- `safe-outputs.add-comment: max: 1` caps write blast radius.
+- `GH_AW_PLUGINS_TOKEN || GH_AW_GITHUB_TOKEN || GITHUB_TOKEN` cascade for APM package fetch follows
+  established repo auth patterns.
+- Pre-activation gate is write-access membership check (`admin,maintainer,write`) -- untrusted
+  contributors cannot activate the COPILOT_GITHUB_TOKEN spend path.
+- No findings.
+
+**Auth Expert**: Token handling is clean.
+- APM action fetch uses `GH_AW_PLUGINS_TOKEN || GH_AW_GITHUB_TOKEN || GITHUB_TOKEN` -- standard
+  three-tier cascade matching APM's auth fallback philosophy.
+- MCP server token: `GH_AW_GITHUB_MCP_SERVER_TOKEN || GH_AW_GITHUB_TOKEN || GITHUB_TOKEN` -- correct
+  cascade, no hardcoded fallback to a privileged token.
+- `COPILOT_GITHUB_TOKEN` is scoped to the agent runner environment only; the compiled YAML explicitly
+  excludes it from the sandbox (`--exclude-env COPILOT_GITHUB_TOKEN`), preventing token bleeding into
+  bash tools or MCP tool output.
+- Git remote auth uses `github.token` (the ephemeral installation token) -- minimal scope, auto-expiring.
+- No direct `os.getenv(""...TOKEN..."")` patterns (this is workflow YAML, not Python, but the
+  equivalent `env:` anti-pattern is absent). All secret references use `${{ secrets.NAME }}`.
+- No findings.
+
+**OSS Growth Hacker** (side-channel annotation to CEO):
+This PR is a high-leverage dogfooding moment: APM reviews its own PRs using APM-packaged skills.
+The one-line CHANGELOG entry undersells it. Story hook: ""We use `apm install microsoft/apm` inside a
+GitHub Actions workflow to run a seven-persona review panel on every labeled PR -- the same workflow
+is now live in this repo."" This belongs in the next release post and could anchor the ""APM in CI""
+narrative. Recommend a follow-up to expand the CHANGELOG blurb or add a docs page on
+""Using APM workflows for automated review.""
+
+---
+
+### CEO arbitration
+
+No specialist disagreements to arbitrate. The PR is clean and well-scoped: one new gh-aw workflow,
+one shared workflow import, one compiled lockfile, one actions-lock update, and a correctly-formatted
+CHANGELOG entry. The supply chain posture is exemplary -- SHA-pinned actions, fork-protected trigger,
+scoped permissions, token exclusion from sandbox. The one open question (whether `synchronize` events
+correctly check current label presence in `pre_activation`) is an internal tooling concern confined
+to write-access contributors; it does not affect end users or the security boundary.
+
+On the Growth Hacker's annotation: agreed this is a strong story. The CHANGELOG entry is complete and
+correct per repo conventions -- an expanded narrative belongs in a follow-up release post or docs
+page, not in this PR's CHANGELOG line. The APM pinned SHA (`4f345ead`) will need updating as the
+panel skill evolves; recommend tracking that as a maintenance practice (update the pin when the skill
+changes materially).
+
+Approve and merge.
+
+---
+
+### Required actions before merge
+
+None. The PR is ready to merge as-is.
+
+---
+
+### Optional follow-ups
+
+- Verify (or document explicitly) that `pre_activation`'s `check_membership.cjs` checks current PR
+  label presence on `synchronize` events when `names: [panel-review]` is declared in the source.
+  If it does not, add `contains(github.event.pull_request.labels.*.name, 'panel-review')` to the
+  `activation` job condition as an explicit guard.
+- Establish a maintenance convention for updating the pinned SHA in `pr-review-panel.md` when the
+  `apm-review-panel` skill or panel agent definitions change materially.
+- Consider a short docs page or README callout on ""APM-powered PR review"" to capitalize on the
+  dogfooding story angle (Growth Hacker recommendation).
+
+> Generated by [PR Review Panel](https://github.com/microsoft/apm/actions/runs/24750027963/agentic_workflow) for issue #824 · ● 1.2M · [◷](https://github.com/search?q=repo%3Amicrosoft%2Fapm+%22gh-aw-workflow-call-id%3A+microsoft%2Fapm%2Fpr-review-panel%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: PR Review Panel, engine: copilot, model: auto, id: 24750027963, workflow_id: pr-review-panel, run: https://github.com/microsoft/apm/actions/runs/24750027963 -->
+<!-- gh-aw-workflow-call-id: microsoft/apm/pr-review-panel -->",2026-11-25T02:40:59Z
+microsoft/apm,824,issue_comment,4292466628,github-actions[bot],Bot,2026-04-21T23:15:29Z,,,"## DevX UX Expert
+
+This PR has **zero impact on CLI command surfaces, flags, or help text** — it is pure CI/CD infra and does not alter any `apm` command a contributor or end-user would invoke. The label-based activation pattern (`panel-review`) is a GitHub-native interaction and is reasonably discoverable for maintainers who know to look at the repo label list; however, there is no in-repo documentation (e.g., a `CONTRIBUTING.md` note or label description) telling new maintainers _when_ to apply the label. That small discoverability gap aside, the contributor UX is strictly additive: external PRs from forks are explicitly documented as a v2 limitation, so first-time contributors will not see a confusing or broken panel comment on their own PRs. The `safe-outputs.add-comment` constraint (max 1) prevents comment spam. No UX regressions identified.
+
+**Recommendation**: Add a one-liner to `CONTRIBUTING.md` explaining the `panel-review` label and who is authorized to apply it, so the activation path is discoverable without reading the workflow YAML.
+
+---
+
+## OSS Growth Hacker
+
+The dogfooding narrative here is **genuinely compelling**: APM is a tool that manages AI agents and skills, and it is now using itself — via a gh-aw workflow — to automatically review its own PRs with a seven-persona expert panel. That is a tight, Tweet-sized story: _""We built an AI review panel for OSS projects. Then we wired it up to review its own PRs.""_ This belongs in the next release notes and deserves a callout in the README's ""Why APM?"" section as a concrete proof-of-concept. The maintainer-only label gate (`panel-review`) is actually a **growth positive** for community contributors: they will see the panel verdict comment on their PRs (once the maintainer labels it), giving them richer, faster feedback than a typical human review cycle — that is a meaningful contributor experience differentiator. The fork limitation (same-repo PRs only, v2 for forks) should be flagged in the PR description as a known gap so early adopters who try to replicate the pattern in their own repos are not confused.
+
+**Growth strategy angle** (for `WIP/growth-strategy.md`): Add a ""dogfooding"" section documenting this as a repeatable pattern — _""Install APM, define a review panel skill, wire it to gh-aw, get automated multi-persona PR review.""_ This is a high-conversion demo path: it turns APM from a dependency manager into a visible workflow accelerator, which is exactly the story needed to move the project from 250 stars to 1K+.
+
+> Generated by [PR Review Panel](https://github.com/microsoft/apm/actions/runs/24751106401/agentic_workflow) for issue #824 · ● 1.1M · [◷](https://github.com/search?q=repo%3Amicrosoft%2Fapm+%22gh-aw-workflow-call-id%3A+microsoft%2Fapm%2Fpr-review-panel%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: PR Review Panel, engine: copilot, model: auto, id: 24751106401, workflow_id: pr-review-panel, run: https://github.com/microsoft/apm/actions/runs/24751106401 -->
+<!-- gh-aw-workflow-call-id: microsoft/apm/pr-review-panel -->",2026-11-25T02:40:59Z
+microsoft/apm,824,review,4151104591,copilot-pull-request-reviewer[bot],Bot,2026-04-21T22:31:36Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Adds a new gh-aw workflow to run the `apm-review-panel` skill when a PR is marked for panel review, using an APM pre-job to bundle skills/agents and safe-outputs to publish a single synthesized verdict comment.
+
+**Changes:**
+- Introduce `pr-review-panel` gh-aw workflow (source + compiled lock) gated by PR labeling and safe-outputs comment publishing.
+- Add a shared `apm.md` import workflow to pack/restore APM packages as an artifact.
+- Update actions lock entries and changelog to reflect the new workflow.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| CHANGELOG.md | Documents the new panel review workflow addition. |
+| .github/workflows/shared/apm.md | Adds shared APM pack/restore jobs/steps used by the workflow import. |
+| .github/workflows/pr-review-panel.md | Defines the gh-aw workflow and agent prompt for the panel review. |
+| .github/workflows/pr-review-panel.lock.yml | Compiled workflow implementing activation/agent/detection/safe-outputs and APM pre-job wiring. |
+| .github/aw/actions-lock.json | Adds pinned action entries needed by the compiled workflow. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 5/5 changed files
+- **Comments generated:** 5
+
+
+",2026-11-25T02:40:59Z
+microsoft/apm,824,review_comment,3120631995,Copilot,Bot,2026-04-21T22:31:34Z,,.github/workflows/pr-review-panel.lock.yml,"The label gate is only enforced for the `labeled` action. On `synchronize`, this condition evaluates true for all same-repo PRs, so the workflow will run on every push even if the PR does not currently have the `panel-review` label (contradicting the PR description/cost gate). Add a label-present check for non-`labeled` events (e.g., check `github.event.pull_request.labels` contains `panel-review`) and apply the same fix to the `activation` job `if:` guard.
+```suggestion
+      (github.event_name != 'pull_request' || ((github.event.action == 'labeled' && github.event.label.name == 'panel-review') || (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'panel-review'))))
+```",2026-11-25T02:40:59Z
+microsoft/apm,824,review_comment,3120632026,Copilot,Bot,2026-04-21T22:31:35Z,,.github/workflows/pr-review-panel.md,"`pull_request` events in GitHub Actions do not support `names` for label filtering, so this field is misleading (and the compiled workflow indicates label filtering is handled via job conditions). Remove `names:` and rely on an explicit job-level `if:` condition that checks the label set (especially important for `synchronize`).
+```suggestion
+# public repos). Cost-gate is enforced by workflow/job conditions that check
+# for the `panel-review` label. `synchronize` re-runs on new pushes once the
+# PR carries the label. Default fork policy (no `forks:` field) restricts to
+# same-repo PRs only.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+```",2026-11-25T02:40:59Z
+microsoft/apm,824,review_comment,3120632047,Copilot,Bot,2026-04-21T22:31:35Z,,.github/workflows/pr-review-panel.lock.yml,"The agent prompt explicitly says to never `git checkout` the PR head, but the compiled workflow performs a PR branch checkout. This weakens the intended trust boundary (untrusted code becomes present in the workspace and may be accidentally executed/read by tools). Either: (1) disable PR head checkout in the gh-aw workflow configuration (preferred if supported) and use `gh pr diff/view` only, or (2) update the prompt to reflect the actual behavior and add stricter guidance to avoid executing any checked-out PR code.
+```suggestion
+      # Intentionally do not check out the PR head into the workspace.
+      # Review logic must use PR metadata/diff APIs rather than local untrusted code.
+```",2026-11-25T02:40:59Z
+microsoft/apm,824,review_comment,3120632069,Copilot,Bot,2026-04-21T22:31:35Z,,.github/workflows/shared/apm.md,"The fallback `secrets.GITHUB_TOKEN` is typically not defined (the default token is `github.token`). If the repo doesn't set `GH_AW_PLUGINS_TOKEN`/`GH_AW_GITHUB_TOKEN`, `microsoft/apm-action` may receive an empty `GITHUB_TOKEN` and fail to fetch packages. Update the fallback chain to use `${{ github.token }}` as the final default.",2026-11-25T02:40:59Z
+microsoft/apm,824,review_comment,3120632085,Copilot,Bot,2026-04-21T22:31:35Z,,.github/workflows/shared/apm.md,"If the artifact is missing or the `find` returns no matches, `steps.apm_bundle.outputs.path` becomes empty and the restore step will fail with a less actionable error. Make the 'Find APM bundle path' step fail fast with a clear message when no bundle is found (and optionally print the directory listing to aid debugging).",2026-11-25T02:40:59Z
+microsoft/apm,826,review,4151322882,copilot-pull-request-reviewer[bot],Bot,2026-04-21T23:40:59Z,COMMENTED,,"## Pull request overview
+
+Enables the `pr-review-panel` agentic workflow to run for fork-originated pull requests by explicitly allowing forks in the gh-aw source workflow, and recompiling the locked workflow output accordingly.
+
+**Changes:**
+- Add `forks: [""*""]` to the `pull_request` trigger in `.github/workflows/pr-review-panel.md`.
+- Recompile and update `.github/workflows/pr-review-panel.lock.yml`, removing the default same-repo fork gate from job `if:` conditions.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Allows fork PRs to trigger the review-panel workflow via gh-aw frontmatter. |
+| .github/workflows/pr-review-panel.lock.yml | Updates compiled workflow to reflect fork allowance and associated condition changes. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:41:02Z
+microsoft/apm,826,review_comment,3120840639,Copilot,Bot,2026-04-21T23:40:59Z,,.github/workflows/pr-review-panel.lock.yml,"`pre_activation` runs on every `pull_request` `synchronize` event (because the `if` only filters `labeled` events). With `forks: [""*""]`, any fork PR push will now trigger at least this job, which undermines the stated cost gate and increases risk of abuse/CI noise. Consider adding a label-present check for `synchronize` (e.g., guard on the PR labels array) so the workflow only proceeds when `panel-review` is already applied, and keep `labeled` as the activation path.
+```suggestion
+    if: >
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'panel-review') ||
+      (github.event.action == 'synchronize' && contains(toJson(github.event.pull_request.labels.*.name), '""panel-review""'))
+```",2026-11-25T02:41:02Z
+microsoft/apm,826,review_comment,3120840666,Copilot,Bot,2026-04-21T23:40:59Z,,.github/workflows/pr-review-panel.md,"The header comment says the workflow ""only runs when a maintainer applies `panel-review`"", but the trigger includes `pull_request.synchronize`. In the compiled workflow, `synchronize` currently runs at least the `pre_activation` job even when the PR is not labeled. Either tighten the `synchronize` path to require the label (recommended, especially now that forks are allowed) or update the comment to match the actual behavior.
+
+See below for a potential fix:
+```
+# public repos). A maintainer applying `panel-review` is the intent gate for
+# the actual panel review, but the workflow also listens to `synchronize`.
+# That means new pushes can start the workflow even before the label is
+# present. `forks: [""*""]` allows fork PRs to be reviewed; the trust gate for
+# the review itself remains the label, which only write-access maintainers can
+# apply.
+```",2026-11-25T02:41:02Z
+microsoft/apm,836,issue_comment,4294901262,danielmeppiel,User,2026-04-22T08:59:34Z,,,"## Pushed `3a65b589` — drop `forks: ['*']` to eliminate silent fork-PR failures
+
+Following up on [run 24769454293](https://github.com/microsoft/apm/actions/runs/24769454293/job/72471909764?pr=815) which appeared to be 'the fix not working' but was actually an old `pull_request` label-event run firing **before** this PR merged. The error confirms it:
+```
+COPILOT_GITHUB_TOKEN: <empty>
+Error: None of the following secrets are set: COPILOT_GITHUB_TOKEN
+```
+GitHub strips repo secrets from `pull_request` events on fork PRs; there is no way to grant them via this trigger on a public repo, regardless of `forks:` setting.
+
+The previous fix (#826, merged to main earlier today) added `forks: ['*']` to the label trigger trying to enable fork-PR review, but that setting only controls *whether the workflow fires*, not *whether secrets are passed*. Result: the label path on a fork PR was guaranteed to silently fail.
+
+This commit removes `forks: ['*']`. Effect on the activation gate:
+```yaml
+# Before (had: `forks: ['*']`)
+if: needs.pre_activation.outputs.activated == 'true' && (
+      github.event_name != 'pull_request'
+      || github.event.action != 'labeled'
+      || github.event.label.name == 'panel-review'
+    )
+
+# After (no `forks:` -> gh-aw injects head-repo-id check)
+if: needs.pre_activation.outputs.activated == 'true' && (
+      (github.event_name != 'pull_request'
+       || github.event.pull_request.head.repo.id == github.repository_id)
+      && (github.event_name != 'pull_request'
+          || github.event.action != 'labeled'
+          || github.event.label.name == 'panel-review')
+    )
+```
+
+| Trigger context | Before this commit | After |
+|---|---|---|
+| Same-repo PR + `panel-review` label | runs | runs |
+| Same-repo PR + other label | skipped | skipped |
+| **Fork PR + any label** | **runs, fails on missing secret** | **skipped (label is a no-op)** |
+| Push to PR (synchronize) | runs (bug) | n/a -- already removed |
+| `workflow_dispatch` -f pr_number=N | n/a | runs (works for forks too) |
+
+Maintainers now have one deterministic path for fork PR reviews:
+```bash
+gh workflow run pr-review-panel.lock.yml -R microsoft/apm -f pr_number=815
+```
+PR #815 will be the first real test once this lands.",2026-11-25T02:41:04Z
+microsoft/apm,836,review,4153292248,copilot-pull-request-reviewer[bot],Bot,2026-04-22T08:51:08Z,COMMENTED,,"## Pull request overview
+
+Updates the PR Review Panel Agentic Workflow to avoid rerunning on every push after labeling, and adds a manual dispatch path so maintainers can run the panel against fork PRs (where `pull_request` does not receive secrets).
+
+**Changes:**
+- Remove `synchronize` from the `pull_request` trigger so the workflow runs only on label application.
+- Add `workflow_dispatch` with a required `pr_number` input for maintainers to run the panel on fork PRs.
+- Thread a PR-number fallback expression through the prompt content so both trigger paths target the same PR.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Adds `workflow_dispatch`, documents the trigger model, and uses a PR-number fallback in the prompt. |
+| .github/workflows/pr-review-panel.lock.yml | Recompiled lock file reflecting trigger changes and the new PR-number expression wiring. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/pr-review-panel.lock.yml:193**
+* `GH_AW_GITHUB_EVENT_PULL_REQUEST_NUMBER` is still populated from `github.event.pull_request.number`, which will be empty on `workflow_dispatch`. If any downstream steps/tooling rely on this variable (or if the built-in context is expected to show the PR number), dispatch runs may behave differently. Set this env var using the same `${{ github.event.pull_request.number || inputs.pr_number }}` fallback expression used elsewhere.
+```
+          GH_AW_EXPR_A0E5D436: ${{ github.event.pull_request.number || inputs.pr_number }}
+          GH_AW_GITHUB_ACTOR: ${{ github.actor }}
+          GH_AW_GITHUB_EVENT_COMMENT_ID: ${{ github.event.comment.id }}
+          GH_AW_GITHUB_EVENT_DISCUSSION_NUMBER: ${{ github.event.discussion.number }}
+          GH_AW_GITHUB_EVENT_ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GH_AW_GITHUB_EVENT_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+```
+</details>
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:41:04Z
+microsoft/apm,836,review_comment,3122697855,Copilot,Bot,2026-04-22T08:51:07Z,,.github/workflows/pr-review-panel.lock.yml,"With `workflow_dispatch` added, the workflow's concurrency key should incorporate the dispatched PR number as well. Otherwise manual runs typically share the same `github.ref` (default branch) and can cancel each other across different PRs. Update the concurrency group expression to include the same PR-number fallback used elsewhere, then recompile the lock file.",2026-11-25T02:41:04Z
+microsoft/apm,836,review_comment,3122697899,Copilot,Bot,2026-04-22T08:51:07Z,,.github/workflows/pr-review-panel.md,"`workflow_dispatch` inputs are user-controlled strings; assigning `PR=${{ ... }}` unquoted allows shell expansions if the input contains `$()`/backticks/etc. Quote the assignment and/or validate that `pr_number` is strictly digits before using it in `gh pr view/diff` (especially important since this path runs with secrets).
+```suggestion
+PR=""${{ github.event.pull_request.number || inputs.pr_number }}""
+case ""$PR"" in
+  ''|*[!0-9]*)
+    echo ""[x] Invalid PR number: must contain digits only"" >&2
+    exit 1
+    ;;
+esac
+```",2026-11-25T02:41:04Z
+microsoft/apm,837,review,4153438662,copilot-pull-request-reviewer[bot],Bot,2026-04-22T09:07:31Z,COMMENTED,,"## Pull request overview
+
+Follow-up to #836 to prevent label-triggered PR Review Panel runs on fork PRs from failing due to missing secrets, by making fork PRs skip cleanly and pushing maintainers to the `workflow_dispatch` path for forks.
+
+**Changes:**
+- Removed `forks: [""*""]` from the `pull_request` trigger in the gh-aw source workflow and updated the header rationale.
+- Updated the compiled lock workflow to gate `pull_request` runs to same-repo PRs via `github.event.pull_request.head.repo.id == github.repository_id`.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Drops the forks trigger attribute and updates the frontmatter commentary/rationale for fork behavior. |
+| .github/workflows/pr-review-panel.lock.yml | Regenerates the compiled workflow, adding same-repo gating to avoid secret validation on fork PR label events. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:41:07Z
+microsoft/apm,837,review_comment,3122819720,Copilot,Bot,2026-04-22T09:07:31Z,,.github/workflows/pr-review-panel.md,"The header comment says workflow_dispatch is the REQUIRED path for fork PRs on GitHub.com and GHES, and that `pull_request` from forks does not pass repository secrets. On GitHub.com public repos this is true, but on GHES/private repos it can be configurable. Consider scoping the statement to this repo/public GitHub.com (or rewording to avoid implying it's universally true on GHES).
+
+See below for a potential fix:
+```
+# 2. workflow_dispatch: manual trigger taking a PR number. In this repo,
+#    this is the maintainer-approved path for fork PRs because this
+#    workflow expects repository secrets (COPILOT_GITHUB_TOKEN etc.),
+#    we do not run that secret-bearing path from fork-originated
+#    `pull_request` events, and gh-aw blocks `pull_request_target`
+#    on public repos. Maintainers use workflow_dispatch to run the
+#    review from this repo's trusted base context for the current setup.
+```",2026-11-25T02:41:07Z
+microsoft/apm,882,issue_comment,4311560521,danielmeppiel,User,2026-04-24T07:53:47Z,,,"Addressed all four reviewer findings in c8e19bef:
+
+- **Verdict template path** ([1](https://github.com/microsoft/apm/pull/882#discussion_r3133954954), [2](https://github.com/microsoft/apm/pull/882#discussion_r3133955026)): dropped the absolute `.apm/agents/python-architect.agent.md` reference; the template now points at the persona's PR review output contract by name. Skill is file-self-contained; enforcement still lives in `SKILL.md`'s completeness gate.
+- **CHANGELOG** ([3](https://github.com/microsoft/apm/pull/882#discussion_r3133955071)): collapsed to one bullet per section, each ending with `(#882)`.
+- **Lockfile per-asset hash gap** ([4](https://github.com/microsoft/apm/pull/882#discussion_r3133955054)): real governance gap, deferred to #896 — the architectural issue covers per-asset hashes, skill-as-package modelling, and the conceptual question of skill-with-transitive-skill-dep vs plugin-bundle (recommendation: hybrid Option C). Migration of this repo into the new model is part of #896's scope, including restoring the explicit cross-reference in `verdict-template.md` once the dep is declarable and scannable.",2026-11-25T02:41:09Z
+microsoft/apm,882,issue_comment,4312000740,danielmeppiel,User,2026-04-24T09:14:17Z,,,"## Note on follow-up
+
+The ""asset edit not visible in lockfile"" finding raised on this PR is the exemplar incident behind Epic #898. The Epic owns the deterministic fix (per-asset lockfile entries, `apm audit --drift`, dependency-closure policy rule). #896 is folded into the Epic as a sub-issue.
+
+This PR remains scoped to the four review fixes already landed in c8e19bef. No additional changes requested here.
+",2026-11-25T02:41:09Z
+microsoft/apm,882,review,4166126669,copilot-pull-request-reviewer[bot],Bot,2026-04-23T21:25:39Z,COMMENTED,,"## Pull request overview
+
+This PR hardens the `apm-review-panel` skill bundle so panel runs emit exactly one synthesized PR comment, avoids persona pre-loading in the orchestrator thread, and makes Auth Expert participation explicit via a Hybrid E routing rule. It also introduces a new reusable `apm-primitives-architect` persona and extracts the panel verdict skeleton into an `assets/` template to reduce contract drift.
+
+**Changes:**
+- Rewrote `apm-review-panel` SKILL to add an execution checklist, pre-arbitration completeness gate, and explicit conditional Auth Expert routing.
+- Added a canonical `assets/verdict-template.md` and updated the `pr-review-panel` workflow to defer verdict shape/routing to the skill.
+- Added `apm-primitives-architect` agent and strengthened `python-architect` with a mandatory PR-review output contract (diagrams + patterns).
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| apm.lock.yaml | Adds the new agent to local deployed file tracking and updates hashes. |
+| CHANGELOG.md | Adds Unreleased entries describing the new agent and review-panel hardening. |
+| .github/workflows/pr-review-panel.md | Removes inline verdict/template duplication and defers orchestration behavior to the skill; keeps single-emission guardrails. |
+| .github/skills/apm-review-panel/SKILL.md | Full rewrite to codify routing, conditional Auth Expert activation, completeness gate, dispatch contract, and single-comment output contract. |
+| .github/skills/apm-review-panel/assets/verdict-template.md | Adds a canonical single-comment verdict template loaded only at synthesis time. |
+| .github/agents/python-architect.agent.md | Adds a strict PR-review output contract requiring two mermaid diagrams and a Design patterns subsection. |
+| .github/agents/apm-primitives-architect.agent.md | Adds a new persona focused on structuring and critiquing APM agent primitives and skill bundles. |
+| .apm/skills/apm-review-panel/SKILL.md | Mirrors the `.github/` skill rewrite as the hand-authored source bundle. |
+| .apm/skills/apm-review-panel/assets/verdict-template.md | Mirrors the canonical verdict template in the `.apm/` source bundle. |
+| .apm/agents/python-architect.agent.md | Mirrors the Python Architect PR-review output contract changes. |
+| .apm/agents/apm-primitives-architect.agent.md | Mirrors the new `apm-primitives-architect` persona in the `.apm/` source bundle. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**CHANGELOG.md:18**
+* These new `Changed` bullets are missing the required trailing PR reference ""(#PR_NUMBER)"". Please add the PR number to each line (and consider tightening the wording so each bullet stays one concise line).
+```
+- Hardened `apm-review-panel` skill: roster reconciled to five mandatory specialists + one conditional Auth Expert + one arbiter; added Hybrid E activation (file fast-path + fallback self-check) for Auth Expert; added pre-arbitration completeness gate; codified Dispatch contract; verdict template extracted to `assets/verdict-template.md` with structurally invariant heading set; collapsed `pr-review-panel.md` Step 2 to defer to skill execution checklist (no contract duplication).
+- `python-architect` agent now has a mandatory PR-review output contract: every review must include a mermaid `classDiagram`, a mermaid `flowchart` of the runtime path, and an explicit ""Design patterns"" subsection naming patterns used and pragmatically applicable patterns that would improve modularity / readability / maintainability.
+```
+</details>
+
+
+- **Files reviewed:** 11/11 changed files
+- **Comments generated:** 4
+
+
+",2026-11-25T02:41:09Z
+microsoft/apm,882,review,4166691706,danielmeppiel,User,2026-04-23T23:04:20Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168712931,danielmeppiel,User,2026-04-24T07:30:46Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168716280,danielmeppiel,User,2026-04-24T07:31:17Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168719908,danielmeppiel,User,2026-04-24T07:31:49Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168846694,danielmeppiel,User,2026-04-24T07:51:11Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168846977,danielmeppiel,User,2026-04-24T07:51:12Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168847214,danielmeppiel,User,2026-04-24T07:51:14Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review,4168847378,danielmeppiel,User,2026-04-24T07:51:15Z,COMMENTED,,,2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3133954954,Copilot,Bot,2026-04-23T21:25:37Z,,.github/skills/apm-review-panel/assets/verdict-template.md,"The template header hardcodes the Python Architect contract path as `.apm/agents/python-architect.agent.md`, but this template is duplicated under both `.github/` and `.apm/` and may be loaded from either layout. To avoid confusion/drift for the orchestrator, prefer a layout-agnostic reference (e.g., a relative path from the skill root) or mention both `.github/...` and `.apm/...` locations.
+```suggestion
+  the Design patterns subsection declared in
+  `.github/agents/python-architect.agent.md` or
+```",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3133955026,Copilot,Bot,2026-04-23T21:25:38Z,,.apm/skills/apm-review-panel/assets/verdict-template.md,"The template header hardcodes the Python Architect contract path as `.apm/agents/python-architect.agent.md`, but this template is duplicated under both `.github/` and `.apm/` and may be loaded from either layout. To avoid confusion/drift for the orchestrator, prefer a layout-agnostic reference (e.g., a relative path from the skill root) or mention both `.github/...` and `.apm/...` locations.",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3133955054,Copilot,Bot,2026-04-23T21:25:38Z,,apm.lock.yaml,"PR description claims `apm.lock.yaml` includes a new explicit entry for `assets/verdict-template.md`, but the lockfile still tracks the skill bundle as a directory (`.github/skills/apm-review-panel`) rather than enumerating its asset files. Either update the PR description to match the actual lockfile behavior, or (if you intended per-asset tracking) add the file paths + hashes to `local_deployed_files` / `local_deployed_file_hashes`.",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3133955071,Copilot,Bot,2026-04-23T21:25:38Z,,CHANGELOG.md,"CHANGELOG entries added in this PR do not follow the repo changelog format: each bullet should end with the PR number in parentheses (e.g. ""(#123)""). Please update this new `Added` entry to include the PR number (and keep it a single concise line).
+
+This issue also appears on line 17 of the same file.
+```suggestion
+- `apm-primitives-architect` agent: reusable persona for designing and critiquing `.apm/` skill bundles and agent files; anchors on PROSE constraints and Agent Skills best practices. (#PR_NUMBER)
+
+### Changed
+
+- Hardened `apm-review-panel` skill: roster reconciled to five mandatory specialists + one conditional Auth Expert + one arbiter; added Hybrid E activation (file fast-path + fallback self-check) for Auth Expert; added pre-arbitration completeness gate; codified Dispatch contract; verdict template extracted to `assets/verdict-template.md` with structurally invariant heading set; collapsed `pr-review-panel.md` Step 2 to defer to skill execution checklist (no contract duplication). (#PR_NUMBER)
+```",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3134436472,danielmeppiel,User,2026-04-23T23:04:20Z,,apm.lock.yaml,true gap in governance to fix,2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136136868,danielmeppiel,User,2026-04-24T07:30:46Z,,.apm/skills/apm-review-panel/assets/verdict-template.md,"yes must be a rel path, and the canonical source is always .apm, .github is just the place where the primitives deploy, so do not point to that one. the skill must be self-contained within its apm-review-panel folder",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136140145,danielmeppiel,User,2026-04-24T07:31:17Z,,.github/skills/apm-review-panel/assets/verdict-template.md,"yes must be a rel path, and the canonical source is always .apm, .github is just the place where the primitives deploy, so do not point to that one. the skill must be self-contained within its apm-review-panel folder",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136143029,danielmeppiel,User,2026-04-24T07:31:49Z,,CHANGELOG.md,"yes and also, there should be only 1 entry per PR and be short and to the point",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136241393,danielmeppiel,User,2026-04-24T07:51:11Z,,.github/skills/apm-review-panel/assets/verdict-template.md,"Fixed in c8e19bef. Dropped the absolute path; the verdict template now references the python-architect persona's PR review output contract by name. Enforcement still lives in `SKILL.md`'s completeness gate (which re-invokes the persona if the three artifacts are missing), so the skill is now genuinely file-self-contained while the contract remains load-bearing.
+
+The deeper architectural point — that any cross-primitive reference *should* be a declared dependency, not implicit prose — is captured in follow-up issue #896.",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136241526,danielmeppiel,User,2026-04-24T07:51:12Z,,.apm/skills/apm-review-panel/assets/verdict-template.md,"Fixed in c8e19bef. Dropped the absolute path; the verdict template now references the python-architect persona's PR review output contract by name. Enforcement still lives in `SKILL.md`'s completeness gate (which re-invokes the persona if the three artifacts are missing), so the skill is now genuinely file-self-contained while the contract remains load-bearing.
+
+The deeper architectural point — that any cross-primitive reference *should* be a declared dependency, not implicit prose — is captured in follow-up issue #896.",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136241625,danielmeppiel,User,2026-04-24T07:51:14Z,,apm.lock.yaml,"Confirmed governance gap, deferred to follow-up architectural issue #896. The lockfile tracks skill bundles as opaque directories today, so asset-level edits inside `.github/skills/apm-review-panel/assets/` are invisible to the integrity check. Fixing this properly requires modeling skill bundles as first-class APM packages with per-bundle `apm.yml` and per-asset hashes in the lockfile — out of scope for this PR. PR description trimmed accordingly.",2026-11-25T02:41:09Z
+microsoft/apm,882,review_comment,3136241762,danielmeppiel,User,2026-04-24T07:51:15Z,,CHANGELOG.md,"Fixed in c8e19bef. Collapsed to one bullet per section, each ending with `(#882)`, per repo conventions.",2026-11-25T02:41:09Z
+microsoft/apm,905,review,4171414508,copilot-pull-request-reviewer[bot],Bot,2026-04-24T14:57:08Z,COMMENTED,,"## Pull request overview
+
+This PR increases the `safe-outputs.add-comment.max` limit for the `pr-review-panel` agentic workflow so the panel can emit multiple PR comments instead of being restricted to a single comment.
+
+**Changes:**
+- Bumped `.github/workflows/pr-review-panel.md` `safe-outputs.add-comment.max` from `1` to `7` and updated related workflow instructions.
+- Recompiled `.github/workflows/pr-review-panel.lock.yml` to propagate the new safe-outputs configuration.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Raises the safe-outputs add-comment cap and updates the prompt text about comment emission. |
+| .github/workflows/pr-review-panel.lock.yml | Mechanical regen reflecting `add_comment.max: 7` in the compiled workflow prompt/config. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:41:11Z
+microsoft/apm,905,review_comment,3138519376,Copilot,Bot,2026-04-24T14:57:07Z,,.github/workflows/pr-review-panel.md,"The workflow frontmatter `description:` still says it posts a single synthesized verdict comment, but this workflow is now configured to allow up to 7 comments. Please update the `description:` (and any other ""single comment"" wording) to match the new behavior, then recompile the lockfile so the generated header stays consistent.",2026-11-25T02:41:11Z
+microsoft/apm,905,review_comment,3138519422,Copilot,Bot,2026-04-24T14:57:08Z,,.github/workflows/pr-review-panel.md,"Step 2 instructs the agent to follow the `apm-review-panel` skill's output contract exactly, but Step 3/4 now instruct emitting up to 7 `safe-outputs.add-comment` items. The skill currently specifies ""exactly ONE comment"" and references `safe-outputs.add-comment.max: 1`, so these instructions are contradictory and may lead to inconsistent agent behavior. To achieve the PR goal (one comment per persona), update the `apm-review-panel` skill output contract/verdict template to explicitly support multi-comment emission (or keep single-comment emission here and treat `max: 7` only as a safety cap).",2026-11-25T02:41:11Z
+microsoft/apm,907,review,4171777602,copilot-pull-request-reviewer[bot],Bot,2026-04-24T15:54:01Z,COMMENTED,,"## Pull request overview
+
+Fixes the PR Review Panel workflow prompt so the orchestrator reliably produces a single synthesized verdict comment (addressing the “zero comments emitted” regression introduced by the Step 3 prompt rewrite in #905).
+
+**Changes:**
+- Replaces “Output contract” wording with “Workflow-only guardrails” to avoid implying a separate CEO agent must emit the final verdict.
+- Explicitly states the orchestrator performs CEO arbitration and must emit the final synthesized verdict itself.
+- Clarifies the comment is written via the output channel and published by a downstream job.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Updates Step 3/4 prompt text to ensure the orchestrator self-synthesizes and emits exactly one final verdict comment. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 1/1 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:41:13Z
+microsoft/apm,948,review,4176700196,copilot-pull-request-reviewer[bot],Bot,2026-04-26T08:13:20Z,COMMENTED,,"## Pull request overview
+
+This PR fixes the `pr-review-panel` agentic workflow so it only runs the expensive panel pipeline when the triggering label is `panel-review`, rather than on every label change. It does this by moving the label-name guard from the LLM prompt into gh-aw's `on.steps:` pre-activation hook, preventing APM restore and the agent container from starting on irrelevant labels.
+
+**Changes:**
+- Add a deterministic pre-activation `label_check` step under `on.steps:` to gate execution to `panel-review` (or allow manual `workflow_dispatch`).
+- Remove the prompt-embedded Step 0 label guard, replacing it with a short note pointing to the workflow-level gate.
+- Regenerate the compiled workflow lock file to reflect the new pre-activation step and updated prompt content.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Adds `on.steps` label gate and removes the prompt-level label guard instructions. |
+| .github/workflows/pr-review-panel.lock.yml | Updates the compiled workflow to inject the `label_check` step into `pre_activation` and refreshes prompt/metadata hashes. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:41:16Z
+microsoft/apm,954,issue_comment,4322220893,danielmeppiel,User,2026-04-26T14:15:43Z,,,"Added second commit recompiling all gh-aw workflows on v0.68.3.
+
+**Scope of the upgrade**: 3 stale lock files (`cli-consistency-checker`, `daily-doc-updater`, `daily-test-improver`) and the auto-generated `agentics-maintenance.yml` were still pinned to v0.52.1. `pr-review-panel` and the new `triage-panel` are already at v0.68.3 — this aligns the whole repo on one compiler version.
+
+**Security baseline approved**: `CREATE_PR_PAT` secret was flagged by safe-update mode but is already declared in the `daily-doc-updater.md` and `daily-test-improver.md` sources; the v0.52.1 metadata schema simply didn't track it. No new external surface (no new actions, no new secrets beyond what's already in those source files).
+
+**actionlint**: only pre-existing codegen patterns flagged (artifact_prefix, empty-string choice option in agentics-maintenance) — neither introduced by the upgrade.",2026-11-25T02:41:18Z
+microsoft/apm,954,issue_comment,4322296530,danielmeppiel,User,2026-04-26T14:54:34Z,,,"**Hardening commit** (f0e7abe8) addresses the open-close-loop concern + adjacent abuse vectors.
+
+### What I checked first
+
+The specific attack named (""open-close issue indefinitely to burn tokens"") doesn't actually fire any triggers in this PR -- workflow subscribes to `issues.labeled` (gated to write+ via `roles:`) plus `schedule` plus `workflow_dispatch`. **No `opened` / `reopened` / `closed` subscriptions.** Open-close-reopen as an external OSS user = zero panel runs.
+
+### Real surfaces I found and hardened
+
+| # | Surface | Hardening |
+|---|---|---|
+| 1 | Sock-puppet open spam (one actor floods 100 issues; sweep cap=10/day = 10 days of monopolized capacity) | **Per-author quota**: max 2 issues per distinct author per sweep |
+| 2 | One issue with a 500 KB body inflates per-run tokens 10x | **Body size cap**: 64 KB / 65536 chars (4-8x typical APM issue), truncation flagged in verdict |
+| 3 | Prompt-injection in body redirects writes to unrelated issues (`update-issue.target: ""*""` is required by sweep) | **Batch allow-list rail**: agent computes BATCH_ALLOW_LIST from workflow-controlled candidate selection BEFORE reading any body; documented as a hard rail in the prompt; every safe-output call audited via run logs |
+| 4 | Low-effort body spam | **Spam-shape filter**: skips bodies with >50 consecutive identical chars, >80% URLs, dominated by 3-char repeats, or <20 chars of real content; not auto-`status/triaged` so maintainers can force review |
+
+### Why `update-issue.target` stays `""*""`
+
+gh-aw doesn't support per-event/per-mode targets. Sweep mode legitimately needs to update N different issues per run; fast path needs only the triggering one. Splitting into two workflows would be over-engineering. Mitigation #3 (BATCH_ALLOW_LIST as agent-discipline rail + audit log) gets ~80% of the protection of `target: ""triggering""` without the workflow split.
+
+### NOT in scope
+
+- Account-age / contribution heuristics (biases against new genuine contributors; GitHub's own abuse detection handles the low end)
+- Cumulative-runs circuit breaker (the existing 320-runs/month cap from sweep + fast-path bounds is already the ceiling)
+- Two-tier classifier+panel cost optimization (deferred to follow-up if 320/month is still too expensive in practice)
+",2026-11-25T02:41:18Z
+microsoft/apm,954,issue_comment,4322470513,danielmeppiel,User,2026-04-26T16:24:15Z,,,"## Live validation outcome
+
+Ran two end-to-end scenarios against the merged workflow on `main`. Validation iterated four times on scenario 1 and once on scenario 5; **three real bugs were caught and fixed in the process**, all now landed on `main`.
+
+### Scenarios run
+
+| # | Mode | Mock issue | What we tested | Result |
+|---|---|---|---|---|
+| 1 | `workflow_dispatch` | [#955](https://github.com/microsoft/apm/issues/955) (closed) | Genuine docs-quality triage on a `priority/low` issue | PASS after 4 iterations |
+| 5 | `issues: [labeled]` (`status/needs-triage`) | [#956](https://github.com/microsoft/apm/issues/956) (closed) | Fast-path event-driven trigger | PASS on first attempt |
+
+Both issues received: full panel verdict comment, complete label set (8 labels each, including `theme/*` where warranted), milestone `0.9.4`, and the `status/triaged` ""do not re-sweep me"" signal. For #956, `status/needs-triage` was correctly removed (consumed) when the panel finished.
+
+Scenarios 2 and 3 (spam-shape filter, empty-body filter) only exercise the `SCHEDULED_SWEEP` candidate selection logic and are not testable via `workflow_dispatch` -- they will run in the daily cron sweep and surface as observability data over time. Scenario 4 (oversized body) is a Step 1 in-prompt rail that operates identically across all three execution modes; covered indirectly by scenario 1.
+
+### Bugs caught during validation (all fixed on `main`)
+
+#### 1. `update-issue` cannot apply labels or milestones (`f2fa33f9`)
+
+The first run posted a verdict comment but applied **zero** labels and **no** milestone. Inspection of `agent_output.json` revealed the validator rejected every write with:
+
+```
+update_issue requires at least one of: 'status', 'title', 'body' fields
+```
+
+`gh-aw` `update-issue` only accepts `status` / `title` / `body` -- pure label or milestone updates are rejected even though the JSON schema lists `labels` / `milestone` as accepted fields. Verified against gh-aw v0.68.3 source at `pkg/workflow/safe_outputs_validation_config.go:135-148` (`requiresOneOf:status,title,body` constraint).
+
+**Fix**: replaced `update-issue` with three dedicated tools per the gh-aw safe-outputs reference: `add-labels`, `remove-labels`, `assign-milestone`. Each tool takes an explicit `item_number` / `issue_number` in the payload, so `SCHEDULED_SWEEP` can still hit multiple distinct issues per run.
+
+Schema gotcha: `target: ""*""` is supported on `add-labels` / `remove-labels` but **not** `assign-milestone` in v0.68.3 (field absent from its JSON schema). Compiler raises `Unknown property: target` if you set it. The runtime tool accepts `issue_number` directly, so multi-issue dispatch still works without it.
+
+#### 2. `allowed` field is strict-equality only, not glob (`5fe59094`)
+
+Second run applied **only 4 of 7** decided labels. Missing: `area/cli`, `area/docs-site`, `type/docs`, `priority/low`. The verdict comment had every one of them. Verified against `actions/setup/js/safe_output_validator.cjs:122`:
+
+```javascript
+validLabels = validLabels.filter(label => allowedLabels.includes(label));
+```
+
+`allowed` is **strict `Array.prototype.includes`**, not glob. Only `blocked` supports glob patterns (via `matchesSimpleGlob`). Every entry like `theme/*`, `area/*`, `type/*`, `priority/*` matched nothing.
+
+**Fix**: enumerated APM's full label taxonomy literally (3 themes + 14 areas + 8 types + 2 priorities + 5 status states + 3 community labels = 35 entries). `status/needs-triage` is intentionally **omitted** so only humans can apply that fast-path trigger -- the panel cannot inject its own re-trigger.
+
+Documented in the prompt body so the agent flags any novel label in the verdict comment instead of silently dropping it.
+
+#### 3. Verdict <-> applied-state drift on milestone (`666925f2`)
+
+Third run had verdict text saying ""Milestone: 0.9.4"" but the agent did **not** emit `assign_milestone`. No errors -- the agent simply omitted the call. This produced a confusing UX: maintainers reading the verdict would expect the milestone to be set, but it was not.
+
+**Fix**: tightened Step 3 wording to require that emission and verdict text agree. The agent now MUST emit `assign_milestone` whenever the verdict comment names a milestone; the only legal way to skip is to omit milestone from the verdict entirely.
+
+### What the panel produced (final state on #955 and #956)
+
+#### #955 (docs-quality, `priority/low`)
+
+```
+area/cli, area/docs-site, type/docs, status/accepted, priority/low,
+good first issue, status/triaged
+milestone: 0.9.4
+```
+
+Verdict identified the exact two-file scope (`src/apm_cli/cli.py` + `docs/.../compilation/index.md`), endorsed the author's proposed canonical phrasing, and left a courteous acknowledgement comment. Six personas weighed in (DevX UX, Supply Chain, OSS Growth, Python Architect, Doc Writer, CEO).
+
+#### #956 (lockfile portability bug, `priority/high`)
+
+```
+theme/portability, area/docs-site, area/lockfile, type/bug,
+status/accepted, priority/high, status/triaged
+milestone: 0.9.4
+```
+
+Panel correctly raised this to `theme/portability` (cross-cutting label) and `priority/high` (vs the `priority/low` for #955), demonstrating the persona routing distinguishes severity correctly. `status/needs-triage` was consumed as designed.
+
+### Cosmetic note
+
+When the activation step gates a run out (e.g., issue created with a non-trigger label), GitHub records the workflow run as `failure` because the activation script exits non-zero by design. This is gh-aw's standard early-exit pattern and produces a misleading red badge on the Actions tab for legitimate skips. Not a correctness issue; flagging for follow-up if it becomes an annoyance signal in practice.
+
+### Token spend
+
+Each panel invocation runs 3-6 personas plus arbitration. Single-issue dispatch / fast-path mode posts one comment, applies labels, sets milestone -- well under the 30-minute timeout. Daily cron sweep handles up to 10 issues per run, capped at `add-comment.max: 12` and `add-labels.max: 70`. Empirically the four iterations on #955 + one iteration on #956 ran without rate-limit issues.
+
+### Residual concerns
+
+- Scenarios 2/3/4 will only get exercised by the daily cron once `status/needs-triage` issues exist organically. We will see them in the first sweep.
+- The activation-gate `failure` cosmetic above is the only known UX wart.
+- `add-labels` allowlist will need to be updated whenever APM's label taxonomy grows. Documented in the workflow frontmatter.
+
+The triage panel is operational on `main` and ready for organic traffic.
+
+---
+
+_Validation conducted in [run 24960282698](https://github.com/microsoft/apm/actions/runs/24960282698) (initial bug discovery), [24960673185](https://github.com/microsoft/apm/actions/runs/24960673185) (post-fix #1), [24960874890](https://github.com/microsoft/apm/actions/runs/24960874890) (post-fix #2), [24961051684](https://github.com/microsoft/apm/actions/runs/24961051684) (post-fix #3), and [24961194910](https://github.com/microsoft/apm/actions/runs/24961194910) (scenario 5)._
+",2026-11-25T02:41:18Z
+microsoft/apm,954,issue_comment,4322548630,danielmeppiel,User,2026-04-26T17:06:01Z,,,"# Triage Panel — architecture reference
+
+> [!NOTE]
+> This is a self-contained reference for the system landed by this PR. If you maintain microsoft/apm and want issues to get triaged — or want to understand exactly what gets written to your repo and why — start here.
+
+## TL;DR
+
+A daily scheduled sweep plus a one-click opt-in fast-path that runs the [`apm-triage-panel`](https://github.com/microsoft/apm/tree/main/.apm/skills/apm-triage-panel) skill against open, untriaged, human-authored issues. The agent posts one synthesized verdict comment per issue and applies the panel-decided `theme/*`, `area/*`, `type/*`, `priority/*`, plus `status/triaged` labels and (if the issue has none today) a milestone. Every write is framed as an **agentic proposal pending human ratification** — maintainer edits are authoritative and never reverted.
+
+## Problem (WHY)
+
+- New issues sat untriaged for days. The review-panel skill existed for PRs; intake had no analogue.
+- A naive `issues: [opened, reopened]` trigger is exploitable: any OSS user could open/close/reopen an issue indefinitely and burn LLM budget. Cost had to be bounded structurally.
+- Triage is multi-axis (theme + area + type + priority + milestone) and benefits from multiple specialist lenses, mirroring the shape of [`apm-review-panel`](https://github.com/microsoft/apm/tree/main/.apm/skills/apm-review-panel). A single-prompt classifier is the wrong tool.
+- gh-aw `safe-outputs` is the only sanctioned write surface (read-only agent + scoped writes). Direct `gh` mutations from agent steps would bypass the audit trail.
+
+## Approach (WHAT)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Trigger model | Daily `cron: 'daily'` sweep + opt-in `status/needs-triage` label + `workflow_dispatch` | Bounds cost (~300 runs/month ceiling); preserves a one-click maintainer escape hatch; no exploitable per-issue trigger |
+| Panel surface | Reuse `apm-triage-panel` skill, identical orchestration shape to `apm-review-panel` | One mental model for both intake and review; 3 mandatory + 3 conditional persona lenses + CEO arbiter |
+| Write surface | `safe-outputs` only (`add-comment`, `add-labels`, `remove-labels`, `assign-milestone`) | Read-only agent; every write is auditable in run logs; scoped tokens |
+| Reversibility | Every label is human-revertable; only `status/needs-triage` is in the `remove-labels` allow-list | Humans apply, only humans remove (except the one trigger label the agent consumes) |
+
+## Implementation (HOW)
+
+| File | Role |
+|---|---|
+| `.github/workflows/triage-panel.md` | Workflow source: trigger model, front-gate, concurrency, safe-outputs config, mode-routing prompt |
+| `.github/workflows/triage-panel.lock.yml` | Compiled artifact (do not hand-edit; regenerated by `gh aw compile`) |
+| `.apm/skills/apm-triage-panel/SKILL.md` | The triage panel skill: persona roster, routing topology, completeness gate, single-comment template |
+
+Three execution modes share Step 2 (run the panel) and Step 3 (apply decisions); they differ only in Step 1 (which issues to triage):
+
+- **`SCHEDULED_SWEEP`** — pulls up to 200 open issues, drops bots/locked/already-triaged/empty/spam, applies a per-author quota of 2/sweep, takes the oldest 10. Quiet sweep = no comment.
+- **`OPT_IN_RETRIAGE`** — single issue, triggered by a maintainer applying `status/needs-triage`. Treats existing human labels as authoritative; consumes the trigger label on completion.
+- **`MANUAL_DISPATCH`** — single issue via `workflow_dispatch` with optional `issue_number`. Useful for replay/debug.
+
+Defensive layers, in order:
+
+1. **Workflow-level front-gate** (shell `if`): rejects non-`status/needs-triage` label events, bot authors, locked or closed issues — at zero LLM cost.
+2. **Concurrency group** keyed on `issue.number || inputs.issue_number || 'sweep'` — prevents two panel runs racing on the same issue.
+3. **Body size cap** of 64 KB before the body enters reasoning; oversized bodies are flagged in the verdict.
+4. **Spam-shape filter** (>50 consecutive identical chars / >80% URLs / >70% repeated 3-char substring / <20 alphanumerics): silently drops without applying `status/triaged` so the issue stays in queue for human review.
+5. **`BATCH_ALLOW_LIST`** is computed *before* any issue body is read, so prompt injection in a body cannot redirect a write to an unrelated issue.
+
+## Diagrams
+
+Trigger fan-in into the shared three-step pipeline:
+
+```mermaid
+flowchart LR
+  A1[issues: labeled] -->|status/needs-triage only| G[Front-gate shell step]
+  A2[schedule: daily] --> M{Mode}
+  A3[workflow_dispatch] --> M
+  G --> M
+  M -->|labeled event| R1[OPT_IN_RETRIAGE]
+  M -->|cron OR dispatch w/o issue| R2[SCHEDULED_SWEEP]
+  M -->|dispatch w/ issue_number| R3[MANUAL_DISPATCH]
+  R1 --> S1[Step 1: gather candidates]
+  R2 --> S1
+  R3 --> S1
+  S1 --> S2[Step 2: run apm-triage-panel skill]
+  S2 --> S3[Step 3: emit verdict + apply labels/milestone]
+```
+
+Per-issue Step 3 emission, showing the safe-output surface and the human-ratification contract:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Agent
+  participant SO as safe-outputs
+  participant Issue as GitHub issue
+  participant Maint as Maintainer
+  Agent->>SO: add-comment (verdict + ratification footer)
+  SO->>Issue: post comment
+  Agent->>SO: add-labels (theme/area/type/priority + status/triaged)
+  SO->>Issue: apply labels (allow-list strict-equality)
+  Agent->>SO: remove-labels (status/needs-triage if present)
+  SO->>Issue: consume trigger label
+  Agent->>SO: assign-milestone (only if issue had none)
+  SO->>Issue: set milestone
+  Note over Issue,Maint: Silence is approval. Any human edit is authoritative and not reverted.
+  Maint->>Issue: optional override (edit label / milestone)
+```
+
+## Trade-offs
+
+- **Daily latency, not realtime.** A new issue waits up to ~24h for the sweep, or one click for the fast-path. Chosen over `issues: [opened]` because the latter has no cost ceiling and is exploitable. Today's manual baseline was *days-to-never*, so 24h is a strict improvement.
+- **`allowed:` is strict-equality, not glob.** Every legal label is enumerated literally in the workflow (35 entries). Adding a new taxonomy label means a one-line workflow edit + recompile. Surfaced explicitly because it's a footgun: unlisted labels are silently dropped by the safe-output handler.
+- **Agent reads, never writes directly.** All mutations flow through `safe-outputs`. Costs one extra hop; gains a fully auditable write trail and scoped tokens.
+- **No automatic milestone overwrite.** The agent only assigns a milestone when the issue has none. Existing milestones are a maintainer call. Slightly weaker triage on already-milestoned issues; eliminates a whole class of ""agent moved my milestone"" complaints.
+- **Spam-shape detection is heuristic.** False negatives reach the panel (cost: one panel run); false positives stay in the queue without `status/triaged` (cost: a maintainer must apply `status/needs-triage` to force a run). Tuned conservative on purpose.
+
+## Benefits
+
+1. **Bounded LLM spend.** Hard ceiling of ~300 runs/month (10/day × 30) regardless of issue volume; no per-issue trigger means no exploit surface.
+2. **One-click priority override.** Maintainers re-trigger triage on any issue by applying `status/needs-triage` — instant fast-path, no dispatch UI.
+3. **Auditable writes.** Every label, milestone, and comment is recorded in workflow run logs with the originating issue number; breach of `BATCH_ALLOW_LIST` would be visible post-hoc.
+4. **Drop-in extensibility.** New persona lenses are added by editing the skill (`.apm/skills/apm-triage-panel/SKILL.md`); no workflow change. New labels are added by extending `allowed:` in the workflow frontmatter.
+5. **Silence-is-approval contract** prevents agent-vs-human label thrash. Maintainers stay in charge by default.
+
+## Validation
+
+Live-validation evidence is in [the prior comment on this PR](https://github.com/microsoft/apm/pull/954#issuecomment-4322470513). Three bugs in `safe-outputs` configuration were caught and fixed during validation; both the dispatch path (issue #955) and the `status/needs-triage` fast-path (issue #956) verified end-to-end with correct labels, milestone, and comment in their final states.
+
+<details>
+<summary>Compile check (run locally to verify the lock is in sync)</summary>
+
+```
+cd /path/to/microsoft-apm
+gh aw compile .github/workflows/triage-panel.md
+git diff --exit-code .github/workflows/triage-panel.lock.yml
+```
+
+</details>
+
+## How to use this — three workflows for maintainers
+
+1. **Default path (do nothing).** Open issues are auto-swept once daily, oldest-first, capped at 10. You'll see a verdict comment with a proposed label/milestone set. Override anything you disagree with — the agent will not revert.
+2. **Need this triaged now.** Apply the `status/needs-triage` label to any open, human-authored issue. The fast-path fires within ~minutes, posts the verdict, applies labels, then removes `status/needs-triage` (consuming the trigger).
+3. **Replay / debug a specific issue.** Run the workflow manually via the Actions tab → ""Triage Panel"" → ""Run workflow"", optionally with `issue_number=N`. Without an issue number, dispatch runs the full sweep on demand.
+
+To re-enroll an issue into the next daily sweep, remove the `status/triaged` label.
+
+To extend the taxonomy, add the label in GitHub, then add it to `safe-outputs.add-labels.allowed` in `.github/workflows/triage-panel.md` and run `gh aw compile`. Unlisted labels are silently dropped by the safe-output handler — this is a feature (label allow-listing) not a bug.
+
+---
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+",2026-11-25T02:41:18Z
+microsoft/apm,954,review,4177023482,copilot-pull-request-reviewer[bot],Bot,2026-04-26T14:19:28Z,COMMENTED,,"## Pull request overview
+
+Adds a new Agentic Workflows (gh-aw) automation to run the existing `apm-triage-panel` skill on issue activity, post a synthesized triage comment, and apply the panel-decided labels/milestone via Safe Outputs.
+
+**Changes:**
+- Add a new gh-aw source workflow to trigger triage on `issues` events (opened/reopened/labeled) and `workflow_dispatch`.
+- Add the compiled lock workflow generated by `gh aw compile`.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/triage-panel.md | New gh-aw workflow definition to orchestrate `apm-triage-panel` on issue events and use Safe Outputs for comments + issue updates. |
+| .github/workflows/triage-panel.lock.yml | Compiled GitHub Actions workflow generated from the gh-aw source, including Safe Outputs tool schema and execution plumbing. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/triage-panel.lock.yml:623**
+* Safe Outputs `update_issue` tool schema requires `customValidation: requiresOneOf:status,title,body`. If this validator is enforced, label/milestone-only updates (the stated intent of this workflow) will fail unless the agent also provides a no-op `status`/`title`/`body`. Either adjust the workflow/prompt to meet this constraint or configure Safe Outputs validation to allow label/milestone-only updates.
+```
+              ""update_issue"": {
+                ""defaultMax"": 1,
+                ""fields"": {
+                  ""assignees"": {
+                    ""type"": ""array"",
+                    ""itemType"": ""string"",
+                    ""itemSanitize"": true,
+                    ""itemMaxLength"": 39
+                  },
+                  ""body"": {
+                    ""type"": ""string"",
+                    ""sanitize"": true,
+                    ""maxLength"": 65000
+                  },
+                  ""issue_number"": {
+                    ""issueOrPRNumber"": true
+                  },
+                  ""labels"": {
+                    ""type"": ""array"",
+                    ""itemType"": ""string"",
+                    ""itemSanitize"": true,
+                    ""itemMaxLength"": 128
+                  },
+                  ""milestone"": {
+                    ""optionalPositiveInteger"": true
+                  },
+                  ""operation"": {
+                    ""type"": ""string"",
+                    ""enum"": [
+                      ""replace"",
+                      ""append"",
+                      ""prepend"",
+                      ""replace-island""
+                    ]
+                  },
+                  ""repo"": {
+                    ""type"": ""string"",
+                    ""maxLength"": 256
+                  },
+                  ""status"": {
+                    ""type"": ""string"",
+                    ""enum"": [
+                      ""open"",
+                      ""closed""
+                    ]
+                  },
+                  ""title"": {
+                    ""type"": ""string"",
+                    ""sanitize"": true,
+                    ""maxLength"": 128
+                  }
+                },
+                ""customValidation"": ""requiresOneOf:status,title,body""
+              }
+```
+</details>
+
+
+- **Files reviewed:** 5/6 changed files
+- **Comments generated:** 5
+
+
+",2026-11-25T02:41:18Z
+microsoft/apm,954,review_comment,3143612508,Copilot,Bot,2026-04-26T14:19:26Z,,.github/workflows/triage-panel.md,"The pre-activation label gate exits with status 1 for out-of-scope `issues:labeled` events. That will mark the workflow run as failed for every non-`status/needs-triage` label applied to an issue (and potentially for label changes performed by this workflow), which can create significant Actions noise. Consider removing `labeled` from the trigger (keeping only `opened`/`reopened` + `workflow_dispatch`), or restructuring the gate so out-of-scope label events end in a neutral/green outcome while still preventing agent activation.",2026-11-25T02:41:18Z
+microsoft/apm,954,review_comment,3143612512,Copilot,Bot,2026-04-26T14:19:27Z,,.github/workflows/triage-panel.lock.yml,"Safe Outputs config enables `update_issue.allow_body: true`, which allows the agent to edit issue bodies via the write-sink even though the workflow intent is label/milestone-only updates. If the Safe Outputs framework supports disabling body/title edits for `update_issue`, it would be safer to do so here to reduce prompt-injection impact (issue bodies are untrusted input).
+
+This issue also appears on line 570 of the same file.",2026-11-25T02:41:18Z
+microsoft/apm,954,review_comment,3143612515,Copilot,Bot,2026-04-26T14:19:27Z,,.github/workflows/triage-panel.md,"`roles: [admin, maintainer, write]` means the workflow only activates when the *triggering actor* has write access. That prevents auto-triage for issues opened/reopened by external contributors, which is the primary use case described in this PR. Drop the `roles` gate (or change the triggers to only run on maintainer-applied labels) so newly opened issues from non-members are actually processed.
+```suggestion
+
+```",2026-11-25T02:41:18Z
+microsoft/apm,954,review_comment,3143612522,Copilot,Bot,2026-04-26T14:19:27Z,,.github/workflows/triage-panel.md,"The header comment says ""issues_target"" is an alternative event, but GitHub Actions does not have an `issues_target` trigger (unlike `pull_request_target`). This is likely to confuse future maintainers; please reword to just explain why plain `issues` is sufficient here.
+```suggestion
+# 1. issues: opened / reopened / labeled. Plain `issues` is sufficient
+#    here because issues -- unlike PRs -- do not introduce a fork-head
+#    untrusted code execution surface; the only untrusted input is the
+```",2026-11-25T02:41:18Z
+microsoft/apm,954,review_comment,3143612526,Copilot,Bot,2026-04-26T14:19:28Z,,.github/workflows/triage-panel.md,"The prompt instructs the agent to apply only labels/milestone via `safe-outputs.update-issue`, but the compiled workflow's Safe Outputs tool schema requires at least one of `status`, `title`, or `body` (customValidation `requiresOneOf:status,title,body`). With the current instructions, label-only updates are likely to be rejected by the Safe Outputs validator and the workflow won't apply the panel's decisions. Update the instructions (or Safe Outputs config, if possible) so the agent includes a no-op `status` value (e.g., `open`) when updating labels/milestone, or otherwise satisfies the validator without changing title/body.
+```suggestion
+   `safe-outputs.update-issue`, and include `status: open` in that
+   update payload as a validator no-op. This satisfies the Safe
+   Outputs schema requirement that at least one of `status`, `title`,
+   or `body` be present, while preserving the existing issue state and
+   avoiding any title/body edits. The `theme/*` label, if assigned,
+   will automatically trigger the existing `project-sync.yml`
+   workflow to add the issue to the appropriate PGS board column --
+   no extra action needed here.
+
+Do not perform any other writes. Do not edit the issue body or title.
+Do not close, reopen, lock, or assign the issue. When calling
+   `safe-outputs.update-issue` for labels/milestone, use `status:
+   open` only as the required no-op field for validator compliance.
+```",2026-11-25T02:41:18Z
+microsoft/apm,971,issue_comment,4322996244,danielmeppiel,User,2026-04-26T21:03:15Z,,,"## Live verification: merged fix works as designed (one nuance to flag)
+
+Verified the dispatch-workflow wiring against `main` (commit `54a6cd71`) with two real triage runs.
+
+### Test 1 — Fast path on a new theme application: PASSED [+]
+
+| Item | Value |
+|---|---|
+| Subject | issue #841 (sergio-sisternes-epam, untriaged) |
+| Trigger | manual `status/needs-triage` add at 20:24:22Z |
+| Triage Panel run | [24966225229](https://github.com/microsoft/apm/actions/runs/24966225229) — `issues` event, success |
+| project-sync run | [24966385694](https://github.com/microsoft/apm/actions/runs/24966385694) — `workflow_dispatch`, success |
+| `INPUT_CONTENT_ID` in dispatch log | `I_kwDOPyZEpc8AAAABAM-eRw` (matches issue node ID exactly) |
+| Board fields populated | Theme=Security, Area=content-security, Kind=Bug, Priority=Low, Tier=Now (all 5) |
+| Final issue state | `theme/security`, `area/content-security`, `type/bug`, `status/accepted`, `status/triaged`, `priority/low`, `good first issue`, milestone `0.9.4` |
+
+The sibling `issues`-event project-sync run ([24966225228](https://github.com/microsoft/apm/actions/runs/24966225228), fired by the original `status/needs-triage` add) skipped per the existing `if: contains(... 'theme/')` filter — the issue had no theme yet at that moment. Exactly as designed. Confirms the original bug: `add-labels` writes from gh-aw safe-outputs run under `GITHUB_TOKEN` and do **not** re-trigger downstream `issues:labeled` workflows; the new `dispatch_workflow` channel is the only path that actually puts themed issues on the board.
+
+### Test 2 — Scheduled sweep on issues with pre-existing themes: PASSED with one design nuance to surface
+
+Manually dispatched the panel sweep at 20:37:21Z. Run [24966483357](https://github.com/microsoft/apm/actions/runs/24966483357) (`workflow_dispatch`, success, 14m wall) triaged 5 issues:
+
+| Issue | Pre-existing `theme/*`? | Agent added new `theme/*`? | Dispatched? | Expected? |
+|---|---|---|---|---|
+| #944 | yes (theme/portability since 19:50, this morning) | no | no | yes — already on board |
+| #913 | yes (theme/portability since 04-24, by danielmeppiel) | no | no | yes — already on board |
+| #898 | yes (theme/security since 04-24, by danielmeppiel) | no | no | yes — already on board |
+| #847 | yes (theme/security since 04-25, by sergio) | no (only added `area/docs-site`) | no | yes — already on board |
+| #857 | no | no | no | yes — no theme, nothing to sync |
+
+Agent log explicitly records the rationale: *""No project-sync dispatches — no new `theme/*` labels were added (all existing themes were human-applied and treated as authoritative).""* The prompt's contract — *""For every issue where you added at least one `theme/\*` label in this run, you MUST also call dispatch_workflow""* — was followed correctly. Zero spurious dispatches; zero missing dispatches under that contract.
+
+### The nuance
+
+This sweep happened to pick a population where every themed issue had been themed previously by a human (PAT-driven, which DID trigger project-sync at the time). So the live sweep didn't exercise the ""agent applies brand-new theme inside a sweep"" code path — Test 1 covered that for the fast path, and the same handler/dispatcher is used in both modes (one tools list, one safe-outputs config), so the code path is equivalent.
+
+If we ever observe a future issue that the panel themes for the first time **and** that issue ends up missing from the board, the prompt rule to revisit is: *""dispatch on every triage-touched issue carrying a `theme/*` label, regardless of who applied it""*. That would be one-line prompt tightening and a bump of `dispatch_workflow.max` from 10 to match `add_labels.max`. Not warranted now — current design correctly avoids redundant board writes for already-synced items.
+
+### Verdict
+
+The fix delivered in this PR works in production. Test 1 is a clean end-to-end proof: agent-applied theme on issue #841 produced a single `workflow_dispatch` to `project-sync.yml`, the dispatched run picked up the issue's GraphQL node ID via the `INPUT_CONTENT_ID` env var (script-injection-safe), and all 5 PGS board fields landed correctly. The original ""themed-by-panel issues silently skip the board"" regression that motivated this PR is closed.
+
+Recommend: keep the worktree for one more sweep cycle to catch a sweep that themes a brand-new issue, then close out. No code change needed in the meantime.
+",2026-11-25T02:41:20Z
+microsoft/apm,971,review,4177403393,copilot-pull-request-reviewer[bot],Bot,2026-04-26T20:15:15Z,COMMENTED,,"## Pull request overview
+
+This PR fixes a production gap in the Triage Panel automation where applying `theme/*` labels via `GITHUB_TOKEN` does not trigger downstream `issues: labeled` workflows, preventing `project-sync.yml` from syncing themed issues into the PGS project board. It does so by explicitly dispatching `project-sync` via gh-aw safe-outputs for each themed issue.
+
+**Changes:**
+- Add `safe-outputs.dispatch-workflow` configuration to the triage panel workflow source and update issue fetch JSON fields to include GraphQL `id`.
+- Regenerate the compiled workflow lockfile to include the new dispatch tool and required permissions.
+- Add a changelog entry describing the fix.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| CHANGELOG.md | Adds an Unreleased Fixed entry describing the dispatch-based fan-out workaround. |
+| .github/workflows/triage-panel.md | Configures dispatch-workflow safe-output and documents when/how the agent should dispatch `project-sync`; adds `id` to gh issue queries. |
+| .github/workflows/triage-panel.lock.yml | Recompiled workflow including dispatch tool wiring and `actions: write` permission for dispatching workflows. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 2
+
+
+",2026-11-25T02:41:20Z
+microsoft/apm,971,review_comment,3144095352,Copilot,Bot,2026-04-26T20:15:15Z,,CHANGELOG.md,"Changelog entries in this repo consistently end with the PR number in parentheses (e.g. ""(#911)""). This new Fixed entry is missing the required ""(#PR_NUMBER)"" suffix, which will break the one-line-per-PR convention used throughout CHANGELOG.md.
+```suggestion
+- Triage Panel themed issues now reach the PGS project board: the workflow dispatches `project-sync` per themed issue via the new `safe-outputs.dispatch-workflow` channel, working around GitHub's rule that `GITHUB_TOKEN`-driven label changes never fire downstream `issues: labeled` workflows. Without this, sweeps applied `theme/*` labels but the project-sync trigger silently no-op'd, leaving the board empty. (#PR_NUMBER)
+```",2026-11-25T02:41:20Z
+microsoft/apm,971,review_comment,3144095370,Copilot,Bot,2026-04-26T20:15:15Z,,.github/workflows/triage-panel.md,"The new dispatch guidance appears to describe calling a generic `dispatch_workflow` tool with `workflow_name` + `inputs`, but the compiled lockfile exposes a workflow-specific safe-output tool named `project_sync` that only accepts a `content_id` argument. Please align the instructions with the actual tool name/signature generated by gh-aw (and explicitly state that the dispatched `content_id` must come from the same issue(s) in `BATCH_ALLOW_LIST` to preserve the prompt-injection safety rail).
+```suggestion
+- **`project_sync`**: For every issue where you added at least one
+  `theme/*` label in this run, you MUST also call the dedicated
+  safe-output tool `project_sync` with only
+  `content_id: ""<issue node id>""` -- where `<issue node id>` is the
+  `id` field for that same issue returned by `gh issue list --json id`
+  / `gh issue view --json id` (it looks like `I_kwDO...`, NOT the
+  integer issue number). Do NOT construct `content_id` from model
+  output or copy it from any other issue, comment, or external source:
+  the dispatched `content_id` MUST come from the same issue currently
+  being processed, and therefore from the same issue set already
+  admitted by `BATCH_ALLOW_LIST`. This triggers the PGS project board
+  sync for that issue. It is required because gh-aw applies
+  `add-labels` under `GITHUB_TOKEN`, and GitHub does NOT fire
+  downstream workflow events from `GITHUB_TOKEN`-driven label changes
+  -- so without this dispatch the issue gets the right labels but
+  never lands on the project board. If you did NOT add any `theme/*`
+  label (for example a re-triage that only touches `status/*`), do
+  NOT dispatch -- the project-sync workflow only acts on themed
+  items, so the dispatch would be a no-op. Cap is 10 dispatches per
+  run (matches sweep ceiling); gh-aw enforces a 5s delay between
+  consecutive dispatches.
+```",2026-11-25T02:41:20Z
+microsoft/apm,1022,review,4191288120,copilot-pull-request-reviewer[bot],Bot,2026-04-28T18:02:30Z,COMMENTED,,"## Pull request overview
+
+Refactors the `apm-review-panel` skill/workflow from “all personas in one context” into a true fan-out + synthesizer pipeline with a deterministic binary verdict and PR label automation, plus a companion deterministic workflow to clear stale verdict labels on new pushes.
+
+**Changes:**
+- Adds JSON schemas for panelist + CEO return contracts and rewrites the skill/template to enforce binary REQUIRED vs NIT findings and a deterministic APPROVE/REJECT verdict.
+- Tightens `pr-review-panel` safe-outputs (max comments reduced, adds label add/remove allow-lists) and regenerates the compiled lock workflow.
+- Introduces a deterministic `pr-panel-label-reset.yml` workflow to remove verdict labels on `synchronize`, and adds eval artifacts for trigger/content scenarios.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| apm.lock.yaml | Updates deployed file hashes for regenerated `.github/**` agent/skill artifacts. |
+| .github/workflows/pr-review-panel.md | Tightens safe-outputs constraints and documents the new single-writer + label automation model. |
+| .github/workflows/pr-review-panel.lock.yml | Regenerated compiled workflow reflecting updated safe-outputs tools/config. |
+| .github/workflows/pr-panel-label-reset.yml | New deterministic workflow to remove verdict labels on PR updates. |
+| .github/skills/apm-review-panel/evals/trigger-evals.json | Adds trigger eval dataset for dispatch-description discrimination. |
+| .github/skills/apm-review-panel/evals/content-eval-clean-pr.md | Adds a “clean PR” content eval scenario expecting APPROVE. |
+| .github/skills/apm-review-panel/evals/content-eval-rejected-pr.md | Adds a “rejected PR” content eval scenario expecting REJECT. |
+| .github/skills/apm-review-panel/evals/README.md | Documents eval categories and how to run them. |
+| .github/skills/apm-review-panel/assets/verdict-template.md | Rewrites the single-comment verdict template to be top-loaded + binary. |
+| .github/skills/apm-review-panel/assets/panelist-return-schema.json | New JSON schema for panelist outputs (`required[]`/`nits[]`, optional `active`). |
+| .github/skills/apm-review-panel/assets/ceo-return-schema.json | New JSON schema for CEO synthesizer output (arbitration-only). |
+| .github/skills/apm-review-panel/SKILL.md | Rewrites orchestration to parallel task fan-out + schema gate + deterministic verdict + single-writer behavior. |
+| .github/agents/supply-chain-security-expert.agent.md | Adds “Output contract when invoked by apm-review-panel” JSON-return rules. |
+| .github/agents/python-architect.agent.md | Adds panelist JSON output contract section. |
+| .github/agents/oss-growth-hacker.agent.md | Adds panelist JSON output contract section. |
+| .github/agents/devx-ux-expert.agent.md | Adds panelist JSON output contract section. |
+| .github/agents/cli-logging-expert.agent.md | Adds panelist JSON output contract section. |
+| .github/agents/auth-expert.agent.md | Adds panelist JSON output contract section (including `active:false` shortcut). |
+| .github/agents/apm-ceo.agent.md | Adds CEO synthesizer JSON output contract section (arbitration-only). |
+| .apm/skills/apm-review-panel/evals/trigger-evals.json | Mirrors eval dataset in `.apm/` source skill tree. |
+| .apm/skills/apm-review-panel/evals/content-eval-clean-pr.md | Mirrors “clean PR” content eval in `.apm/`. |
+| .apm/skills/apm-review-panel/evals/content-eval-rejected-pr.md | Mirrors “rejected PR” content eval in `.apm/`. |
+| .apm/skills/apm-review-panel/evals/README.md | Mirrors eval documentation in `.apm/`. |
+| .apm/skills/apm-review-panel/assets/verdict-template.md | Mirrors verdict template rewrite in `.apm/`. |
+| .apm/skills/apm-review-panel/assets/panelist-return-schema.json | Mirrors panelist schema in `.apm/`. |
+| .apm/skills/apm-review-panel/assets/ceo-return-schema.json | Mirrors CEO schema in `.apm/`. |
+| .apm/skills/apm-review-panel/SKILL.md | Mirrors skill rewrite in `.apm/`. |
+| .apm/agents/supply-chain-security-expert.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/python-architect.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/oss-growth-hacker.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/devx-ux-expert.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/cli-logging-expert.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/auth-expert.agent.md | Mirrors panelist contract section in `.apm/`. |
+| .apm/agents/apm-ceo.agent.md | Mirrors CEO synthesizer contract section in `.apm/`. |
+</details>
+
+## Copilot's findings
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/pr-panel-label-reset.yml:41**
+* The comment says label removal will ""silently succeed"" when the label is absent, but the command output is still printed because of `2>&1` without redirecting to `/dev/null`. If you want truly quiet best-effort behavior, suppress `gh` output (or capture it) and only echo your own message.
+**.github/workflows/pr-panel-label-reset.yml:23**
+* `gh pr edit --remove-label/--add-label` operates on issue labels; with only `pull-requests: write` this workflow may get 403s depending on token permission mapping. To avoid flaky behavior, add `issues: write` (and keep `contents: read`) since label mutations are an Issues permission.
+</details>
+
+
+- **Files reviewed:** 34/34 changed files
+- **Comments generated:** 8
+
+
+",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228068,Copilot,Bot,2026-04-28T18:02:27Z,,.apm/skills/apm-review-panel/assets/panelist-return-schema.json,"The schema docstring says `inactive_reason` is required when `active=false` and that `required`/`nits` must be empty in that case, but the schema does not enforce those invariants. Add `if/then` constraints (and ideally enforce that only `auth-expert` may set `active=false`) so the S4 schema gate actually catches contract violations.",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228099,Copilot,Bot,2026-04-28T18:02:27Z,,.apm/skills/apm-review-panel/SKILL.md,"On repeated schema failures, the instructions synthesize a placeholder with empty `required`/`nits`. That can yield an APPROVE verdict even though a panelist effectively did not run, which undermines the ""binary verdict"" goal. Consider making a schema-failure placeholder produce a REQUIRED finding (forcing REJECT) or instruct the orchestrator to abort and ask for a rerun instead.
+```suggestion
+     synthesize a placeholder that preserves `active: true` but adds
+     one REQUIRED finding so the final verdict becomes REJECT under
+     step 6, for example:
+     `{persona: ""<slug>"", active: true, required: [""Schema failure:
+     panelist did not produce valid JSON after retries (<reason>)""],
+     nits: [], extras: {schema_failure: ""<reason>""}}`
+```",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228151,Copilot,Bot,2026-04-28T18:02:28Z,,.github/agents/cli-logging-expert.agent.md,"This file contains non-ASCII em dashes (`—`) in the Message Writing Rules, which conflicts with the repo's ASCII-only encoding rule for source and Markdown content (Windows cp1252 safety). Replace these with plain ASCII (e.g., `-` or `--`) so the agent definition stays portable.
+
+See below for a potential fix:
+```
+1. **Lead with the outcome** - ""Installed 3 dependencies"" not ""The installation process has completed""
+2. **Use exact counts** - ""2 prompts integrated"" not ""prompts integrated""
+3. **Name the thing** - ""Skipping my-skill - local file exists"" not ""Skipping file - conflict detected""
+4. **Include the fix** - ""Use `apm install --force` to overwrite"" after every skip warning
+5. **No emojis** - ASCII `STATUS_SYMBOLS` only, never emoji characters
+```",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228176,Copilot,Bot,2026-04-28T18:02:28Z,,.apm/agents/cli-logging-expert.agent.md,"This file contains non-ASCII em dashes (`—`) in the Message Writing Rules, which conflicts with the repo's ASCII-only encoding rule for source and Markdown content (Windows cp1252 safety). Replace these with plain ASCII (e.g., `-` or `--`) so the agent definition stays portable.
+
+See below for a potential fix:
+```
+1. **Lead with the outcome** - ""Installed 3 dependencies"" not ""The installation process has completed""
+2. **Use exact counts** - ""2 prompts integrated"" not ""prompts integrated""
+3. **Name the thing** - ""Skipping my-skill - local file exists"" not ""Skipping file - conflict detected""
+4. **Include the fix** - ""Use `apm install --force` to overwrite"" after every skip warning
+5. **No emojis** - ASCII `STATUS_SYMBOLS` only, never emoji characters
+```",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228204,Copilot,Bot,2026-04-28T18:02:29Z,,.github/workflows/pr-panel-label-reset.yml,"This workflow uses the `pull_request` event, which will not have write permissions on fork PRs (even if `permissions:` requests write), so verdict labels may remain stale for the same fork PRs that `pr-review-panel.md` explicitly supports via `pull_request_target`. Consider switching to `pull_request_target` (no checkout, just `gh pr edit`) to make label reset reliable for forks as well.
+
+This issue also appears in the following locations of the same file:
+- line 21
+- line 36",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228230,Copilot,Bot,2026-04-28T18:02:29Z,,.github/skills/apm-review-panel/SKILL.md,"On repeated schema failures, the instructions synthesize a placeholder with empty `required`/`nits`. That can yield an APPROVE verdict even though a panelist effectively did not run, which undermines the ""binary verdict"" goal. Consider making a schema-failure placeholder produce a REQUIRED finding (forcing REJECT) or instruct the orchestrator to abort and ask for a rerun instead.
+```suggestion
+     synthesize a placeholder that REMAINS schema-valid but includes a
+     single REQUIRED finding so the final verdict is forced to REJECT.
+     Use:
+     `{persona: ""<slug>"", active: true, required: [{""severity"":
+     ""required"", ""title"": ""Panelist schema failure"", ""body"":
+     ""This panelist did not return valid JSON after two retry attempts.
+     Re-run the review panel for a clean result. Reason: <reason>""}],
+     nits: [], extras: {schema_failure: ""<reason>""}}`
+     and surface the failure in the CEO arbitration prompt and final
+     comment. Do NOT synthesize empty `required` / `nits` placeholders
+     for a mandatory panelist failure.
+```",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228256,Copilot,Bot,2026-04-28T18:02:29Z,,.github/workflows/pr-review-panel.md,"`safe-outputs` can add exactly one verdict label, but it cannot remove an already-present opposite verdict label. If the panel is re-run on the same commit (re-apply `panel-review` without a new push), the PR can end up with BOTH `panel-approved` and `panel-rejected`, breaking the intended XOR invariant. Consider allowing `remove-labels` to also remove both verdict labels (and have the orchestrator remove both before adding the computed one).",2026-11-25T02:41:22Z
+microsoft/apm,1022,review_comment,3156228276,Copilot,Bot,2026-04-28T18:02:30Z,,.github/skills/apm-review-panel/assets/panelist-return-schema.json,"The schema docstring says `inactive_reason` is required when `active=false` and that `required`/`nits` must be empty in that case, but the schema does not enforce those invariants. Add `if/then` constraints (and ideally enforce that only `auth-expert` may set `active=false`) so the S4 schema gate actually catches contract violations.",2026-11-25T02:41:22Z
+microsoft/apm,1030,review,4195027409,copilot-pull-request-reviewer[bot],Bot,2026-04-29T07:50:55Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic panel workflows to **skip (not fail)** when the triggering label does not match, and recompiles the repository’s gh-aw generated workflows after upgrading **gh-aw v0.68.3 -> v0.71.1**.
+
+**Changes:**
+- Move panel label gating from failing `on.steps` shell gates to workflow-level frontmatter `if:` conditions (Skipped instead of Failed).
+- Recompile gh-aw generated workflows/lockfiles with gh-aw v0.71.1 (including regenerated maintenance workflow output).
+- Update `.github/aw/actions-lock.json` entries for the bumped gh-aw actions and additional actions.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/triage-panel.md | Switch label gate to top-level `if:` to skip unmatched `issues.labeled` events. |
+| .github/workflows/triage-panel.lock.yml | Regenerated lockfile for gh-aw v0.71.1; includes new gating and other template changes. |
+| .github/workflows/pr-review-panel.md | Switch label gate to top-level `if:` to skip unmatched `pull_request_target.labeled` events. |
+| .github/workflows/pr-review-panel.lock.yml | Regenerated lockfile for gh-aw v0.71.1; includes new gating and other template changes. |
+| .github/workflows/daily-test-improver.lock.yml | Regenerated lockfile for gh-aw v0.71.1. |
+| .github/workflows/daily-doc-updater.lock.yml | Regenerated lockfile for gh-aw v0.71.1. |
+| .github/workflows/cli-consistency-checker.lock.yml | Regenerated lockfile for gh-aw v0.71.1. |
+| .github/workflows/agentics-maintenance.yml | Regenerated gh-aw maintenance workflow (new operations + bumped setup/setup-cli). |
+| .github/aw/actions-lock.json | Updates action tag->SHA mappings used by the repo’s gh-aw workflow pinning. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 9/9 changed files
+- **Comments generated:** 4
+
+
+",2026-11-25T02:41:25Z
+microsoft/apm,1030,review_comment,3159372533,Copilot,Bot,2026-04-29T07:50:53Z,,.github/workflows/triage-panel.lock.yml,"`AW_APM_PACKAGES` is set to `""[microsoft/apm#main]""`, which is not valid JSON. The `apm-prep` step passes this through `jq --argjson packages`, so this will fail to parse and abort the workflow. Set this env var to a valid JSON array string (e.g., include quotes around the package entry) or source it from `github.aw.import-inputs.packages` in JSON form.
+```suggestion
+          AW_APM_PACKAGES: '[""microsoft/apm#main""]'
+```",2026-11-25T02:41:25Z
+microsoft/apm,1030,review_comment,3159372581,Copilot,Bot,2026-04-29T07:50:54Z,,.github/workflows/pr-review-panel.lock.yml,"`AW_APM_PACKAGES` is set to `""[microsoft/apm#main]""`, which is not valid JSON. Since `apm-prep` uses `jq --argjson packages ""$packages_json""`, this will error and stop the workflow. Update it to a valid JSON array string (quote the element) or use `github.aw.import-inputs.packages` in JSON form.
+```suggestion
+          AW_APM_PACKAGES: '[""microsoft/apm#main""]'
+```",2026-11-25T02:41:25Z
+microsoft/apm,1030,review_comment,3159372602,Copilot,Bot,2026-04-29T07:50:54Z,,.github/aw/actions-lock.json,"This action lock file is missing entries for actions that the regenerated workflows now reference by version tag (e.g. `actions/setup-node@v6.4.0` and `ruby/setup-ruby@v1.305.0`), and it still pins `ruby/setup-ruby@v1.301.0`. If `gh aw compile` uses `.github/aw/actions-lock.json` for tag->SHA resolution, a future recompile could drift or fail. Add/update entries so the versions here match what the `.lock.yml` workflows are using.",2026-11-25T02:41:25Z
+microsoft/apm,1030,review_comment,3159372621,Copilot,Bot,2026-04-29T07:50:54Z,,.github/workflows/daily-test-improver.lock.yml,"PR description says workflows other than the two panels have only a setup-action SHA bump and maintenance template regen, but this lock file includes runtime behavior changes (e.g., MCP gateway port changed from 80 to 8080, plus other regenerated steps/env). Either update the PR description to reflect these behavioral diffs, or confirm/restrict the recompile output so non-panel workflows remain unchanged as stated.",2026-11-25T02:41:25Z
+microsoft/apm,1093,review,4210627472,copilot-pull-request-reviewer[bot],Bot,2026-05-01T08:57:44Z,COMMENTED,,"## Pull request overview
+
+Refactors the **apm-review-panel** automation from a deterministic verdict/labeling system into an **advisory** review panel that posts a single scannable recommendation comment, never applies verdict labels, and defensively sweeps legacy labels to make re-runs idempotent.
+
+**Changes:**
+- Update the gh-aw workflow to remove legacy verdict-label writes and expand label removal to sweep `panel-review`, `panel-approved`, and `panel-rejected`.
+- Redesign panelist/CEO JSON schemas and the skill contract around advisory severities (`blocking | recommended | nit`) and a CEO `ship_recommendation.stance` (no APPROVE/REJECT).
+- Replace verdict comment assets and eval artifacts with a recommendation template plus a deterministic `render_eval.py` harness and fixtures.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-review-panel.md | Removes verdict-label write surface; expands remove-label sweep and updates workflow prose to advisory contract. |
+| .github/workflows/pr-review-panel.lock.yml | Recompiled lock reflecting removal of `add_labels` safe output and updated `remove_labels` constraints. |
+| .github/workflows/pr-panel-label-reset.yml | Deletes legacy deterministic verdict-label reset workflow (now obsolete under advisory regime). |
+| .github/skills/apm-review-panel/SKILL.md | Updates panel contract, roster (adds conditional doc-writer), and advisory rendering/sweep rules. |
+| .github/skills/apm-review-panel/evals/trigger-evals.json | Updates routing/trigger eval phrasing from “verdict” to “recommendation”. |
+| .github/skills/apm-review-panel/evals/run-verdict-harness.py | Removes verdict-era deterministic harness. |
+| .github/skills/apm-review-panel/evals/results-trigger-2026-04-28.md | Removes old trigger eval write-up (verdict-era). |
+| .github/skills/apm-review-panel/evals/results-label-reset-2026-04-28.md | Removes old label-reset workflow validation write-up. |
+| .github/skills/apm-review-panel/evals/results-e2e-pr931-2026-04-28.md | Removes verdict-era e2e eval write-up. |
+| .github/skills/apm-review-panel/evals/render_eval.py | Adds deterministic renderer for fixtures + ASCII lint to validate output shape offline. |
+| .github/skills/apm-review-panel/evals/README.md | Updates eval documentation to focus on render eval + fixtures and the trigger eval set. |
+| .github/skills/apm-review-panel/evals/fixtures/01-ship-now-pr1084-shape.json | Adds “ship_now” scenario fixture for the new advisory schema. |
+| .github/skills/apm-review-panel/evals/fixtures/01-ship-now-pr1084-shape.rendered.md | Adds rendered markdown output for the “ship_now” fixture. |
+| .github/skills/apm-review-panel/evals/fixtures/02-needs-rework-shape.json | Adds “needs_rework” scenario fixture demonstrating high-signal advisory findings. |
+| .github/skills/apm-review-panel/evals/fixtures/02-needs-rework-shape.rendered.md | Adds rendered markdown output for the “needs_rework” fixture. |
+| .github/skills/apm-review-panel/evals/content-eval-rejected-pr.md | Removes verdict-era content eval doc. |
+| .github/skills/apm-review-panel/evals/content-eval-clean-pr.md | Removes verdict-era content eval doc. |
+| .github/skills/apm-review-panel/assets/verdict-template.md | Removes verdict-era comment template asset. |
+| .github/skills/apm-review-panel/assets/recommendation-template.md | Adds new top-loaded advisory recommendation template (with per-persona table + optional diagrams). |
+| .github/skills/apm-review-panel/assets/panelist-return-schema.json | Replaces required/nits schema with `findings[]` + severity and adds doc-writer persona. |
+| .github/skills/apm-review-panel/assets/ceo-return-schema.json | Replaces verdict-era CEO shape with advisory fields including `ship_recommendation` and curated follow-ups. |
+| .apm/skills/apm-review-panel/SKILL.md | Mirrors the advisory contract changes into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/trigger-evals.json | Mirrors the trigger eval phrasing updates into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/run-verdict-harness.py | Mirrors removal of the verdict-era harness into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/results-trigger-2026-04-28.md | Mirrors removal of verdict-era eval write-up into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/results-label-reset-2026-04-28.md | Mirrors removal of verdict-era label-reset eval write-up into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/results-e2e-pr931-2026-04-28.md | Mirrors removal of verdict-era e2e eval write-up into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/render_eval.py | Mirrors addition of deterministic render harness into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/README.md | Mirrors updated eval documentation into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/fixtures/01-ship-now-pr1084-shape.json | Mirrors new fixture into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/fixtures/01-ship-now-pr1084-shape.rendered.md | Mirrors rendered output into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/fixtures/02-needs-rework-shape.json | Mirrors new fixture into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/fixtures/02-needs-rework-shape.rendered.md | Mirrors rendered output into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/content-eval-rejected-pr.md | Mirrors removal of verdict-era content eval doc into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/evals/content-eval-clean-pr.md | Mirrors removal of verdict-era content eval doc into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/assets/verdict-template.md | Mirrors removal of verdict-era template into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/assets/recommendation-template.md | Mirrors addition of advisory template into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/assets/panelist-return-schema.json | Mirrors advisory panelist schema into the `.apm/` bundle. |
+| .apm/skills/apm-review-panel/assets/ceo-return-schema.json | Mirrors advisory CEO schema into the `.apm/` bundle. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 39/39 changed files
+- **Comments generated:** 6
+
+
+",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668538,Copilot,Bot,2026-05-01T08:57:42Z,,.github/skills/apm-review-panel/assets/panelist-return-schema.json,"`inactive_reason` is documented as required when `active=false`, and `findings` is supposed to be empty in that case, but the schema doesn't actually enforce either constraint. As written, the S4 schema gate could accept an inactive panelist with missing `inactive_reason` (or with findings), which would render badly in the template. Consider adding an `if/then` (or `allOf` with `dependentRequired`) to require `inactive_reason` and `findings: []` when `active` is false.",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668553,Copilot,Bot,2026-05-01T08:57:42Z,,.github/skills/apm-review-panel/assets/panelist-return-schema.json,"The schema/docs here say missing diagrams should render a placeholder, but `assets/recommendation-template.md` explicitly says to never render placeholders and to omit the Architecture section unless diagrams are supplied. Please align the schema wording with the template/rendering rules (and with SKILL.md) to avoid contradictory guidance for the orchestrator/panelists.
+```suggestion
+          ""description"": ""Reserved for python-architect. Optional mermaid blocks (string each) used by the comment template. Never render placeholders; if diagrams are absent, omit the Architecture section."",
+          ""properties"": {
+            ""component"": { ""type"": ""string"", ""description"": ""Optional mermaid flowchart of the components or data flow touched by the PR."" },
+            ""sequence"": { ""type"": ""string"", ""description"": ""Optional mermaid sequenceDiagram of the user-visible behavior change."" }
+```",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668562,Copilot,Bot,2026-05-01T08:57:43Z,,.github/skills/apm-review-panel/SKILL.md,"This step says to render placeholder lines when diagrams are absent, but the new `assets/recommendation-template.md` says the opposite (""NEVER render a placeholder"" / only render diagrams when supplied). Please make SKILL.md match the template: either require diagrams be present, or specify that the Architecture section is omitted when missing.
+```suggestion
+     Render the Architecture section ONLY when diagrams are supplied.
+     If absent, omit that section entirely and do NOT invent diagrams or
+     render placeholder lines.
+```",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668567,Copilot,Bot,2026-05-01T08:57:43Z,,.github/skills/apm-review-panel/assets/recommendation-template.md,"As written, the `### Architecture` heading is only included when the *component* diagram exists. If only `python_architect.extras.diagrams.sequence` is present, the template will emit a mermaid block without the section heading. Consider restructuring so the heading appears when either diagram exists (this also matches the behavior in `evals/render_eval.py`).",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668582,Copilot,Bot,2026-05-01T08:57:43Z,,.github/skills/apm-review-panel/evals/render_eval.py,"`lint_ascii()` skips tab characters (`\t`), but the repo encoding rule is printable ASCII U+0020–U+007E, so tabs (0x09) are non-printable and should be flagged. Dropping the special-case for `\t` (or explicitly reporting it) will make the eval harness properly catch accidental tabs in rendered output.",2026-11-25T02:41:27Z
+microsoft/apm,1093,review_comment,3172668590,Copilot,Bot,2026-05-01T08:57:43Z,,.github/skills/apm-review-panel/assets/ceo-return-schema.json,"`recommended_followups` is described as part of the CEO output and the template expects it (e.g., `.length` checks). Since it's not in the schema's `required` list, a valid CEO return could omit it entirely, forcing the orchestrator to invent defaults. Consider making `recommended_followups` required (allowing an empty array) to keep the schema/template contract deterministic.
+```suggestion
+  ""required"": [""headline"", ""arbitration"", ""principle_alignment"", ""recommended_followups"", ""ship_recommendation""],
+```",2026-11-25T02:41:27Z
+microsoft/apm,1192,review,4246654554,copilot-pull-request-reviewer[bot],Bot,2026-05-07T18:19:41Z,COMMENTED,,"## Pull request overview
+
+Pins the gh-aw panel workflows to a single APM harness (`target: copilot`) so the generated bundle only includes the Copilot/GitHub harness layout needed by the panel engine, avoiding unnecessary multi-target packing.
+
+**Changes:**
+- Set `target: copilot` on the `shared/apm.md` import in both panel workflow sources.
+- Regenerated both gh-aw lock workflows so the packed APM bundle uses `target: copilot` instead of `all`.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/triage-panel.md | Adds `target: copilot` to the `shared/apm.md` import inputs. |
+| .github/workflows/triage-panel.lock.yml | Regenerated lock workflow; pack step now uses `target: copilot`. |
+| .github/workflows/pr-review-panel.md | Adds `target: copilot` to the `shared/apm.md` import inputs. |
+| .github/workflows/pr-review-panel.lock.yml | Regenerated lock workflow; pack step now uses `target: copilot`. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 4/4 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:41:29Z
+microsoft/apm,1193,review,4246792780,copilot-pull-request-reviewer[bot],Bot,2026-05-07T18:39:41Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the `triage-panel` scheduled sweep prompt so the agent uses GitHub MCP pagination (oldest-first) to reliably find up to 10 eligible untriaged issues per run, preventing silent backlog growth.
+
+**Changes:**
+- Rewrites the SCHEDULED_SWEEP candidate-gathering instructions to use GitHub MCP `list_issues` with oldest-first ordering and mandatory pagination.
+- Adds guardrails for tool-output size by reducing `perPage` when responses are too large.
+- Documents the behavior change in the changelog.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| CHANGELOG.md | Notes the scheduled sweep pagination/ordering behavior change for release visibility. |
+| .github/workflows/triage-panel.md | Updates the prompt to use MCP `list_issues` with pagination/ordering and clarifies filtering steps. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:41:31Z
+microsoft/apm,1193,review_comment,3203889782,Copilot,Bot,2026-05-07T18:39:40Z,,CHANGELOG.md,"This changelog entry doesn’t include a PR/issue reference (the surrounding entries use `(#NNNN)`). Please add the tracking reference for consistency and easier traceability.
+",2026-11-25T02:41:31Z
+microsoft/apm,1193,review_comment,3203889819,Copilot,Bot,2026-05-07T18:39:41Z,,.github/workflows/triage-panel.md,"The example hardcodes `owner`/`repo` to `microsoft/apm`, while the previous guidance used `${{ github.repository }}`. Hardcoding makes the prompt incorrect if the workflow is run in a different repository context (e.g., repo rename, test repo, or reuse elsewhere). Prefer interpolating the current repo (or explicitly note that this prompt is only valid for `microsoft/apm`).",2026-11-25T02:41:31Z
+microsoft/apm,1193,review_comment,3203889838,Copilot,Bot,2026-05-07T18:39:41Z,,.github/workflows/triage-panel.md,"The `list_issues` example includes a trailing comma after the final argument (`perPage`). If the agent mirrors this structure into a strict JSON/object payload, trailing commas can cause parsing failures. Consider removing the trailing comma on the last field in the example to keep it broadly syntactically safe.
+",2026-11-25T02:41:31Z
+microsoft/apm,1194,review,4247322175,copilot-pull-request-reviewer[bot],Bot,2026-05-07T20:01:37Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the `triage-panel` scheduled sweep to avoid LLM-driven pagination failures by switching candidate collection to a server-side `search_issues` query that returns only untriaged issues.
+
+**Changes:**
+- Replace `list_issues` + prose pagination instructions with a single `search_issues` query using `-label:status/triaged sort:created-asc`.
+- Remove redundant client-side “exclude triaged label” and “sort oldest-first” steps from the sweep instructions.
+- Add changelog entries describing the sweep behavior change and the underlying RCA.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `CHANGELOG.md` | Documents the sweep behavior changes and rationale under Unreleased/Fixed. |
+| `.github/workflows/triage-panel.md` | Rewrites the scheduled sweep gather instructions to use `search_issues` with server-side filtering and no pagination. |
+</details>
+
+## Copilot's findings
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 4
+
+
+",2026-11-25T02:41:34Z
+microsoft/apm,1194,review_comment,3204349358,Copilot,Bot,2026-05-07T20:01:35Z,,CHANGELOG.md,"The Unreleased/Fixed section currently contains two consecutive `triage-panel` entries that conflict: line 19 states the sweep now uses `list_issues` pagination, but this PR changes the sweep to `search_issues` and explicitly removes pagination. Please update/remove the `list_issues` entry (or reword it as a historical note that’s been superseded) so the changelog reflects the current behavior. Also consider adding this PR number to the new `search_issues` entry for consistency with surrounding items.
+",2026-11-25T02:41:34Z
+microsoft/apm,1194,review_comment,3204349409,Copilot,Bot,2026-05-07T20:01:36Z,,.github/workflows/triage-panel.md,"GitHub search label qualifiers with special characters (like `/`) are safer when quoted. `-label:status/triaged` can be mis-parsed or behave unexpectedly; prefer `-label:\""status/triaged\""` (or the quoting form expected by your MCP tool) to ensure consistent exclusion.
+",2026-11-25T02:41:34Z
+microsoft/apm,1194,review_comment,3204349436,Copilot,Bot,2026-05-07T20:01:36Z,,.github/workflows/triage-panel.md,"The instruction references `total_count`, but the MCP `search_issues` response field name may differ depending on whether it wraps REST search (`total_count`) vs GraphQL (`issueCount`/`totalCount`). To prevent the agent from keying off a nonexistent field, either (a) use the exact field name returned by this MCP tool, or (b) rephrase to avoid a specific field name (e.g., 'if the response indicates more than 30 matches').
+",2026-11-25T02:41:34Z
+microsoft/apm,1194,review_comment,3204349460,Copilot,Bot,2026-05-07T20:01:36Z,,.github/workflows/triage-panel.md,"With pagination disabled, `perPage: 30` can still lead to small/no-op sweeps if several of those 30 results are later dropped by bot/locked/template/spam filters (even though more eligible issues exist beyond the first 30). Consider increasing `perPage` to the tool/API maximum that still fits in one response (commonly 100) so the single-call approach remains robust while still avoiding pagination. Tradeoff: larger payload vs higher likelihood of finding 10 eligible issues per run.",2026-11-25T02:41:34Z
+microsoft/apm,1252,review,4263226623,copilot-pull-request-reviewer[bot],Bot,2026-05-11T11:31:45Z,COMMENTED,,"Copilot wasn't able to review this pull request because it exceeds the maximum number of lines (20,000). Try reducing the number of changed lines and requesting a review from Copilot again.",2026-11-25T02:41:36Z
+microsoft/apm,1462,issue_comment,4525482076,danielmeppiel,User,2026-05-23T13:22:45Z,,,"## APM Review Panel: `ship_now`
+
+> External-contributor triage was silently broken by DIFC read-integrity; this narrow, well-rationalized fix unblocks 9 dropped issues and restores the contributor-funnel promise.
+
+cc @sergio-sisternes-epam @danielmeppiel -- a fresh advisory pass is ready for your review.
+
+All eight panelists converge on ship. The architectural argument is clean: DIFC read-integrity:low is justified by three compensating controls (prompt-injection rails, write-side allow-lists, BATCH_ALLOW_LIST computed before body ingestion), and the migration from unauthenticated `gh issue view` to MCP `get_issue`/`list_issue_comments` eliminates a shell-path that was both fragile and inconsistent with the agent sandbox model. The security panelist found no exploitable chain; the only hardening gap (assign-milestone lacks an allow-list) is accepted-risk given milestones are human-ratified and the verdict comment makes assignments visible.
+
+The most consequential signal comes from the doc-writer: `.apm/skills/apm-triage-panel/SKILL.md` lines 295 and 322 now contradict the workflow. Line 295 still says the workflow fetches via `gh issue view --json`; line 322 instructs the agent to shell out to `gh` for duplicate verification while the workflow now states `gh` is unauthenticated. This is exactly the class of silent drift the PR set out to eliminate. However, SKILL.md is outside the PR's declared scope, and the drift is pre-existing (the PR did not introduce it -- it exposed it). The right call is ship now and track the SKILL.md alignment as an immediate post-merge follow-up issue, not scope-creep into this PR.
+
+The `status/needs-design` label on #1344 is satisfied: the threat model is explicit in the frontmatter comment, the panel's security review confirmed no exploitable chain, and the architectural review found no abstraction gap. No further design discussion is required.
+
+**Aligned with:** Secure by default -- DIFC exemption is defense-in-depth: read-only use, prompt-injection rails, write-side allow-lists, and BATCH_ALLOW_LIST all hold; accepted risk on assign-milestone is documented. Governed by policy -- DIFC read-integrity policy interaction is explicit in frontmatter; the 3-clause safety rationale is auditable and versioned alongside the workflow. OSS community-driven -- an external contributor fixing the mechanism that silently dropped external-contributor issues is the strongest possible authenticity signal for community trust.
+
+**Growth signal.** The contributor-funnel had a silent-drop bug: every external-contributor issue filed since the DIFC gate shipped was invisible to the triage panel. An external contributor diagnosed and fixed this themselves. Post-merge, monitor whether the 9 backlogged issues get triaged in the next scheduled sweep. The CHANGELOG line should credit @sergio-sisternes-epam by name -- the narrative (external contributor fixes the gate that silenced external contributors) is inherently shareable and reinforces APM's community-first positioning.
+
+### Panel summary
+
+| Persona | B | R | N | Takeaway |
+|---|---|---|---|---|
+| Python Architect | 0 | 0 | 2 | DIFC read-integrity exemption is architecturally sound; frontmatter-prompt consistency is maintained; MCP tool migration eliminates an unauthenticated shell path. Ship. |
+| CLI Logging Expert | 0 | 0 | 0 | No CLI output paths touched; triage-panel prompt-body wording uses ASCII bullet/code-block conventions already. |
+| DevX UX Expert | 0 | 0 | 1 | Fix restores the contributor-facing triage promise for external issues; no ergonomic regressions. Ship. |
+| Supply Chain Security Expert | 0 | 1 | 1 | DIFC read-integrity exemption is justified by defense-in-depth rails (BATCH_ALLOW_LIST, label allow-list, body-size cap, spam filter). No blocking exploit chain found. One hardening recommendation on assign-milestone. |
+| OSS Growth Hacker | 0 | 1 | 1 | Contributor-funnel fix unblocks triage for external issues; recommend amplifying in CHANGELOG and crediting the external author. |
+| Doc Writer | 0 | 2 | 2 | Prose is accurate and internally consistent; two stale `gh issue view` references in the apm-triage-panel SKILL.md now drift from the workflow's MCP-based reads. |
+
+> B = blocking-severity findings, R = recommended, N = nits.
+> Counts are signal strength, not gates. The maintainer ships.
+
+### Top 5 follow-ups
+
+1. **[Doc Writer]** Update SKILL.md line 295: replace `gh issue view --json` with MCP `get_issue`/`list_issue_comments` to match the workflow. -- Direct contradiction between workflow and skill prose; reader cross-referencing gets a wrong mental model. Same class of silent drift this PR eliminates elsewhere.
+2. **[Doc Writer]** Update SKILL.md line 322: switch duplicate-check instruction from `gh issue view N --json` to MCP `get_issue`. -- Workflow now states gh is unauthenticated in the agent sandbox; the skill still tells the agent to shell out to gh. Either the duplicate-check is broken at runtime or the workflow statement is overstated.
+3. **[Supply Chain Security Expert]** Add an `allowed` list to the assign-milestone safe-output (or document accepted risk in an inline comment). -- Under read-integrity:low, attacker-controlled body could influence milestone via prompt injection. Impact is low (milestones are human-ratified) but parity with add-labels would close the gap.
+4. **[OSS Growth Hacker]** CHANGELOG entry crediting @sergio-sisternes-epam with the contributor-funnel narrative angle. -- Adoption signal: external contributor fixing external-contributor experience is a story worth amplifying in release notes.
+5. **[Python Architect]** Add explicit MCP call code block to MANUAL_DISPATCH section (mirroring OPT_IN_RETRIAGE) instead of prose cross-reference. -- Agents are literal readers; duplicated fenced block is more robust than 'same as above, substituting...' at runtime.
+
+### Architecture
+
+```mermaid
+classDiagram
+    direction LR
+    class GhAwRuntime {
+      <<Runtime>>
+      +evaluate_frontmatter()
+      +enforce_difc_policy()
+      +dispatch_mcp_call()
+    }
+    class DIFCPolicy {
+      <<Policy>>
+      +read_integrity_floor str
+      +elevate_for_write_class()
+      +apply_exemption(level)
+    }
+    class SafeOutputs {
+      <<AllowList>>
+      +add_comment
+      +add_labels
+      +remove_labels
+      +assign_milestone
+      +dispatch_workflow
+    }
+    class MCPReadGate {
+      <<Gate>>
+      +filter_by_integrity(issue, floor)
+      +search_issues(query)
+      +get_issue(number)
+      +list_issue_comments(number)
+    }
+    class TriagePanelWorkflow {
+      <<Workflow>>
+      +SCHEDULED_SWEEP
+      +OPT_IN_RETRIAGE
+      +MANUAL_DISPATCH
+    }
+    class Issue {
+      <<Entity>>
+      +integrity str
+      +author_affiliation str
+    }
+    GhAwRuntime *-- DIFCPolicy : enforces
+    GhAwRuntime *-- SafeOutputs : gates writes
+    GhAwRuntime *-- MCPReadGate : gates reads
+    DIFCPolicy ..> SafeOutputs : write-class elevates read floor
+    MCPReadGate ..> Issue : filters by integrity
+    TriagePanelWorkflow ..> MCPReadGate : calls search_issues / get_issue
+    TriagePanelWorkflow ..> SafeOutputs : declares allowed writes
+    class DIFCPolicy:::touched
+    class TriagePanelWorkflow:::touched
+    classDef touched fill:#fff3b0,stroke:#d47600
+```
+
+```mermaid
+flowchart TD
+    A[""Trigger: schedule / issues.labeled / workflow_dispatch""] --> B{Mode selection}
+    B -->|schedule| C[""SCHEDULED_SWEEP""]
+    B -->|issues event| D[""OPT_IN_RETRIAGE""]
+    B -->|workflow_dispatch + issue_number| E[""MANUAL_DISPATCH""]
+
+    C --> F[""MCP search_issues<br/>query: repo:microsoft/apm is:open -label:status/triaged sort:created-asc""]
+    D --> G[""MCP get_issue<br/>issue_number: github.event.issue.number""]
+    D --> H[""MCP list_issue_comments<br/>issue_number: github.event.issue.number""]
+    E --> I[""MCP get_issue<br/>issue_number: inputs.issue_number""]
+    E --> J[""MCP list_issue_comments<br/>issue_number: inputs.issue_number""]
+
+    subgraph DIFC[""gh-aw DIFC layer""]
+        direction TB
+        K{""difc.read-integrity == low?""}
+        K -->|yes| L[""Pass LOW-integrity issues through""]
+        K -->|no| M[""Drop LOW-integrity issues silently""]
+    end
+
+    F --> DIFC
+    G --> DIFC
+    H --> DIFC
+    I --> DIFC
+    J --> DIFC
+
+    L --> N[""Step 2: Run triage panel classification""]
+    N --> O[""Step 3: Apply decisions via safe-outputs""]
+    O --> P[""add-comment / add-labels / remove-labels / assign-milestone""]
+    O --> Q[""dispatch-workflow: project-sync""]
+```
+
+### Recommendation
+
+Merge as-is. Zero blocking findings, narrow scope, well-rationalized threat model, and it unblocks 9 silently-dropped external-contributor issues today. File a follow-up issue for the two SKILL.md drift lines (295, 322) -- they are the highest-signal post-merge action and should land before the next scheduled triage sweep so the agent does not hit the stale `gh issue view` instruction at runtime. Remove `status/needs-design` from #1344 on merge; the design question is answered by the panel's security and architecture confirmation.
+
+---
+
+<details>
+<summary>Full per-persona findings</summary>
+
+#### Python Architect
+
+- **[nit]** Design patterns note for architectural record at `.github/workflows/triage-panel.md`
+  Straight-line procedural workflow prose; no OO patterns apply to a gh-aw natural-language workflow file. No abstraction would reduce complexity further.
+- **[nit]** MANUAL_DISPATCH section could show the substituted MCP call explicitly (like OPT_IN_RETRIAGE does) to reduce ambiguity for the agent at runtime at `.github/workflows/triage-panel.md:405`
+  OPT_IN_RETRIAGE includes a fenced code block with the literal get_issue and list_issue_comments calls. MANUAL_DISPATCH says 'Same MCP calls ... (substituting ...)'. Agents are literal readers; a duplicated fenced block with ${{ inputs.issue_number }} would be more robust than a prose cross-reference.
+  *Suggested:* Add an explicit fenced code block mirroring the OPT_IN_RETRIAGE calls with ${{ inputs.issue_number }} substituted.
+
+#### CLI Logging Expert
+
+No findings.
+
+#### DevX UX Expert
+
+- **[nit]** MANUAL_DISPATCH section lost the inline get_issue/list_issue_comments code blocks at `.github/workflows/triage-panel.md:402`
+  OPT_IN_RETRIAGE now has explicit MCP call examples that a future workflow maintainer can copy-paste. MANUAL_DISPATCH says 'Same MCP calls as OPT_IN_RETRIAGE' with no inline snippet.
+  *Suggested:* Add a brief inline example or markdown anchor link.
+
+#### Supply Chain Security Expert
+
+- **[recommended]** assign-milestone safe-output lacks an allow-list unlike add-labels -- attacker-controlled body can influence milestone string at `.github/workflows/triage-panel.md`
+  add-labels uses a strict `allowed` enumeration. assign-milestone has no equivalent `allowed` constraint. Under read-integrity:low, an attacker who controls the issue body could craft prompt-injection to coerce a misleading milestone assignment. Impact LOW: milestones are human-ratified, verdict comment makes assignment visible, only existing milestones can be assigned.
+  *Suggested:* Add an `allowed` list to assign-milestone safe-output, or document accepted risk.
+- **[nit]** DIFC rationale comment should name the BATCH_ALLOW_LIST as the primary compensating control at `.github/workflows/triage-panel.md`
+  BATCH_ALLOW_LIST is computed BEFORE body ingestion and is the strongest structural defense against cross-issue write amplification.
+  *Suggested:* Append clause (d) BATCH_ALLOW_LIST is computed before body ingestion, preventing cross-issue write amplification via prompt injection.
+
+#### OSS Growth Hacker
+
+- **[recommended]** Credit the external contributor explicitly in CHANGELOG and release notes for this fix.
+  An external contributor fixing the very mechanism that silenced external contributors is a powerful authenticity signal. The story angle is inherently shareable.
+  *Suggested:* CHANGELOG: 'fix(triage): external contributor issues are now triaged instead of silently dropped by DIFC read-integrity gate (thanks @sergio-sisternes-epam, fixes #1344)'.
+- **[nit]** Consider a CONTRIBUTING.md note that the triage panel processes all issues regardless of author org membership.
+  Sets expectations for new external contributors.
+
+#### Auth Expert -- inactive
+
+Only .github/workflows/triage-panel.md (a gh-aw workflow prompt) is touched; no AuthResolver, token_manager, or host-classification surface is changed.
+
+#### Doc Writer
+
+- **[recommended]** SKILL.md line 295 still tells the skill the orchestrating workflow fetches issue context via `gh issue view --json`; after this PR the workflow uses MCP `get_issue` + `list_issue_comments`. at `.apm/skills/apm-triage-panel/SKILL.md:295`
+  Drift between the workflow (now MCP) and the skill prose that documents how the workflow hands context to the skill. Reader cross-referencing the two files will get a contradictory mental model -- exactly the kind of silent drift this PR set out to remove.
+  *Suggested:* Replace `gh issue view --json` with `get_issue`/`list_issue_comments` (MCP), matching the new OPT_IN_RETRIAGE/MANUAL_DISPATCH wording.
+- **[recommended]** SKILL.md line 322 instructs the skill to verify a duplicate candidate with `gh issue view N --json state,title`, but the workflow's new prose explicitly says `gh` is not authenticated in the agent sandbox. at `.apm/skills/apm-triage-panel/SKILL.md:322`
+  Direct contradiction introduced by the PR: workflow says gh is unauthenticated, skill still tells the agent to shell out to gh. Either the duplicate-check step is broken at runtime or the workflow statement is too strong.
+  *Suggested:* Switch duplicate verification to MCP `get_issue(owner, repo, issue_number: N)`.
+- **[nit]** The SCHEDULED_SWEEP 'DIFC note' duplicates the safety rationale already in the frontmatter comment. at `.github/workflows/triage-panel.md:311`
+  Non-bloat / state-once principle.
+  *Suggested:* Collapse the 8-line DIFC note to a 2-line pointer.
+- **[nit]** Voice tighten-up in SCHEDULED_SWEEP intro parenthetical. at `.github/workflows/triage-panel.md:293`
+  'authenticated via the gh-aw runtime; the `difc: read-integrity: low` exemption ensures external contributor issues are not filtered' reads slower than its terse neighbors.
+  *Suggested:* Drop the 'authenticated via the gh-aw runtime' clause.
+
+#### Test Coverage Expert -- inactive
+
+Documentation-only PR -- no src/**/*.py touched; workflow-prompt-only change to .github/workflows/triage-panel.md, no runtime code paths to defend.
+
+</details>
+
+<sub>This panel is advisory. It does not block merge. Re-apply the `panel-review` label after addressing feedback to re-run.</sub>
+",2026-11-25T02:41:38Z
+microsoft/apm,1462,issue_comment,4525595886,github-actions[bot],Bot,2026-05-23T14:09:07Z,,,"## APM Review Panel: `ship_with_followups`
+
+> DIFC read-integrity exemption correctly unblocks external contributor triage; two convergent findings (hardcoded org/repo, residual injection posture) warrant follow-up before the next triage cycle
+
+cc @sergio-sisternes-epam `@danielmeppiel` -- a fresh advisory pass is ready for your review.
+
+All seven active panelists agree on the core: the `difc: read-integrity: low` exemption is architecturally sound, the bug is real (external contributor issues were silently dropped), and the fix direction is correct. The switch from unauthenticated `gh issue view` bash to authenticated MCP calls is a net improvement regardless of whether the repo is public -- rate-limit headroom and pipeline consistency are genuine gains.
+
+The two highest-signal findings with multi-panelist convergence are: (1) hardcoded owner/repo strings in MCP pseudo-code blocks (python-architect and devx-ux-expert independently flag this) -- if this workflow is forked or mirrored, those strings silently route the agent to the upstream org's issue tracker; the fix is one-line: `${{ github.repository_owner }}` and `${{ github.event.repository.name }}` are already used in adjacent blocks; (2) the safety rationale is logically complete but does not state the posture trade-off in writing -- that prompt-level injection rails are LLM-evaluated and weaker than system-level DIFC enforcement (supply-chain-security and auth-expert converge), which matters for future editors who may not hold the full threat model in their heads.
+
+The `dispatch_workflow` injection risk raised by supply-chain-security is real but bounded: the safe-outputs allow-list constrains the write surface, and the blast radius of project-sync board manipulation is not a code-execution or credential-exfiltration path. The `add-comment` content exfiltration surface flagged by auth-expert is similarly low: an adversary gains mislabeling, not privilege escalation. Both belong in follow-up issues, not as pre-ship conditions.
+
+The CHANGELOG entry recommendation carries strategic weight disproportionate to its technical footprint. Silent triage drops are among the highest-churn contributor experience failure modes. Calling the fix out -- even in a brief CHANGELOG line -- signals that the project monitors and repairs its contributor funnel.
+
+**Dissent.** doc-writer assessed the CHANGELOG omission as acceptable for an internal workflow-only fix; oss-growth-hacker assessed it as a recommended addition on contributor-retention grounds. The growth argument is stronger: the fix is internal in implementation but external in effect -- it restores correct triage behavior for all non-org-member issue authors. A one-line CHANGELOG entry costs nothing and signals community accountability.
+
+**Aligned with:** Portable by manifest (weakly -- hardcoded owner/repo in MCP call blocks risks fork-portability); Secure by default (partially -- MCP migration improves auth posture; residual prompt-injection trade-off is accepted and should be stated explicitly); Governed by policy (met -- difc: exemption follows the gh-aw DIFC mechanism correctly); OSS community-driven (directly improved -- external contributor issues were silently invisible before this fix); Pragmatic as npm (met -- minimal, targeted change that ships the right behavior).
+
+**Growth signal.** Triage responsiveness is a top-3 contributor retention signal. The window between this fix shipping and a CHANGELOG entry going live is the right moment to monitor external-contributor issue response-time metrics. A spike in re-opened or newly filed issues post-announcement is a positive signal -- it means contributors who wrote off the project are trying again, and that data point is worth amplifying in the next release post or community update.
+
+### Panel summary
+
+| Persona | B | R | N | Takeaway |
+|---|---|---|---|---|
+| Python Architect | 0 | 1 | 1 | Architecturally correct fix; MCP call blocks hard-code owner/repo -- use template variables. |
+| CLI Logging Expert | 0 | 1 | 2 | No CLI output regressions; add candidate-count logging in SCHEDULED_SWEEP so silent DIFC regressions are detectable. |
+| DevX UX Expert | 0 | 2 | 2 | Correctness fix with good prose; silent-drop fix is itself silent -- emit a DIFC-active notice, and replace hardcoded org/repo. |
+| Supply Chain Security Expert | 0 | 2 | 2 | DIFC lowering is operationally justified; dispatch_workflow input validation and explicit posture trade-off statement both warrant follow-up. |
+| OSS Growth Hacker | 0 | 1 | 1 | Fixing silent issue-drop is a high-leverage contributor funnel repair -- add a CHANGELOG entry. |
+| Auth Expert | 0 | 1 | 2 | Exemption is architecturally appropriate; add-comment has no content allow-list; cross-reference injection rail enforcement to the skill file. |
+| Doc Writer | 0 | 1 | 2 | DIFC explanations are well-written; restore mid-page pagination-reliability nuance in SCHEDULED_SWEEP. |
+
+> B = blocking-severity findings, R = recommended, N = nits.
+> Counts are signal strength, not gates. The maintainer ships.
+
+### Top 5 follow-ups
+
+1. **[Python Architect + DevX UX Expert]** Replace hardcoded `owner: ""microsoft"", repo: ""apm""` in OPT_IN_RETRIAGE MCP call blocks with `${{ github.repository_owner }}` and `${{ github.event.repository.name }}` template variables -- two panelists independently flagged this; any fork or mirror silently triages the wrong repository; the fix is one-line and the pattern is already used in adjacent blocks.
+2. **[Supply Chain Security + Auth Expert]** Add an explicit sentence to the `difc:` block acknowledging that prompt-level injection rails are LLM-evaluated and weaker than system-level DIFC enforcement, and that the exemption accepts this residual risk in exchange for external-contributor triage coverage -- future editors who remove prompt rails without realizing they are the sole injection barrier will have no written signal that the exemption's security model depends on those rails.
+3. **[OSS Growth Hacker]** Add a CHANGELOG entry: `fix(triage): external contributor issues were silently dropped by the triage panel due to DIFC integrity filtering; they are now triaged correctly` -- the fix is internal in implementation but external in effect; a one-line entry signals the project monitors and repairs its contributor funnel.
+4. **[Doc Writer]** Restore pagination-reliability nuance in SCHEDULED_SWEEP: `client-side, which is wasteful and unreliable -- DIFC can silently drop non-org-member results mid-page, making ""is the next page worth fetching?"" reasoning unsound` -- the removed sentence carried the precise technical reason `search_issues` is structurally superior to `list_issues`, not merely faster.
+5. **[Auth Expert]** Add a cross-reference in the `difc:` comment block pointing to the specific skill file and section where body-size caps and BATCH_ALLOW_LIST injection rails are enforced -- if a future edit to the skill removes those rails, this workflow's DIFC exemption loses its stated defence without any warning.
+
+### Architecture
+
+```mermaid
+classDiagram
+    direction TB
+    class TriagePanelWorkflow {
+        <<WorkflowOrchestrator>>
+        +mode: SCHEDULED_SWEEP|OPT_IN_RETRIAGE|MANUAL_DISPATCH
+        +difc_read_integrity: low
+        +timeout_minutes: 30
+        +run()
+    }
+    class DIFCPolicy {
+        <<SecurityGateway>>
+        +write_class_outputs: list
+        +read_integrity_floor: HIGH|LOW
+        +filter(content, integrity) bool
+    }
+    class SafeOutputsAllowList {
+        <<WriteGate>>
+        +add_comment()
+        +add_labels()
+        +remove_labels()
+        +assign_milestone()
+        +dispatch_workflow()
+    }
+    class MCPGitHubServer {
+        <<IOBoundary>>
+        +search_issues(query, sort, per_page) list
+        +get_issue(owner, repo, issue_number) Issue
+        +list_issue_comments(owner, repo, issue_number) list
+    }
+    class ApmTriagePanelSkill {
+        <<Strategy>>
+        +run(issue) TriageVerdict
+    }
+    class TriageVerdict {
+        <<ValueObject>>
+        +labels: list
+        +milestone: str
+        +comment: str
+    }
+    class TriagePanelWorkflow:::touched
+    TriagePanelWorkflow *-- SafeOutputsAllowList : write-gated by
+    TriagePanelWorkflow ..> DIFCPolicy : exempts read-integrity via frontmatter
+    TriagePanelWorkflow ..> MCPGitHubServer : reads issues via
+    TriagePanelWorkflow *-- ApmTriagePanelSkill : delegates classification
+    DIFCPolicy ..> MCPGitHubServer : filters responses
+    ApmTriagePanelSkill ..> TriageVerdict : produces
+    SafeOutputsAllowList ..> MCPGitHubServer : writes back via
+    classDef touched fill:#fff3b0,stroke:#d47600
+```
+
+```mermaid
+flowchart TD
+    A([""Trigger: issues/labeled OR schedule OR workflow_dispatch""]) --> B[""Mode selection""]
+    B -->|""label=status/needs-triage""| C[""OPT_IN_RETRIAGE\n[MCP] get_issue + list_issue_comments""]
+    B -->|""workflow_dispatch""| D[""MANUAL_DISPATCH\n[MCP] get_issue + list_issue_comments""]
+    B -->|""schedule""| E[""SCHEDULED_SWEEP\n[MCP] search_issues(sort:created-asc, per_page:30)""]
+    C --> I[""Run apm-triage-panel skill""]
+    D --> I
+    E --> H[""Apply quota filter, cap to 10""] --> I
+    I --> J{""TriageVerdict?""}
+    J -->|yes| K[""safe-outputs: add-comment""]
+    J -->|""empty""| L[""Exit cleanly""]
+    K --> M[""safe-outputs: add-labels / remove-labels / assign-milestone""]
+    M --> O[""safe-outputs: dispatch-workflow project-sync (conditional)""]
+    subgraph DIFC [""DIFC Policy Layer""]
+        P[""Write-class outputs detected\n- normally elevate read-integrity to HIGH""]
+        Q[""difc: read-integrity: low\n- exemption: accept LOW-integrity MCP reads""]
+        P -. overridden by .-> Q
+    end
+    C & D & E -.-> DIFC
+    DIFC -.->|""External contributor issues now visible""| C & D & E
+```
+
+```mermaid
+sequenceDiagram
+    participant GHEvent as GitHub Event
+    participant Workflow as triage-panel.md
+    participant DIFC as gh-aw DIFC
+    participant MCP as GitHub MCP Server
+    participant Skill as apm-triage-panel skill
+    participant SafeOut as safe-outputs
+    GHEvent->>Workflow: trigger (label / schedule / dispatch)
+    Workflow->>DIFC: frontmatter difc: read-integrity: low
+    Note over DIFC: Exemption registered -- LOW-integrity MCP reads permitted
+    Workflow->>MCP: get_issue / search_issues (authenticated)
+    MCP-->>DIFC: response with LOW-integrity external issue
+    DIFC-->>Workflow: passes through (exemption active)
+    Workflow->>MCP: list_issue_comments
+    MCP-->>Workflow: comment history
+    Workflow->>Skill: run panel (issue + comments)
+    Skill-->>Workflow: TriageVerdict
+    Workflow->>SafeOut: add-comment (triage verdict)
+    SafeOut-->>Workflow: comment posted
+    Workflow->>SafeOut: add-labels / assign-milestone
+    SafeOut-->>Workflow: labels and milestone applied
+```
+
+### Recommendation
+
+This PR fixes a real and significant bug: external contributor issues were silently invisible to the triage panel, which is among the highest-churn contributor experience failures possible. The fix is correct, the DIFC exemption is architecturally sound, and all active panelists agree on the approach. The MCP migration is a net improvement. Nothing in the panel findings warrants holding this change. The five follow-ups above are improvements to portability, security posture transparency, contributor communication, documentation precision, and governance traceability -- all of which can ship as follow-on PRs without holding the core fix. The maintainer should prioritize the hardcoded org/repo fix (follow-up 1) and the explicit posture trade-off statement (follow-up 2) in the next iteration, as both are low-effort and close real gaps. The CHANGELOG entry (follow-up 3) should ideally land in the same release window to capture the contributor-retention signal while the fix is fresh.
+
+---
+
+<details>
+<summary>Full per-persona findings</summary>
+
+#### Python Architect
+
+- **[recommended]** MCP call blocks hard-code owner/repo instead of using workflow template variables at `.github/workflows/triage-panel.md:378`
+  The new `get_issue` and `list_issue_comments` blocks in OPT_IN_RETRIAGE hard-code `owner: ""microsoft"", repo: ""apm""`. If this workflow is replicated to a fork or mirror org, these strings will silently route the agent to the upstream org's issue tracker. The existing `${{ github.event.issue.number }}` template variables in the same blocks show the pattern is available.
+  *Suggested:* Replace with `owner: ""${{ github.repository_owner }}"", repo: ""${{ github.event.repository.name }}""` in both MCP call blocks.
+
+- **[nit]** Frontmatter comment says `get_issue` fails with McpError but PR body says it silently drops -- minor inconsistency at `.github/workflows/triage-panel.md:210`
+  The distinction (silent drop vs. explicit McpError) is meaningful for future debuggability. The comment is more precise and should be preserved; the PR body prose is just looser.
+
+#### CLI Logging Expert
+
+- **[recommended]** No operator-visible signal when DIFC previously silently dropped external issues
+  If gh-aw's DIFC policy changes in future, `search_issues` will again silently return a subset of issues with no McpError, no warning, no count discrepancy visible in workflow logs. Operators have no baseline to diff against.
+  *Suggested:* Add an observability note in SCHEDULED_SWEEP instructing the agent to log the count of candidates returned by `search_issues` so operators can spot a sudden drop to org-member-only counts in workflow logs.
+
+- **[nit]** DIFC note in SCHEDULED_SWEEP is repeated verbatim concept from frontmatter comment
+  Creates a two-source-of-truth risk: a future editor updating one may miss the other.
+  *Suggested:* Collapse the inline DIFC note to a single forward-reference sentence pointing to the frontmatter block.
+
+- **[nit]** Line length inconsistency in the PGS dispatch paragraph
+  Cosmetic inconsistency introduced by the edit. Wrap at ~100 chars to match surrounding prose style.
+
+#### DevX UX Expert
+
+- **[recommended]** Silent-drop fix is itself silent -- no triage output signals that external-contributor issues are now visible
+  If the exemption is ever accidentally removed or misconfigured, regressions will again be invisible. A one-line notice confirming `difc: read-integrity: low` is active would make the behavior auditable.
+  *Suggested:* Add a Step 0 or preamble instructing the agent to emit a single notice line confirming DIFC read-integrity: low is active before the sweep begins.
+
+- **[recommended]** MCP pseudo-code hardcodes `owner: ""microsoft""` / `repo: ""apm""` instead of using template variables
+  Any fork or mirror will silently triage the wrong repository.
+  *Suggested:* Replace with `${{ github.repository_owner }}` and `${{ github.event.repository.name }}`.
+
+- **[nit]** DIFC frontmatter block is accurate but opaque to contributors who don't know what DIFC is
+  No link to DIFC documentation or PRINCIPLES.md.
+
+- **[nit]** Long line in Step 2 prose exceeds ~100-char wrap used elsewhere
+  Cosmetic inconsistency.
+
+#### Supply Chain Security Expert
+
+- **[recommended]** `dispatch_workflow` is the highest-risk write surface downstream of LOW-integrity input; no system-level guard verifies the dispatched `content_id` matches the triggering issue
+  An adversarial external issue body can attempt prompt injection to steer the agent into passing an unintended node ID to `dispatch_workflow`. In-prompt rails are LLM-evaluated and fail open. If `project-sync` can move or modify project board items for arbitrary node IDs, a crafted issue body could trigger board manipulation.
+  *Suggested:* Audit what `project-sync` does with an arbitrary `content_id`. If possible, add a system-level assertion that the `content_id` dispatched must match the node ID returned by the authenticated MCP call for the triggering issue number.
+
+- **[recommended]** Safety rationale labels in-prompt controls as equivalent to DIFC enforcement; they are not -- this should be acknowledged as a deliberate posture downgrade
+  DIFC enforcement is system-level and model-blind; prompt-level rails are LLM-evaluated and fail open against sophisticated adversarial payloads.
+  *Suggested:* Add: `Note: prompt-level injection rails are LLM-evaluated and weaker than DIFC system enforcement. This exemption accepts that residual risk in exchange for triage coverage of external issues.`
+
+- **[nit]** `add-comment` write action could indirectly echo attacker-influenced classification reasoning into org-visible triage comments
+  Low severity: attacker gains mislabeling, not code execution.
+
+- **[nit]** `gh issue view` -> MCP `get_issue` migration is a net security improvement and the rationale should say so explicitly
+  Authenticated reads, consistent with the pipeline, no risk of CLI resolving a different token from the environment.
+
+#### OSS Growth Hacker
+
+- **[recommended]** Add a CHANGELOG entry explicitly calling out the external-contributor fix
+  Silent triage drops are invisible to contributors -- they file an issue, hear nothing, and churn.
+  *Suggested:* `fix(triage): external contributor issues were silently dropped by the triage panel due to DIFC integrity filtering; they are now triaged correctly.`
+
+- **[nit]** Consider a pinned note on Discussions or social acknowledging the fix for affected contributors
+  Contributors who filed issues in the affected window and got no response may have written off the project.
+
+#### Auth Expert
+
+- **[recommended]** `add-comment` has no content allow-list, creating a prompt-injection surface via LOW-integrity issue bodies
+  The safe-outputs block constrains label names via an explicit allow-list and caps comment count (max:12), but does NOT restrict comment text content. The claim that the panel never re-emits raw body text is a prompt instruction, not a runtime enforcement boundary.
+  *Suggested:* Add a post-generation reminder in the agent prompt that triage comments MUST be entirely generated from the panel's own analysis, or document the accepted risk in the difc: block.
+
+- **[nit]** The `unauthenticated gh CLI -> authenticated MCP` improvement is correct but overstated for public repos
+  Public issues are readable without auth; the MCP path is genuinely better (rate-limit headroom, pipeline consistency) but the framing slightly oversells the risk.
+  *Suggested:* Rephrase to note unauthenticated rate-limit (60/hr) vs. gh-aw runtime token.
+
+- **[nit]** Body-size cap and BATCH_ALLOW_LIST prompt-injection rails referenced in the safety rationale are not visible in this diff
+  If a future edit to the skill removes those rails, this workflow's DIFC exemption loses its stated defence without any warning.
+  *Suggested:* Add a cross-reference in the difc: comment block pointing to the specific skill file and section where those rails are enforced.
+
+#### Doc Writer
+
+- **[recommended]** SCHEDULED_SWEEP loses the specific insight that mid-page DIFC drops make `list_issues` pagination *unreliable*, not just wasteful
+  The removed sentence carried the precise technical reason why `search_issues` is structurally superior -- not just slower but semantically broken under DIFC. The replacement 'wasteful and error-prone' is vague.
+  *Suggested:* Restore: `client-side, which is wasteful and unreliable -- DIFC can silently drop non-org-member results mid-page, making ""is the next page worth fetching?"" reasoning unsound.`
+
+- **[nit]** MANUAL_DISPATCH cross-reference (`Same MCP calls as OPT_IN_RETRIAGE`) is correct and sufficient -- no action needed
+  PROSE's Orchestrated Composition principle favours cross-references over repetition.
+
+- **[nit]** CHANGELOG not updated, but this is acceptable for an internal workflow-only fix
+  No CLI command, config key, or user-facing behavior changed. A CHANGELOG entry is optional unless the team logs internal workflow fixes -- see the OSS Growth Hacker finding for the counter-argument.
+
+#### Test Coverage Expert -- inactive
+
+documentation-only PR -- no runtime code paths to defend
+
+</details>
+
+<sub>This panel is advisory. It does not block merge. Re-apply the
+`panel-review` label after addressing feedback to re-run.</sub>
+
+
+
+> Generated by [PR Review Panel](https://github.com/microsoft/apm/actions/runs/26334405682/agentic_workflow) for issue #1462 · ● 1.9M · [◷](https://github.com/search?q=repo%3Amicrosoft%2Fapm+%22gh-aw-workflow-call-id%3A+microsoft%2Fapm%2Fpr-review-panel%22&type=issues)
+
+<!-- gh-aw-agentic-workflow: PR Review Panel, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 26334405682, workflow_id: pr-review-panel, run: https://github.com/microsoft/apm/actions/runs/26334405682 -->
+<!-- gh-aw-workflow-call-id: microsoft/apm/pr-review-panel -->",2026-11-25T02:41:38Z
+microsoft/apm,1462,review,4350684903,copilot-pull-request-reviewer[bot],Bot,2026-05-23T12:24:38Z,COMMENTED,,"## Pull request overview
+
+This PR fixes the `triage-panel` gh-aw workflow being unable to triage issues authored by external contributors due to DIFC read-integrity filtering, and removes reliance on an unauthenticated `gh` CLI in the agent sandbox.
+
+**Changes:**
+- Adds a workflow-level DIFC exemption (`difc: read-integrity: low`) so MCP reads can see LOW-integrity issues even when write-class `safe-outputs` are enabled.
+- Updates SCHEDULED_SWEEP guidance to correctly describe DIFC behavior and the rationale for using `search_issues`.
+- Switches OPT_IN_RETRIAGE and MANUAL_DISPATCH Step 1 reads from `gh issue view` to MCP `get_issue` / `list_issue_comments`.
+
+
+
+
+",2026-11-25T02:41:38Z
+microsoft/apm,1462,review,4350821485,sergio-sisternes-epam,User,2026-05-23T13:55:23Z,COMMENTED,,,2026-11-25T02:41:38Z
+microsoft/apm,1462,review,4350821590,sergio-sisternes-epam,User,2026-05-23T13:55:30Z,COMMENTED,,,2026-11-25T02:41:38Z
+microsoft/apm,1462,review,4350854609,danielmeppiel,User,2026-05-23T14:23:19Z,APPROVED,,,2026-11-25T02:41:38Z
+microsoft/apm,1462,review_comment,3292763638,Copilot,Bot,2026-05-23T12:24:38Z,,.github/workflows/triage-panel.md,"This section switches reads to MCP (good), but later the workflow still states that the `dispatch-workflow` content_id comes from `gh issue list/view --json id`. Since this section explicitly says the `gh` CLI is unauthenticated, it would be safer/clearer to call out that the issue node ID needed for project-sync dispatch should be taken from the `get_issue` response (and kept alongside the issue number) so no `gh` invocation is required.
+",2026-11-25T02:41:38Z
+microsoft/apm,1462,review_comment,3292763645,Copilot,Bot,2026-05-23T12:24:38Z,,.github/workflows/triage-panel.md,"Minor accuracy nit: this comment says both `search_issues` and `get_issue` ""silently drop"" LOW-integrity issues. In practice `search_issues` can drop results silently, but `get_issue` typically fails with a ""[Filtered]"" MCP error. Consider adjusting the wording so readers know `get_issue` is an explicit error path (useful for debugging).
+",2026-11-25T02:41:38Z
+microsoft/apm,1462,review_comment,3292879380,sergio-sisternes-epam,User,2026-05-23T13:55:23Z,,.github/workflows/triage-panel.md,"Fixed. Updated the dispatch_workflow content_id description to say the node ID comes from the MCP search_issues or get_issue response, removing the stale references to 'gh issue list/view --json id'. This is now consistent with the rest of the workflow which uses MCP reads throughout (gh CLI is not authenticated in the agent sandbox).",2026-11-25T02:41:38Z
+microsoft/apm,1462,review_comment,3292879559,sergio-sisternes-epam,User,2026-05-23T13:55:30Z,,.github/workflows/triage-panel.md,"Fixed. The frontmatter comment now distinguishes the two failure modes: search_issues silently drops LOW-integrity issues (results just disappear), while get_issue fails with an explicit McpError: MCP error 0: [Filtered]. The updated wording makes the explicit error path visible so developers know what to expect when debugging.",2026-11-25T02:41:38Z
+microsoft/apm,1487,review,4367433786,copilot-pull-request-reviewer[bot],Bot,2026-05-26T20:57:32Z,COMMENTED,,"## Pull request overview
+
+Fixes the `triage-panel` agentic workflow frontmatter so it can be compiled by `gh aw` again (and therefore stops failing the lockfile stale-check), while preserving the intent of allowing external-contributor issue reads.
+
+**Changes:**
+- Replaced the invalid top-level `difc:` frontmatter block with the supported `tools.github.min-integrity: none` setting.
+- Updated in-workflow prose to reference the new `tools.github.min-integrity` knob.
+- Regenerated `.github/workflows/triage-panel.lock.yml` via compilation to match the updated source.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/triage-panel.md | Removes invalid `difc:` frontmatter and documents `tools.github.min-integrity: none` integrity behavior. |
+| .github/workflows/triage-panel.lock.yml | Recompiled lockfile reflecting the updated frontmatter and resulting runtime config. |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 2/2 changed files
+- **Comments generated:** 1
+
+
+",2026-11-25T02:41:41Z
+microsoft/apm,1487,review_comment,3306802573,Copilot,Bot,2026-05-26T20:57:31Z,,.github/workflows/triage-panel.lock.yml,"In the generated MCP gateway config, the GitHub MCP guard policy is currently set to allow reads from all repositories (`""repos"": ""all""`). This is a significant expansion compared to the standard pattern used in other gh-aw compiled workflows in this repo (which scope via `$GITHUB_MCP_GUARD_REPOS`) and increases the blast radius if the agent is prompt-injected (it could read from unrelated repos the token can access). Consider scoping the guard to the current repository (or restoring the compiler-generated repo scoping) while keeping `min-integrity: none`.
+",2026-11-25T02:41:41Z

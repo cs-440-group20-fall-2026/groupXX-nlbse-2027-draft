@@ -1,0 +1,207 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/security-devops-action,158,review,3801818478,copilot-pull-request-reviewer[bot],Bot,2026-02-14T13:08:36Z,COMMENTED,,"## Pull request overview
+
+This PR replaces a custom 500+ line issue assistant implementation with GitHub's official Agentic Workflows framework. The change removes custom YAML/JavaScript code in favor of a natural language workflow definition that compiles to a managed execution environment with built-in security features.
+
+**Changes:**
+- Removed custom `.github/workflows/issue-assistant.yml` (577 lines) and `.github/issue-assistant/src/security.js` (249 lines)
+- Added `.github/workflows/msdo-issue-assistant.md` (113 lines) - natural language workflow definition
+- Added `.github/workflows/msdo-issue-assistant.lock.yml` (1062 lines) - auto-generated compiled workflow with sandboxing, threat detection, and safe outputs
+- Added `.github/aw/actions-lock.json` for action version pinning and `.gitattributes` for lock file merge strategy
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 8 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/issue-assistant.yml` | Removed custom issue assistant workflow with state management, security validation, and AI response generation |
+| `.github/issue-assistant/src/security.js` | Removed custom security module with prompt injection detection, rate limiting, and input sanitization |
+| `.github/workflows/msdo-issue-assistant.md` | Added natural language workflow defining issue triage bot behavior, rules, and response patterns |
+| `.github/workflows/msdo-issue-assistant.lock.yml` | Added compiled workflow with sandboxed execution, threat detection, and managed safe outputs |
+| `.github/aw/actions-lock.json` | Added action version locks for reproducible builds |
+| `.gitattributes` | Added merge strategy for auto-generated lock files |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/microsoft/security-devops-action/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3803578794,DimaBir,User,2026-02-15T06:52:02Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3803579588,DimaBir,User,2026-02-15T06:52:47Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3803579946,DimaBir,User,2026-02-15T06:53:01Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3803580996,DimaBir,User,2026-02-15T06:53:55Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3803581458,DimaBir,User,2026-02-15T06:54:12Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813654861,amgadalaa,User,2026-02-17T12:15:28Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813660950,amgadalaa,User,2026-02-17T12:17:00Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813699585,amgadalaa,User,2026-02-17T12:26:46Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813703455,amgadalaa,User,2026-02-17T12:27:36Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813710251,amgadalaa,User,2026-02-17T12:29:16Z,COMMENTED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3813711089,amgadalaa,User,2026-02-17T12:29:29Z,COMMENTED,,Review,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review,3822465194,chrisnielsen-MS,User,2026-02-18T22:05:45Z,APPROVED,,,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472817,Copilot,Bot,2026-02-14T13:08:35Z,,.github/workflows/msdo-issue-assistant.md,"The old workflow enforced a 120-second cooldown between bot responses (MIN_RESPONSE_INTERVAL_SECONDS) to prevent rapid-fire responses and give users time to read and respond. This cooldown is removed in the new implementation. Without this throttling, the bot could respond multiple times in quick succession if a user posts multiple comments rapidly, creating a poor user experience and potentially wasting API quota.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472819,Copilot,Bot,2026-02-14T13:08:35Z,,.github/workflows/msdo-issue-assistant.md,"The workflow requires seven labels to exist in the repository: bug, feature, enhancement, documentation, question, needs-info, and needs-maintainer. If any of these labels don't exist, the add_labels safe output will fail. The PR description and workflow don't mention this prerequisite. Repository administrators should either create these labels before deploying this workflow, or the workflow should be configured to handle missing labels gracefully (e.g., by auto-creating them or skipping label application with a warning).",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472821,Copilot,Bot,2026-02-14T13:08:35Z,,.github/workflows/msdo-issue-assistant.md,"The old implementation included custom prompt injection detection patterns and suspicious content detection (security.js lines 14-91). It checked for patterns like ""ignore previous instructions"", ""disregard your instructions"", ""you are now"", etc., and excessive word repetition. While the new workflow has threat detection built-in, it's unclear if it provides equivalent protection against prompt injection attacks. The PR description should clarify what prompt injection protections are included in the GitHub Agentic Workflow framework and whether additional custom patterns are needed.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472824,Copilot,Bot,2026-02-14T13:08:35Z,,.github/workflows/msdo-issue-assistant.lock.yml,"Critical: The pre_activation job restricts workflow execution to users with admin, maintainer, or write permissions. This prevents the issue assistant from responding to regular users who open issues or comment on them. An issue triage assistant should help ALL users, not just repository collaborators. This is a fundamental change from the previous implementation which had no such restriction and would respond to any user who opened an issue.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472827,Copilot,Bot,2026-02-14T13:08:36Z,,.github/workflows/msdo-issue-assistant.md,"The new workflow does not include any mechanism to load wiki content for the AI to reference. The old implementation loaded wiki pages from either .github/wiki-context.md (cached) or by cloning the repository wiki and extracting specific pages (Home, FAQ, Troubleshooting, Configuration, Tools). The new markdown file only references the wiki URL at line 56 but doesn't provide the actual wiki content to the AI. This significantly reduces the AI's ability to provide accurate, wiki-based answers since it only has the hardcoded knowledge in lines 44-54.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472831,Copilot,Bot,2026-02-14T13:08:36Z,,.github/workflows/msdo-issue-assistant.md,"The instructions state ""Don't respond if: The commenter is not the issue author (unless it's a new issue)"" and ""You've already responded multiple times to this issue"", but these are only soft instructions to the AI and not enforced programmatically. The old implementation enforced these rules in code (conversation-state step checked commenter !== issueAuthor and botComments.length >= maxResponses). Relying solely on AI instructions for critical access control is unreliable - the AI could ignore or misinterpret these instructions, leading to unauthorized responses or excessive bot activity.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472835,Copilot,Bot,2026-02-14T13:08:36Z,,.github/workflows/msdo-issue-assistant.md,"The PR description claims this workflow requires no custom secrets for prompts and uses COPILOT_GITHUB_TOKEN, but this is a new secret requirement that must be configured. The old workflow used standard GITHUB_TOKEN for AI API calls. Repository administrators need to be clearly informed that they must obtain and configure a COPILOT_GITHUB_TOKEN secret before this workflow will function. Without this secret, the validate-secret steps at lines 175-179 and 937-941 will fail and the workflow will not execute.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2807472836,Copilot,Bot,2026-02-14T13:08:36Z,,.github/workflows/msdo-issue-assistant.md,"The old workflow included per-user-per-hour rate limiting (12 responses per user per hour) enforced in security.js checkRateLimit function. This protection is completely removed in the new implementation. While there's a max of 4 comments per issue, a malicious user could open 100 issues in an hour and receive 400 bot responses, potentially exhausting API quotas or COPILOT_GITHUB_TOKEN limits. The new workflow should include equivalent per-user rate limiting to prevent abuse.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2808659412,DimaBir,User,2026-02-15T06:52:02Z,,.github/workflows/msdo-issue-assistant.md,gh-aw has built-in rate limiting. The max: 4 limits total comments per issue.,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2808660081,DimaBir,User,2026-02-15T06:52:47Z,,.github/workflows/msdo-issue-assistant.md,gh-aw has built-in threat detection job that scans ALL outputs before posting. It's actually more robust than our custom regex patterns.,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2808660324,DimaBir,User,2026-02-15T06:53:01Z,,.github/workflows/msdo-issue-assistant.lock.yml,"This checks who triggered the workflow, not who opened the issue. Issues from external users still trigger the workflow via the issues event. However, for public repos you may need lockdown: false in tools config.",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2808661014,DimaBir,User,2026-02-15T06:53:55Z,,.github/workflows/msdo-issue-assistant.md,"gh-aw enforces these at the framework level, not just AI instructions. The safe-outputs system controls what actions are possible",2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2808661259,DimaBir,User,2026-02-15T06:54:12Z,,.github/workflows/msdo-issue-assistant.md,Added to the secrets already.,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2816744950,amgadalaa,User,2026-02-17T12:15:28Z,,.github/workflows/msdo-issue-assistant.md,Ground the knowledge to MSDO related and ignore respodning to other topics,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2816751024,amgadalaa,User,2026-02-17T12:17:00Z,,.github/workflows/msdo-issue-assistant.md,Should we limit this to certain domains?,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2816789242,amgadalaa,User,2026-02-17T12:26:46Z,,.github/workflows/msdo-issue-assistant.md,How to restrict it to only read the issue that opened not other issues?,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2816792512,amgadalaa,User,2026-02-17T12:27:36Z,,.github/workflows/msdo-issue-assistant.md,Give examples on when not to respond,2026-11-25T02:44:47Z
+microsoft/security-devops-action,158,review_comment,2816798940,amgadalaa,User,2026-02-17T12:29:16Z,,.github/workflows/msdo-issue-assistant.md,Also don't respond if the label say waiting for maintainter,2026-11-25T02:44:47Z
+microsoft/security-devops-action,167,review,3827262424,chrisnielsen-MS,User,2026-02-19T17:15:25Z,APPROVED,,,2026-11-25T02:44:49Z
+microsoft/security-devops-action,167,review,3842961430,chrisnielsen-MS,User,2026-02-23T19:02:50Z,APPROVED,,lgtm,2026-11-25T02:44:49Z
+microsoft/security-devops-action,188,review,3843248895,chrisnielsen-MS,User,2026-02-23T20:06:15Z,APPROVED,,lgtm,2026-11-25T02:44:51Z
+microsoft/security-devops-action,193,review,3856016462,chrisnielsen-MS,User,2026-02-25T18:19:18Z,APPROVED,,,2026-11-25T02:44:53Z
+microsoft/security-devops-action,197,review,3884163839,jbrotsos,User,2026-03-03T17:47:32Z,APPROVED,,,2026-11-25T02:44:55Z
+microsoft/security-devops-action,206,review,3954615250,jbrotsos,User,2026-03-16T15:19:01Z,APPROVED,,,2026-11-25T02:44:58Z
+microsoft/security-devops-action,209,review,3955690363,jbrotsos,User,2026-03-16T18:01:30Z,APPROVED,,,2026-11-25T02:45:00Z
+microsoft/security-devops-action,212,review,3956754404,jbrotsos,User,2026-03-16T21:27:22Z,APPROVED,,,2026-11-25T02:45:02Z
+microsoft/security-devops-action,218,review,3986778353,jbrotsos,User,2026-03-21T20:39:27Z,APPROVED,,,2026-11-25T02:45:04Z
+microsoft/security-devops-action,219,review,3986781423,jbrotsos,User,2026-03-21T20:40:55Z,APPROVED,,,2026-11-25T02:45:07Z
+microsoft/security-devops-action,220,review,3988166688,copilot-pull-request-reviewer[bot],Bot,2026-03-22T14:00:04Z,COMMENTED,,"## Pull request overview
+
+Adds an automated mechanism to record the *actual* MSDO-resolved tool versions and updates the breach-monitor agent workflow to use those pinned versions (with registry fallbacks), improving alert accuracy when `.gdntool` pins differ from registry “latest”.
+
+**Changes:**
+- Introduces a weekly “toolchain version probe” workflow that runs MSDO, scrapes `.gdn/i/**` install directories, and commits `.github/toolchain-versions.json`.
+- Updates the breach monitor agent prompt to load resolved versions from `toolchain-versions.json`, expands advisory ecosystem coverage, and updates recency/duplicate-detection rules.
+- Regenerates the compiled/locked breach-monitor workflow.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 8 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/toolchain-version-probe.yml` | New scheduled workflow to run MSDO and commit resolved tool versions JSON. |
+| `.github/workflows/msdo-breach-monitor.md` | Updates agent instructions to use pinned versions + broader advisory/health checks. |
+| `.github/workflows/msdo-breach-monitor.lock.yml` | Recompiled lockfile reflecting updated allowlists and prompt. |
+
+
+
+
+
+---
+
+💡 <a href=""/microsoft/security-devops-action/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988005939,omerb97,User,2026-03-22T14:00:58Z,COMMENTED,,hey,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988184424,DimaBir,User,2026-03-22T14:22:09Z,COMMENTED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988184446,DimaBir,User,2026-03-22T14:22:11Z,COMMENTED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988184739,DimaBir,User,2026-03-22T14:22:33Z,COMMENTED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988184765,DimaBir,User,2026-03-22T14:22:35Z,COMMENTED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988184795,DimaBir,User,2026-03-22T14:22:37Z,COMMENTED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review,3988199047,omerb97,User,2026-03-22T14:39:54Z,APPROVED,,,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971367964,omerb97,User,2026-03-22T10:45:12Z,,.github/workflows/toolchain-version-probe.yml,"utcnow() is deprecated. 
+https://docs.python.org/3/library/datetime.html#datetime.datetime.utcnow",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971369015,omerb97,User,2026-03-22T10:46:25Z,,.github/workflows/msdo-breach-monitor.md,why remove cve.org?,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971561987,Copilot,Bot,2026-03-22T14:00:03Z,,.github/workflows/toolchain-version-probe.yml,"The probe currently requests only `bandit,binskim,checkov,eslint,templateanalyzer,terrascan,trivy`, but the action/toolchain inventory also includes `container-mapping`. If the breach monitor relies on `toolchain-versions.json` as source-of-truth, this omission will leave that tool unpinned/unchecked. Add `container-mapping` here (or explicitly exclude it everywhere, including the monitor instructions).
+```suggestion
+          tools: bandit,binskim,checkov,eslint,templateanalyzer,terrascan,trivy,container-mapping
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971561992,Copilot,Bot,2026-03-22T14:00:03Z,,.github/workflows/toolchain-version-probe.yml,"`VER_PAT` only matches purely numeric versions like `1.2.3` and will skip common prerelease/build formats (e.g. `1.2.3-beta.1`, `1.2.3+meta`) and tags that include a leading `v` (common for GitHub releases). If any installed tool uses those formats, it will be silently omitted from `tools`. Consider broadening the pattern (or splitting on the last `.` and validating differently) so prerelease/`v` versions are captured.
+```suggestion
+          VER_PAT = re.compile(r'^(.+?)\.(v?\d+\.\d+(?:\.\d+)*(?:[-+][0-9A-Za-z.-]+)?)$', re.IGNORECASE)
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971561995,Copilot,Bot,2026-03-22T14:00:03Z,,.github/workflows/toolchain-version-probe.yml,"With `continue-on-error: true`, if MSDO fails before installing tools (or `.gdn/i` isn't created), this script will write and commit a JSON file with an empty `tools` map, overwriting the last known-good versions. Add a guard to fail/skip the commit when no expected tool versions are discovered (or preserve the previous file) to avoid poisoning the breach monitor's inputs.",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971562001,Copilot,Bot,2026-03-22T14:00:03Z,,.github/workflows/toolchain-version-probe.yml,"The script currently adds *any* `{name}.{version}` directory it finds (except `CLI_PKGS`) into the `tools` map, which risks recording transitive packages/dependencies as “tools” (especially for NuGet/pip/npm). This makes `toolchain-versions.json` ambiguous for the breach monitor. Consider restricting `tools` output to the known tool set (e.g., only mapped `PKG_TO_TOOL` entries / expected tool names) and keeping the full directory listing only in `raw_dirs`.
+```suggestion
+                  canonical = PKG_TO_TOOL.get(pkg_lower)
+                  if canonical is None:
+                      # Ignore packages that are not part of the known tool mapping;
+                      # they will still be recorded in raw_dirs.
+                      continue
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971562010,Copilot,Bot,2026-03-22T14:00:04Z,,.github/workflows/msdo-breach-monitor.md,"The workflow instructions tell the agent to call the NVD API at `https://services.nvd.nist.gov/...`, but the allowed network/fetch domains only include `nvd.nist.gov`. Unless `services.nvd.nist.gov` is explicitly allowed, the workflow will be unable to perform Step 1’s NVD checks. Add `services.nvd.nist.gov` to the appropriate allowlist(s) (and recompile the lockfile).",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971562013,Copilot,Bot,2026-03-22T14:00:04Z,,.github/workflows/msdo-breach-monitor.md,"Step 0’s fallback queries include `https://registry.npmjs.org/eslint/latest`, but `registry.npmjs.org` is not present in the `fetch` allowlist here. If the pinned versions file is missing/old, the agent may be blocked from resolving eslint’s version. Add `registry.npmjs.org` to the `fetch` allowed domains (and ensure the lockfile reflects it).
+```suggestion
+      - api.nuget.org
+      - registry.npmjs.org
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971562016,Copilot,Bot,2026-03-22T14:00:04Z,,.github/workflows/msdo-breach-monitor.lock.yml,"The firewall allow-domains list does not include `services.nvd.nist.gov`, but the workflow prompt instructs calls to `https://services.nvd.nist.gov/rest/json/cves/2.0...`. This host needs to be added to the generated allowlist (via the source `.md` frontmatter) so the agent can actually query NVD.
+```suggestion
+          sudo -E awf --env-all --container-workdir ""${GITHUB_WORKSPACE}"" --allow-domains ""*.githubusercontent.com,*.pythonhosted.org,*.vsblob.vsassets.io,anaconda.org,api.business.githubcopilot.com,api.enterprise.githubcopilot.com,api.github.com,api.githubcopilot.com,api.individual.githubcopilot.com,api.nuget.org,azuresearch-usnc.nuget.org,azuresearch-ussc.nuget.org,binstar.org,bootstrap.pypa.io,builds.dotnet.microsoft.com,ci.dot.net,codeload.github.com,conda.anaconda.org,conda.binstar.org,crates.io,dc.services.visualstudio.com,dist.nuget.org,docs.github.com,dot.net,dotnet.microsoft.com,dotnetcli.blob.core.windows.net,files.pythonhosted.org,github-cloud.githubusercontent.com,github-cloud.s3.amazonaws.com,github.blog,github.com,github.githubassets.com,host.docker.internal,index.crates.io,lfs.github.com,nuget.org,nuget.pkg.github.com,nugetregistryv2prod.blob.core.windows.net,nvd.nist.gov,services.nvd.nist.gov,objects.githubusercontent.com,oneocsp.microsoft.com,osv.dev,pip.pypa.io,pkgs.dev.azure.com,pypi.org,pypi.python.org,raw.githubusercontent.com,registry.npmjs.org,repo.anaconda.com,repo.continuum.io,static.crates.io,telemetry.enterprise.githubcopilot.com,www.microsoft.com"" --log-level info --proxy-logs-dir /tmp/gh-aw/sandbox/firewall/logs --enable-host-access --image-tag 0.24.2 --skip-pull --enable-api-proxy \
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971562024,Copilot,Bot,2026-03-22T14:00:04Z,,.github/workflows/toolchain-version-probe.yml,"`uses: microsoft/security-devops-action@main` makes the probe non-reproducible and may install a different CLI/tooling set than the checked-out commit (especially if this workflow is run from a non-main ref). Prefer using the local action (`uses: ./`) or pin to the workflow run SHA/tag so the recorded versions correspond to the code being probed.
+```suggestion
+        uses: microsoft/security-devops-action@v1.10.0 # Pin to a stable release instead of @main
+```",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971586135,DimaBir,User,2026-03-22T14:22:09Z,,.github/workflows/toolchain-version-probe.yml,"Intentional — the probe's purpose is to observe what `@main` actually installs today, so it stays in sync with what real users get. Pinning to a release tag would measure a historical snapshot, not the live toolchain.",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971586165,DimaBir,User,2026-03-22T14:22:11Z,,.github/workflows/toolchain-version-probe.yml,"`container-mapping` is an internal NuGet package with no public advisory coverage (no NVD/OSV/GHSA entries). Including it in the probe install list won't break anything, but there's no registry to query for CVEs against it — so the breach monitor would silently skip it every run. Leaving it out of scope for now; it can be added if a public advisory channel appears.",2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971586592,DimaBir,User,2026-03-22T14:22:33Z,,.github/workflows/toolchain-version-probe.yml,Fixed in latest commit — switched to `datetime.now(datetime.timezone.utc)`.,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971586644,DimaBir,User,2026-03-22T14:22:35Z,,.github/workflows/msdo-breach-monitor.md,`cve.org` was never in the allowlist — this isn't a removal. `cve.org` is a human-facing site with no machine-readable API. CVE data is queried through NVD (`services.nvd.nist.gov/rest/json/cves/2.0`) which is the authoritative API source. Also fixed in this commit: `services.nvd.nist.gov` was missing from `fetch.allowed` (only `nvd.nist.gov` was listed) — that's now added.,2026-11-25T02:45:09Z
+microsoft/security-devops-action,220,review_comment,2971586696,DimaBir,User,2026-03-22T14:22:37Z,,.github/workflows/msdo-breach-monitor.lock.yml,The lockfile is compiled via `gh aw compile` and shouldn't be hand-patched. The source fix (`services.nvd.nist.gov` + `registry.npmjs.org` added to `fetch.allowed` in the `.md`) is in this commit — the lockfile will be regenerated when the workflow is recompiled.,2026-11-25T02:45:09Z
+microsoft/security-devops-action,223,review,3988273184,copilot-pull-request-reviewer[bot],Bot,2026-03-22T15:58:09Z,COMMENTED,,"## Pull request overview
+
+Updates the CI “toolchain version probe” workflow to derive pinned MSDO tool versions directly from `.gdntool` configuration (via `guardian init`), aiming to keep `.github/toolchain-versions.json` fresh for the breach monitor while significantly reducing runtime.
+
+**Changes:**
+- Switch version probing to parse pinned versions from `Tools.Configuration` `.gdntool` XML after `guardian init`, avoiding a full `guardian run`.
+- Add a weekly cache for the MSDO CLI/config content to speed up daily probe runs.
+- Adjust breach-monitor triggering/scheduling behavior to ensure it reads fresh committed versions (per PR description/diff).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/toolchain-version-probe.yml | Adds weekly caching + `guardian init` flow and parses `.gdntool` XML to write `.github/toolchain-versions.json`. |
+| .github/workflows/msdo-breach-monitor.md | Updates triggering/scheduling semantics so the monitor runs after fresh versions are committed (per diff). |
+
+
+
+
+
+---
+
+💡 <a href=""/microsoft/security-devops-action/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review,3988336339,DimaBir,User,2026-03-22T17:10:22Z,COMMENTED,,,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review,3988336369,DimaBir,User,2026-03-22T17:10:24Z,COMMENTED,,,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review,3988336395,DimaBir,User,2026-03-22T17:10:25Z,COMMENTED,,,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review,3988336415,DimaBir,User,2026-03-22T17:10:27Z,COMMENTED,,,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review,3989869836,Eliran-Turgeman,User,2026-03-23T07:42:53Z,APPROVED,,,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971698892,Copilot,Bot,2026-03-22T15:58:08Z,,.github/workflows/toolchain-version-probe.yml,"The guardian binary selection uses `sort | tail -1`, which is lexicographic and can pick an older version (e.g., `1.9.0` > `1.10.0` lexicographically). Use a version-aware sort (e.g., `sort -V`) or select by modification time / parse the version so the newest CLI is reliably chosen.",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971698903,Copilot,Bot,2026-03-22T15:58:08Z,,.github/workflows/toolchain-version-probe.yml,`config_dirs = sorted(...)` followed by `config_dirs[-1]` has the same lexicographic ordering problem as the shell `sort`: it may choose an older CLI directory when multiple versions exist in the cache. Prefer selecting by semantic version (or mtime) so you always parse the latest Tools.Configuration `.gdntool` set.,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971698908,Copilot,Bot,2026-03-22T15:58:08Z,,.github/workflows/toolchain-version-probe.yml,"The regex fallback (Strategy 3) is guarded by `if not any(... in tools ...)`, which becomes false after the first tool is resolved from any earlier file. That prevents the fallback from ever running for the remaining tools/files, so versions can be silently missed when XML parsing fails for some `.gdntool` entries. Remove this global guard or make it per-file/per-tool (e.g., only attempt fallback for tools not yet found).
+```suggestion
+              for pkg_lower, canonical in PKG_TO_TOOL.items():
+                  if canonical in tools:
+                      continue
+                  # Look for the package name (case-insensitive) near a version
+                  if pkg_lower in content.lower():
+                      m = re.search(
+                          re.escape(pkg_lower) + r'[^""\'<>]*[""\'>][\s\S]{0,200}?' +
+                          r'(\d+\.\d+(?:\.\d+)*)',
+                          content.lower()
+                      )
+                      if m:
+                          tools[canonical] = m.group(1)
+```",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971698913,Copilot,Bot,2026-03-22T15:58:09Z,,.github/workflows/toolchain-version-probe.yml,"`uses: microsoft/security-devops-action@main` references a moving branch, which makes this workflow non-reproducible and can break unexpectedly when `main` changes. Pin to a specific commit SHA or a release tag (or use the local action via `uses: ./`) so cache-miss runs are deterministic.
+```suggestion
+        uses: microsoft/security-devops-action@v1.10.0
+```",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971784198,DimaBir,User,2026-03-22T17:10:22Z,,.github/workflows/toolchain-version-probe.yml,Fixed — changed to `sort -V` for version-aware sort.,2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971784236,DimaBir,User,2026-03-22T17:10:24Z,,.github/workflows/toolchain-version-probe.yml,"Fixed — replaced `sorted()` + `[-1]` with a key function that extracts a semver tuple `(major, minor, patch)` from the path, so the newest CLI is always selected correctly.",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971784270,DimaBir,User,2026-03-22T17:10:25Z,,.github/workflows/toolchain-version-probe.yml,"Fixed — removed the global guard entirely. Strategy 3 now iterates per-tool and only skips tools already resolved, so a failed XML parse on one file doesn't silently block the fallback for remaining tools.",2026-11-25T02:45:12Z
+microsoft/security-devops-action,223,review_comment,2971784294,DimaBir,User,2026-03-22T17:10:27Z,,.github/workflows/toolchain-version-probe.yml,Intentional — same reasoning as PR #220: the probe's purpose is to observe what `@main` installs today. Pinning to a release tag would measure a historical snapshot rather than the live toolchain users get.,2026-11-25T02:45:12Z
+microsoft/security-devops-action,228,review,3993086079,sourabhsy,User,2026-03-23T16:40:31Z,APPROVED,,,2026-11-25T02:45:14Z
+microsoft/security-devops-action,237,review,4094718097,hhazani,User,2026-04-12T06:51:07Z,APPROVED,,,2026-11-25T02:45:16Z
+microsoft/security-devops-action,237,review,4096677723,Eliran-Turgeman,User,2026-04-13T06:09:00Z,APPROVED,,,2026-11-25T02:45:16Z
+microsoft/security-devops-action,252,review,4171086795,jbrotsos,User,2026-04-24T14:07:27Z,APPROVED,,,2026-11-25T02:45:18Z

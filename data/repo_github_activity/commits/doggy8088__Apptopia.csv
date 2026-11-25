@@ -1,0 +1,215 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+doggy8088/Apptopia,056352f5501d551cd320cc73934662c18ab33919,ok,"Add GitHub Agentic Workflow for automatic issue labeling
+
+Co-authored-by: doggy8088 <88981+doggy8088@users.noreply.github.com>",Copilot,Bot,2026-02-17T08:17:56Z,2026-02-17T08:17:56Z,1,4,1317,0,"["".gitattributes"", "".github/workflows/README.md"", "".github/workflows/issue-auto-labeler.lock.yml"", "".github/workflows/issue-auto-labeler.md""]",1,"Add issue templates, MIT license, and automated issue classification workflow with application type taxonomy","Implements structured issue submission and automated triage for the Apptopia project.
+
+## Issue Templates
+
+Two form-based templates (`.github/ISSUE_TEMPLATE/`) guide users through structured submissions:
+- **app-tool.yml**: CLI, Web, API, desktop applications
+- **app-game.yml**: Game proposals
+
+Templates enforce completeness with required fields: target users, problem/concept, acceptance criteria (Given/When/Then format), and compliance checkboxes.
+
+### Application Type Classification (New)
+
+Both templates now include a required **應用類型（必選）** dropdown with 7 application types to help evaluate implementation approach, workload, and delivery format:
+
+1. **網頁應用程式 (Web Application)** - Websites, Web UI, interactive tools
+2. **腳本 (Script)** - Single or few-file automation programs
+3. **CLI 工具 (Command Line Tool)** - Command-line interfaces for engineers
+4. **API 服務 (API Service)** - HTTP APIs (REST/GraphQL/RPC)
+5. **桌面應用程式 (Desktop Application)** - Windows/macOS/Linux desktop programs
+6. **遊戲原型 (Game Prototype)** - Playable minimal game versions
+7. **函式庫／套件 (Library/Package)** - Reusable modules for other projects
+
+Templates also include a **是否為混合型** field to indicate if the project spans multiple types with primary/secondary relationship clarification.
+
+## License
+
+MIT License added with copyright holder ""Will 保哥"" (2026).
+
+## Automated Issue Classification
+
+GitHub Agentic Workflow (`issue-auto-labeler.md`) classifies issues on open/edit/reopen events:
+
+**Type classification**: `tool` | `game` (based on template selection)
+
+**Application type classification** (New): `web-app` | `script` | `cli-tool` | `api-service` | `desktop-app` | `game-prototype` | `library` (based on user's required dropdown selection)
+
+**Status classification**: `proposal` | `needs-info` | `accepted` | `in-progress` | `blocked` | `done` | `wont-do`
+
+Logic evaluates completeness (missing acceptance criteria, vague requirements, brief content <100 chars) and compliance with project guidelines.
+
+Uses safe-outputs for label operations (no direct write permissions). Compiled workflow included as `.lock.yml`.
+
+## Post-merge Setup
+
+Create required labels via gh CLI:
+```bash
+# Type labels
+gh label create ""tool"" --color ""0075ca"" --description ""Tool-related application""
+gh label create ""game"" --color ""d876e3"" --description ""Game-related application""
+
+# Application Type labels (新增)
+gh label create ""web-app"" --color ""1f77b4"" --description ""Web Application (網頁應用程式)""
+gh label create ""script"" --color ""ff7f0e"" --description ""Script (腳本)""
+gh label create ""cli-tool"" --color ""2ca02c"" --description ""CLI Tool (CLI 工具)""
+gh label create ""api-service"" --color ""d62728"" --description ""API Service (API 服務)""
+gh label create ""desktop-app"" --color ""9467bd"" --description ""Desktop Application (桌面應用程式)""
+gh label create ""game-prototype"" --color ""8c564b"" --description ""Game Prototype (遊戲原型)""
+gh label create ""library"" --color ""e377c2"" --description ""Library/Package (函式庫/套件)""
+
+# Status labels
+gh label create ""proposal"" --color ""fbca04"" --description ""New proposal""
+gh label create ""needs-info"" --color ""d93f0b"" --description ""Insufficient information""
+gh label create ""accepted"" --color ""0e8a16"" --description ""Ready for implementation""
+gh label create ""in-progress"" --color ""1d76db"" --description ""Under development""
+gh label create ""blocked"" --color ""b60205"" --description ""Blocked by dependencies or external factors""
+gh label create ""done"" --color ""5319e7"" --description ""Delivered""
+gh label create ""wont-do"" --color ""ffffff"" --description ""Will not be implemented""
+```
+
+See `.github/workflows/README.md` for complete setup instructions.
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 幫我建立一套 Issue templates 可以讓大家方便提供應用程式的規格。
+> 
+> 請加入 LICENSE 檔案，使用 MIT 授權，作者為 ""Will 保哥""。
+> 
+> 
+> Create a workflow for GitHub Agentic Workflows using https://raw.githubusercontent.com/github/gh-aw/main/create.md
+> 
+> The purpose of the workflow is 根據目前 Opened issues 的狀態自動化標記 ISSUE 的分類標籤 in the repository
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/doggy8088/Apptopia/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-issue-templates-and-license,main,2026-02-17T08:12:22Z,2026-02-17T08:44:57Z,https://github.com/doggy8088/Apptopia/pull/1,2026-11-25T01:22:12Z
+doggy8088/Apptopia,3ef5f505b145abb57e8180398a7c8c173d9b7691,no_pr,"feat(workflows): 擴充支援角色至 triage 及 read
+
+- 將 GH_AW_REQUIRED_ROLES 增加 triage、read
+- 設定 roles 欄位，明確列出所有支援角色",doggy8088,User,2026-02-18T18:46:19Z,2026-02-18T18:46:19Z,1,2,2,1,"["".github/workflows/issue-auto-labeler.lock.yml"", "".github/workflows/issue-auto-labeler.md""]",,,,,,,,,,,,,2026-11-25T01:22:14Z
+doggy8088/Apptopia,893ff39d6e23e0efb54a74daa8200b9e7ead99f7,ok,"Add application type classification to issue templates and workflow
+
+Co-authored-by: doggy8088 <88981+doggy8088@users.noreply.github.com>",Copilot,Bot,2026-02-17T08:23:56Z,2026-02-17T08:23:56Z,1,5,156,20,"["".github/ISSUE_TEMPLATE/app-game.yml"", "".github/ISSUE_TEMPLATE/app-tool.yml"", "".github/workflows/README.md"", "".github/workflows/issue-auto-labeler.lock.yml"", "".github/workflows/issue-auto-labeler.md""]",1,"Add issue templates, MIT license, and automated issue classification workflow with application type taxonomy","Implements structured issue submission and automated triage for the Apptopia project.
+
+## Issue Templates
+
+Two form-based templates (`.github/ISSUE_TEMPLATE/`) guide users through structured submissions:
+- **app-tool.yml**: CLI, Web, API, desktop applications
+- **app-game.yml**: Game proposals
+
+Templates enforce completeness with required fields: target users, problem/concept, acceptance criteria (Given/When/Then format), and compliance checkboxes.
+
+### Application Type Classification (New)
+
+Both templates now include a required **應用類型（必選）** dropdown with 7 application types to help evaluate implementation approach, workload, and delivery format:
+
+1. **網頁應用程式 (Web Application)** - Websites, Web UI, interactive tools
+2. **腳本 (Script)** - Single or few-file automation programs
+3. **CLI 工具 (Command Line Tool)** - Command-line interfaces for engineers
+4. **API 服務 (API Service)** - HTTP APIs (REST/GraphQL/RPC)
+5. **桌面應用程式 (Desktop Application)** - Windows/macOS/Linux desktop programs
+6. **遊戲原型 (Game Prototype)** - Playable minimal game versions
+7. **函式庫／套件 (Library/Package)** - Reusable modules for other projects
+
+Templates also include a **是否為混合型** field to indicate if the project spans multiple types with primary/secondary relationship clarification.
+
+## License
+
+MIT License added with copyright holder ""Will 保哥"" (2026).
+
+## Automated Issue Classification
+
+GitHub Agentic Workflow (`issue-auto-labeler.md`) classifies issues on open/edit/reopen events:
+
+**Type classification**: `tool` | `game` (based on template selection)
+
+**Application type classification** (New): `web-app` | `script` | `cli-tool` | `api-service` | `desktop-app` | `game-prototype` | `library` (based on user's required dropdown selection)
+
+**Status classification**: `proposal` | `needs-info` | `accepted` | `in-progress` | `blocked` | `done` | `wont-do`
+
+Logic evaluates completeness (missing acceptance criteria, vague requirements, brief content <100 chars) and compliance with project guidelines.
+
+Uses safe-outputs for label operations (no direct write permissions). Compiled workflow included as `.lock.yml`.
+
+## Post-merge Setup
+
+Create required labels via gh CLI:
+```bash
+# Type labels
+gh label create ""tool"" --color ""0075ca"" --description ""Tool-related application""
+gh label create ""game"" --color ""d876e3"" --description ""Game-related application""
+
+# Application Type labels (新增)
+gh label create ""web-app"" --color ""1f77b4"" --description ""Web Application (網頁應用程式)""
+gh label create ""script"" --color ""ff7f0e"" --description ""Script (腳本)""
+gh label create ""cli-tool"" --color ""2ca02c"" --description ""CLI Tool (CLI 工具)""
+gh label create ""api-service"" --color ""d62728"" --description ""API Service (API 服務)""
+gh label create ""desktop-app"" --color ""9467bd"" --description ""Desktop Application (桌面應用程式)""
+gh label create ""game-prototype"" --color ""8c564b"" --description ""Game Prototype (遊戲原型)""
+gh label create ""library"" --color ""e377c2"" --description ""Library/Package (函式庫/套件)""
+
+# Status labels
+gh label create ""proposal"" --color ""fbca04"" --description ""New proposal""
+gh label create ""needs-info"" --color ""d93f0b"" --description ""Insufficient information""
+gh label create ""accepted"" --color ""0e8a16"" --description ""Ready for implementation""
+gh label create ""in-progress"" --color ""1d76db"" --description ""Under development""
+gh label create ""blocked"" --color ""b60205"" --description ""Blocked by dependencies or external factors""
+gh label create ""done"" --color ""5319e7"" --description ""Delivered""
+gh label create ""wont-do"" --color ""ffffff"" --description ""Will not be implemented""
+```
+
+See `.github/workflows/README.md` for complete setup instructions.
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 幫我建立一套 Issue templates 可以讓大家方便提供應用程式的規格。
+> 
+> 請加入 LICENSE 檔案，使用 MIT 授權，作者為 ""Will 保哥""。
+> 
+> 
+> Create a workflow for GitHub Agentic Workflows using https://raw.githubusercontent.com/github/gh-aw/main/create.md
+> 
+> The purpose of the workflow is 根據目前 Opened issues 的狀態自動化標記 ISSUE 的分類標籤 in the repository
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/doggy8088/Apptopia/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-issue-templates-and-license,main,2026-02-17T08:12:22Z,2026-02-17T08:44:57Z,https://github.com/doggy8088/Apptopia/pull/1,2026-11-25T01:22:15Z

@@ -1,0 +1,215 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+moeru-ai/airi,1575,issue_comment,4187586965,github-actions[bot],Bot,2026-04-04T19:00:35Z,,,"## ⏳ Approval required for deploying to Cloudflare Workers (Preview) for *stage-web*.
+
+| Name                    | Link                                                                                   |
+|:------------------------|:---------------------------------------------------------------------------------------|
+| 🔭 Waiting for approval | For maintainers, approve [here](https://github.com/moeru-ai/airi/actions/runs/23985483333)
+
+Hey, @nekomeowww, @sumimakito, @luoling8192, @LemonNekoGH, kindly take some time to review and approve this deployment when you are available. Thank you! 🙏",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,issue_comment,4187600379,nekomeowww,User,2026-04-04T19:11:05Z,,,Thanks.,2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review,4058766711,gemini-code-assist[bot],Bot,2026-04-04T19:03:37Z,COMMENTED,,"## Code Review
+
+This pull request introduces a dispatcher agent for GitHub Agentic Workflows and a new configuration for repository labels. The review feedback highlights several areas for improvement in the labels file, specifically suggesting distinct colors for priority levels to enhance visibility, adding missing descriptions for the 'codex' and 'scope/i18n' labels, and adopting more professional language for operating system descriptions. It is noted that the reviewer did not utilize the required GitHub suggestion blocks for their code recommendations.",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review,4058767226,chatgpt-codex-connector[bot],Bot,2026-04-04T19:04:30Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `b6d344effa`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+[Your team has set up Codex to review pull requests in this repo](http://chatgpt.com/codex/settings/general). Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+Codex can also answer questions or update the PR. Try commenting ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review,4058771565,nekomeowww,User,2026-04-04T19:10:55Z,APPROVED,,,2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930125,gemini-code-assist[bot],Bot,2026-04-04T19:03:37Z,,.github/labels.yml,"![high](https://www.gstatic.com/codereviewagent/high-priority.svg)
+
+All priority labels (`priority/general`, `priority/nice-to-have`, `priority/urgent`) share the same color (`ff75ba`). To help with quick visual identification of priority, each of these labels should have a distinct color, ideally on a scale that reflects urgency (e.g., yellow for low, orange for medium, red for high).
+
+```yaml
+- name: 'priority/general'
+  description: 'Issue, or Pull Request that could be included in current release'
+  color: 'f29513'
+- name: 'priority/nice-to-have'
+  description: 'Issue, or Pull Request that nice to have but can be handled later'
+  color: 'fbca04'
+- name: 'priority/urgent'
+  description: 'Issue, or Pull Request that urgent to be fixed or processed'
+  color: 'd73a4a'
+```",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930128,gemini-code-assist[bot],Bot,2026-04-04T19:03:37Z,,.github/labels.yml,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The description for the `codex` label is empty. Please provide a clear description to explain its purpose and when it should be used.
+
+```yaml
+  description: 'Issues or PRs related to Codex models or integrations'
+```",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930129,gemini-code-assist[bot],Bot,2026-04-04T19:03:37Z,,.github/labels.yml,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The descriptions for `env/os-macos` and `env/os-windows` are overly informal. For maintainability and clarity, it's better to use professional and descriptive language for labels.
+
+```yaml
+  description: 'Issues or PRs specific to the macOS operating system'
+  color: 'cee2be'
+- name: 'env/os-windows'
+  description: 'Issues or PRs specific to the Windows operating system'
+```",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930130,gemini-code-assist[bot],Bot,2026-04-04T19:03:38Z,,.github/labels.yml,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The description for the `scope/i18n` label is empty. Please provide a clear description to explain its purpose.
+
+```yaml
+  description: 'Issues or PRs related to internationalization (i18n) and localization (l10n)'
+```",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930891,chatgpt-codex-connector[bot],Bot,2026-04-04T19:04:30Z,,.github/workflows/pr-triage.lock.yml,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Allow triage workflow to run for non-member PR authors**
+
+This workflow blocks all downstream triage jobs behind `activated`, which is derived from a team-membership check. For `pull_request` events opened by external contributors (especially forks), `is_team_member` is false, so the run is skipped and labels are never synchronized unless a maintainer manually re-runs it. That breaks the intended automatic PR triage behavior for community contributions.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:48:53Z
+moeru-ai/airi,1575,review_comment,3035930892,chatgpt-codex-connector[bot],Bot,2026-04-04T19:04:30Z,,.github/workflows/pr-triage.md,"**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Add synchronize to PR triage trigger types**
+
+The workflow only triggers on `opened`, `reopened`, and `ready_for_review`, so label classification is not re-evaluated when new commits are pushed to the PR. Because changed files and PR content can evolve after opening, managed labels can become stale and drift from the actual PR scope even though this workflow is meant to keep triage labels in sync.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:48:53Z
+moeru-ai/airi,1619,issue_comment,4224376655,gemini-code-assist[bot],Bot,2026-04-10T14:15:46Z,,,"> [!NOTE]
+> Gemini is unable to generate a review for this pull request due to the file types involved not being currently supported.",2026-11-25T02:48:56Z
+moeru-ai/airi,1619,issue_comment,4224379256,github-actions[bot],Bot,2026-04-10T14:16:08Z,,,"## ⏳ Approval required for deploying to Cloudflare Workers (Preview) for *stage-web*.
+
+| Name                    | Link                                                                                   |
+|:------------------------|:---------------------------------------------------------------------------------------|
+| 🔭 Waiting for approval | For maintainers, approve [here](https://github.com/moeru-ai/airi/actions/runs/24254204855)
+
+Hey, maintainers, kindly take some time to review and approve this deployment when you are available. Thank you! 🙏",2026-11-25T02:48:56Z
+moeru-ai/airi,1619,review,4090362480,chatgpt-codex-connector[bot],Bot,2026-04-10T14:31:40Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `c60178e6e5`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+Codex can also answer questions or update the PR. Try commenting ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:48:56Z
+moeru-ai/airi,1619,review,4091242242,chatgpt-codex-connector[bot],Bot,2026-04-10T16:57:03Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `dbfbe12660`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+Codex can also answer questions or update the PR. Try commenting ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:48:56Z
+moeru-ai/airi,1619,review,4091271280,nekomeowww,User,2026-04-10T17:02:51Z,APPROVED,,,2026-11-25T02:48:56Z
+moeru-ai/airi,1619,review_comment,3064909602,chatgpt-codex-connector[bot],Bot,2026-04-10T14:31:40Z,,.github/workflows/pr-triage.md,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Restore role gating before running secret validation**
+
+Setting `on.roles: all` now activates PR triage for forked `pull_request` events, but the workflow still hard-fails on `Validate COPILOT_GITHUB_TOKEN secret` (`.github/workflows/pr-triage.lock.yml` around lines 102-106). For contributors without write access (the exact target of this change), fork PR runs do not receive repo secrets, so activation fails before any labeling and the workflow regresses from “skipped” to consistently failing on external PRs.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:48:56Z
+moeru-ai/airi,1619,review_comment,3065656044,chatgpt-codex-connector[bot],Bot,2026-04-10T16:57:03Z,,.github/workflows/pr-triage-dispatch.yml,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Preserve per-PR concurrency for dispatched triage runs**
+
+Dispatching every run against `context.payload.repository.default_branch` makes all automatic triage executions enter `pr-triage.lock.yml` as `workflow_dispatch` events on the same ref, and that workflow’s concurrency key still falls back to `github.ref` when `github.event.pull_request.number` is absent. With `cancel-in-progress: true`, concurrent PR openings/reopens will cancel each other so only the newest PR is triaged; this is a regression from the prior per-PR `pull_request` grouping.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:48:56Z
+moeru-ai/airi,1645,issue_comment,4231249737,github-actions[bot],Bot,2026-04-12T09:55:29Z,,,"## ⏳ Approval required for deploying to Cloudflare Workers (Preview) for *stage-web*.
+
+| Name                    | Link                                                                                   |
+|:------------------------|:---------------------------------------------------------------------------------------|
+| 🔭 Waiting for approval | For maintainers, approve [here](https://github.com/moeru-ai/airi/actions/runs/24304090242)
+
+Hey, maintainers, kindly take some time to review and approve this deployment when you are available. Thank you! 🙏",2026-11-25T02:48:58Z
+moeru-ai/airi,1645,review,4094888509,gemini-code-assist[bot],Bot,2026-04-12T09:58:04Z,COMMENTED,,"## Code Review
+
+This pull request adds a GitHub Actions lock file and updates the .gitattributes file. The review feedback points out that the fix mentioned in the PR title is missing from the diff and that the .gitattributes pattern needs to be updated to include the new lock file path.",2026-11-25T02:48:58Z
+moeru-ai/airi,1645,review_comment,3069296832,gemini-code-assist[bot],Bot,2026-04-12T09:58:04Z,,.github/aw/actions-lock.json,"![high](https://www.gstatic.com/codereviewagent/high-priority.svg)
+
+The pull request title mentions a fix involving `min-integrity: none` for a `safeoutput` MCP call, but this change is not present in the diff. The current changes only include a lock file and a `.gitattributes` update. The intended CI configuration change appears to be missing.",2026-11-25T02:48:58Z
+moeru-ai/airi,1645,review_comment,3069296833,gemini-code-assist[bot],Bot,2026-04-12T09:58:04Z,,.gitattributes,"![medium](https://www.gstatic.com/codereviewagent/medium-priority.svg)
+
+The pattern `.github/workflows/*.lock.yml` does not cover the newly added lock file at `.github/aw/actions-lock.json`. To ensure the new lock file is correctly handled as generated and to avoid merge conflicts, the pattern should be updated or an additional entry should be added.
+
+```
+.github/workflows/*.lock.yml linguist-generated=true merge=ours
+.github/aw/actions-lock.json linguist-generated=true merge=ours
+```",2026-11-25T02:48:58Z
+moeru-ai/airi,1653,issue_comment,4234803797,gemini-code-assist[bot],Bot,2026-04-13T08:08:31Z,,,"> [!NOTE]
+> Gemini is unable to generate a review for this pull request due to the file types involved not being currently supported.",2026-11-25T02:49:00Z
+moeru-ai/airi,1653,issue_comment,4234807276,github-actions[bot],Bot,2026-04-13T08:08:53Z,,,"## ⏳ Approval required for deploying to Cloudflare Workers (Preview) for *stage-web*.
+
+| Name                    | Link                                                                                   |
+|:------------------------|:---------------------------------------------------------------------------------------|
+| 🔭 Waiting for approval | For maintainers, approve [here](https://github.com/moeru-ai/airi/actions/runs/24332711040)
+
+Hey, maintainers, kindly take some time to review and approve this deployment when you are available. Thank you! 🙏",2026-11-25T02:49:00Z
+moeru-ai/airi,1653,review,4097270070,chatgpt-codex-connector[bot],Bot,2026-04-13T08:12:53Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `a9c03e8aa6`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+Codex has been enabled to automatically review pull requests in this repo. Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+When you [sign up for Codex through ChatGPT](https://openai.com/codex), Codex can also answer questions or update the PR, like ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:49:00Z
+moeru-ai/airi,1653,review,4097296975,lietblue,User,2026-04-13T08:18:23Z,COMMENTED,,,2026-11-25T02:49:00Z
+moeru-ai/airi,1653,review_comment,3071662855,chatgpt-codex-connector[bot],Bot,2026-04-13T08:12:53Z,,.github/workflows/pr-triage.md,"**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Authenticate and scope PR metadata fallback request**
+
+The new MCP-failure fallback calls `curl -s` against a hard-coded, unauthenticated endpoint, which can return `403` (anonymous rate limit) or `404` (private repo), and it will also read the wrong PR if this workflow is run from a fork or renamed repository. In those cases the recovery path fails exactly when MCP is down, so triage can proceed with missing metadata or misclassify labels. Use the current repo/API context and include the workflow token in the request.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:49:00Z
+moeru-ai/airi,1653,review_comment,3071687971,lietblue,User,2026-04-13T08:18:23Z,,.github/workflows/pr-triage.md,It is just a workaround,2026-11-25T02:49:00Z

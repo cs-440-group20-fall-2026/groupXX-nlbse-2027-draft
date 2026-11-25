@@ -1,0 +1,219 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+dotnet/java-interop,1420,issue_comment,4383072587,jonathanpeppers,User,2026-05-05T21:10:11Z,,,I believe we will have to merge this and test by commenting `/review` on a PR afterward. I setup the required secrets on the repo already.,2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review,4230246275,copilot-pull-request-reviewer[bot],Bot,2026-05-05T17:25:02Z,COMMENTED,,"## Pull request overview
+
+Adds a new GitHub agentic `/review` workflow so maintainers can trigger the existing Java.Interop review skill from PR comments, and updates the repo’s Copilot setup CI around that workflow.
+
+**Changes:**
+- Adds `.github/workflows/java-interop-reviewer.md` to define the slash-command workflow, model, tool access, and review instructions.
+- Adds the generated `.github/workflows/java-interop-reviewer.lock.yml` for the compiled agentic workflow.
+- Updates `.github/workflows/copilot-setup-steps.yml` to run on PRs and install the `gh-aw` CLI.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/java-interop-reviewer.md` | Defines the `/review` workflow frontmatter and reviewer instructions. |
+| `.github/workflows/java-interop-reviewer.lock.yml` | Generated lock file for the compiled agentic workflow. |
+| `.github/workflows/copilot-setup-steps.yml` | Adjusts CI trigger/scope and installs `gh-aw` during setup. |
+
+
+
+",2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review,4230287155,jonathanpeppers,User,2026-05-05T17:31:51Z,COMMENTED,,,2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review,4230287156,jonathanpeppers,User,2026-05-05T17:31:51Z,COMMENTED,,,2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review,4237417382,simonrozsival,User,2026-05-06T15:23:11Z,APPROVED,,,2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review_comment,3190327268,Copilot,Bot,2026-05-05T17:25:02Z,,.github/workflows/copilot-setup-steps.yml,"This path filter only runs the CI job when `copilot-setup-steps.yml` itself changes. Future edits to the new `java-interop-reviewer.md` or `java-interop-reviewer.lock.yml` files won't trigger this validation workflow, so the review workflow can drift or break without any PR-time check.
+",2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review_comment,3190327328,Copilot,Bot,2026-05-05T17:25:02Z,,.github/workflows/copilot-setup-steps.yml,"The workflow installs the `gh-aw` CLI but never uses it to compile or check the generated lock file. As written, CI still only builds the solution, so changes to `java-interop-reviewer.md` can leave `java-interop-reviewer.lock.yml` stale or invalid while this job still passes.
+",2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review_comment,3190365674,jonathanpeppers,User,2026-05-05T17:31:50Z,,.github/workflows/copilot-setup-steps.yml,Good catch -- widened the paths filter to also include `java-interop-reviewer.md` and `java-interop-reviewer.lock.yml`.,2026-11-25T02:22:49Z
+dotnet/java-interop,1420,review_comment,3190365675,jonathanpeppers,User,2026-05-05T17:31:50Z,,.github/workflows/copilot-setup-steps.yml,"This is a shared setup workflow that runs for any Copilot agent job, not just the reviewer. Removed the unused `gh-aw` install since compiling/validating the lock file does not belong here.",2026-11-25T02:22:49Z
+dotnet/java-interop,1460,review,4488566065,copilot-pull-request-reviewer[bot],Bot,2026-06-12T19:28:52Z,COMMENTED,,"## Pull request overview
+
+Upgrades the repository’s GitHub Agentic Workflows (gh-aw) toolchain to v0.79.6 and regenerates the compiled workflow lock output, primarily to refresh pinned action/container references and adopt the newer lock schema.
+
+**Changes:**
+- Adds an `environment:` to the source workflow frontmatter and recompiles the corresponding `.lock.yml` with updated gh-aw runtime scaffolding.
+- Introduces new dispatcher documentation files for agentic-workflows (agent + skill) and adds an actions lock JSON for refreshed action pins.
+- Updates `.gitattributes` to mark lock files as generated and influence merge behavior.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 6 changed files in this pull request and generated 5 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.gitattributes` | Marks workflow lock files as generated and sets a merge strategy for them. |
+| `.github/workflows/java-interop-reviewer.md` | Adds workflow `environment` to support environment protection rules in compiled jobs. |
+| `.github/workflows/java-interop-reviewer.lock.yml` | Regenerated compiled workflow output with updated pins, schema v4 metadata, and new gh-aw runtime steps/guardrails. |
+| `.github/aw/actions-lock.json` | Adds refreshed action SHA pin entries for gh-aw-managed actions. |
+| `.github/agents/agentic-workflows.md` | Adds a dispatcher agent doc for gh-aw workflow authoring/debugging/upgrades. |
+| `.github/skills/agentic-workflows/SKILL.md` | Adds a dispatcher skill to route gh-aw requests to the correct upstream prompt(s). |
+</details>
+
+
+
+
+
+",2026-11-25T02:22:51Z
+dotnet/java-interop,1460,review_comment,3405760700,Copilot,Bot,2026-06-12T19:28:51Z,,.gitattributes,"`merge=ours` requires a configured git merge driver (e.g., `merge.ours.driver=true`). This repo doesn’t appear to define that driver anywhere, so local merges can fail with an “unknown merge driver” error when touching `*.lock.yml` files. Consider dropping `merge=ours` (keeping only `linguist-generated=true`), or add documented/configured merge driver support in-repo.",2026-11-25T02:22:51Z
+dotnet/java-interop,1460,review_comment,3405760738,Copilot,Bot,2026-06-12T19:28:51Z,,.github/workflows/java-interop-reviewer.lock.yml,`concurrency` only supports `group` and `cancel-in-progress` in GitHub Actions. The extra `queue: max` key is likely invalid YAML for Actions and can cause the workflow to be rejected at load time.,2026-11-25T02:22:51Z
+dotnet/java-interop,1460,review_comment,3405760757,Copilot,Bot,2026-06-12T19:28:52Z,,.github/skills/agentic-workflows/SKILL.md,"This dispatcher skill instructs the agent to load `agentic-workflow-designer/SKILL.md`, but that skill directory/file doesn’t exist in this repo. If invoked, this will likely lead to a missing-file failure or dead-end routing.",2026-11-25T02:22:51Z
+dotnet/java-interop,1460,review_comment,3405760773,Copilot,Bot,2026-06-12T19:28:52Z,,.github/skills/agentic-workflows/SKILL.md,"This references `skills/otel-queries/SKILL.md`, but there is no `otel-queries` skill in this repository. Either add the missing skill file(s) or update/remove this pointer so the dispatcher doesn’t route users to a non-existent document.",2026-11-25T02:22:51Z
+dotnet/java-interop,1460,review_comment,3405760796,Copilot,Bot,2026-06-12T19:28:52Z,,.github/agents/agentic-workflows.md,"This agent doc points to several `.github/aw/*.md` files (e.g., `github-agentic-workflows.md`, `network.md`, `cli-commands.md`) that don’t exist in this repository (only `.github/aw/actions-lock.json` is present). As written, users will be routed to missing documentation.",2026-11-25T02:22:51Z
+dotnet/java-interop,1461,review,4488788313,copilot-pull-request-reviewer[bot],Bot,2026-06-12T19:56:46Z,COMMENTED,,"## Pull request overview
+
+Updates the repository’s agentic workflow configuration to use the supported `claude-opus-4.8` model and refreshes generated workflow artifacts produced by `gh aw compile`, keeping CI agent runs unblocked after the `claude-opus-4.6` retirement.
+
+**Changes:**
+- Updated the reviewer workflow source (`.md`) to reference `claude-opus-4.8`.
+- Recompiled the corresponding `.lock.yml`, propagating the model change and refreshing generated content.
+- Added the generated agentic maintenance workflow and updated the action lock to include `setup-cli`.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/java-interop-reviewer.md | Updates Copilot engine model to `claude-opus-4.8`. |
+| .github/workflows/java-interop-reviewer.lock.yml | Regenerated compiled workflow; propagates model change and other compiler output. |
+| .github/workflows/agentics-maintenance.yml | New generated maintenance workflow emitted by `gh aw compile`. |
+| .github/aw/actions-lock.json | Adds/pins `github/gh-aw-actions/setup-cli@v0.79.6` entry. |
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/java-interop-reviewer.lock.yml:1272**
+* The `detection` job still references `secrets.COPILOT_GITHUB_TOKEN` later in the job, but the `environment: copilot-pr-reviewer` line was removed here. If the Copilot secrets are environment-scoped (as implied by the source workflow frontmatter), this job will fail to access them and may also bypass any environment protections that were intended to apply consistently across jobs.
+```
+    runs-on: ubuntu-latest
+    environment: copilot-pr-reviewer
+    permissions:
+```
+</details>
+
+",2026-11-25T02:22:54Z
+dotnet/java-interop,1461,review,4489077423,simonrozsival,User,2026-06-12T20:41:32Z,APPROVED,,,2026-11-25T02:22:54Z
+dotnet/java-interop,1469,review,4501690036,copilot-pull-request-reviewer[bot],Bot,2026-06-15T22:26:14Z,COMMENTED,,"## Pull request overview
+
+Updates the repo’s agentic workflows to use the new GitHub Agentic Workflows authentication model so Copilot CLI inference can use the workflow `GITHUB_TOKEN` (org-billed) instead of requiring a stored PAT/secret.
+
+**Changes:**
+- Adds `copilot-requests: write` permission to the source agentic workflow (`java-interop-reviewer.md`).
+- Regenerates the compiled lock workflow to use `COPILOT_GITHUB_TOKEN: ${{ github.token }}` and updates related guardrail/output naming.
+- Bumps gh-aw action/CLI references to v0.79.8 and updates the actions lock JSON accordingly.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/java-interop-reviewer.md | Adds `copilot-requests: write` permission to enable Copilot inference with `GITHUB_TOKEN`. |
+| .github/workflows/java-interop-reviewer.lock.yml | Regenerated workflow: switches Copilot auth to `${{ github.token }}`, updates gh-aw versions, and adjusts related runtime/env wiring. |
+| .github/workflows/agentics-maintenance.yml | Updates generated maintenance workflow to use gh-aw actions/CLI v0.79.8. |
+| .github/aw/actions-lock.json | Updates pinned gh-aw action entries to v0.79.8 + new SHA. |
+
+
+
+
+",2026-11-25T02:22:56Z
+dotnet/java-interop,1469,review,4506910394,simonrozsival,User,2026-06-16T13:38:51Z,APPROVED,,,2026-11-25T02:22:56Z
+dotnet/java-interop,1469,review_comment,3416926542,Copilot,Bot,2026-06-15T22:26:14Z,,.github/workflows/java-interop-reviewer.lock.yml,"The log redaction step no longer redacts the token value used for Copilot inference. Since `COPILOT_GITHUB_TOKEN` is now sourced from `${{ github.token }}`, consider keeping `COPILOT_GITHUB_TOKEN` in `GH_AW_SECRET_NAMES` and providing `SECRET_COPILOT_GITHUB_TOKEN: ${{ github.token }}` so any occurrences in uploaded artifacts (e.g., agent logs) are scrubbed consistently.",2026-11-25T02:22:56Z
+dotnet/java-interop,1471,review,4507449254,copilot-pull-request-reviewer[bot],Bot,2026-06-16T14:37:15Z,COMMENTED,,"## Pull request overview
+
+This PR updates the Java.Interop PR Reviewer agentic workflow configuration to disable the *daily* AI credits guardrail that was blocking workflow activation once the default daily cap was exceeded, while keeping per-run budgeting behavior unchanged.
+
+**Changes:**
+- Disable the daily AI credits ceiling by setting `max-daily-ai-credits: -1` in the workflow frontmatter.
+- Regenerate the compiled lock workflow so the “daily workflow AIC guardrail” step and related outputs/conditionals are removed.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/java-interop-reviewer.md | Sets `max-daily-ai-credits: -1` in the agentic workflow frontmatter to disable the daily cap. |
+| .github/workflows/java-interop-reviewer.lock.yml | Recompiled output removing the daily-guardrail step, env vars, outputs, and gating condition. |
+
+
+
+
+",2026-11-25T02:22:58Z
+dotnet/java-interop,1471,review,4507563512,simonrozsival,User,2026-06-16T14:49:36Z,APPROVED,,,2026-11-25T02:22:58Z
+dotnet/java-interop,1472,review,4507662832,copilot-pull-request-reviewer[bot],Bot,2026-06-16T14:59:28Z,COMMENTED,,"## Pull request overview
+
+Adjusts the Agentic Workflow configuration for the Java.Interop PR reviewer so the firewall keeps **token steering enabled** (required for Copilot provider credential injection) while still effectively removing per-run AI credit enforcement.
+
+**Changes:**
+- Set `max-ai-credits` to `100M` in the reviewer workflow frontmatter to avoid disabling token steering.
+- Recompiled the workflow so the lock file preserves `enableTokenSteering:true` and sets `GH_AW_MAX_AI_CREDITS` to `100000000`.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/java-interop-reviewer.md` | Updates per-run AI credit cap to `100M` to keep token steering enabled. |
+| `.github/workflows/java-interop-reviewer.lock.yml` | Regenerated lock file reflecting `maxAiCredits: 100000000` and `enableTokenSteering:true`. |
+
+
+
+
+",2026-11-25T02:23:00Z
+dotnet/java-interop,1472,review,4507813334,simonrozsival,User,2026-06-16T15:16:49Z,APPROVED,,,2026-11-25T02:23:00Z
+dotnet/java-interop,1473,review,4508139430,copilot-pull-request-reviewer[bot],Bot,2026-06-16T15:58:10Z,COMMENTED,,"## Pull request overview
+
+Reverts the `java-interop-reviewer` agentic workflow’s opt-in to org-billed Copilot CLI inference by removing the `copilot-requests: write` permission and regenerating the compiled lock workflow to use the PAT-backed `COPILOT_GITHUB_TOKEN` secret again.
+
+**Changes:**
+- Removed `copilot-requests: write` from the workflow permissions.
+- Regenerated `java-interop-reviewer.lock.yml` to restore `COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}`, remove `S2STOKENS: true`, and re-add secret redaction wiring.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/java-interop-reviewer.md` | Removes `copilot-requests: write` from the agentic workflow permissions. |
+| `.github/workflows/java-interop-reviewer.lock.yml` | Regenerated compiled workflow to switch Copilot inference back to `secrets.COPILOT_GITHUB_TOKEN` and remove org-billed signals/permissions. |
+
+
+
+
+",2026-11-25T02:23:03Z
+dotnet/java-interop,1473,review,4508275329,simonrozsival,User,2026-06-16T16:17:35Z,APPROVED,,,2026-11-25T02:23:03Z
+dotnet/java-interop,1475,review,4517559302,copilot-pull-request-reviewer[bot],Bot,2026-06-17T16:20:22Z,COMMENTED,,"## Pull request overview
+
+Scopes gh-aw workflow token configuration explicitly to `GITHUB_TOKEN` so the compiled lock workflow no longer references the unused fallback secret names (`GH_AW_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`). This aligns with the repo’s actual runtime behavior while satisfying secret-audit tooling that flags secret *name references*.
+
+**Changes:**
+- Added explicit `github-token: ${{ secrets.GITHUB_TOKEN }}` configuration under `tools.github` and `safe-outputs` in the gh-aw source workflow (`.md`).
+- Regenerated the compiled workflow (`.lock.yml`) so all token usages and the “Secrets used” manifest drop the `GH_AW_*` fallback names and reference only `GITHUB_TOKEN` (plus `COPILOT_GITHUB_TOKEN`).
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/java-interop-reviewer.md` | Adds explicit `github-token` entries so gh-aw compilation doesn’t emit fallback secret name chains. |
+| `.github/workflows/java-interop-reviewer.lock.yml` | Regenerated output removing `GH_AW_*` secret-name references and using only `secrets.GITHUB_TOKEN` where applicable. |
+
+
+
+
+",2026-11-25T02:23:05Z
+dotnet/java-interop,1475,review,4518726176,simonrozsival,User,2026-06-17T18:56:02Z,APPROVED,,,2026-11-25T02:23:05Z

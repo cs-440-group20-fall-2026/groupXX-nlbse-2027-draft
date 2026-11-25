@@ -1,0 +1,107 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/vscode-black-formatter,22ff97ba1289986ae461239c496d091a43b35a71,ok,Bump to Python 3.10 (and Pygls 2.0) Automatically (#608),edvilme,User,2026-02-20T22:33:27Z,2026-02-20T22:33:27Z,1,29,1627,238,"["".gitattributes"", "".github/actions/build-vsix/action.yml"", "".github/actions/lint/action.yml"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md"", "".github/workflows/pr-check.yml"", "".github/workflows/push-check.yml"", ""README.md"", ""build/azure-devdiv-pipeline.pre-release.yml"", ""build/azure-devdiv-pipeline.stable.yml"", ""build/azure-pipeline.pre-release.yml"", ""build/azure-pipeline.stable.yml"", ""build/templates/setup.yml"", ""bundled/tool/lsp_jsonrpc.py"", ""bundled/tool/lsp_server.py"", ""bundled/tool/lsp_utils.py"", ""noxfile.py"", ""requirements.in"", ""requirements.txt"", ""runtime.txt"", ""src/common/constants.ts"", ""src/test/python_tests/lsp_test_client/constants.py"", ""src/test/python_tests/lsp_test_client/utils.py"", ""src/test/python_tests/requirements.in"", ""src/test/python_tests/requirements.txt"", ""src/test/python_tests/test_edit_utils.py"", ""src/test/python_tests/test_formatting.py""]",608,Bump to Python 3.10 (and Pygls 2.0) Automatically,"This pull request updates the minimum supported Python and Black formatter versions, improves CI/CD pipeline consistency, and refactors parts of the LSP server implementation for better compatibility and maintainability. The most important changes are grouped below:
+
+**Pipeline and CI/CD consistency:**
+
+* Updated all GitHub Actions, Azure Pipelines, and templates to use Python 3.10 as the minimum supported version (previously 3.9), and set Node.js version via variables for consistency. Python version is now configurable via pipeline/environment variables. [[1]](diffhunk://#diff-e76e5134b85a9eb3e0d9ce8e671ce97c8c577ff3c24162c45d71691078201347R8) [[2]](diffhunk://#diff-d3f214461cce21896a25d43f117563f6a062489493fb8cfcd21a02f067b1794bR13) [[3]](diffhunk://#diff-29d0a1b66e2f5192f0555704b59ac887b15257df0de5da573587173fbd34083dR29-R32) [[4]](diffhunk://#diff-c9f4ff2044a7987e93e7595c1860888d723f7da983c45eb124c5a2612dcab334R23-R26) [[5]](diffhunk://#diff-0a43c2185873044ea4ee66eccd9b8114f206c6cb88c14da67ba4a0826278c341R21-R26) [[6]](diffhunk://#diff-ae33e7fad15eaf6bd56715242a88ffa8879fb74100cc5324554007eca70863ccR17-R22) [[7]](diffhunk://#diff-b8a6c872d9c2025250e2625fccd7977fc3d4c3697d16206fed1bc95cab69ea88L12-R12) [[8]](diffhunk://#diff-b8a6c872d9c2025250e2625fccd7977fc3d4c3697d16206fed1bc95cab69ea88L23-R23)
+* Updated matrix testing in workflows to drop Python 3.9 and add Python 3.14, ensuring tests run against all actively supported Python versions. [[1]](diffhunk://#diff-e76e5134b85a9eb3e0d9ce8e671ce97c8c577ff3c24162c45d71691078201347L48-R63) [[2]](diffhunk://#diff-d3f214461cce21896a25d43f117563f6a062489493fb8cfcd21a02f067b1794bL53-R68)
+
+**GitHub Actions improvements:**
+
+* Actions `build-vsix` and `lint` now accept a `python_version` input, and use `actions/setup-python@v5` instead of `v4`, allowing more flexibility and up-to-date environment setup. [[1]](diffhunk://#diff-67add455bd2725c1c39c8c8a84e26407bd095619837e6eece0ed19049d116706R8-R10) [[2]](diffhunk://#diff-67add455bd2725c1c39c8c8a84e26407bd095619837e6eece0ed19049d116706L18-R25) [[3]](diffhunk://#diff-b75b025d551d3387aae641b07b3d675985802e588607716e79373d0c3adceae8R8-R10) [[4]](diffhunk://#diff-b75b025d551d3387aae641b07b3d675985802e588607716e79373d0c3adceae8L30-R36)
+
+**LSP server refactoring:**
+
+* Refactored `bundled/tool/lsp_server.py` to use updated imports from `pygls`, replaced workspace/document handling with `TextDocument`, and added `_get_document_path` to normalize file paths for notebook cells and regular files. [[1]](diffhunk://#diff-6946ea5cbaa105f584c64a7a929c675768847c8e05c86ce965ca8daa18f0ac73L68-R100) [[2]](diffhunk://#diff-6946ea5cbaa105f584c64a7a929c675768847c8e05c86ce965ca8daa18f0ac73L171-R198) [[3]](diffhunk://#diff-6946ea5cbaa105f584c64a7a929c675768847c8e05c86ce965ca8daa18f0ac73L209-R235)
+* Improved logic for determining filenames for Black formatting, ensuring notebook cells are treated correctly and paths are normalized.
+* Minor cleanups in `bundled/tool/lsp_jsonrpc.py` and `bundled/tool/lsp_server.py` [[1]](diffhunk://#diff-a8f5ddd64beaa8fe388b681d917221baafefa21b7088512cd7a773e482bfe146L5) [[2]](diffhunk://#diff-6946ea5cbaa105f584c64a7a929c675768847c8e05c86ce965ca8daa18f0ac73R4) [[3]](diffhunk://#diff-6946ea5cbaa105f584c64a7a929c675768847c8e05c86ce965ca8daa18f0ac73R17)
+
+**Documentation and testing:**
+
+* Updated `README.md` to reflect the new minimum Black version (`26.1.0`) and Python version (`3.10`).
+* Added `_test_server.py`, a script for quickly verifying the LSP server responds to the `initialize` request.
+
+These changes ensure the extension stays current with Python and Black releases, improve maintainability, and provide more robust CI/CD and testing.",closed,edvilme,User,"[""debt""]",python310-bump,main,2026-02-19T20:51:35Z,2026-02-20T22:33:27Z,https://github.com/microsoft/vscode-black-formatter/pull/608,2026-11-25T01:52:50Z
+microsoft/vscode-black-formatter,390836619b834e8c1aaad35f3f0c2045329a025a,ok,"Template sync: skip dependency update PRs (#683)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-27T21:37:57Z,2026-03-27T21:37:57Z,1,1,1,1,"["".github/workflows/extension-template-sync.md""]",683,Template sync: skip dependency update PRs,"The template sync workflow was creating issues for dependency version bump PRs from the upstream template. These are already handled by Dependabot in this repo, so the workflow should skip them entirely.",closed,edvilme,User,"[""debt""]",template-sync-avoid-dependencies,main,2026-03-24T01:04:26Z,2026-03-27T21:37:57Z,https://github.com/microsoft/vscode-black-formatter/pull/683,2026-11-25T01:52:52Z
+microsoft/vscode-black-formatter,46ed2ac9978dbbd9446008e722f3b5df64487d97,ok,"Add loading message and related issues section to triage workflow (#641)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-27T19:57:03Z,2026-02-27T19:57:03Z,1,2,15,1,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",641,Add loading message and related issues section to triage workflow,"- Add run-started message so reporters see immediate feedback when the triage agent starts
+- Add **Related Issues & Pull Requests** section to the analysis comment template
+- Update agent instructions to search for related PRs during investigation",closed,edvilme,User,"[""debt""]",eduardovil/triage-loading-message,main,2026-02-27T19:50:20Z,2026-02-27T19:57:03Z,https://github.com/microsoft/vscode-black-formatter/pull/641,2026-11-25T01:52:53Z
+microsoft/vscode-black-formatter,558c1f42c01196f15511772c65be62811427c7f9,ok,"Repo refactoring: shared package triage + fork guards (#753)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-06-09T17:33:25Z,2026-06-09T17:33:25Z,1,10,65,11,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md"", "".github/workflows/codeql-analysis.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-labels.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/pr-labels.yml"", "".github/workflows/push-check.yml""]",753,Repo refactoring: shared package triage + fork guards,"## Summary
+
+- **Add shared package checks to issue triage workflow**: Updated the issue-triage agentic workflow to also investigate whether issues originate from the `vscode-common-python-lsp` shared package. Adds checkout step, new analysis step (Step 5), comment template section, and security allowlist entry.
+
+- **Disable non-essential workflows in forks**: Added `if: github.repository_owner == 'microsoft'` to all workflows except `pr-check.yml` so that forks do not run scheduled jobs, issue triage, label automation, or template sync workflows.",closed,edvilme,User,"[""debt""]",repo-refactoring,main,2026-06-09T17:22:10Z,2026-06-09T17:33:26Z,https://github.com/microsoft/vscode-black-formatter/pull/753,2026-11-25T01:52:55Z
+microsoft/vscode-black-formatter,5a4f07a3b3f6e449483f649a7680a01cf3f33699,ok,"Update template sync workflow and add copilot instructions (#640)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-27T17:33:09Z,2026-02-27T17:33:09Z,1,2,16,2,"["".github/copilot-instructions.md"", "".github/workflows/extension-template-sync.md""]",640,Update template sync workflow and add copilot instructions,"## Changes
+
+- Update PR title format in extension-template-sync.md to use Template Sync: prefix
+- Add Related Issues section to PR body template
+- Add workflow attribution footer with link to workflow file
+- Add/update copilot-instructions.md with development guidelines",closed,edvilme,User,"[""debt""]",agent-sync-update,main,2026-02-27T01:44:50Z,2026-02-27T17:33:09Z,https://github.com/microsoft/vscode-black-formatter/pull/640,2026-11-25T01:52:56Z
+microsoft/vscode-black-formatter,90a1a363c070f997842bac720d5e83e25d808191,ok,"Agentic Workflow: Check tool repo for issue triage (#634)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-25T17:54:32Z,2026-02-25T17:54:32Z,1,2,75,28,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",634,Agentic Workflow: Check tool repo for issue triage,"This pull request updates the issue triage agentic workflow to:
+
+- **Trigger on \/triage-issue\ comments** in addition to new issues (adds \issue_comment\ event)
+- **Search upstream Black repository** (\psf/black\) for related open issues
+- **Rename workflow** from 'Issue Root-Cause & Template Check' to 'Issue Triage' for clarity
+- **Add upstream issues section** to the analysis comment template
+- **Add re-triage instructions** so maintainers can re-run analysis with \/triage-issue\
+
+Mirrors the changes from https://github.com/microsoft/vscode-isort/pull/538.",closed,edvilme,User,"[""debt""]",agent-triage,main,2026-02-25T00:28:12Z,2026-02-25T17:54:32Z,https://github.com/microsoft/vscode-black-formatter/pull/634,2026-11-25T01:52:58Z
+microsoft/vscode-black-formatter,c3b61fab53100b20e953f201091c2435ee6d7de1,ok,"Don't open issues on agentic workflow no-op runs (#768)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-06-23T19:17:50Z,2026-06-23T19:17:50Z,1,6,11,6,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/check-python-versions.md"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",768,Don't open issues on agentic workflow no-op runs,"## Summary
+Agentic workflows (gh-aw) currently open a GitHub issue whenever a run is a **no-op** (the agent has nothing to do). This adds `safe-outputs.noop.report-as-issue: false` to all three agentic workflows so a no-op is logged instead of filing an issue.
+
+## Changes
+For `check-python-versions`, `extension-template-sync`, and `issue-triage`:
+- `.md`: add `noop.report-as-issue: false` under `safe-outputs`.
+- `.lock.yml`: `GH_AW_NOOP_REPORT_AS_ISSUE` flips `'true'` → `'false'` (+ frontmatter hash). No other behavior changes.
+
+Generated with `gh aw compile` (v0.51.6); lock diffs kept minimal.",closed,edvilme,User,"[""debt""]",disable-noop-issues,main,2026-06-23T19:10:02Z,2026-06-23T19:17:51Z,https://github.com/microsoft/vscode-black-formatter/pull/768,2026-11-25T01:52:59Z
+microsoft/vscode-black-formatter,c7ad99bce07f29e63daddb00ec6344c04cd3b073,ok,"Agentic Workflow: Extension template sync (#635)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-02-25T18:46:34Z,2026-02-25T18:46:34Z,1,2,1319,0,"["".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md""]",635,Agentic Workflow: Extension template sync,"Adds a new agentic workflow (\xtension-template-sync.md\) that keeps this repository in sync with the upstream [vscode-python-tools-extension-template](https://github.com/microsoft/vscode-python-tools-extension-template).
+
+### How it works
+- **Daily schedule**: Checks for PRs merged in the template repo within the last 24 hours and opens a sync PR if any changes are relevant.
+- **On-demand**: Can be triggered manually via \workflow_dispatch\ with a specific template PR number.
+
+The agent reads the template PR diff, determines which files are shared vs. tool-specific, applies applicable changes while preserving Black-specific customizations, and opens a draft PR for review.",closed,edvilme,User,"[""debt""]",template-sync-workflow,main,2026-02-25T01:06:33Z,2026-02-25T18:46:34Z,https://github.com/microsoft/vscode-black-formatter/pull/635,2026-11-25T01:53:01Z
+microsoft/vscode-black-formatter,ef96fc744f37c05b61975e30b9a2a576c630d59c,ok,"Rewrite extension-template-sync to detect unsynced PRs and create issues (#646)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-03T18:18:12Z,2026-03-03T18:18:12Z,1,6,735,946,"["".github/aw/actions-lock.json"", "".github/workflows/check-python-versions.lock.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",646,Rewrite extension-template-sync to detect unsynced PRs and create issues,"Rewrite the extension-template-sync agentic workflow and remove noop from issue-triage.
+
+### extension-template-sync changes
+- **Trigger**: Daily schedule + manual workflow_dispatch (removed PR-number input)
+- **Detection**: Compares the last 50 merged template PRs against this repo's files to detect missing changes
+- **Output**: Creates an issue per unsynced template PR (instead of a sync PR with code changes)
+- **Issue content**: Title, summary, differing files, suggested fix, and link to source PR
+- **Dedup**: Skips creating issues if one already exists for the same template PR
+- **Removed 
+oop** from safe-outputs to prevent unwanted issue creation on no-op runs
+
+### issue-triage changes
+- **Removed 
+oop** from safe-outputs and all prompt references to prevent unwanted issue creation
+
+### Infrastructure
+- Upgraded gh-aw from v0.47.5 to v0.51.6
+- Recompiled all workflows with new version",closed,edvilme,User,"[""debt""]",eduardovil/sync-workflow-issue-only,main,2026-03-03T01:01:00Z,2026-03-03T18:18:12Z,https://github.com/microsoft/vscode-black-formatter/pull/646,2026-11-25T01:53:02Z
+microsoft/vscode-black-formatter,f8e9437ff72b97a617cae06d5c3eb2d207b08ae2,ok,"Fix template sync: limit to 48h PRs, prevent duplicate issues (#679)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",edvilme,User,2026-03-20T19:59:20Z,2026-03-20T19:59:20Z,1,4,19,17,"["".github/workflows/check-python-versions.lock.yml"", "".github/workflows/extension-template-sync.lock.yml"", "".github/workflows/extension-template-sync.md"", "".github/workflows/issue-triage.lock.yml""]",679,"Fix template sync: limit to 48h PRs, prevent duplicate issues","## Changes
+
+- **48-hour window**: Only consider template PRs merged in the last 48 hours (instead of fetching the last 50 merged PRs)
+- **Duplicate prevention**: Search open AND closed issues and PRs before creating new ones (previously only checked open issues)
+- **Full URLs**: Use full GitHub URLs for template PR references to avoid confusion with this repo's own issues/PRs
+
+These changes reduce noise from the daily sync workflow and prevent duplicate issue creation.",closed,edvilme,User,"[""debt""]",fix/template-sync-dedup-and-48h,main,2026-03-20T17:49:39Z,2026-03-20T19:59:20Z,https://github.com/microsoft/vscode-black-formatter/pull/679,2026-11-25T01:53:04Z

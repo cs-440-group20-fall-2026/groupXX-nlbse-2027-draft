@@ -1,0 +1,296 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+pydantic/pydantic-ai,0123cf065a7a50e75e96a3f9b5cc0f6dd4b414a0,ok,gh-aw: add `pydantic-ai-stale-issues-finder` and share shim workflow fragments (#5646),strawgate,User,2026-05-25T23:03:48Z,2026-05-25T23:03:48Z,1,46,2904,810,"["".github/scripts/install-sandbox-tools.sh"", "".github/scripts/prefetch-open-issues.sh"", "".github/scripts/prewarm-pydantic-ai-runner.sh"", "".github/scripts/pydantic-ai-runner"", "".github/scripts/pydantic-ai-runner-launch.sh"", "".github/scripts/pydantic_ai_gh_aw_shim/bash.py"", "".github/scripts/pydantic_ai_gh_aw_shim/cli.py"", "".github/scripts/pydantic_ai_gh_aw_shim/grep.py"", "".github/scripts/pydantic_ai_gh_aw_shim/shared.py"", "".github/workflows/pydantic-ai-bug-hunter.lock.yml"", "".github/workflows/pydantic-ai-bug-hunter.md"", "".github/workflows/pydantic-ai-docs-drift.lock.yml"", "".github/workflows/pydantic-ai-docs-drift.md"", "".github/workflows/pydantic-ai-pr-review.lock.yml"", "".github/workflows/pydantic-ai-pr-review.md"", "".github/workflows/pydantic-ai-provider-mapping-sweep.lock.yml"", "".github/workflows/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/pydantic-ai-provider-parity-explore.lock.yml"", "".github/workflows/pydantic-ai-provider-parity-explore.md"", "".github/workflows/pydantic-ai-regression-detector.lock.yml"", "".github/workflows/pydantic-ai-regression-detector.md"", "".github/workflows/pydantic-ai-roundtrip-sweep.lock.yml"", "".github/workflows/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/pydantic-ai-stale-issues-finder.lock.yml"", "".github/workflows/pydantic-ai-stale-issues-finder.md"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.lock.yml"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.md"", "".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md"", "".github/workflows/shared/checkout.md"", "".github/workflows/shared/engine-minimax.md"", "".github/workflows/shared/network-vendor-domains.md"", "".github/workflows/shared/otel-logfire.md"", "".github/workflows/shared/pre-agent-steps.md"", "".github/workflows/shared/pre-steps.md"", "".github/workflows/shared/prompts/pydantic-ai-bug-hunter.md"", "".github/workflows/shared/prompts/pydantic-ai-docs-drift.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-parity-explore.md"", "".github/workflows/shared/prompts/pydantic-ai-regression-detector.md"", "".github/workflows/shared/prompts/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-stale-issues-finder.md"", "".github/workflows/shared/prompts/pydantic-ai-streaming-resilience-sweep.md"", "".github/workflows/shared/tool-hints.md"", "".github/zizmor.yml"", ""uv.lock""]",5646,gh-aw: add `pydantic-ai-stale-issues-finder` and share shim workflow fragments,"### New workflow: `pydantic-ai-stale-issues-finder`
+- Adds `.github/workflows/pydantic-ai-stale-issues-finder.md` (+ lock file)
+- Adds prompt: `.github/workflows/shared/prompts/pydantic-ai-stale-issues-finder.md`
+- Adds issue prescan helper: `.github/scripts/prefetch-open-issues.sh`
+
+### Shared workflow fragments (DRY)
+- Adds shared fragments used across the gh-aw workflows:
+  - `.github/workflows/shared/network-vendor-domains.md`
+  - `.github/workflows/shared/otel-logfire.md`
+  - `.github/workflows/shared/tool-hints.md`
+  - `.github/workflows/shared/checkout.md`
+  - `.github/workflows/shared/engine-minimax.md`
+  - `.github/workflows/shared/pre-steps.md`
+  - `.github/workflows/shared/pre-agent-steps.md`
+- Refactors the existing 9 `pydantic-ai-*.md` workflows to import shared network/otel/engine/checkout/pre-step fragments instead of duplicating blocks.
+- Expands shared network allowlist to cover provider/vendor docs and UI protocol docs (`ai-sdk.dev`, `docs.ag-ui.com`).
+
+### Shim + sandbox improvements
+- Adds `.github/scripts/install-sandbox-tools.sh` and runs it from shared pre-agent steps.
+- Ensures `rg`/`uv` are available inside the AWF sandbox.
+- Updates shim internals under `.github/scripts/pydantic_ai_gh_aw_shim/` and launcher scripts to improve reliability/observability.
+
+### Prompt improvements
+- Updates prompt files under `.github/workflows/shared/prompts/` for the existing sweeps/review workflows.
+- Adds centralized tool/sandbox hints via `shared/tool-hints.md`.
+
+### Observability
+- Centralizes OTLP settings in `shared/otel-logfire.md`.
+- Uses `${{ vars.LOGFIRE_URL || 'https://logfire-api.pydantic.dev' }}` for endpoint selection.
+
+### Checklist
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+- [x] No **breaking changes** in accordance with the [version policy](https://github.com/pydantic/pydantic-ai/blob/main/docs/version-policy.md).
+- [x] **PR title** is fit for the [release changelog](https://github.com/pydantic/pydantic-ai/releases).
+",closed,strawgate,User,"[""chore"", ""size: XL""]",pr/gh-aw-improvements,main,2026-05-25T04:35:48Z,2026-05-25T23:03:48Z,https://github.com/pydantic/pydantic-ai/pull/5646,2026-11-25T02:01:01Z
+pydantic/pydantic-ai,1d1ecb8680cdf7fa392152a240770e1b5c642374,ok,ci: add UI adapter security review agentic workflow (#5591),dsfaccini,User,2026-05-22T23:53:59Z,2026-05-22T23:53:59Z,1,4,2087,0,"["".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md"", "".github/workflows/shared/prompts/pydantic-ai-ui-security-review.md"", "".github/zizmor.yml""]",5591,ci: add UI adapter security review agentic workflow,"<!-- Maintainer-initiated CI infrastructure — no linked issue. -->
+<!-- Follow-up to the team security-review discussion; companion to the gh-aw rollout in #5569. -->
+
+## Summary
+
+Adds a new gh-aw agentic workflow, **Pydantic AI UI Security Review**, that runs a security-focused review on PRs touching the client/server trust boundary.
+
+Motivation: every recent CVE in this project (SSRF cloud-metadata blocklist bypasses) landed in the UI-adapter / file-download area, and PR review of that boundary has been ad hoc. This workflow makes a security pass automatic on every PR that touches it.
+
+### What it does
+
+- **Path-gated trigger** — runs on PRs touching `pydantic_ai_slim/pydantic_ai/ui/**`, `_ssrf.py`, `messages.py`, `common_tools/web_fetch.py`, `docs/ui/**`, `docs/input.md`, and the UI test files.
+- **Two-direction audit** — outbound (server→client leakage: `provider_url`, `provider_details`, `instructions`, …) and inbound (client→server abuse: forged `provider_response_id` → `previous_response_id='auto'` cross-user access, `force_download='allow-local'` SSRF, non-`http(s)` `FileUrl` schemes, …).
+- **Enforces the project's security model** — every trust/disclosure decision must be a named flag with a secure default. A field crossing the boundary without one is flagged HIGH; exploitable-today is CRITICAL → `REQUEST_CHANGES`.
+- **Additive** — runs alongside `pydantic-ai-pr-review`; the prompt explicitly keeps it in the security lane (code-quality stays with the general reviewer).
+
+### Reuse
+
+Reuses the `pydantic-ai-runner` harness, `gather-pydantic-ai-review-context.sh`, the MiniMax engine config, Logfire observability, and read-only safe-outputs (inline comments + one verdict) — same shape as `pydantic-ai-pr-review`. The prompt is iterable from the Logfire managed variable `gh_aw_pydantic_ai_ui_security_review_prompt`, with the committed `shared/prompts/` file as the fallback default.
+
+### Files
+
+- `.github/workflows/pydantic-ai-ui-security-review.md` — workflow source
+- `.github/workflows/pydantic-ai-ui-security-review.lock.yml` — compiled artifact (`gh aw compile`, v0.74.8)
+- `.github/workflows/shared/prompts/pydantic-ai-ui-security-review.md` — default prompt
+- `.github/zizmor.yml` — add the new lock file to the existing `secrets-outside-env` ignore list for gh-aw lockfiles
+
+## Security review note (per `gh aw compile`)
+
+The compiled lock file references repository secrets `MINIMAX_API_KEY` and `LOGFIRE_TOKEN` / `LOGFIRE_URL` / `LOGFIRE_READ_EXTERNAL_VARIABLES`. These are **not new to the repository** — they are the same secrets the existing `pydantic-ai-pr-review` workflow already uses (`MINIMAX_API_KEY` for the model behind the AWF api-proxy; `LOGFIRE_*` for OTLP observability and the dynamic-prompt fetch). No new secrets, actions, or network redirects are introduced; the network allowlist adds only `ai-sdk.dev` and `docs.ag-ui.com` (read-only protocol-spec hosts). gh-aw injects these as job-level env held by the AWF proxy sidecar and excluded from the agent container.
+
+### Checklist
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+- [x] No **breaking changes** in accordance with the [version policy](https://github.com/pydantic/pydantic-ai/blob/main/docs/version-policy.md).
+- [x] **PR title** is fit for the [release changelog](https://github.com/pydantic/pydantic-ai/releases).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dsfaccini,User,"[""chore"", ""size: XL""]",ui-security-review,main,2026-05-22T22:07:16Z,2026-05-22T23:53:59Z,https://github.com/pydantic/pydantic-ai/pull/5591,2026-11-25T02:01:03Z
+pydantic/pydantic-ai,1e8adad9155a3656bb037a844f238a408e6e95f5,ok,Fix `pydantic-ai-ui-security-review` workflow: drop invalid `needs:` under `on:` (#6078),dsfaccini,User,2026-06-26T22:35:50Z,2026-06-26T22:35:50Z,1,2,14,24,"["".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md""]",6078,Fix `pydantic-ai-ui-security-review` workflow: drop invalid `needs:` under `on:`,"## Summary
+
+`.github/workflows/pydantic-ai-ui-security-review.lock.yml` has failed on **every** PR (and push-to-`main`) since #6064 merged — with zero jobs scheduled and the ""run likely failed because of a workflow file issue"" banner.
+
+**Root cause:** #6064 added `needs: [detect]` inside the workflow's `on:` frontmatter (`pydantic-ai-ui-security-review.md`). The gh-aw compiler (v0.74.8) passed `needs: [detect]` through verbatim into the compiled `.lock.yml`'s `on:` map — but `needs:` is not a valid key under `on:` (only event names belong there), so GitHub rejects the entire workflow before scheduling any job.
+
+**Fix:** removed `needs: [detect]` from the `.md` `on:` block and recompiled (`gh aw compile`, 0 errors/0 warnings). The `detect` dependency it was meant to express is already wired at the job level — the `activation` and `agent` jobs gate on `needs.detect.outputs.touched`, which only compiles if `detect` is a proper dependency — so the `on:`-level `needs:` was both redundant and invalid.
+
+Last green run was just before #6064; with this, the `on:` block is valid and the detect-gating behavior is unchanged.
+
+cc @strawgate — this also looks like a gh-aw compiler gap (it should consume or reject `needs:` under `on:`, not emit it as invalid YAML).
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+
+
+<!-- This is an auto-generated description by cubic. -->
+<a href=""https://cubic.dev/pr/pydantic/pydantic-ai/pull/6078?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://www.cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://www.cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://www.cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+<!-- End of auto-generated description by cubic. -->
+
+",closed,dsfaccini,User,"[""chore"", ""size: S""]",fix-uisr-workflow-on-needs,main,2026-06-26T21:02:16Z,2026-06-26T22:35:51Z,https://github.com/pydantic/pydantic-ai/pull/6078,2026-11-25T02:01:04Z
+pydantic/pydantic-ai,4e2771c66c2ce618cff4f5d3d80279b87080a42e,ok,Add Pydantic AI gh-aw agentic workflows + custom harness (#5569),strawgate,User,2026-05-22T21:20:41Z,2026-05-22T21:20:41Z,1,52,18086,24,"["".gitattributes"", "".github/actions/fetch-dynamic-prompt/action.yml"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/scripts/prewarm-pydantic-ai-runner.sh"", "".github/scripts/pydantic-ai-runner"", "".github/scripts/pydantic-ai-runner-launch.sh"", "".github/scripts/pydantic_ai_gh_aw_shim/__init__.py"", "".github/scripts/pydantic_ai_gh_aw_shim/__main__.py"", "".github/scripts/pydantic_ai_gh_aw_shim/bash.py"", "".github/scripts/pydantic_ai_gh_aw_shim/cli.py"", "".github/scripts/pydantic_ai_gh_aw_shim/edit.py"", "".github/scripts/pydantic_ai_gh_aw_shim/exit_plan_mode.py"", "".github/scripts/pydantic_ai_gh_aw_shim/glob.py"", "".github/scripts/pydantic_ai_gh_aw_shim/grep.py"", "".github/scripts/pydantic_ai_gh_aw_shim/list_dir.py"", "".github/scripts/pydantic_ai_gh_aw_shim/multi_edit.py"", "".github/scripts/pydantic_ai_gh_aw_shim/read.py"", "".github/scripts/pydantic_ai_gh_aw_shim/shared.py"", "".github/scripts/pydantic_ai_gh_aw_shim/todo_write.py"", "".github/scripts/pydantic_ai_gh_aw_shim/write.py"", "".github/scripts/test_pydantic_ai_runner.py"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/pydantic-ai-bug-hunter.lock.yml"", "".github/workflows/pydantic-ai-bug-hunter.md"", "".github/workflows/pydantic-ai-docs-drift.lock.yml"", "".github/workflows/pydantic-ai-docs-drift.md"", "".github/workflows/pydantic-ai-pr-review.lock.yml"", "".github/workflows/pydantic-ai-pr-review.md"", "".github/workflows/pydantic-ai-provider-mapping-sweep.lock.yml"", "".github/workflows/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/pydantic-ai-provider-parity-explore.lock.yml"", "".github/workflows/pydantic-ai-provider-parity-explore.md"", "".github/workflows/pydantic-ai-regression-detector.lock.yml"", "".github/workflows/pydantic-ai-regression-detector.md"", "".github/workflows/pydantic-ai-roundtrip-sweep.lock.yml"", "".github/workflows/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.lock.yml"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.md"", "".github/workflows/shared/otel-logfire.md"", "".github/workflows/shared/prompts/pydantic-ai-bug-hunter.md"", "".github/workflows/shared/prompts/pydantic-ai-docs-drift.md"", "".github/workflows/shared/prompts/pydantic-ai-pr-review.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-parity-explore.md"", "".github/workflows/shared/prompts/pydantic-ai-regression-detector.md"", "".github/workflows/shared/prompts/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-streaming-resilience-sweep.md"", "".github/zizmor.yml"", "".pre-commit-config.yaml"", ""pyproject.toml"", ""scripts/gather-pydantic-ai-review-context.sh""]",5569,Add Pydantic AI gh-aw agentic workflows + custom harness,"This PR introduces a suite of AI-driven continuous-improvement agents for Pydantic AI, built on the gh-aw (GitHub Agentic Workflows) platform.
+
+Supersedes #5531 — same scope, cleaned-up commit history, and all PR feedback from that thread addressed.
+
+## Key changes
+
+### 8 scheduled agentic workflows
+Each compiled from a markdown source (`pydantic-ai-*.md`) to a generated lockfile (`pydantic-ai-*.lock.yml`):
+
+- **PR Review** — inline review comments + a single verdict; fans out into Task sub-agents for medium/large PRs
+- **Bug Hunter** — find one reproducible, user-impacting bug per run
+- **Docs Drift** — detect code changes that need doc updates
+- **Provider Mapping Sweep** — audit one model provider's request/response mapping per run (rotating)
+- **Provider Parity Explore** — explore one cross-provider capability per run (rotating)
+- **Regression Detector** — detect behavioral regressions between recent releases
+- **Round-Trip Sweep** — find serialize/deserialize state-loss bugs
+- **Streaming Resilience Sweep** — audit the streaming state machine for ordering/lifecycle bugs
+
+Each workflow's default prompt lives at `.github/workflows/shared/prompts/<workflow>.md` and is overridable at runtime via a Logfire-managed variable.
+
+### Pydantic AI harness engine
+A drop-in replacement for the Claude Code CLI at `.github/scripts/pydantic-ai-runner` (a `uv run --script` Python script using `pydantic-ai-slim`). Anthropic-shape endpoints only (real Anthropic or MiniMax's `/anthropic` shim — matches `engine.id: claude`). Routes the full workflow prompt into `Agent(instructions=...)` (system role); spawns read-only `Task` sub-agents; streams live `tool_use`/`tool_result` via `ProcessEventStream`; compacts history at 50% of a 200k-token budget. 60-test offline suite included.
+
+### Infrastructure
+- Dynamic prompt resolution from Logfire managed variables with committed defaults
+- OTLP/HTTP observability export to Pydantic Logfire
+- Two shared shell helpers (`.github/scripts/pydantic-ai-runner-launch.sh` + `prewarm-pydantic-ai-runner.sh`)
+- PR-review context gatherer at `scripts/gather-pydantic-ai-review-context.sh` (lives outside `.github/` to avoid gh-aw's ""Save/Restore agent config folders from base branch"" step). Writes context to `/tmp/gh-aw/.review-context/`
+
+### Model + configuration
+- Model resolved from `vars.GH_AW_MODEL` → propagated via gh-aw's `engine.model:` field → reaches the harness as the standard `ANTHROPIC_MODEL` env var. Set to `MiniMax-M2.7-Highspeed` for this repo
+- Request caps as plain constants (`REQUEST_LIMIT = 200`, `SUBAGENT_REQUEST_LIMIT = 75`)
+- `safe-outputs.footer: false` suppresses gh-aw's ""Generated by …"" attribution
+- `.gitattributes` / `.github/zizmor.yml` / `.pre-commit-config.yaml` exclude generated artifacts (`*.lock.yml`, `agentics-maintenance.yml`) from style hooks
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,strawgate,User,"[""chore"", ""size: XL""]",pydantic-ai-agents-for-upstream,main,2026-05-21T18:04:15Z,2026-05-22T21:20:41Z,https://github.com/pydantic/pydantic-ai/pull/5569,2026-11-25T02:01:06Z
+pydantic/pydantic-ai,7a5bec6e9f85c1c75fec39043b412a58f8e96676,ok,gh-aw: tighten `pydantic-ai-stale-issues-finder` and share prompt fragments (#5660),strawgate,User,2026-05-27T00:49:04Z,2026-05-27T00:49:04Z,1,33,297,329,"["".github/workflows/pydantic-ai-bug-hunter.lock.yml"", "".github/workflows/pydantic-ai-bug-hunter.md"", "".github/workflows/pydantic-ai-docs-drift.lock.yml"", "".github/workflows/pydantic-ai-docs-drift.md"", "".github/workflows/pydantic-ai-pr-review.lock.yml"", "".github/workflows/pydantic-ai-pr-review.md"", "".github/workflows/pydantic-ai-provider-mapping-sweep.lock.yml"", "".github/workflows/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/pydantic-ai-provider-parity-explore.lock.yml"", "".github/workflows/pydantic-ai-provider-parity-explore.md"", "".github/workflows/pydantic-ai-regression-detector.lock.yml"", "".github/workflows/pydantic-ai-regression-detector.md"", "".github/workflows/pydantic-ai-roundtrip-sweep.lock.yml"", "".github/workflows/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/pydantic-ai-stale-issues-finder.lock.yml"", "".github/workflows/pydantic-ai-stale-issues-finder.md"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.lock.yml"", "".github/workflows/pydantic-ai-streaming-resilience-sweep.md"", "".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md"", "".github/workflows/shared/prompts/pydantic-ai-bug-hunter.md"", "".github/workflows/shared/prompts/pydantic-ai-docs-drift.md"", "".github/workflows/shared/prompts/pydantic-ai-pr-review.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-mapping-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-provider-parity-explore.md"", "".github/workflows/shared/prompts/pydantic-ai-regression-detector.md"", "".github/workflows/shared/prompts/pydantic-ai-roundtrip-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-stale-issues-finder.md"", "".github/workflows/shared/prompts/pydantic-ai-streaming-resilience-sweep.md"", "".github/workflows/shared/prompts/pydantic-ai-ui-security-review.md"", "".github/workflows/shared/repo-context.md"", "".github/workflows/shared/review-context.md"", "".github/workflows/shared/rigor.md""]",5660,gh-aw: tighten `pydantic-ai-stale-issues-finder` and share prompt fragments,"- Closes #5659
+
+### Summary
+
+Tightens `pydantic-ai-stale-issues-finder` so it only recommends fully
+resolved issues, and factors repeated gh-aw prompt guidance into shared
+fragments across the workflow set.
+
+### Changes
+
+- raises the stale-finder bar so partially resolved issues are skipped instead
+  of being proposed as `completed`
+- adds shared prompt fragments for generic repository context, rigor, and
+  review-only PR context
+- imports those fragments across the gh-aw workflows that were duplicating the
+  same guidance
+- removes repeated shim / repo / review boilerplate from the prompt files,
+  keeping only task-specific instructions locally
+- fixes the prompt whitespace that was causing the pre-commit CI failure
+- recompiles the affected workflow lockfiles
+
+### Why
+
+Issue #5659 showed that the stale-finder prompt was too loose about what counts
+as complete. While tightening that wording, the prompt review exposed the same
+repeated guidance across the gh-aw workflow prompts. Moving that repeated text
+into shared fragments keeps the prompts shorter, makes the review workflows
+more consistent, and reduces future prompt-maintenance drift.
+
+### Checklist
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+- [x] No **breaking changes** in accordance with the [version policy](https://github.com/pydantic/pydantic-ai/blob/main/docs/version-policy.md).
+- [x] **PR title** is fit for the [release changelog](https://github.com/pydantic/pydantic-ai/releases).
+",closed,strawgate,User,"[""chore"", ""size: M""]",gh-aw-stale-finder-full-resolution,main,2026-05-25T23:47:13Z,2026-05-27T00:49:04Z,https://github.com/pydantic/pydantic-ai/pull/5660,2026-11-25T02:01:07Z
+pydantic/pydantic-ai,e2b661cb780afe0bc1b57cddc5c4cfaed978150a,ok,"Pydantic AI V2 (#5451)
+
+Co-authored-by: David SF <64162682+dsfaccini@users.noreply.github.com>
+Co-authored-by: Alex Hall <alex.mojaki@gmail.com>
+Co-authored-by: David Montague <35119617+dmontagu@users.noreply.github.com>
+Co-authored-by: Aditya Vardhan <adtyavrdhn@gmail.com>",DouweM,User,2026-06-23T15:06:59Z,2026-06-23T15:06:59Z,1,300,12193,61628,"["".github/scripts/pydantic_ai_gh_aw_shim/__init__.py"", "".github/scripts/pydantic_ai_gh_aw_shim/cli.py"", "".github/scripts/test_pydantic_ai_runner.py"", "".github/workflows/ci.yml"", "".github/workflows/gateway-model-health.yml"", "".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md"", ""Makefile"", ""README.md"", ""clai/README.md"", ""docs/.hooks/main.py"", ""docs/a2a.md"", ""docs/agent.md"", ""docs/api/ag_ui.md"", ""docs/api/ext.md"", ""docs/api/fasta2a.md"", ""docs/api/models/outlines.md"", ""docs/api/profiles.md"", ""docs/api/providers.md"", ""docs/api/pydantic_graph/util.md"", ""docs/api/toolsets.md"", ""docs/api/ui/ag_ui.md"", ""docs/capabilities.md"", ""docs/changelog.md"", ""docs/deferred-tools.md"", ""docs/durable_execution/prefect.md"", ""docs/durable_execution/restate.md"", ""docs/durable_execution/temporal.md"", ""docs/examples/question-graph.md"", ""docs/graph.md"", ""docs/hooks.md"", ""docs/index.md"", ""docs/install.md"", ""docs/logfire.md"", ""docs/mcp/client.md"", ""docs/mcp/fastmcp-client.md"", ""docs/mcp/overview.md"", ""docs/message-history.md"", ""docs/models/google.md"", ""docs/models/openai.md"", ""docs/models/outlines.md"", ""docs/models/overview.md"", ""docs/multi-agent-applications.md"", ""docs/native-tools.md"", ""docs/nav.json"", ""docs/output.md"", ""docs/thinking.md"", ""docs/third-party-tools.md"", ""docs/tools-advanced.md"", ""docs/tools.md"", ""docs/toolsets.md"", ""docs/ui/ag-ui.md"", ""docs/version-policy.md"", ""examples/pydantic_ai_examples/flight_booking.py"", ""examples/pydantic_ai_examples/question_graph.py"", ""examples/pyproject.toml"", ""mkdocs.yml"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/SKILL.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/AGENTS-CORE.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/ARCHITECTURE.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/CAPABILITIES-AND-HOOKS.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/COMMON-TASKS.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/INPUT-AND-HISTORY.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/ORCHESTRATION-AND-INTEGRATIONS.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/TOOLS-ADVANCED.md"", ""pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/references/TOOLS-CORE.md"", ""pydantic_ai_slim/pydantic_ai/__init__.py"", ""pydantic_ai_slim/pydantic_ai/_a2a.py"", ""pydantic_ai_slim/pydantic_ai/_agent_graph.py"", ""pydantic_ai_slim/pydantic_ai/_cli/__init__.py"", ""pydantic_ai_slim/pydantic_ai/_cli/web.py"", ""pydantic_ai_slim/pydantic_ai/_deprecated_callable.py"", ""pydantic_ai_slim/pydantic_ai/_instrumentation.py"", ""pydantic_ai_slim/pydantic_ai/_json_schema.py"", ""pydantic_ai_slim/pydantic_ai/_output.py"", ""pydantic_ai_slim/pydantic_ai/_run_context.py"", ""pydantic_ai_slim/pydantic_ai/_spec.py"", ""pydantic_ai_slim/pydantic_ai/_tool_execution.py"", ""pydantic_ai_slim/pydantic_ai/_utils.py"", ""pydantic_ai_slim/pydantic_ai/_warnings.py"", ""pydantic_ai_slim/pydantic_ai/ag_ui.py"", ""pydantic_ai_slim/pydantic_ai/agent/__init__.py"", ""pydantic_ai_slim/pydantic_ai/agent/abstract.py"", ""pydantic_ai_slim/pydantic_ai/agent/spec.py"", ""pydantic_ai_slim/pydantic_ai/agent/wrapper.py"", ""pydantic_ai_slim/pydantic_ai/builtin_tools/__init__.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/__init__.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/_tool_search.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/abstract.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/deferred_tool_handler.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/image_generation.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/instrumentation.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/mcp.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/native_or_local.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/prepare_tools.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/process_history.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/reinject_system_prompt.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/web_fetch.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/web_search.py"", ""pydantic_ai_slim/pydantic_ai/capabilities/x_search.py"", ""pydantic_ai_slim/pydantic_ai/common_tools/image_generation.py"", ""pydantic_ai_slim/pydantic_ai/common_tools/x_search.py"", ""pydantic_ai_slim/pydantic_ai/direct.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/dbos/__init__.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/dbos/_agent.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/dbos/_fastmcp_toolset.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/dbos/_mcp.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/dbos/_mcp_server.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/prefect/__init__.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/prefect/_agent.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/prefect/_mcp_toolset.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/prefect/_toolset.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_agent.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_fastmcp_toolset.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_mcp.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_mcp_server.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_run_context.py"", ""pydantic_ai_slim/pydantic_ai/durable_exec/temporal/_toolset.py"", ""pydantic_ai_slim/pydantic_ai/embeddings/__init__.py"", ""pydantic_ai_slim/pydantic_ai/ext/aci.py"", ""pydantic_ai_slim/pydantic_ai/mcp.py"", ""pydantic_ai_slim/pydantic_ai/messages.py"", ""pydantic_ai_slim/pydantic_ai/models/__init__.py"", ""pydantic_ai_slim/pydantic_ai/models/_known_model_names.py"", ""pydantic_ai_slim/pydantic_ai/models/anthropic.py"", ""pydantic_ai_slim/pydantic_ai/models/bedrock.py"", ""pydantic_ai_slim/pydantic_ai/models/cerebras.py"", ""pydantic_ai_slim/pydantic_ai/models/cohere.py"", ""pydantic_ai_slim/pydantic_ai/models/gemini.py"", ""pydantic_ai_slim/pydantic_ai/models/google.py"", ""pydantic_ai_slim/pydantic_ai/models/groq.py"", ""pydantic_ai_slim/pydantic_ai/models/huggingface.py"", ""pydantic_ai_slim/pydantic_ai/models/instrumented.py"", ""pydantic_ai_slim/pydantic_ai/models/mcp_sampling.py"", ""pydantic_ai_slim/pydantic_ai/models/mistral.py"", ""pydantic_ai_slim/pydantic_ai/models/ollama.py"", ""pydantic_ai_slim/pydantic_ai/models/openai.py"", ""pydantic_ai_slim/pydantic_ai/models/openrouter.py"", ""pydantic_ai_slim/pydantic_ai/models/outlines.py"", ""pydantic_ai_slim/pydantic_ai/models/wrapper.py"", ""pydantic_ai_slim/pydantic_ai/models/xai.py"", ""pydantic_ai_slim/pydantic_ai/native_tools/__init__.py"", ""pydantic_ai_slim/pydantic_ai/output.py"", ""pydantic_ai_slim/pydantic_ai/profiles/__init__.py"", ""pydantic_ai_slim/pydantic_ai/profiles/anthropic.py"", ""pydantic_ai_slim/pydantic_ai/profiles/google.py"", ""pydantic_ai_slim/pydantic_ai/profiles/grok.py"", ""pydantic_ai_slim/pydantic_ai/profiles/groq.py"", ""pydantic_ai_slim/pydantic_ai/profiles/harmony.py"", ""pydantic_ai_slim/pydantic_ai/profiles/openai.py"", ""pydantic_ai_slim/pydantic_ai/providers/__init__.py"", ""pydantic_ai_slim/pydantic_ai/providers/alibaba.py"", ""pydantic_ai_slim/pydantic_ai/providers/anthropic.py"", ""pydantic_ai_slim/pydantic_ai/providers/azure.py"", ""pydantic_ai_slim/pydantic_ai/providers/bedrock.py"", ""pydantic_ai_slim/pydantic_ai/providers/cerebras.py"", ""pydantic_ai_slim/pydantic_ai/providers/cohere.py"", ""pydantic_ai_slim/pydantic_ai/providers/deepseek.py"", ""pydantic_ai_slim/pydantic_ai/providers/fireworks.py"", ""pydantic_ai_slim/pydantic_ai/providers/gateway.py"", ""pydantic_ai_slim/pydantic_ai/providers/github.py"", ""pydantic_ai_slim/pydantic_ai/providers/google.py"", ""pydantic_ai_slim/pydantic_ai/providers/google_gla.py"", ""pydantic_ai_slim/pydantic_ai/providers/google_vertex.py"", ""pydantic_ai_slim/pydantic_ai/providers/grok.py"", ""pydantic_ai_slim/pydantic_ai/providers/groq.py"", ""pydantic_ai_slim/pydantic_ai/providers/huggingface.py"", ""pydantic_ai_slim/pydantic_ai/providers/litellm.py"", ""pydantic_ai_slim/pydantic_ai/providers/mistral.py"", ""pydantic_ai_slim/pydantic_ai/providers/moonshotai.py"", ""pydantic_ai_slim/pydantic_ai/providers/nebius.py"", ""pydantic_ai_slim/pydantic_ai/providers/ollama.py"", ""pydantic_ai_slim/pydantic_ai/providers/openrouter.py"", ""pydantic_ai_slim/pydantic_ai/providers/outlines.py"", ""pydantic_ai_slim/pydantic_ai/providers/ovhcloud.py"", ""pydantic_ai_slim/pydantic_ai/providers/sambanova.py"", ""pydantic_ai_slim/pydantic_ai/providers/together.py"", ""pydantic_ai_slim/pydantic_ai/providers/vercel.py"", ""pydantic_ai_slim/pydantic_ai/providers/xai.py"", ""pydantic_ai_slim/pydantic_ai/result.py"", ""pydantic_ai_slim/pydantic_ai/run.py"", ""pydantic_ai_slim/pydantic_ai/settings.py"", ""pydantic_ai_slim/pydantic_ai/tool_manager.py"", ""pydantic_ai_slim/pydantic_ai/tools.py"", ""pydantic_ai_slim/pydantic_ai/toolsets/__init__.py"", ""pydantic_ai_slim/pydantic_ai/toolsets/external.py"", ""pydantic_ai_slim/pydantic_ai/toolsets/fastmcp.py"", ""pydantic_ai_slim/pydantic_ai/toolsets/function.py"", ""pydantic_ai_slim/pydantic_ai/toolsets/prepared.py"", ""pydantic_ai_slim/pydantic_ai/ui/_adapter.py"", ""pydantic_ai_slim/pydantic_ai/ui/_event_stream.py"", ""pydantic_ai_slim/pydantic_ai/ui/_web/api.py"", ""pydantic_ai_slim/pydantic_ai/ui/_web/app.py"", ""pydantic_ai_slim/pydantic_ai/ui/ag_ui/_adapter.py"", ""pydantic_ai_slim/pydantic_ai/ui/ag_ui/app.py"", ""pydantic_ai_slim/pydantic_ai/usage.py"", ""pydantic_ai_slim/pyproject.toml"", ""pydantic_evals/pydantic_evals/__init__.py"", ""pydantic_evals/pydantic_evals/_online.py"", ""pydantic_evals/pydantic_evals/_warnings.py"", ""pydantic_evals/pydantic_evals/dataset.py"", ""pydantic_evals/pydantic_evals/evaluators/evaluator.py"", ""pydantic_evals/pydantic_evals/reporting/__init__.py"", ""pydantic_graph/pydantic_graph/__init__.py"", ""pydantic_graph/pydantic_graph/_utils.py"", ""pydantic_graph/pydantic_graph/_warnings.py"", ""pydantic_graph/pydantic_graph/basenode.py"", ""pydantic_graph/pydantic_graph/beta/__init__.py"", ""pydantic_graph/pydantic_graph/beta/decision.py"", ""pydantic_graph/pydantic_graph/beta/graph.py"", ""pydantic_graph/pydantic_graph/beta/graph_builder.py"", ""pydantic_graph/pydantic_graph/beta/id_types.py"", ""pydantic_graph/pydantic_graph/beta/join.py"", ""pydantic_graph/pydantic_graph/beta/mermaid.py"", ""pydantic_graph/pydantic_graph/beta/node.py"", ""pydantic_graph/pydantic_graph/beta/node_types.py"", ""pydantic_graph/pydantic_graph/beta/parent_forks.py"", ""pydantic_graph/pydantic_graph/beta/paths.py"", ""pydantic_graph/pydantic_graph/beta/step.py"", ""pydantic_graph/pydantic_graph/beta/util.py"", ""pydantic_graph/pydantic_graph/decision.py"", ""pydantic_graph/pydantic_graph/exceptions.py"", ""pydantic_graph/pydantic_graph/graph.py"", ""pydantic_graph/pydantic_graph/graph_builder.py"", ""pydantic_graph/pydantic_graph/join.py"", ""pydantic_graph/pydantic_graph/mermaid.py"", ""pydantic_graph/pydantic_graph/nodes.py"", ""pydantic_graph/pydantic_graph/persistence/__init__.py"", ""pydantic_graph/pydantic_graph/persistence/_utils.py"", ""pydantic_graph/pydantic_graph/persistence/file.py"", ""pydantic_graph/pydantic_graph/persistence/in_mem.py"", ""pydantic_graph/pydantic_graph/step.py"", ""pyproject.toml"", ""tests/cassettes/test_dbos/test_fastmcp_toolset.yaml"", ""tests/cassettes/test_mcp/test_agent_run_stream_with_mcp_server_http.yaml"", ""tests/cassettes/test_mcp/test_agent_with_server_not_running.yaml"", ""tests/cassettes/test_mcp/test_agent_with_stdio_server.yaml"", ""tests/cassettes/test_mcp/test_custom_http_client_not_closed.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_audio_resource.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_audio_resource_link.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_dict.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_error.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_image.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_image_resource.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_image_resource_link.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_multiple_items.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_none.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_str.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_text_resource.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_text_resource_link.yaml"", ""tests/cassettes/test_mcp/test_tool_returning_unstructured_dict.yaml"", ""tests/cassettes/test_temporal/test_fastmcp_toolset.yaml"", ""tests/cassettes/test_temporal/test_mcp_dynamic_toolset_in_workflow.yaml"", ""tests/conftest.py"", ""tests/evals/test_dataset.py"", ""tests/evals/test_evaluator_base.py"", ""tests/evals/test_online.py"", ""tests/evals/utils.py"", ""tests/graph/builder/__init__.py"", ""tests/graph/builder/test_basenode_integration.py"", ""tests/graph/builder/test_broadcast_and_spread.py"", ""tests/graph/builder/test_decisions.py"", ""tests/graph/builder/test_edge_cases.py"", ""tests/graph/builder/test_edge_labels.py"", ""tests/graph/builder/test_graph_builder.py"", ""tests/graph/builder/test_graph_edge_cases.py"", ""tests/graph/builder/test_graph_execution.py"", ""tests/graph/builder/test_graph_iteration.py"", ""tests/graph/builder/test_joins_and_reducers.py"", ""tests/graph/builder/test_mermaid_rendering.py"", ""tests/graph/builder/test_node_and_step.py"", ""tests/graph/builder/test_parent_forks.py"", ""tests/graph/builder/test_paths.py"", ""tests/graph/builder/test_util.py"", ""tests/graph/test_file_persistence.py"", ""tests/graph/test_graph.py"", ""tests/graph/test_mermaid.py"", ""tests/graph/test_persistence.py"", ""tests/graph/test_state.py"", ""tests/graph/test_utils.py"", ""tests/graph/test_v2_beta_deprecation.py"", ""tests/graph/test_v2_legacy_deprecation.py"", ""tests/models/anthropic/test_output.py"", ""tests/models/bedrock/test_cache.py"", ""tests/models/cassettes/test_gemini/test_document_url_input.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_additional_properties_is_false.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_additional_properties_is_true.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_drop_exclusive_maximum.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_model_instructions.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_model_thinking_part.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_native_output.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_native_output_multiple.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_prompted_output.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_prompted_output_multiple.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_prompted_output_with_tools.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_text_output_function.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_tool_config_any_with_tool_without_args.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_tool_output.yaml"", ""tests/models/cassettes/test_gemini/test_gemini_youtube_video_url_input.yaml"", ""tests/models/cassettes/test_gemini/test_image_as_binary_content_input.yaml""]",5451,Pydantic AI V2,"Closes #5150
+
+## Pydantic AI V2
+
+V2 leans into a **harness-first** design, with [capabilities](https://ai.pydantic.dev/capabilities/) as a core primitive: a single, composable unit that bundles an agent's tools, lifecycle hooks, instructions, and model settings, so a whole extension (a memory system, a guardrail, a coding toolkit) reaches every layer of the agent through one concept you pass via `capabilities=[...]`. Pydantic AI stays a small core: some capabilities ship with it, more come from the first-party Pydantic AI Harness, and others are third-party or your own. Many of V2's changes move configuration that used to be spread across `Agent` arguments onto that primitive, alongside the behavior changes V1's stability guarantee didn't allow.
+
+V2.0.0b1 is forked from **v1.100.0**, which deprecates most of what V2 removes. A stable V2.0 is expected within roughly two weeks.
+
+**Upgrade path:** upgrade to **v1.100.0** (or later) and clear every deprecation warning (a coding agent can apply these — that's the bulk of the migration), then upgrade to V2 and review the behavior changes below. The full before → after, split into changes covered vs. not covered by deprecation warnings, is in the [Upgrade Guide](https://github.com/pydantic/pydantic-ai/blob/v2-main/docs/changelog.md).
+
+### Behavior changes to review (can't be surfaced by a deprecation warning)
+
+- A bare `pydantic-ai` install now ships fewer extras — add providers like `bedrock`, `groq`, `mistral` explicitly.
+- `openai:` model names now use the OpenAI Responses API; use `openai-chat:` to stay on Chat Completions.
+- `WebSearch`/`WebFetch` are native-only by default, and `MCP(url=...)` runs locally by default.
+- Default instrumentation is version 5, with aggregated token-usage span attributes.
+- `capture_run_messages()` now also captures partial messages from interrupted runs.
+
+Most other removals were deprecated by v1.100.0 — see the [Upgrade Guide](https://github.com/pydantic/pydantic-ai/blob/v2-main/docs/changelog.md) for the complete list.
+
+### Checklist
+
+- [x] Migration Guide (changelog.md)
+- [ ] Blog post",closed,DouweM,User,"[""feature"", ""size: XL""]",v2-main,main,2026-05-15T00:06:02Z,2026-06-23T15:07:00Z,https://github.com/pydantic/pydantic-ai/pull/5451,2026-11-25T02:01:09Z
+pydantic/pydantic-ai,e558325989f34a3dab3f16b9b08fcbe869445393,ok,Gate `pydantic-ai-ui-security-review` behind a maintainer click-to-start approval (#6064),dsfaccini,User,2026-06-25T20:09:33Z,2026-06-25T20:09:33Z,1,2,116,39,"["".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md""]",6064,Gate `pydantic-ai-ui-security-review` behind a maintainer click-to-start approval,"> **Proposal for @strawgate's review** — this reshapes one of the gh-aw workflows you own
+> (`pydantic-ai-ui-security-review`). Nothing here is final; the job-graph wiring in particular is
+> yours to sign off on. It compiles on the **current pinned gh-aw `v0.74.8`** — no version bump.
+
+### What this changes and why
+
+Today `pydantic-ai-ui-security-review` auto-runs on every push to any PR that touches the UI paths —
+an expensive AI run firing on every commit. This makes it **manual and approval-gated** using a
+GitHub **Environment with required reviewers**, and (once the repo-admin steps below are in place)
+lets a UI-touching PR be **blocked from merging until the review has been started and run**.
+
+The shape:
+
+- **Runs on every PR** (the trigger's `paths:` filter is removed). A new cheap, no-AI **`detect`**
+  job applies the same UI-path list and outputs whether the UI security surface was touched.
+- **Non-UI PR** → the agent is skipped via `if:` → its check reports **`skipped` = success**, so it
+  never blocks merge. No AI, no approval prompt.
+- **UI PR** → the `activation` job references the **`ui-security-review`** Environment, so the run
+  **pauses** showing a **""Review deployments → Approve""** button. A maintainer clicks Approve to
+  **start** the AI review. While pending, the agent's check stays pending → **merge is blocked**
+  until the review has run. `synchronize` is kept so a new commit re-reports the check and re-pends
+  the approval.
+
+`tests`, `coverage`, `lint` and every other check are **completely untouched** — this is a separate
+workflow with its own check context; making it manual/gated can't block or obscure them.
+
+### How the gating is wired (the part for @strawgate)
+
+The intuitive approaches don't compile cleanly on `v0.74.8`, so I used the gh-aw-native combination
+that does (details + the dead-ends in `local-notes/design-report.md`, happy to walk through):
+
+- **`on.needs: [detect]`** makes `detect` a *pre-activation* dependency, so the top-level
+  **`if: needs.detect.outputs.touched == 'true'`** (which gh-aw copies onto the `activation` + `agent`
+  jobs) references a real dependency rather than a non-dependency.
+- **`on.manual-approval: ui-security-review`** puts the Environment gate on `activation`. Because
+  `activation` is itself gated by the `if:` above, **approval is requested only on UI PRs** (a
+  skipped job never requests Environment approval) — so `manual-approval` here is *not* the
+  ""gates every run"" footgun it would be on its own.
+
+Why not the alternatives:
+- **Top-level `environment:`** stamps the gate onto `pre_activation` too, which has no `if:` and runs
+  on every PR → it would prompt for approval on *non-UI* PRs.
+- **A custom downstream `approval_gate` job** referenced via the top-level `if:` produces an invalid
+  `needs.` reference on `activation` (or a dependency cycle), because custom jobs sit downstream of
+  `activation` while gh-aw applies the `if:` *to* `activation`.
+
+I verified the compiled graph is **cycle-free** and every `if:` reference resolves to a real
+dependency. The lockfile diff is only this change — no `ERR_CONFIG`/domain/import drift.
+
+**One side effect to flag:** none from this approach (top-level `environment:` would have suppressed
+gh-aw's secret-validation step; `on.manual-approval` does not). The `detect` job lists the UI paths
+in one regex — if that list drifts from the security surface, update it there.
+
+### Not in this PR (David's repo-admin steps, separate)
+
+- Create the **`ui-security-review`** Environment with **required reviewers** (maintainers / a team).
+- Mark the security-review **agent job's check** as a **required status check** in branch protection
+  for the merge-gate to take effect.
+
+The workflow's `description:` still says *""pydantic-ai-pr-review owns the merge-gate verdict until
+gh-aw check-runs land""* — left as-is for you to update if you adopt this gate.
+
+### Checklist
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+- [x] No **breaking changes** in accordance with the [version policy](https://github.com/pydantic/pydantic-ai/blob/main/docs/version-policy.md).
+- [x] **PR title** is fit for the [release changelog](https://github.com/pydantic/pydantic-ai/releases).
+
+
+<!-- This is an auto-generated description by cubic. -->
+<a href=""https://cubic.dev/pr/pydantic/pydantic-ai/pull/6064?utm_source=github"" target=""_blank"" rel=""noopener noreferrer"" data-no-image-dialog=""true""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://www.cubic.dev/buttons/review-in-cubic-dark.svg""><source media=""(prefers-color-scheme: light)"" srcset=""https://www.cubic.dev/buttons/review-in-cubic-light.svg""><img alt=""Review in cubic"" src=""https://www.cubic.dev/buttons/review-in-cubic-dark.svg""></picture></a>
+<!-- End of auto-generated description by cubic. -->
+
+",closed,dsfaccini,User,"[""chore"", ""size: M""]",ui-security-review-manual-trigger,main,2026-06-25T16:59:06Z,2026-06-25T20:09:34Z,https://github.com/pydantic/pydantic-ai/pull/6064,2026-11-25T02:01:11Z
+pydantic/pydantic-ai,f39389fd5a64d648d815afa9c4ccccfc4462f3dc,ok,ci(ui-security-review): make non-voting until check-runs land (#5595),dsfaccini,User,2026-05-23T02:43:55Z,2026-05-23T02:43:55Z,1,3,49,30,"["".github/workflows/pydantic-ai-ui-security-review.lock.yml"", "".github/workflows/pydantic-ai-ui-security-review.md"", "".github/workflows/shared/prompts/pydantic-ai-ui-security-review.md""]",5595,ci(ui-security-review): make non-voting until check-runs land,"<!-- Follow-up to #5591 — addresses Bill Easton's note that two PR-review bots posting as `github-actions[bot]` race for the merge-gate verdict. -->
+
+## Summary
+
+Both `pydantic-ai-pr-review` and the new `pydantic-ai-ui-security-review` (added in #5591) post reviews as `github-actions[bot]`. GitHub's review-decision logic uses the **latest verdict per reviewer login**, so on UI PRs the second workflow to finish overwrites the first — a `REQUEST_CHANGES` from this workflow could be erased by a later `APPROVE` from pr-review, or vice versa.
+
+Bill called this out [in Slack](https://github.com/pydantic/pydantic-ai/pull/5591) and is working on **check-runs** support in gh-aw — once that lands, this workflow will own its own per-workflow Check Run and can carry a real verdict again. Until then, this PR makes the workflow **non-voting**:
+
+- `submit-pull-request-review` is restricted to `event: COMMENT` (prompt-enforced; the workflow's `safe-outputs` block documents the rationale).
+- The security outcome moves into the review body header: `SECURITY: PASS` or `SECURITY: REQUEST_CHANGES (N high, M critical)`. Inline findings are unchanged.
+- The merge-gate verdict stays with `pydantic-ai-pr-review`.
+
+A reviewer scanning the PR still sees the security verdict at a glance (body header + inline comments). The collision is resolved.
+
+## Files
+
+- `.github/workflows/pydantic-ai-ui-security-review.md` — `safe-outputs` comment documenting non-voting design; frontmatter description updated.
+- `.github/workflows/shared/prompts/pydantic-ai-ui-security-review.md` — non-voting note in intro; Step 5 verdict block now always emits `COMMENT`; severity mapping retargeted to the body header; bot-authored clause removed (always-`COMMENT` makes it moot).
+- `.github/workflows/pydantic-ai-ui-security-review.lock.yml` — recompiled (`gh aw compile`).
+
+### Checklist
+
+- [ ] Any **AI generated code** has been reviewed line-by-line by the human PR author, who stands by it.
+- [x] No **breaking changes** in accordance with the [version policy](https://github.com/pydantic/pydantic-ai/blob/main/docs/version-policy.md).
+- [x] **PR title** is fit for the [release changelog](https://github.com/pydantic/pydantic-ai/releases).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,dsfaccini,User,"[""chore"", ""size: S""]",ui-security-non-voting,main,2026-05-23T00:19:43Z,2026-05-23T02:43:55Z,https://github.com/pydantic/pydantic-ai/pull/5595,2026-11-25T02:01:13Z

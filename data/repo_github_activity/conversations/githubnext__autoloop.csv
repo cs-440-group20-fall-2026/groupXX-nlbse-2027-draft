@@ -1,0 +1,15 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+githubnext/autoloop,8,none,,,,,,,,2026-11-25T02:36:45Z
+githubnext/autoloop,25,none,,,,,,,,2026-11-25T02:36:47Z
+githubnext/autoloop,40,issue_comment,4300849229,mrjf,User,2026-04-23T00:32:01Z,,,@copilot fix failing tests,2026-11-25T02:36:49Z
+githubnext/autoloop,40,issue_comment,4300855559,Copilot,Bot,2026-04-23T00:33:26Z,,,"
+> @copilot fix failing tests
+
+Fixed in 53ce1c2 — CI was missing `pyyaml`, which the pre-existing `test_lock_creds_before_merge` test imports. Added it to the `pip install` step in `.github/workflows/tests.yml`.",2026-11-25T02:36:49Z
+githubnext/autoloop,41,issue_comment,4300868358,mrjf,User,2026-04-23T00:36:13Z,,,@copilot fix tests,2026-11-25T02:36:52Z
+githubnext/autoloop,41,issue_comment,4300877014,Copilot,Bot,2026-04-23T00:38:08Z,,,"
+> @copilot fix tests
+
+CI was failing on `TestSyncBranchesCredentialOrdering::test_lock_creds_before_merge` with `ModuleNotFoundError: No module named 'yaml'` (pre-existing — `tests.yml` only installed pytest, but that test imports `yaml`). Added `pyyaml` to the install step in `.github/workflows/tests.yml`. All 100 tests now pass locally. — 519ada7",2026-11-25T02:36:52Z
+githubnext/autoloop,53,none,,,,,,,,2026-11-25T02:36:54Z
+githubnext/autoloop,57,none,,,,,,,,2026-11-25T02:36:56Z

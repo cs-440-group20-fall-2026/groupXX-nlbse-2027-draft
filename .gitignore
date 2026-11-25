@@ -219,11 +219,19 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# GHAW-H data (downloaded by util/download_data.py, not committed)
-data/
+# GHAW-H tables are downloaded by util/download_data.py and not committed.
+# Committed from data/: the per-repository CSVs fetched from GitHub (not the raw API dumps)
+# and the scored pairs table, so nobody has to fetch or rebuild them.
 *.parquet
+data/*
+!data/repo_github_activity/
+data/repo_github_activity/*/raw/
+!data/processed/
+data/processed/*
+!data/processed/pairs_scored.parquet
 
 # local tooling
 .DS_Store
 sync-helena.sh
+local/
 .idea/

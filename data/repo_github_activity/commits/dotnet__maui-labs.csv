@@ -1,0 +1,754 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/maui-labs,140991e0518b4e824ad7af478038a2ef4dc24942,ok,"Rewrite AI docs audit as GitHub Agentic Workflow
+
+Replace the manual GitHub Actions YAML + custom agent approach with a proper
+GitHub Agentic Workflow (.md + compiled .lock.yml).
+
+The workflow:
+- Runs weekly (schedule: weekly) or on-demand (workflow_dispatch)
+- Agent runs read-only, reviews merged PRs from the past 7 days
+- Audits AI config files (AGENTS.md, instruction files) against actual source
+- Opens a draft PR via safe-outputs if anything is stale
+- Creates an issue if nothing needs updating (for audit trail)
+
+Built-in security from gh-aw:
+- Sandboxed agent execution with network isolation
+- Read-only permissions; writes via safe-outputs only
+- Threat detection pipeline before any PR is created
+- Tool allowlisting (edit, bash, github only)
+
+Files:
+- .github/workflows/ai-docs-audit.md — workflow definition
+- .github/workflows/ai-docs-audit.lock.yml — compiled Actions YAML
+- .github/aw/actions-lock.json — SHA-pinned action references
+- .gitattributes — marks lock files as generated
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-03-29T18:47:12Z,2026-04-16T11:03:10Z,1,6,1403,206,"["".gitattributes"", "".github/agents/docs-keeper.md"", "".github/aw/actions-lock.json"", "".github/workflows/ai-docs-audit.lock.yml"", "".github/workflows/ai-docs-audit.md"", "".github/workflows/ai-docs-audit.yml""]",35,Add weekly AI docs audit via Copilot coding agent,"## Summary
+
+Adds a **GitHub Agentic Workflow** (`gh aw`) that runs weekly to audit AI configuration files against the actual codebase and opens draft PRs when they drift.
+
+## How it works
+
+The workflow is defined as a Markdown file (`.github/workflows/ai-docs-audit.md`) that compiles to a GitHub Actions lock file via `gh aw compile`.
+
+1. **Gathers merged PRs** from the past 7 days, prioritizing changes to MCP tools, `.csproj`, `global.json`, NuGet feeds, and pipeline YAML
+2. **Discovers and audits all AI config files** with concrete verification commands:
+   - `AGENTS. MCP tools table (scans `[McpServerTool]` attributes with count verification), package list, build commands, feeds, SDK versionmd` 
+   - `.github/copilot-instructions. platform patterns, MCP naming conventions, Arcade gotchasmd` 
+   - `.github/instructions/*.instructions. architecture, MCP tools guide, testing, packagingmd` 
+3. **Cross-file consistency  verifies MCP table, packages, and feeds stay in sync across all filespass** 
+4. **Opens a draft PR** via safe-outputs if anything needs updating, or comments on the latest merged PR confirming docs are current
+
+## Security model
+
+- **Read-only** on maui-labs (`contents: read`, `pull-requests: read`, `issues: read`)
+- **Safe-outputs  draft PRs with `[ai-docs]` prefix, max 1 PR, auto-labeledonly** 
+- ** network firewall with allowlist, restricted bash tools (no write commands)Sandboxed** 
+- **No self- weekly schedule + workflow_dispatch only, no PR/push triggerstriggering** 
+- **Multi-model reviewed** (Sonnet 4.5: 10/10, Haiku 4.5: 9/10, GPT-5.2: 8/10 on content quality)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/ai-docs-audit.md` | Workflow definition (natural language + YAML frontmatter) |
+| `.github/workflows/ai-docs-audit.lock.yml` | Compiled GitHub Actions YAML (auto-generated, do not edit) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks `.lock.yml` files as generated |
+
+## Changes since initial PR
+
+- Rebased onto latest main (PR #34 now  all referenced files exist)merged 
+ `src/Cli/*.slnf` path
+ `src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs`
+- Replaced non-existent `allowed-files` reference with explicit file scope
+- Added `git` to allowed bash tools
+- Made Step 1 actionable with focus areas and early-exit for no-PR weeks
+- Added file discovery step (catches newly added instruction files)
+- Added concrete `grep`/`find`/`cat` verification commands for every audit check
+- Added MCP tools 5-step regeneration procedure with count verification
+- Added cross-file consistency pass with extraction/diff commands
+- Structured Step 3 output (PR description template with change table)
+- Removed weekly ""all clear"" issue churn (comment on PR instead)
+- Added scope guardrails (no general docs, case-sensitive paths)
+ `grep -rl | wc -l`
+ proper `find -type f \( -o \)`
+- Recompiled lock file after all changes
+
+## Follow-up
+
+- [ ] Add `.claude/skills/` directory to audit scope (separate PR)",closed,jfversluis,User,"[""ai-docs-audit""]",feature/ai-docs-keeper,main,2026-03-29T18:41:04Z,2026-04-16T11:44:14Z,https://github.com/dotnet/maui-labs/pull/35,2026-11-25T01:25:47Z
+dotnet/maui-labs,178cda77646be258c1ab5fa3fd28b5f34afaa7d7,ok,"fix: Correct broken grep/find commands, add cross-file verification
+
+ grep -rl | wc -l (total count, not last file)
+ find -type f \( -o \) (correct precedence)
+- Cross-file consistency: add concrete extraction/diff commands
+- Recompile lock file
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T11:28:54Z,2026-04-16T11:28:54Z,1,1,13,7,"["".github/workflows/ai-docs-audit.md""]",35,Add weekly AI docs audit via Copilot coding agent,"## Summary
+
+Adds a **GitHub Agentic Workflow** (`gh aw`) that runs weekly to audit AI configuration files against the actual codebase and opens draft PRs when they drift.
+
+## How it works
+
+The workflow is defined as a Markdown file (`.github/workflows/ai-docs-audit.md`) that compiles to a GitHub Actions lock file via `gh aw compile`.
+
+1. **Gathers merged PRs** from the past 7 days, prioritizing changes to MCP tools, `.csproj`, `global.json`, NuGet feeds, and pipeline YAML
+2. **Discovers and audits all AI config files** with concrete verification commands:
+   - `AGENTS. MCP tools table (scans `[McpServerTool]` attributes with count verification), package list, build commands, feeds, SDK versionmd` 
+   - `.github/copilot-instructions. platform patterns, MCP naming conventions, Arcade gotchasmd` 
+   - `.github/instructions/*.instructions. architecture, MCP tools guide, testing, packagingmd` 
+3. **Cross-file consistency  verifies MCP table, packages, and feeds stay in sync across all filespass** 
+4. **Opens a draft PR** via safe-outputs if anything needs updating, or comments on the latest merged PR confirming docs are current
+
+## Security model
+
+- **Read-only** on maui-labs (`contents: read`, `pull-requests: read`, `issues: read`)
+- **Safe-outputs  draft PRs with `[ai-docs]` prefix, max 1 PR, auto-labeledonly** 
+- ** network firewall with allowlist, restricted bash tools (no write commands)Sandboxed** 
+- **No self- weekly schedule + workflow_dispatch only, no PR/push triggerstriggering** 
+- **Multi-model reviewed** (Sonnet 4.5: 10/10, Haiku 4.5: 9/10, GPT-5.2: 8/10 on content quality)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/ai-docs-audit.md` | Workflow definition (natural language + YAML frontmatter) |
+| `.github/workflows/ai-docs-audit.lock.yml` | Compiled GitHub Actions YAML (auto-generated, do not edit) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks `.lock.yml` files as generated |
+
+## Changes since initial PR
+
+- Rebased onto latest main (PR #34 now  all referenced files exist)merged 
+ `src/Cli/*.slnf` path
+ `src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs`
+- Replaced non-existent `allowed-files` reference with explicit file scope
+- Added `git` to allowed bash tools
+- Made Step 1 actionable with focus areas and early-exit for no-PR weeks
+- Added file discovery step (catches newly added instruction files)
+- Added concrete `grep`/`find`/`cat` verification commands for every audit check
+- Added MCP tools 5-step regeneration procedure with count verification
+- Added cross-file consistency pass with extraction/diff commands
+- Structured Step 3 output (PR description template with change table)
+- Removed weekly ""all clear"" issue churn (comment on PR instead)
+- Added scope guardrails (no general docs, case-sensitive paths)
+ `grep -rl | wc -l`
+ proper `find -type f \( -o \)`
+- Recompiled lock file after all changes
+
+## Follow-up
+
+- [ ] Add `.claude/skills/` directory to audit scope (separate PR)",closed,jfversluis,User,"[""ai-docs-audit""]",feature/ai-docs-keeper,main,2026-03-29T18:41:04Z,2026-04-16T11:44:14Z,https://github.com/dotnet/maui-labs/pull/35,2026-11-25T01:25:49Z
+dotnet/maui-labs,1e300641f99e7b9104d7921bd91bdb6f8c664270,ok,"feat: add expert code review workflows with 3-model adversarial consensus (#118)
+
+* feat: add expert code review workflows with 3-model adversarial consensus
+
+Adds automated code review infrastructure:
+
+- .github/agents/expert-reviewer.agent.md — Review agent tuned for
+  DevFlow, MauiDevFlow CLI, and Blazor Agent codebases. Checks
+  multi-targeting patterns, CDP/WebSocket correctness, thread safety,
+  NuGet packaging, and platform-specific code organization.
+
+- .github/workflows/review.agent.md — /review slash command trigger
+- .github/workflows/review-on-open.agent.md — Auto-review on PR open
+- .github/workflows/shared/review-shared.md — Shared config
+
+Review methodology:
+1. 3 parallel sub-agents (Opus, Sonnet, Codex) review independently
+2. Adversarial consensus: 3/3 include, 2/3 include, 1/3 challenged
+3. Inline comments on validated diff lines + design-level comments
+4. COMMENT-only reviews (no REQUEST_CHANGES — avoids stale blocks)
+
+Security:
+- cancel-in-progress: false (prevents non-matching comments from
+  killing agent runs)
+- allowed-events: [COMMENT] (no un-dismissable blocking reviews)
+- hide-older-comments: true (collapses previous review comments)
+- roles: [admin, maintainer, write] (deny-by-default)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: port gh-aw security and correctness patterns from PolyPilot #653
+
+- Add min-integrity: approved to tools.github (prevents prompt injection)
+- Replace gh CLI instructions with MCP tool calls (gh CLI credentials
+  are scrubbed in the agent container)
+- Add target: ""*"" to add-comment safe output (fixes workflow_dispatch)
+- Remove concurrency groups (cancel-in-progress: false caused queuing,
+  not cancellation as comments claimed)
+- Add ""Known Limitation: Stale Blocking Reviews"" documentation
+- Update expert-reviewer to use MCP tools for path validation
+- Recompile lock files with gh aw compile
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor: remove domain-specific hint bullets from expert-reviewer
+
+Sub-agents find domain issues by reading copilot-instructions.md and
+the actual code. Evidence from 3 PolyPilot review runs (PRs #619, #639,
+#635) shows none referenced the hint list. Saves prompt tokens without
+reducing review quality.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* refactor: remove redundant copilot-instructions.md references
+
+gh-aw Copilot engine auto-loads copilot-instructions.md as system
+context. Sub-agents find domain issues by reading actual code (evidenced
+by PolyPilot PRs #619, #639, #635). Reduces prompt token usage.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: address remaining review findings
+
+- Add paths-ignore to review-on-open trigger (skip docs, eng/common,
+  LICENSE) to avoid expensive reviews on trivial PRs (Finding #8)
+- Strengthen allowed-events COMMENT-only instruction with explicit
+  warning about gh-aw compiler limitation (Finding #3)
+- Document allowed-events runtime gap as Known Limitation
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: remove min-integrity to unblock MCP gateway
+
+The MCP gateway (v0.1.19) requires repos in the guard policy when
+min-integrity is hardcoded, but the gh-aw compiler (v0.62.2) does not
+populate repos in that case. Removing the explicit min-integrity lets
+the compiler use determine-automatic-lockdown which correctly sets both
+min-integrity and repos from runtime context.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: reduce token usage in orchestrator
+
+- Instruct orchestrator to NOT pre-read source files (sub-agents read
+  them independently in their own context windows)
+- Cap follow-up agents at exactly 2 (the other models), not all 3
+- Cap disputed findings at 3 to preserve budget for posting step
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: simplify to add_comment only for posting
+
+create_pull_request_review_comment and submit_pull_request_review
+require PR context which workflow_dispatch does not provide. Switching
+to add_comment with target: ""*"" works from any trigger type.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* feat: add inline review comments with add_comment fallback
+
+- Restore create_pull_request_review_comment + submit_pull_request_review
+  safe outputs for inline PR review annotations
+- submit_pull_request_review uses allowed-events: [COMMENT] to avoid
+  stale blocking reviews (gh-aw#27655)
+- Agent tries inline path first; falls back to add_comment if no PR
+  context (workflow_dispatch triggers)
+- add_comment with target: ""*"" remains as universal fallback
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: revert to add_comment only — fallback pattern not viable
+
+gh-aw safe outputs are fire-and-forget: the agent cannot detect
+failures and fall back. Inline review tools fail silently from
+workflow_dispatch (no PR context), consuming all safe-output calls
+without posting anything.
+
+Inline comments can be added post-merge when pull_request/issue_comment
+triggers provide PR context. For now, add_comment works reliably from
+all trigger types.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: address review comments — prevent nested fan-out and tighten if guard
+
+- Make expert-reviewer a single-reviewer agent (no sub-agent dispatch).
+  Orchestration stays in review-shared.md only, preventing 3→9 nested
+  fan-out that wastes tokens and hits tooling limits.
+- Tighten if: guard on review.agent.md to require
+  github.event.issue.pull_request, preventing /review from running
+  on non-PR issues.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix: add prompt injection defense-in-depth for sub-agents
+
+Instruct orchestrator to prepend security preamble and delimit
+untrusted PR content before reviewer instructions in sub-agent
+prompts (2/3 reviewer consensus).
+
+Duplicate permissions cannot be removed — gh-aw compiler requires
+permissions in main workflow files, not just shared imports.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* chore: upgrade gh-aw to v0.69.3
+
+- gh-aw-actions/setup v0.62.2 → v0.69.3
+- gh-aw/actions/setup v0.53.5 → v0.69.3
+- actions/github-script v8 → v9.0.0
+- Container images pinned with SHA256 digests
+- Added dispatcher agent and copilot-setup-steps (gh aw upgrade)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-22T13:56:23Z,2026-04-22T13:56:23Z,1,9,2987,18,"["".github/agents/agentic-workflows.agent.md"", "".github/agents/expert-reviewer.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md"", "".github/workflows/shared/review-shared.md""]",118,feat: add expert code review workflows with 3-model adversarial consensus,"## Summary
+
+Adds automated expert code review infrastructure to maui-labs, ported from [PureWeen/PolyPilot](https://github.com/PureWeen/PolyPilot).
+
+## How It Works
+
+Two entry points, one shared review engine:
+
+| Workflow | Trigger | When |
+|----------|---------|------|
+| `review.agent.md` | `/review` slash command | On-demand re-review |
+| `review-on-open.agent.md` | PR opened / ready for review | Automatic on new PRs |
+
+Both import `shared/review-shared.md` which orchestrates:
+
+1. **3 parallel sub-agents** (Opus, Sonnet, Codex) review the PR independently
+2. **Adversarial consensus** — 3/3 include, 2/3 include, 1/3 gets challenged then included or discarded
+3. **Path/line validation** before posting inline comments (prevents review submission failures)
+4. **Final verdict** posted as a COMMENT review with severity-ranked findings
+
+## Expert Reviewer Agent
+
+`.github/agents/expert-reviewer.agent.md` is tuned for DevFlow codebases:
+- Multi-targeting patterns (Core vs platform-specific projects)
+- CDP/WebSocket protocol correctness
+- Thread safety in agent/broker communication
+- NuGet packaging configuration
+- Platform-specific code organization
+- References `.github/copilot-instructions.md` and `.github/skills/maui-platform-backend/SKILL.md`
+
+## Security Design
+
+- **COMMENT-only reviews** (`allowed-events: [COMMENT]`) — `REQUEST_CHANGES` reviews from bots can't be auto-dismissed by subsequent runs, creating stale merge blocks. COMMENT reviews communicate severity through 🔴/🟡/🟢 markers without blocking.
+- **`cancel-in-progress: false`** — Prevents non-matching comments from killing in-progress agent runs (slash_command compiles to broad `issue_comment` subscriptions).
+- **Shared concurrency group** (`review-<PR>`) — `/review` and auto-review share a group so they don't run simultaneously on the same PR.
+- **`hide-older-comments: true`** — Previous review comments are collapsed when a new review runs.
+- **`roles: [admin, maintainer, write]`** — Deny-by-default; read-only users cannot trigger reviews.
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/agents/expert-reviewer.agent.md` | Review agent definition |
+| `.github/workflows/review.agent.md` | `/review` slash command entry point |
+| `.github/workflows/review-on-open.agent.md` | Auto-review on PR open |
+| `.github/workflows/shared/review-shared.md` | Shared orchestration + safe-outputs |
+| `*.lock.yml` | Auto-generated compiled workflows |",closed,PureWeen,User,[],feat/expert-review-workflow,main,2026-04-21T19:03:07Z,2026-04-22T13:56:23Z,https://github.com/dotnet/maui-labs/pull/118,2026-11-25T01:25:50Z
+dotnet/maui-labs,3f0c5c7ae88b4b0ccd681a9a09eaea2f5892cb39,ok,"fix: Remove PAT from docs-maui  public repo uses default tokencheckout (#246)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-05-06T14:36:33Z,2026-05-06T14:36:33Z,1,2,1,3,"["".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",246,fix: Remove PAT from docs-maui checkout,Public repo doesn't need PAT for checkout. Fixes bad credentials error.,closed,jfversluis,User,[],fix/docs-check-draft-prs,main,2026-05-06T14:30:35Z,2026-05-06T14:36:33Z,https://github.com/dotnet/maui-labs/pull/246,2026-11-25T01:25:52Z
+dotnet/maui-labs,52d2c7f487a3326f696d18778c82d141bd2234d0,ok,"Switch docs-check workflow from create-pull-request to create-issue
+
+The workflow cannot push branches to dotnet/docs-maui cross-repo.
+Switch to creating an issue with suggested doc changes instead, which
+only requires issues:write permission on the target repo.
+
+Includes compiled .lock.yml from 'gh aw compile'.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T14:26:03Z,2026-04-16T14:26:03Z,1,2,67,132,"["".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",86,Switch docs-check workflow from create-pull-request to create-issue,"The `pr-docs-check` workflow cannot push branches to `dotnet/docs-maui` cross-repo, so `create-pull-request` fails silently.
+
+Switches to `create-issue` instead — the workflow now opens an issue on docs-maui with suggested doc changes. This only requires `issues:write` permission, which the `MAUI_BOT_TOKEN` already has.
+
+### Changes
+- `.github/workflows/pr-docs-check.md` — source: `create-pull-request` → `create-issue`, updated prompt to describe changes in an issue body
+- `.github/workflows/pr-docs-check.lock.yml` — compiled output from `gh aw compile`
+
+Triggered by the attempt 1 failure in https://github.com/dotnet/maui-labs/actions/runs/24514374639",closed,jfversluis,User,[],fix/docs-check-create-issue,main,2026-04-16T14:26:18Z,2026-04-16T14:27:59Z,https://github.com/dotnet/maui-labs/pull/86,2026-11-25T01:25:54Z
+dotnet/maui-labs,7744a3c3b909cba9cc6fc124492277129bf0563c,ok,"fix: Correct MCP tools scan path in ai-docs-audit
+
+ src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs
+The tools moved to the CLI project; the old path finds nothing.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T11:10:31Z,2026-04-16T11:10:31Z,1,1,1,1,"["".github/workflows/ai-docs-audit.md""]",35,Add weekly AI docs audit via Copilot coding agent,"## Summary
+
+Adds a **GitHub Agentic Workflow** (`gh aw`) that runs weekly to audit AI configuration files against the actual codebase and opens draft PRs when they drift.
+
+## How it works
+
+The workflow is defined as a Markdown file (`.github/workflows/ai-docs-audit.md`) that compiles to a GitHub Actions lock file via `gh aw compile`.
+
+1. **Gathers merged PRs** from the past 7 days, prioritizing changes to MCP tools, `.csproj`, `global.json`, NuGet feeds, and pipeline YAML
+2. **Discovers and audits all AI config files** with concrete verification commands:
+   - `AGENTS. MCP tools table (scans `[McpServerTool]` attributes with count verification), package list, build commands, feeds, SDK versionmd` 
+   - `.github/copilot-instructions. platform patterns, MCP naming conventions, Arcade gotchasmd` 
+   - `.github/instructions/*.instructions. architecture, MCP tools guide, testing, packagingmd` 
+3. **Cross-file consistency  verifies MCP table, packages, and feeds stay in sync across all filespass** 
+4. **Opens a draft PR** via safe-outputs if anything needs updating, or comments on the latest merged PR confirming docs are current
+
+## Security model
+
+- **Read-only** on maui-labs (`contents: read`, `pull-requests: read`, `issues: read`)
+- **Safe-outputs  draft PRs with `[ai-docs]` prefix, max 1 PR, auto-labeledonly** 
+- ** network firewall with allowlist, restricted bash tools (no write commands)Sandboxed** 
+- **No self- weekly schedule + workflow_dispatch only, no PR/push triggerstriggering** 
+- **Multi-model reviewed** (Sonnet 4.5: 10/10, Haiku 4.5: 9/10, GPT-5.2: 8/10 on content quality)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/ai-docs-audit.md` | Workflow definition (natural language + YAML frontmatter) |
+| `.github/workflows/ai-docs-audit.lock.yml` | Compiled GitHub Actions YAML (auto-generated, do not edit) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks `.lock.yml` files as generated |
+
+## Changes since initial PR
+
+- Rebased onto latest main (PR #34 now  all referenced files exist)merged 
+ `src/Cli/*.slnf` path
+ `src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs`
+- Replaced non-existent `allowed-files` reference with explicit file scope
+- Added `git` to allowed bash tools
+- Made Step 1 actionable with focus areas and early-exit for no-PR weeks
+- Added file discovery step (catches newly added instruction files)
+- Added concrete `grep`/`find`/`cat` verification commands for every audit check
+- Added MCP tools 5-step regeneration procedure with count verification
+- Added cross-file consistency pass with extraction/diff commands
+- Structured Step 3 output (PR description template with change table)
+- Removed weekly ""all clear"" issue churn (comment on PR instead)
+- Added scope guardrails (no general docs, case-sensitive paths)
+ `grep -rl | wc -l`
+ proper `find -type f \( -o \)`
+- Recompiled lock file after all changes
+
+## Follow-up
+
+- [ ] Add `.claude/skills/` directory to audit scope (separate PR)",closed,jfversluis,User,"[""ai-docs-audit""]",feature/ai-docs-keeper,main,2026-03-29T18:41:04Z,2026-04-16T11:44:14Z,https://github.com/dotnet/maui-labs/pull/35,2026-11-25T01:25:55Z
+dotnet/maui-labs,77b9f960b28c01412be46b76713ea74d42bb15b7,ok,"Add PR documentation check agentic workflow
+
+Adds a gh-aw (Agentic Workflows) workflow that triggers when PRs are
+merged to main. It analyzes the diff for user-facing changes and either:
+- Opens a draft PR on dotnet/docs-maui with documentation updates
+- Comments on the source PR confirming no docs needed
+
+Uses MAUI_BOT_TOKEN secret for cross-repo PR creation.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T09:15:21Z,2026-04-16T09:15:21Z,1,3,1493,0,"["".github/aw/actions-lock.json"", "".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",36,Add PR documentation check agentic workflow,"## Summary
+
+Adds a GitHub Agentic Workflow that automatically analyzes merged PRs and opens draft PRs directly on `dotnet/docs-maui` when documentation updates are needed.
+
+## How it works
+
+1. **Triggers** on every merged PR to `main` or `release/*` (with `paths-ignore` for build/CI/meta files)
+2. **Filters** out bot PRs, backports, test-only changes
+3. **Always analyzes** PRs that touch CLI DevFlow code, MCP tools, or `.csproj` files
+ opens a draft PR on `dotnet/docs-maui` and comments on the source PR with a link
+ comments on the source PR with a brief explanation
+
+## Security
+
+- Agent runs **read-only** in a sandboxed container with network isolation
+- Writes go through **safe-outputs** only (draft PR on docs-maui + comment on source PR)
+- Cross-repo auth via **MAUI_BOT_TOKEN** PAT
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/pr-docs-check.md` | Agentic workflow definition |
+| `.github/workflows/pr-docs-check.lock.yml` | Compiled GitHub Actions YAML (auto-generated) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks lock files as generated |
+| `.gitignore` | Added `.github/aw/logs/` |
+
+## Prerequisites before merging
+
+1. Add `MAUI_BOT_TOKEN` repository secret (PAT with Contents + Pull Requests write access to `dotnet/docs-maui`)
+2. Add `COPILOT_GITHUB_TOKEN` secret for the Copilot engine (may already be configured at org level)
+3. Add the `docs-from-code` label to `dotnet/docs-maui`
+",closed,jfversluis,User,[],feature/pr-docs-check,main,2026-03-29T19:04:24Z,2026-04-16T10:59:58Z,https://github.com/dotnet/maui-labs/pull/36,2026-11-25T01:25:57Z
+dotnet/maui-labs,7e3abc5a049238fa0b068cbf33fd05b713b65428,ok,"fix: add concurrency groups to prevent duplicate reviews
+
+slash_command workflow: group by PR number from all event sources,
+cancel-in-progress: false (per gh-aw guidance — prevents non-matching
+events from killing in-flight agent runs).
+
+pull_request workflow: group by PR number, same cancel policy.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",PureWeen,User,2026-04-28T21:54:03Z,2026-04-28T21:54:03Z,1,4,34,25,"["".github/workflows/review-on-open.agent.lock.yml"", "".github/workflows/review-on-open.agent.md"", "".github/workflows/review.agent.lock.yml"", "".github/workflows/review.agent.md""]",167,"fix: reduce review noise — all findings inline, lean summary, consensus leak fix","## Changes
+
+Reduces `/review` workflow noise by posting all findings inline (not in the summary comment) and preventing internal consensus notes from leaking as PR comments.
+
+### What changed in `review-shared.md`
+
+1. **All findings inline** — Moved from summary-table-only to posting every finding as an inline `create_pull_request_review_comment` on the exact diff line. Cap raised from 8 → 50.
+2. **Lean summary** — The `add_comment` summary is now just counts + methodology + overflow table (only for findings that couldn't go inline). No more duplicating all findings in both places.
+3. **Consensus note leak fix** — Added explicit `add_comment` budget rule (exactly ONE call) and marked follow-up AGREE/DISAGREE responses as internal-only data. Prevents orchestrator from posting raw consensus evaluation text as PR comments.
+4. **`target: ""*""` on all safe-outputs** — Required for `workflow_dispatch` testing (no PR context). Agent must provide `pull_request_number` in every call.
+5. **Compiler pin note** — Documented that we're pinned to gh-aw v0.68.3 with a TODO for upgrading once [gh-aw#28767](https://github.com/github/gh-aw/issues/28767) is fixed.
+
+### Why not `supersede-older-reviews` / `REQUEST_CHANGES`?
+
+We tested `submit_pull_request_review` with `event: ""REQUEST_CHANGES""` + `supersede-older-reviews: true` on PolyPilot. Two blockers:
+
+1. **GitHub silently downgrades** `REQUEST_CHANGES` to `COMMENTED` when the reviewer bot is the same as the PR author (bot reviewing its own PR). This means `supersede-older-reviews` never triggers in that scenario.
+2. **gh-aw v0.71.1 breaks slash commands** — Activation job only grants `issues: write` (missing `pull-requests: write`), so `/review` reactions fail with 403. We must stay on v0.68.3 which doesn't support `supersede-older-reviews` reliably.
+
+A TODO in `review-shared.md` documents the 5-step upgrade plan for when #28767 is fixed. For now, we use `hide-older-comments: true` on `add_comment` to collapse old summaries, and inline review comments naturally show on the latest diff.
+
+### Validation
+
+Two consecutive clean runs with **zero failures**:
+
+| Run | Target PR | Files | Messages | Failures | Leaked notes |
+|-----|-----------|-------|----------|----------|--------------|
+| [25073966162](https://github.com/dotnet/maui-labs/actions/runs/25073966162) | #164 (small) | ~20 | 10/10 ✅ | 0 | 0 |
+| [25075206386](https://github.com/dotnet/maui-labs/actions/runs/25075206386) | #161 (macOS AppKit) | 190 | 28/28 ✅ | 0 | 0 |
+
+The PR #161 run also validated the **large diff guard** (>50 files → batch-split across 3 reviewers with severity downgrade).",closed,PureWeen,User,[],fix/reduce-review-noise,main,2026-04-28T09:35:00Z,2026-04-29T13:59:47Z,https://github.com/dotnet/maui-labs/pull/167,2026-11-25T01:25:58Z
+dotnet/maui-labs,84364f0f2ec89d47769ae2bd5abbe5aadefc273e,ok,"feat: Upgrade docs-check to create draft PRs instead of issues (#245)
+
+- Checkout dotnet/docs-maui as workspace so agent can read and write docs
+- Change safe-outputs from create-issue to create-pull-request with
+  fallback-as-issue (if token lacks push access, falls back to issue)
+- Agent now reads existing docs, writes actual changes, creates draft PR
+- Adds MS Learn markdown conventions (frontmatter, headings, code blocks)
+- Increased timeout to 20min (writing docs takes longer than filing issues)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-05-06T14:15:01Z,2026-05-06T14:15:01Z,1,3,182,135,"["".github/aw/actions-lock.json"", "".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",245,feat: Docs-check workflow creates draft PRs instead of issues,"Upgrades the pr-docs-check agentic workflow to create draft PRs on dotnet/docs-maui with actual documentation changes (like Aspire does), instead of just opening issues.
+
+Falls back to issues if the token lacks push  zero risk of regression.access 
+
+Key changes:
+- Checks out `dotnet/docs-maui` as workspace
+- `create-pull-request` with `fallback-as-issue: true`
+- Agent writes actual docs following MS Learn conventions
+- Comments on source PR with link to draft docs PR",closed,jfversluis,User,[],fix/docs-check-draft-prs,main,2026-05-06T14:09:54Z,2026-05-06T14:15:01Z,https://github.com/dotnet/maui-labs/pull/245,2026-11-25T01:26:00Z
+dotnet/maui-labs,8bc06c8197c8183783c810d642bc9f97729378e2,ok,"fix: Improve PR docs check workflow instructions
+
+  docs/developer-tools/ with full 15-page structure)
+- Add no-docs-needed label support for explicit skip
+- Add CLI Commands/ path to always-proceed triggers
+- Restructure Step 3 into clear PROCEED/SKIP criteria
+- Add 'when uncertain, proceed' guidance (drafts are cheap)
+- Add skip criteria: help text fixes, perf improvements
+- Remove unused web-fetch tool
+- Tell agent to read labels in Step 1
+- Route changes to correct docs pages (CLI vs DevFlow)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T10:40:13Z,2026-04-16T10:40:13Z,1,1,54,28,"["".github/workflows/pr-docs-check.md""]",36,Add PR documentation check agentic workflow,"## Summary
+
+Adds a GitHub Agentic Workflow that automatically analyzes merged PRs and opens draft PRs directly on `dotnet/docs-maui` when documentation updates are needed.
+
+## How it works
+
+1. **Triggers** on every merged PR to `main` or `release/*` (with `paths-ignore` for build/CI/meta files)
+2. **Filters** out bot PRs, backports, test-only changes
+3. **Always analyzes** PRs that touch CLI DevFlow code, MCP tools, or `.csproj` files
+ opens a draft PR on `dotnet/docs-maui` and comments on the source PR with a link
+ comments on the source PR with a brief explanation
+
+## Security
+
+- Agent runs **read-only** in a sandboxed container with network isolation
+- Writes go through **safe-outputs** only (draft PR on docs-maui + comment on source PR)
+- Cross-repo auth via **MAUI_BOT_TOKEN** PAT
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/pr-docs-check.md` | Agentic workflow definition |
+| `.github/workflows/pr-docs-check.lock.yml` | Compiled GitHub Actions YAML (auto-generated) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks lock files as generated |
+| `.gitignore` | Added `.github/aw/logs/` |
+
+## Prerequisites before merging
+
+1. Add `MAUI_BOT_TOKEN` repository secret (PAT with Contents + Pull Requests write access to `dotnet/docs-maui`)
+2. Add `COPILOT_GITHUB_TOKEN` secret for the Copilot engine (may already be configured at org level)
+3. Add the `docs-from-code` label to `dotnet/docs-maui`
+",closed,jfversluis,User,[],feature/pr-docs-check,main,2026-03-29T19:04:24Z,2026-04-16T10:59:58Z,https://github.com/dotnet/maui-labs/pull/36,2026-11-25T01:26:01Z
+dotnet/maui-labs,8ca8d53e3bed33cdded5ea69b3b3b762e9bdd104,ok,"fix: Address review feedback on ai-docs-audit workflow
+
+ src/Cli/*.slnf (Client was renamed)
+- Replace non-existent allowed-files reference with explicit file scope
+- Add guidance to skip missing files instead of creating them
+- Recompile lock file
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T11:04:17Z,2026-04-16T11:04:17Z,1,1,3,2,"["".github/workflows/ai-docs-audit.md""]",35,Add weekly AI docs audit via Copilot coding agent,"## Summary
+
+Adds a **GitHub Agentic Workflow** (`gh aw`) that runs weekly to audit AI configuration files against the actual codebase and opens draft PRs when they drift.
+
+## How it works
+
+The workflow is defined as a Markdown file (`.github/workflows/ai-docs-audit.md`) that compiles to a GitHub Actions lock file via `gh aw compile`.
+
+1. **Gathers merged PRs** from the past 7 days, prioritizing changes to MCP tools, `.csproj`, `global.json`, NuGet feeds, and pipeline YAML
+2. **Discovers and audits all AI config files** with concrete verification commands:
+   - `AGENTS. MCP tools table (scans `[McpServerTool]` attributes with count verification), package list, build commands, feeds, SDK versionmd` 
+   - `.github/copilot-instructions. platform patterns, MCP naming conventions, Arcade gotchasmd` 
+   - `.github/instructions/*.instructions. architecture, MCP tools guide, testing, packagingmd` 
+3. **Cross-file consistency  verifies MCP table, packages, and feeds stay in sync across all filespass** 
+4. **Opens a draft PR** via safe-outputs if anything needs updating, or comments on the latest merged PR confirming docs are current
+
+## Security model
+
+- **Read-only** on maui-labs (`contents: read`, `pull-requests: read`, `issues: read`)
+- **Safe-outputs  draft PRs with `[ai-docs]` prefix, max 1 PR, auto-labeledonly** 
+- ** network firewall with allowlist, restricted bash tools (no write commands)Sandboxed** 
+- **No self- weekly schedule + workflow_dispatch only, no PR/push triggerstriggering** 
+- **Multi-model reviewed** (Sonnet 4.5: 10/10, Haiku 4.5: 9/10, GPT-5.2: 8/10 on content quality)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/ai-docs-audit.md` | Workflow definition (natural language + YAML frontmatter) |
+| `.github/workflows/ai-docs-audit.lock.yml` | Compiled GitHub Actions YAML (auto-generated, do not edit) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks `.lock.yml` files as generated |
+
+## Changes since initial PR
+
+- Rebased onto latest main (PR #34 now  all referenced files exist)merged 
+ `src/Cli/*.slnf` path
+ `src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs`
+- Replaced non-existent `allowed-files` reference with explicit file scope
+- Added `git` to allowed bash tools
+- Made Step 1 actionable with focus areas and early-exit for no-PR weeks
+- Added file discovery step (catches newly added instruction files)
+- Added concrete `grep`/`find`/`cat` verification commands for every audit check
+- Added MCP tools 5-step regeneration procedure with count verification
+- Added cross-file consistency pass with extraction/diff commands
+- Structured Step 3 output (PR description template with change table)
+- Removed weekly ""all clear"" issue churn (comment on PR instead)
+- Added scope guardrails (no general docs, case-sensitive paths)
+ `grep -rl | wc -l`
+ proper `find -type f \( -o \)`
+- Recompiled lock file after all changes
+
+## Follow-up
+
+- [ ] Add `.claude/skills/` directory to audit scope (separate PR)",closed,jfversluis,User,"[""ai-docs-audit""]",feature/ai-docs-keeper,main,2026-03-29T18:41:04Z,2026-04-16T11:44:14Z,https://github.com/dotnet/maui-labs/pull/35,2026-11-25T01:26:03Z
+dotnet/maui-labs,9c1f1f4bbce668b5a3b01f7f38796a4ed59393e2,ok,"fix: Disable noop issue creation in pr-docs-check (#261)
+
+When no docs update is needed, the workflow was creating noise issues.
+Add noop: false to stop  the workflow just exits silently.that
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-05-08T11:50:31Z,2026-05-08T11:50:31Z,1,2,4,56,"["".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",261,fix: Disable noop issue creation in pr-docs-check,"Adds `noop: false` to safe-outputs. When no docs update is needed, the workflow now exits silently instead of creating a noise issue.",closed,jfversluis,User,[],fix/docs-check-disable-noop,main,2026-05-08T11:47:09Z,2026-05-08T11:50:32Z,https://github.com/dotnet/maui-labs/pull/261,2026-11-25T01:26:04Z
+dotnet/maui-labs,9d3b6d3b16811dc2dc12d6f9739154604627ad7e,ok,"improve: Comprehensive audit instruction quality improvements
+
+Multi-model reviewed (Sonnet 4.5, Haiku 4.5, GPT-5. consensus improvements:2)
+
+- Add git to allowed bash tools (Step 1 needs it)
+- Make Step 1 actionable with focus areas and early-exit
+- Add file discovery step before auditing (catches new instruction files)
+- Add concrete verification commands for every audit check
+- Add MCP tools regeneration procedure (5-step with count verification)
+- Add cross-file consistency check (MCP table, packages, feeds)
+- Make Step 3 output structured (summary + change table)
+- Remove weekly issue churn (comment on PR instead)
+- Add scope guardrails (no general docs, case-sensitive paths)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-04-16T11:15:15Z,2026-04-16T11:15:15Z,1,2,96,41,"["".github/workflows/ai-docs-audit.lock.yml"", "".github/workflows/ai-docs-audit.md""]",35,Add weekly AI docs audit via Copilot coding agent,"## Summary
+
+Adds a **GitHub Agentic Workflow** (`gh aw`) that runs weekly to audit AI configuration files against the actual codebase and opens draft PRs when they drift.
+
+## How it works
+
+The workflow is defined as a Markdown file (`.github/workflows/ai-docs-audit.md`) that compiles to a GitHub Actions lock file via `gh aw compile`.
+
+1. **Gathers merged PRs** from the past 7 days, prioritizing changes to MCP tools, `.csproj`, `global.json`, NuGet feeds, and pipeline YAML
+2. **Discovers and audits all AI config files** with concrete verification commands:
+   - `AGENTS. MCP tools table (scans `[McpServerTool]` attributes with count verification), package list, build commands, feeds, SDK versionmd` 
+   - `.github/copilot-instructions. platform patterns, MCP naming conventions, Arcade gotchasmd` 
+   - `.github/instructions/*.instructions. architecture, MCP tools guide, testing, packagingmd` 
+3. **Cross-file consistency  verifies MCP table, packages, and feeds stay in sync across all filespass** 
+4. **Opens a draft PR** via safe-outputs if anything needs updating, or comments on the latest merged PR confirming docs are current
+
+## Security model
+
+- **Read-only** on maui-labs (`contents: read`, `pull-requests: read`, `issues: read`)
+- **Safe-outputs  draft PRs with `[ai-docs]` prefix, max 1 PR, auto-labeledonly** 
+- ** network firewall with allowlist, restricted bash tools (no write commands)Sandboxed** 
+- **No self- weekly schedule + workflow_dispatch only, no PR/push triggerstriggering** 
+- **Multi-model reviewed** (Sonnet 4.5: 10/10, Haiku 4.5: 9/10, GPT-5.2: 8/10 on content quality)
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `.github/workflows/ai-docs-audit.md` | Workflow definition (natural language + YAML frontmatter) |
+| `.github/workflows/ai-docs-audit.lock.yml` | Compiled GitHub Actions YAML (auto-generated, do not edit) |
+| `.github/aw/actions-lock.json` | SHA-pinned action references |
+| `.gitattributes` | Marks `.lock.yml` files as generated |
+
+## Changes since initial PR
+
+- Rebased onto latest main (PR #34 now  all referenced files exist)merged 
+ `src/Cli/*.slnf` path
+ `src/Cli/Microsoft.Maui.Cli/DevFlow/Mcp/Tools/*.cs`
+- Replaced non-existent `allowed-files` reference with explicit file scope
+- Added `git` to allowed bash tools
+- Made Step 1 actionable with focus areas and early-exit for no-PR weeks
+- Added file discovery step (catches newly added instruction files)
+- Added concrete `grep`/`find`/`cat` verification commands for every audit check
+- Added MCP tools 5-step regeneration procedure with count verification
+- Added cross-file consistency pass with extraction/diff commands
+- Structured Step 3 output (PR description template with change table)
+- Removed weekly ""all clear"" issue churn (comment on PR instead)
+- Added scope guardrails (no general docs, case-sensitive paths)
+ `grep -rl | wc -l`
+ proper `find -type f \( -o \)`
+- Recompiled lock file after all changes
+
+## Follow-up
+
+- [ ] Add `.claude/skills/` directory to audit scope (separate PR)",closed,jfversluis,User,"[""ai-docs-audit""]",feature/ai-docs-keeper,main,2026-03-29T18:41:04Z,2026-04-16T11:44:14Z,https://github.com/dotnet/maui-labs/pull/35,2026-11-25T01:26:06Z
+dotnet/maui-labs,a1567cc9c6587eb37678c54527a606e08fd84444,ok,"feat: Comprehensive update to ai-docs-audit + self-audit step (#255)
+
+Updated the weekly audit workflow to cover the full current repo:
+
+Focus areas:
+- Added CLI Commands, AI command group, Comet, Go, Essentials.AI,
+  AppProjectReference, all 3 platform backends, skills marketplace,
+  GitHub Actions workflows, AzDO pipelines
+
+AGENTS.md audit:
+- Added products table verification (all 9 products)
+- Added CLI command groups check (9 groups incl. go, profile, ai)
+- Added agent skills marketplace check
+- Expanded package check to include platforms/
+
+copilot-instructions.md audit:
+- Added CLI command conventions check
+- Added new product checklist verification
+
+packaging.instructions.md audit:
+- Added template packages check
+
+Cross-file consistency:
+- Added CLI commands cross-check
+
+Self-audit (new Step 3):
+- Workflow audits its own focus areas, product list, instruction
+  files, agentic workflows, and skills for drift
+- Opens an issue if this workflow itself needs updating
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-05-08T07:52:42Z,2026-05-08T07:52:42Z,1,2,95,38,"["".github/workflows/ai-docs-audit.lock.yml"", "".github/workflows/ai-docs-audit.md""]",255,feat: Update ai-docs- full repo coverage + self-audit,"Comprehensive update to the weekly AI docs audit workflow. Covers all 9 products, all CLI commands, skills marketplace, and adds a self-audit step that flags when the workflow itself has drifted from the repo structure.audit",closed,jfversluis,User,[],fix/ai-docs-audit-update,main,2026-05-07T13:17:19Z,2026-05-08T07:52:43Z,https://github.com/dotnet/maui-labs/pull/255,2026-11-25T01:26:07Z
+dotnet/maui-labs,e946f1d8c29596daa37b6148721cf304f6e59ce9,ok,"fix: Simplify docs-check to issue-only, remove noise (#249)
+
+- Remove create-pull-request (token can't push to docs-maui)
+- Remove add-comment for 'no docs needed' (silent skip instead)
+- Remove checkout of docs-maui (not needed for issue creation)
+- Issue body is self-contained with source PR link, summary,
+  affected pages, and suggested  ready for an agenticchanges
+  workflow on the docs-maui side to pick up
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jfversluis,User,2026-05-06T21:18:32Z,2026-05-06T21:18:32Z,1,2,74,250,"["".github/workflows/pr-docs-check.lock.yml"", "".github/workflows/pr-docs-check.md""]",249,"fix: Docs-check  reliable issues, no noise","Simplifies the pr-docs-check workflow:workflow 
+- Issue-only output (no cross-repo push needed)
+- Silent skip when no docs needed (no 'no docs needed' comments)
+- Self-contained issue body for downstream agentic workflow on docs-maui
+- No labels (avoids permission issues)",closed,jfversluis,User,[],fix/docs-check-issues-only,main,2026-05-06T21:10:45Z,2026-05-06T21:18:33Z,https://github.com/dotnet/maui-labs/pull/249,2026-11-25T01:26:09Z

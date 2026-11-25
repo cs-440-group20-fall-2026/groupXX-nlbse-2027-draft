@@ -1,0 +1,232 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+elastic/elastic-docs-skills,10efff0a3b066b18592bbb6691409d701b7856d0,ok,"Constrain skill freshness PR output
+
+Clarify that the freshness workflow must emit exactly one create-pull-request safe output so safe-output processing does not reject duplicated PR requests.
+
+Co-authored-by: GPT-5.5 <noreply@openai.com>
+Co-authored-by: Cursor <cursoragent@cursor.com>",theletterf,User,2026-05-26T10:54:10Z,2026-05-26T10:54:10Z,1,1,11,1,"["".github/workflows/skill-freshness.md""]",82,Constrain skill freshness PR output,"## Summary
+- Clarifies that the skill freshness workflow must request PR creation through exactly one `create-pull-request` safe output.
+- Tells the agent not to run `gh pr create`, write extra PR JSON, or emit `report_incomplete` after the PR request.
+
+## Test plan
+- [x] Ran `gh-aw v0.76.1 compile skill-freshness --approve`.
+- [x] Ran `gh-aw v0.76.1 compile skill-freshness --no-emit --validate`.
+
+
+Made with [Cursor](https://cursor.com)",closed,theletterf,User,[],fix-skill-freshness-single-pr-output,main,2026-05-26T10:54:26Z,2026-05-26T10:57:27Z,https://github.com/elastic/elastic-docs-skills/pull/82,2026-11-25T01:29:11Z
+elastic/elastic-docs-skills,20963b72b58ba272aa3b32a0f91aca2a3182e87e,ok,Merge branch 'main' into repo-improvements,theletterf,User,2026-03-05T10:26:27Z,2026-03-05T10:26:27Z,2,22,3286,255,"["".claude/skills/create-skill/SKILL.md"", "".claude/skills/create-skill/agents/analyzer.md"", "".claude/skills/create-skill/agents/comparator.md"", "".claude/skills/create-skill/agents/grader.md"", "".claude/skills/create-skill/references/eval-schemas.md"", "".github/aw/actions-lock.json"", "".github/workflows/skill-eval-test.lock.yml"", "".github/workflows/skill-eval-test.md"", "".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md"", "".github/workflows/skill-quality-review.lock.yml"", "".github/workflows/skill-quality-review.md"", "".github/workflows/validate-skills.yml"", ""README.md"", ""skills/authoring/applies-to-tagging/evals/evals.json"", ""skills/authoring/content-type-checker/evals/evals.json"", ""skills/authoring/docs-redirects/evals/evals.json"", ""skills/authoring/docs-syntax-help/SKILL.md"", ""skills/authoring/docs-syntax-help/evals/evals.json"", ""skills/review/crosslink-validator/evals/evals.json"", ""skills/review/docs-check-style/evals/evals.json"", ""skills/workflow/docs-retro/evals/evals.json""]",13,Improve repo quality and maintainability,"## Summary
+
+- **`sources:` frontmatter field** — All skills with upstream documentation URLs now declare them in YAML frontmatter. The freshness checker agent and workflow read from this field instead of hardcoding URLs, so adding a new skill automatically includes it in freshness checks.
+- **CLAUDE.md** — Project guide for contributors using Claude Code in this repo: layout, skill anatomy, categories, conventions, gh-aw workflow docs.
+- **CONTRIBUTING.md** — Detailed contribution guidelines: category taxonomy, frontmatter field guidelines (when to use `context: fork`, `argument-hint`, `sources`, etc.), eval writing guide, versioning rules, contradiction avoidance.
+- **`--update` installer flag** — `./install.sh --update` compares installed skill versions against the catalog and updates any that have newer versions.
+- **gh-aw update checker** — New `check-aw-updates.yml` workflow runs weekly, recompiles lock files via `gh aw compile`, and opens a PR if anything changed.
+- **Eval validation in CI** — `validate-skills.yml` now also validates `evals/evals.json` files for correct JSON structure and required fields (`id`, `prompt`, `expectations`).
+- **`argument-hint` on all arg-accepting skills** — Added to applies-to-tagging, content-type-checker, docs-redirects, docs-syntax-help, crosslink-validator.
+- **Bugfix** — Removed stray `---` delimiter in docs-retro SKILL.md that could confuse frontmatter parsers.
+
+## Test plan
+
+- [ ] Verify CI passes on this PR (skill validation + eval validation)
+- [ ] Run `./install.sh --list` and `./install.sh --update` locally
+- [ ] Confirm skills with new `sources:` field still parse correctly as Claude Code skills
+- [ ] Review CONTRIBUTING.md for completeness relative to existing skills
+
+Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],repo-improvements,main,2026-03-05T10:24:22Z,2026-03-05T10:26:39Z,https://github.com/elastic/elastic-docs-skills/pull/13,2026-11-25T01:29:13Z
+elastic/elastic-docs-skills,2f9f60eefe9a3e1359d06a05cd9642b2fe7cf0cd,ok,"Update skill-freshness workflow to bump plugin.json on PR
+
+Teach the freshness agent to patch-increment .claude-plugin/plugin.json
+whenever it updates skills and opens a PR, keeping the plugin manifest
+in sync with the CI version-bump requirement added in #43.
+
+Also upgrades gh-aw from v0.61.0 to v0.63.0 and recompiles the lock file.
+
+Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-24T09:31:24Z,2026-03-24T09:31:24Z,1,2,232,354,"["".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md""]",44,Update skill-freshness workflow to bump plugin.json on PR,"## Summary
+
+- Teaches the `skill-freshness` agentic workflow to patch-increment `.claude-plugin/plugin.json` whenever it updates skills and opens a PR — keeps the plugin manifest in sync with the CI check introduced in #43
+- Upgrades `gh-aw` from v0.61.0 to v0.63.0 and recompiles the lock file
+
+## Dependencies
+
+Should be merged after #43.
+
+## Test plan
+
+- [ ] Trigger the freshness workflow manually (`workflow_dispatch`) after #43 merges
+- [ ] Confirm the resulting PR includes a `plugin.json` version bump alongside any skill updates
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],feat/freshness-plugin-bump,main,2026-03-24T09:31:43Z,2026-03-24T09:32:47Z,https://github.com/elastic/elastic-docs-skills/pull/44,2026-11-25T01:29:14Z
+elastic/elastic-docs-skills,32c044a5b9efd915a0961ee53a580d035559ec0c,no_pr,"Switch license to Apache-2.0 and add copyright headers
+
+Replace CC-BY-4.0 with Apache-2.0 license and add the official Elastic
+Apache 2.0 copyright header to all non-autogenerated files: scripts,
+workflows, agent instructions, and skill files. Update the create-skill
+meta-skill to require license headers in new skills.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-04T10:31:07Z,2026-03-04T10:31:07Z,1,15,434,396,"["".claude/skills/create-skill/SKILL.md"", "".github/agents/docs-freshness-checker.agent.md"", "".github/copilot-setup-steps.yml"", "".github/workflows/skill-freshness.md"", "".github/workflows/validate-skills.yml"", ""LICENSE.txt"", ""README.md"", ""install.sh"", ""skills/authoring/applies-to-tagging/SKILL.md"", ""skills/authoring/content-type-checker/SKILL.md"", ""skills/authoring/docs-syntax-help/SKILL.md"", ""skills/review/crosslink-validator/SKILL.md"", ""skills/review/docs-check-style/SKILL.md"", ""skills/workflow/docs-retro/SKILL.md"", ""tui.py""]",,,,,,,,,,,,,2026-11-25T01:29:16Z
+elastic/elastic-docs-skills,48e4633c4eca87d97c75dd1f0b46721cb9648491,ok,"Update skill catalog structure and metadata
+
+Align the plugin, catalog generation, and contributor guidance with the revised skill categories and naming policy.
+
+Co-authored-by: GPT-5.5 <noreply@openai.com>
+Co-authored-by: Cursor <cursoragent@cursor.com>",theletterf,User,2026-05-07T12:01:55Z,2026-05-07T12:01:55Z,1,37,259,782,"["".claude-plugin/plugin.json"", "".github/aw/actions-lock.json"", "".github/scripts/generate-catalog.py"", "".github/workflows/skill-quality-review.lock.yml"", "".github/workflows/skill-quality-review.md"", ""CLAUDE.md"", ""CONTRIBUTING.md"", ""README.md"", ""skills/authoring/content-type-checker/SKILL.md"", ""skills/authoring/content-type-checker/evals/evals.json"", ""skills/authoring/docs-redirects/SKILL.md"", ""skills/authoring/docs-syntax-help/SKILL.md"", ""skills/authoring/frontmatter-description/SKILL.md"", ""skills/authoring/frontmatter-description/evals/evals.json"", ""skills/authoring/llm-matrix-update/SKILL.md"", ""skills/authoring/llm-matrix-update/evals/evals.json"", ""skills/authoring/page-opening-optimizer/SKILL.md"", ""skills/authoring/page-opening-optimizer/evals/evals.json"", ""skills/changelogs/changelog-tool/SKILL.md"", ""skills/changelogs/changelog-tool/evals/evals.json"", ""skills/changelogs/docs-kibana-release-notes/SKILL.md"", ""skills/changelogs/docs-kibana-release-notes/evals/evals.json"", ""skills/changelogs/docs-serverless-changelog/SKILL.md"", ""skills/changelogs/docs-serverless-changelog/evals/evals.json"", ""skills/changelogs/fix-changelog/SKILL.md"", ""skills/changelogs/review-changelog/SKILL.md"", ""skills/project/lens-chart-page/SKILL.md"", ""skills/project/lens-chart-settings/SKILL.md"", ""skills/project/lens-chart-settings/evals/evals.json"", ""skills/review/crosslink-validator/SKILL.md"", ""skills/review/crosslink-validator/evals/evals.json"", ""skills/review/docs-check-style/SKILL.md"", ""skills/review/frontmatter-audit/SKILL.md"", ""skills/review/frontmatter-audit/evals/evals.json"", ""skills/review/skill-review/SKILL.md"", ""skills/workflow/docs-retro/SKILL.md"", ""skills/workflow/docs-retro/evals/evals.json""]",66,Update skill catalog structure and metadata,"## Summary
+- Removes retired skills, moves changelog and release-notes skills into `skills/changelogs`, and bumps changed skill versions.
+- Updates plugin metadata, catalog generation, contributor docs, and quality-review workflow guidance for the new category and `docs-` naming policy.
+- Recompiles the skill quality review workflow lock file.
+
+## Test plan
+- Validated skill frontmatter rules with the same checks used by `validate-skills.yml`.
+- Validated every `evals.json` with `python3 -m json.tool`.
+- Ran `bash -n install.sh` and `python3 -m py_compile tui.py .github/scripts/generate-catalog.py`.
+- Ran `python3 .github/scripts/generate-catalog.py`.
+- Recompiled `.github/workflows/skill-quality-review.md` with `gh aw compile`.
+
+Made with [Cursor](https://cursor.com)",closed,theletterf,User,[],bump-skill-versions,main,2026-05-07T12:03:02Z,2026-05-07T12:34:53Z,https://github.com/elastic/elastic-docs-skills/pull/66,2026-11-25T01:29:17Z
+elastic/elastic-docs-skills,5dbc2ed5c97f67ebc6c437dfb4bd936e049d3f8b,no_pr,"Update gh-aw workflow locks to v0.80.8
+
+Recompile agentic workflows with gh-aw v0.80.8 and enable token-based Copilot requests so the generated workflows no longer require a COPILOT_GITHUB_TOKEN secret.
+
+Co-authored-by: GPT-5.5 <noreply@openai.com>
+Co-authored-by: Cursor <cursoragent@cursor.com>",theletterf,User,2026-06-22T06:45:07Z,2026-06-22T06:45:07Z,1,7,709,577,"["".github/aw/actions-lock.json"", "".github/workflows/skill-eval-test.lock.yml"", "".github/workflows/skill-eval-test.md"", "".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md"", "".github/workflows/skill-quality-review.lock.yml"", "".github/workflows/skill-quality-review.md""]",,,,,,,,,,,,,2026-11-25T01:29:19Z
+elastic/elastic-docs-skills,8b6c61849ce464fb82b6083032a84e86e0c44bbc,ok,"Add skill quality review gh-aw workflow
+
+New agentic workflow that reviews skills changed in a PR for quality
+issues based on Claude Skills documentation and skill-validator
+criteria, then posts an advisory comment with findings.
+
+Also recompiles existing lock files with gh-aw v0.53.3.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-05T09:51:18Z,2026-03-05T09:51:18Z,1,4,1495,203,"["".github/aw/actions-lock.json"", "".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-quality-review.lock.yml"", "".github/workflows/skill-quality-review.md""]",11,Add skill quality review agentic workflow,"## Summary
+
+- Adds a new gh-aw workflow (`.github/workflows/skill-quality-review.md`) that reviews skills changed in PRs for quality issues and posts an advisory comment
+- Evaluates against structure checks, content quality metrics (from skill-validator criteria), clarity/actionability (from Claude Skills docs), and contamination awareness
+- Recompiles existing `skill-freshness.lock.yml` with gh-aw v0.53.3
+
+## Test plan
+
+- [ ] Open a PR that modifies a skill and verify the workflow triggers
+- [ ] Check that the posted comment follows the expected format
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],add-skill-quality-review,main,2026-03-05T09:51:33Z,2026-03-05T10:00:29Z,https://github.com/elastic/elastic-docs-skills/pull/11,2026-11-25T01:29:20Z
+elastic/elastic-docs-skills,a6da63e28777e1961160627d55ff0ac4cf920ca4,no_pr,"Instruct agent to fetch .md variants of source URLs
+
+The Elastic docs sites serve LLM-friendly markdown when .md is
+appended to the URL. This gives the agent clean content to compare
+against instead of raw HTML.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-02-23T17:25:51Z,2026-02-23T17:25:51Z,1,1,2,1,"["".github/workflows/skill-freshness.md""]",,,,,,,,,,,,,2026-11-25T01:29:22Z
+elastic/elastic-docs-skills,a7a83416e94723eecf51f8c613d13cd144154589,ok,"Improve repo quality: sources frontmatter, CLAUDE.md, CONTRIBUTING.md, CI, installer
+
+- Add `sources:` frontmatter field to all skills with upstream URLs
+- Update freshness checker agent and workflow to read sources from frontmatter
+- Add CLAUDE.md with project conventions and repo guide
+- Add CONTRIBUTING.md with category taxonomy, eval guide, and frontmatter guidelines
+- Add `--update` flag to installer for updating installed skills
+- Add `check-aw-updates.yml` workflow for automated gh-aw lock file recompilation
+- Add eval JSON schema validation to CI (`validate-skills.yml`)
+- Add `argument-hint` to all skills that accept arguments
+- Fix docs-retro double frontmatter delimiter
+- Update README with new features and link to CONTRIBUTING.md
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-05T10:24:01Z,2026-03-05T10:24:01Z,1,15,463,44,"["".github/agents/docs-freshness-checker.agent.md"", "".github/workflows/check-aw-updates.yml"", "".github/workflows/skill-freshness.md"", "".github/workflows/validate-skills.yml"", ""CLAUDE.md"", ""CONTRIBUTING.md"", ""README.md"", ""install.sh"", ""skills/authoring/applies-to-tagging/SKILL.md"", ""skills/authoring/content-type-checker/SKILL.md"", ""skills/authoring/docs-redirects/SKILL.md"", ""skills/authoring/docs-syntax-help/SKILL.md"", ""skills/review/crosslink-validator/SKILL.md"", ""skills/review/docs-check-style/SKILL.md"", ""skills/workflow/docs-retro/SKILL.md""]",13,Improve repo quality and maintainability,"## Summary
+
+- **`sources:` frontmatter field** — All skills with upstream documentation URLs now declare them in YAML frontmatter. The freshness checker agent and workflow read from this field instead of hardcoding URLs, so adding a new skill automatically includes it in freshness checks.
+- **CLAUDE.md** — Project guide for contributors using Claude Code in this repo: layout, skill anatomy, categories, conventions, gh-aw workflow docs.
+- **CONTRIBUTING.md** — Detailed contribution guidelines: category taxonomy, frontmatter field guidelines (when to use `context: fork`, `argument-hint`, `sources`, etc.), eval writing guide, versioning rules, contradiction avoidance.
+- **`--update` installer flag** — `./install.sh --update` compares installed skill versions against the catalog and updates any that have newer versions.
+- **gh-aw update checker** — New `check-aw-updates.yml` workflow runs weekly, recompiles lock files via `gh aw compile`, and opens a PR if anything changed.
+- **Eval validation in CI** — `validate-skills.yml` now also validates `evals/evals.json` files for correct JSON structure and required fields (`id`, `prompt`, `expectations`).
+- **`argument-hint` on all arg-accepting skills** — Added to applies-to-tagging, content-type-checker, docs-redirects, docs-syntax-help, crosslink-validator.
+- **Bugfix** — Removed stray `---` delimiter in docs-retro SKILL.md that could confuse frontmatter parsers.
+
+## Test plan
+
+- [ ] Verify CI passes on this PR (skill validation + eval validation)
+- [ ] Run `./install.sh --list` and `./install.sh --update` locally
+- [ ] Confirm skills with new `sources:` field still parse correctly as Claude Code skills
+- [ ] Review CONTRIBUTING.md for completeness relative to existing skills
+
+Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],repo-improvements,main,2026-03-05T10:24:22Z,2026-03-05T10:26:39Z,https://github.com/elastic/elastic-docs-skills/pull/13,2026-11-25T01:29:23Z
+elastic/elastic-docs-skills,c514fe77a5c1739bb31906ec8134e26ad50b650a,ok,"Integrate Skill Creator evaluation framework
+
+- Add evals/evals.json to all 7 skills with 2-3 test cases each,
+  covering core use cases, edge cases, and validation scenarios
+- Bundle grader, comparator, and analyzer agents from Skill Creator
+  into .claude/skills/create-skill/ for local eval workflows
+- Add eval-schemas.md reference documenting JSON schemas
+- Update /create-skill to generate evals (step 5) and offer
+  description optimization (step 6) as part of skill authoring
+- Add skill-eval-test gh-aw workflow that runs evals against skills
+  changed in PRs and posts results as an advisory comment
+- Extend skill-freshness workflow with post-update eval checks and
+  A/B regression detection when skills are automatically updated
+
+Inspired by: https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-05T10:09:04Z,2026-03-05T10:09:04Z,1,17,2033,205,"["".claude/skills/create-skill/SKILL.md"", "".claude/skills/create-skill/agents/analyzer.md"", "".claude/skills/create-skill/agents/comparator.md"", "".claude/skills/create-skill/agents/grader.md"", "".claude/skills/create-skill/references/eval-schemas.md"", "".github/aw/actions-lock.json"", "".github/workflows/skill-eval-test.lock.yml"", "".github/workflows/skill-eval-test.md"", "".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md"", ""skills/authoring/applies-to-tagging/evals/evals.json"", ""skills/authoring/content-type-checker/evals/evals.json"", ""skills/authoring/docs-redirects/evals/evals.json"", ""skills/authoring/docs-syntax-help/evals/evals.json"", ""skills/review/crosslink-validator/evals/evals.json"", ""skills/review/docs-check-style/evals/evals.json"", ""skills/workflow/docs-retro/evals/evals.json""]",12,Integrate Skill Creator evaluation framework,"## Summary
+
+Integrates evaluation testing from the [Skill Creator](https://claude.com/blog/improving-skill-creator-test-measure-and-refine-agent-skills) methodology into the skills catalog. Five changes:
+
+### 1. Evals for all existing skills
+Each of the 7 skills now has `evals/evals.json` with 2-3 test cases covering core use cases, edge cases, and validation scenarios. These follow the Skill Creator schema (`prompt`, `expected_output`, `expectations`).
+
+### 2. Skill Creator as a dev dependency
+Bundled grader, comparator, and analyzer agent instructions into `.claude/skills/create-skill/agents/` plus an `eval-schemas.md` reference. These support local eval workflows without requiring a separate clone of the Skill Creator repo.
+
+### 3. `/create-skill` generates evals
+Updated the skill creation flow with two new steps:
+- **Step 5**: Generate `evals/evals.json` with test cases after the skill is approved
+- **Step 6**: Offer description optimization for better triggering accuracy
+
+### 4. Eval testing gh-aw workflow
+New `skill-eval-test.md` workflow triggers on PRs that touch `skills/**`. For each changed skill with evals, it executes the test prompts, grades outputs against expectations, and posts an advisory comment with pass rates.
+
+### 5. A/B regression detection in freshness workflow
+Extended `skill-freshness.md` with a post-update eval check. When the weekly freshness run updates a skill, it runs the skill's evals against both the old and new versions to catch regressions before opening a PR.
+
+## Test plan
+
+- [ ] Verify `evals/evals.json` files are valid JSON with correct schema
+- [ ] Confirm `skill-eval-test` gh-aw workflow compiles and triggers on this PR
+- [ ] Check that `/create-skill` prompts for evals after skill approval
+- [ ] Verify freshness workflow still compiles cleanly
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],integrate-skill-creator,main,2026-03-05T10:09:26Z,2026-03-05T10:11:00Z,https://github.com/elastic/elastic-docs-skills/pull/12,2026-11-25T01:29:25Z
+elastic/elastic-docs-skills,d8078b76548f886b4b85835b35c644d2fc250079,ok,"Make GH-AW workflows idempotent and use Elastic Docs MCP for freshness
+
+- skill-eval-test and skill-quality-review now update existing PR comments
+  instead of posting duplicates on re-runs
+- skill-freshness and docs-freshness-checker agent use the Elastic Docs MCP
+  server to check skills without explicit sources: frontmatter
+- Document the public MCP server (https://www.elastic.co/docs/_mcp/) in CLAUDE.md
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-03-05T10:30:34Z,2026-03-05T10:30:34Z,1,5,46,9,"["".github/agents/docs-freshness-checker.agent.md"", "".github/workflows/skill-eval-test.md"", "".github/workflows/skill-freshness.md"", "".github/workflows/skill-quality-review.md"", ""CLAUDE.md""]",14,Make GH-AW workflows idempotent and use Elastic Docs MCP for freshness,"## Summary
+
+- **Comment idempotency**: `skill-eval-test` and `skill-quality-review` workflows now search for an existing comment and update it on re-runs, instead of posting duplicates.
+- **MCP-based freshness**: `skill-freshness` workflow and `docs-freshness-checker` agent now use the Elastic Docs MCP server (`https://www.elastic.co/docs/_mcp/`) to discover relevant upstream content for skills that lack explicit `sources:` frontmatter. Discovered URLs are added to the skill's frontmatter when drift is found.
+- **CLAUDE.md**: Documents the public Elastic Docs MCP server and its 6 tools.
+
+## Test plan
+
+- [ ] Verify `gh aw compile` succeeds (done locally)
+- [ ] Trigger `skill-eval-test` on a PR with skill changes — confirm it updates rather than duplicates comments
+- [ ] Trigger `skill-quality-review` on the same PR — same check
+- [ ] Run `skill-freshness` manually — confirm it checks skills without `sources:` via MCP
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,theletterf,User,[],improve-aw-idempotency-and-mcp,main,2026-03-05T10:30:49Z,2026-03-05T10:31:15Z,https://github.com/elastic/elastic-docs-skills/pull/14,2026-11-25T01:29:27Z
+elastic/elastic-docs-skills,e4f00773dfbc4b579c875448fbf7e2f6eccf0845,no_pr,"Replace skill-freshness workflow with GitHub Agentic Workflow
+
+The previous workflow tried to assign copilot-swe-agent[bot] via
+gh issue create, which fails if the bot hasn't interacted with the
+repo yet. Replacing with an agentic workflow (.md + compiled lock
+file) so the agent runs the task directly instead of via issue
+assignment.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-02-23T13:56:00Z,2026-02-23T13:56:00Z,1,5,1241,39,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md"", "".github/workflows/skill-freshness.yml""]",,,,,,,,,,,,,2026-11-25T01:29:29Z
+elastic/elastic-docs-skills,e971c7f60c432a67340e5fc32e45ce4da9e9b4c1,no_pr,"Allow Elastic docs domains through agentic workflow firewall
+
+The agent couldn't fetch upstream source URLs because the network
+firewall blocked requests to www.elastic.co and
+docs-v3-preview.elastic.dev. Add both to the allowed list.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>",theletterf,User,2026-02-23T17:13:17Z,2026-02-23T17:13:17Z,1,2,9,5,"["".github/workflows/skill-freshness.lock.yml"", "".github/workflows/skill-freshness.md""]",,,,,,,,,,,,,2026-11-25T01:29:30Z

@@ -1,0 +1,32 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+jonathanpeppers/dotnes,6b381e23a1d969989c06cb6113086a022ac2820f,ok,"Add `/review` agentic workflow for PR code reviews (#483)
+
+* Add /review agentic workflow for PR code reviews
+
+Adds a GitHub Copilot agentic workflow that triggers on /review slash
+commands on pull requests. It uses the existing code-reviewer skill
+rules to perform thorough, automated code reviews with inline comments.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* Initialize gh-aw and compile reviewer lock file
+
+- Add gh-aw setup step to copilot-setup-steps.yml
+- Generate dotnes-reviewer.lock.yml from the .md workflow
+- Add .github/agents/ and .github/aw/ config from gh aw init
+- Update .gitattributes for lock file merge strategy
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",jonathanpeppers,User,2026-05-01T22:07:10Z,2026-05-01T22:07:10Z,1,6,1572,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/dotnes-reviewer.lock.yml"", "".github/workflows/dotnes-reviewer.md""]",483,Add /review agentic workflow for PR code reviews,"Adds a GitHub Copilot agentic workflow (`.github/workflows/dotnes-reviewer.md`) that triggers when a maintainer comments `/review` on a pull request.
+
+The workflow:
+- Uses Claude Opus 4.6 via the Copilot engine
+- Reads the existing `code-reviewer` skill's rules and methodology
+- Conditionally loads rule files based on which file types changed (transpiler, NES programs, MSBuild, tests, etc.)
+- Posts inline review comments with severity levels and a review summary
+- Never approves — uses COMMENT or REQUEST_CHANGES only
+
+Based on the pattern from dotnet/android-tools.",closed,jonathanpeppers,User,[],jonathanpeppers/github-agentic-reviewer,main,2026-05-01T22:01:55Z,2026-05-01T22:07:11Z,https://github.com/jonathanpeppers/dotnes/pull/483,2026-11-25T01:45:58Z

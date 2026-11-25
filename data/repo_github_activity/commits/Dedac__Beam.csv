@@ -1,0 +1,22 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Dedac/Beam,405e1d6d741a603a087da9d79fba9e7076aa226e,no_pr,"Add weekly improvements agentic workflow
+
+Adds a weekly scheduled workflow that analyzes the Beam codebase and
+creates a prioritized GitHub issue with the top 3 improvements.
+Includes auto-cleanup of previous reports.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Dedac,User,2026-04-22T14:44:20Z,2026-04-22T14:44:20Z,1,3,1319,0,"["".github/aw/actions-lock.json"", "".github/workflows/weekly-improvements.lock.yml"", "".github/workflows/weekly-improvements.md""]",,,,,,,,,,,,,2026-11-25T01:12:54Z
+Dedac/Beam,9806477d0f6e9a2a65be0cb49a590414f10d51c1,no_pr,"Add agentic workflow to auto-fix top improvement
+
+Triggers when the weekly improvements issue is created, reads the #1
+priority item, implements it as code changes, and opens a draft PR.
+Skips non-code improvements with a comment explaining why.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Dedac,User,2026-04-22T14:47:40Z,2026-04-22T14:47:40Z,1,2,1360,0,"["".github/workflows/fix-top-improvement.lock.yml"", "".github/workflows/fix-top-improvement.md""]",,,,,,,,,,,,,2026-11-25T01:12:56Z
+Dedac/Beam,e1e3af92829f13caf0f9b586518e782d82004f34,no_pr,"Add workflow_dispatch trigger and bot support to fix-top-improvement
+
+Enables manual triggering and allows github-actions[bot] to trigger
+the workflow when the weekly improvements issue is created via
+safe-outputs.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Dedac,User,2026-04-22T15:31:15Z,2026-04-22T15:31:15Z,1,2,29,18,"["".github/workflows/fix-top-improvement.lock.yml"", "".github/workflows/fix-top-improvement.md""]",,,,,,,,,,,,,2026-11-25T01:12:57Z

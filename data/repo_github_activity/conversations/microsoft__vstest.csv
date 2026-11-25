@@ -1,0 +1,1080 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/vstest,15746,review,4271274384,copilot-pull-request-reviewer[bot],Bot,2026-05-12T10:11:49Z,COMMENTED,,"## Pull request overview
+
+This PR introduces GitHub Agentic Workflows (gh-aw) assets to automate recurring repository maintenance tasks (PR review, test generation, daily QA, issue triage, and PR digests) and adds/updates agent-facing repo knowledge to reduce common vstest-specific pitfalls.
+
+**Changes:**
+- Adds a repo knowledge base (`AGENTS.md`) plus shared build/setup guidance for workflows.
+- Adds multiple gh-aw workflow source `.md` files and their generated `.lock.yml` counterparts for PR review, QA, issue triage, PR digest, and test generation.
+- Updates Copilot/agent configuration files and marks workflow lock files as generated.
+
+### Reviewed changes
+
+Copilot reviewed 12 out of 12 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| AGENTS.md | Adds consolidated vstest-specific architecture/build/gotchas guidance for agents. |
+| .github/workflows/shared/repo-build-setup.md | Shared build/test/pack quick reference imported by workflows. |
+| .github/workflows/pr-expert-reviewer.md | Defines the “expert PR review” agent prompt and workflow frontmatter. |
+| .github/workflows/pr-expert-reviewer.lock.yml | Generated workflow implementation for the expert PR review agent. |
+| .github/workflows/issue-repro-triage.md | Defines issue triage + repro + draft-fix PR agent prompt and workflow frontmatter. |
+| .github/workflows/issue-repro-triage.lock.yml | Generated workflow implementation for issue triage/auto-fix. |
+| .github/workflows/daily-qa.md | Defines daily QA agent prompt and workflow frontmatter. |
+| .github/workflows/daily-qa.lock.yml | Generated workflow implementation for daily QA. |
+| .github/workflows/add-tests.md | Defines `/add-tests` slash-command workflow for test generation. |
+| .github/workflows/add-tests.lock.yml | Generated workflow implementation for `/add-tests`. |
+| .github/workflows/pr-attention-router.md | Defines daily PR action digest workflow prompt/frontmatter. |
+| .github/workflows/pr-attention-router.lock.yml | Generated workflow implementation for PR action digest. |
+| .github/copilot-instructions.md | Adds a “vstest-specific knowledge” section for agents/contributors. |
+| .github/aw/actions-lock.json | Adds pinned action SHAs for gh-aw-related actions. |
+| .github/agents/agentic-workflows.agent.md | Adds an internal dispatcher agent description for working with gh-aw. |
+| .gitattributes | Marks `.lock.yml` files as generated and configures merge behavior. |
+</details>
+
+
+
+
+",2026-11-25T02:47:32Z
+microsoft/vstest,15746,review,4271277682,YuliiaKovalova,User,2026-05-12T10:12:14Z,APPROVED,,,2026-11-25T02:47:32Z
+microsoft/vstest,15746,review_comment,3225525364,Copilot,Bot,2026-05-12T10:11:47Z,,AGENTS.md,"The app.config paths in this binding-redirect guidance are missing the `src/` prefix. In this repo the files live at `src/vstest.console/app.config`, `src/testhost.x86/app.config`, and `src/datacollector/app.config`; using the shorter paths will send contributors/agents to non-existent locations.
+",2026-11-25T02:47:32Z
+microsoft/vstest,15746,review_comment,3225525414,Copilot,Bot,2026-05-12T10:11:48Z,,.github/workflows/pr-expert-reviewer.md,"The binding-redirect checklist references `vstest.console/app.config`, `testhost.x86/app.config`, and `datacollector/app.config`, but the actual files are under `src/` (e.g., `src/vstest.console/app.config`). Updating these paths will prevent the workflow prompt from pointing reviewers at non-existent locations.
+",2026-11-25T02:47:32Z
+microsoft/vstest,15746,review_comment,3225525450,Copilot,Bot,2026-05-12T10:11:48Z,,.github/workflows/daily-qa.md,"These binding-redirect paths should include the `src/` prefix (e.g., `src/vstest.console/app.config`, `src/testhost.x86/app.config`, `src/datacollector/app.config`). As written, the workflow prompt points to paths that don't exist in the repo checkout.",2026-11-25T02:47:32Z
+microsoft/vstest,15746,review_comment,3225525487,Copilot,Bot,2026-05-12T10:11:49Z,,.github/copilot-instructions.md,"This new guidance says to never force-push PR branches, but earlier in this same document the 'Monitor PRs' section recommends rebasing and force-pushing when a PR becomes CONFLICTING. Please reconcile these instructions (either remove the force-push recommendation or clarify when, if ever, it's allowed) so contributors/agents get consistent direction.
+",2026-11-25T02:47:32Z
+microsoft/vstest,15749,review,4271543023,copilot-pull-request-reviewer[bot],Bot,2026-05-12T10:52:22Z,COMMENTED,,"## Pull request overview
+
+Adds repo guidance and GitHub Agentic Workflows (gh-aw) scaffolding for vstest, and updates CI path filters so workflow/docs-only changes don’t trigger full Azure Pipelines builds.
+
+**Changes:**
+- Add `AGENTS.md` with vstest architecture/build/testing notes and gh-aw operational gotchas (including secrets management).
+- Introduce several gh-aw workflow sources (`.md`) plus generated workflow lock files (`.lock.yml`) and supporting shared docs/config.
+- Update Azure Pipelines path exclusions and git attributes for generated workflow lock files.
+
+### Reviewed changes
+
+Copilot reviewed 13 out of 13 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| azure-pipelines.yml | Excludes `.github/*` and `AGENTS.md` from CI/PR triggers (intended to skip builds for workflow/doc-only changes). |
+| AGENTS.md | New agent knowledge base including gh-aw tips and “secrets gotcha” guidance. |
+| .github/workflows/shared/repo-build-setup.md | Shared build/setup reference imported by gh-aw workflows. |
+| .github/workflows/pr-expert-reviewer.md | New gh-aw workflow source for an “expert reviewer” PR analysis agent. |
+| .github/workflows/pr-expert-reviewer.lock.yml | Generated lock workflow for `pr-expert-reviewer.md`. |
+| .github/workflows/issue-repro-triage.md | New gh-aw workflow source for issue triage + attempted auto-fix. |
+| .github/workflows/issue-repro-triage.lock.yml | Generated lock workflow for `issue-repro-triage.md`. |
+| .github/workflows/daily-qa.md | New gh-aw workflow source for daily maintenance digest automation. |
+| .github/workflows/daily-qa.lock.yml | Generated lock workflow for `daily-qa.md`. |
+| .github/copilot-instructions.md | Extends Copilot instructions with vstest-specific guidance (assertions/binding redirects/packaging/CI/localization). |
+| .github/aw/actions-lock.json | Adds gh-aw action pin metadata. |
+| .github/agents/agentic-workflows.agent.md | Adds an agent dispatcher/guide for working with gh-aw in this repo. |
+| .gitattributes | Marks `.github/workflows/*.lock.yml` as generated and sets a merge strategy for them. |
+</details>
+
+
+
+
+",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review,4271689709,copilot-pull-request-reviewer[bot],Bot,2026-05-12T11:12:58Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 2 comments.
+
+
+
+",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225768408,Copilot,Bot,2026-05-12T10:52:21Z,,azure-pipelines.yml,"`paths.exclude` uses `.github/*`, which typically matches only files directly under `.github/` and will not exclude nested paths like `.github/workflows/...`. If the goal is to prevent builds from triggering on workflow changes, switch this to a recursive pattern (e.g., `.github/**`).",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225768465,Copilot,Bot,2026-05-12T10:52:21Z,,azure-pipelines.yml,"Same as the CI trigger block above: `.github/*` in `pr.paths.exclude` likely does not exclude nested workflow files (e.g., `.github/workflows/...`). Use a recursive pattern (such as `.github/**`) so PRs that only touch gh-aw workflows don’t trigger the full Azure Pipelines build.",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225768518,Copilot,Bot,2026-05-12T10:52:21Z,,AGENTS.md,"This section says only two secrets are needed (`COPILOT_GITHUB_TOKEN` and `GH_AW_GITHUB_TOKEN`), but the generated workflow lock manifests in this PR also reference `GH_AW_GITHUB_MCP_SERVER_TOKEN` (and some workflows reference `GH_AW_CI_TRIGGER_TOKEN`). Please update this list to reflect the actual required/optional secrets for the workflows being introduced, or clarify which ones are required vs. fallback.
+",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225768547,Copilot,Bot,2026-05-12T10:52:22Z,,AGENTS.md,"PR title/description focus on documenting the `gh aw secrets set` gotcha, but this PR also adds multiple new gh-aw workflows (and their generated `.lock.yml` files), updates Azure Pipelines path filters, and adds a `.gitattributes` rule for lock files. Consider updating the PR title/description to reflect this broader scope so reviewers know to validate workflow behavior and CI trigger changes as well.",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225892935,Copilot,Bot,2026-05-12T11:12:57Z,,AGENTS.md,"AGENTS.md says only two secrets are needed for gh-aw (COPILOT_GITHUB_TOKEN and GH_AW_GITHUB_TOKEN), but the generated workflows in this repo currently list additional secrets (e.g., pr-expert-reviewer.lock.yml includes GH_AW_GITHUB_MCP_SERVER_TOKEN and daily-qa.lock.yml also includes GH_AW_CI_TRIGGER_TOKEN and GITHUB_TOKEN). Please update this bullet to reflect the actual secret set used by the compiled workflows (or clarify which ones are optional/fallbacks) so new contributors don’t misconfigure gh-aw.
+",2026-11-25T02:47:35Z
+microsoft/vstest,15749,review_comment,3225893001,Copilot,Bot,2026-05-12T11:12:58Z,,.github/workflows/daily-qa.md,"Switching `tools.bash` from a command allowlist to `true` effectively grants the agent unrestricted shell access; the compiled lock file reflects this by using `--allow-all-tools --allow-all-paths`. If this wasn’t intentional, consider restoring a tighter allowlist for the shell tool (or otherwise constraining what the agent can execute) to keep the workflow aligned with least-privilege expectations.
+",2026-11-25T02:47:35Z
+microsoft/vstest,15754,review,4272272084,copilot-pull-request-reviewer[bot],Bot,2026-05-12T12:34:16Z,COMMENTED,,"## Pull request overview
+
+Adds a new Agentic Workflows “PR Iteration” workflow intended to follow up on agent-created fix PRs, address review/CI feedback, and keep PRs moving toward green by using cache-memory as the ownership registry.
+
+**Changes:**
+- Added a new PR Iteration workflow (`pr-iteration.md` + compiled `pr-iteration.lock.yml`) triggered by reviews/comments/schedule.
+- Enabled `cache-memory` in Issue Repro Triage and added instructions to register newly created PRs under `auto-fix-prs`.
+- Adjusted existing agentic workflows (manual dispatch for PR expert reviewer; broadened Daily QA bash tool configuration) and updated AGENTS.md guidance for gh-aw usage.
+
+### Reviewed changes
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 7 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| AGENTS.md | Documents gh-aw workflow conventions (secrets, compilation, CI trigger caveat). |
+| .github/workflows/pr-iteration.md | Defines the new PR iteration agent prompt/frontmatter and operating rules. |
+| .github/workflows/pr-iteration.lock.yml | Compiled workflow implementation for PR iteration. |
+| .github/workflows/pr-expert-reviewer.md | Adds `workflow_dispatch` trigger. |
+| .github/workflows/pr-expert-reviewer.lock.yml | Compiled update reflecting manual dispatch support. |
+| .github/workflows/issue-repro-triage.md | Enables cache-memory usage and adds instructions to register created PRs. |
+| .github/workflows/issue-repro-triage.lock.yml | Compiled update enabling cache-memory persistence steps. |
+| .github/workflows/daily-qa.md | Changes bash tool configuration to `bash: true`. |
+| .github/workflows/daily-qa.lock.yml | Compiled update reflecting the broader bash tool permissions. |
+</details>
+
+
+
+
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review,4273253360,nohwnd,User,2026-05-12T14:27:59Z,COMMENTED,,,2026-11-25T02:47:37Z
+microsoft/vstest,15754,review,4273276527,nohwnd,User,2026-05-12T14:30:51Z,COMMENTED,,,2026-11-25T02:47:37Z
+microsoft/vstest,15754,review,4273319399,copilot-pull-request-reviewer[bot],Bot,2026-05-12T14:35:43Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 9 out of 9 changed files in this pull request and generated 5 comments.
+
+
+
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review,4273572019,JanKrivanek,User,2026-05-12T15:02:18Z,APPROVED,,,2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396122,Copilot,Bot,2026-05-12T12:34:14Z,,.github/workflows/pr-iteration.md,"The workflow is expected to push commits/rebases to PR branches, but the workflow permissions are read-only (contents/pull-requests/issues: read). As compiled, the agent configures git to use github.token, so pushes/comments will fail unless you grant the needed write scopes (at least `contents: write`, and whatever scope you expect for commenting). Update the permissions in the .md and re-run `gh aw compile` so the lock file matches.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396205,Copilot,Bot,2026-05-12T12:34:15Z,,.github/workflows/pr-iteration.md,"This workflow assumes `auto-fix-prs` written by Issue Repro Triage will be readable here via cache-memory, but the compiled lock workflows cache `/tmp/gh-aw/cache-memory` under workflow-specific keys (e.g., `GH_AW_WORKFLOW_ID_SANITIZED=issuereprotriage` vs `priteration`). That makes the `auto-fix-prs` list invisible across workflows, so the ownership check will always noop. Use a truly shared store (e.g., PR label/search, issue/PR metadata, or a shared cache-memory scope/key) so both workflows read/write the same backing data.",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396256,Copilot,Bot,2026-05-12T12:34:15Z,,.github/workflows/pr-iteration.md,"The instructions encourage amend/fixup commits and explicitly say to rebase on main. In this repo, AGENTS.md documents ""Never force-push PR branches"" (AGENTS.md:92), and rebasing/amending typically requires force-pushing. Please align the workflow guidance with repo policy (e.g., merge main into the branch instead of rebasing, avoid history rewrites), or explicitly document the exception and safe procedure if force-push is required.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396296,Copilot,Bot,2026-05-12T12:34:15Z,,.github/workflows/pr-iteration.md,"This step instructs the agent to rebase onto main and push when conflicted, which usually requires rewriting history/force-pushing. That conflicts with the repo guidance in AGENTS.md (""Never force-push PR branches""). Consider switching to merging main into the PR branch for conflict resolution, or clarify how this should be done without force-push.",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396325,Copilot,Bot,2026-05-12T12:34:16Z,,.github/workflows/issue-repro-triage.md,"This guidance depends on PR Iteration being able to read the same cache-memory state, but cache-memory as compiled is stored under workflow-specific cache keys; PR Iteration will not see entries written by Issue Repro Triage unless both workflows share the same backing store/scope. Consider using a shared mechanism (e.g., label agent-owned PRs and have PR Iteration query by label) or configure cache-memory so both workflows read/write the same data.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396356,Copilot,Bot,2026-05-12T12:34:16Z,,.github/workflows/issue-repro-triage.md,"The fenced block is labeled as `json` but contains `//` comments and placeholders, which is not valid JSON. Consider changing the fence to `text`/`js` or showing a valid JSON example (without comments) to avoid copy/paste errors when implementing the cache update.",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3226396397,Copilot,Bot,2026-05-12T12:34:16Z,,.github/workflows/daily-qa.md,"Switching from a command allowlist to `bash: true` gives the agent unrestricted shell execution, which significantly increases the blast radius if the prompt is misinterpreted or compromised. If only a subset of commands is needed (build/test/grep/etc.), prefer an explicit allowlist to keep least-privilege.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227233249,nohwnd,User,2026-05-12T14:27:59Z,,.github/workflows/daily-qa.md,"will solve elsewhere
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227254327,nohwnd,User,2026-05-12T14:30:51Z,,.github/workflows/pr-iteration.md,"```suggestion
+   d. Check for merge conflicts. If conflicted, merge main and push.
+```",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227292488,Copilot,Bot,2026-05-12T14:35:41Z,,.github/workflows/pr-iteration.md,"The workflow’s ownership mechanism relies on cache-memory key `auto-fix-prs`, but the Issue Repro Triage workflow does not instruct writing that key (and even says not to rely on workflow-local cache-memory). Additionally, the compiled workflows use different cache scopes (`GH_AW_WORKFLOW_ID_SANITIZED=issuereprotriage` vs `priteration`), so PR Iteration will not see triage’s cache entries. Consider switching ownership to a shared, queryable signal (e.g., label/author marker) or explicitly writing/reading a shared cache-memory namespace/key that both workflows restore/save under the same cache key prefix.",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227292565,Copilot,Bot,2026-05-12T14:35:42Z,,.github/workflows/issue-repro-triage.md,"This guidance says the PR Iteration workflow should find PRs via a shared signal and explicitly says not to rely on workflow-local cache-memory, but the PR Iteration workflow currently requires cache-memory key `auto-fix-prs` for ownership. These workflows won’t line up as written. Align them by either (1) making PR Iteration query by the shared signal (e.g., label + author) or (2) having triage register PR numbers into the exact cache-memory key that PR Iteration reads (and ensure the cache is shared across workflows).",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227292594,Copilot,Bot,2026-05-12T14:35:42Z,,.github/workflows/pr-iteration.md,"The workflow text is self-contradictory about branch history: it says “do not rewrite PR branch history”, but later says to “rebase on main” and “squash fixups”. Rebasing/squashing typically rewrites history. Consider changing this to “merge main” (as you already say earlier) and “use fixup commits; squash at merge time” to match the repo’s stated workflow.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227292646,Copilot,Bot,2026-05-12T14:35:43Z,,AGENTS.md,"This note says “Workflow source files are `.md` in `.github/workflows/`”, but the repo also contains non-agentic workflows authored directly as `.yml` (e.g., `enable-auto-merge.yml`, `copilot-setup-steps.yml`). Suggest clarifying that *agentic* workflow sources are `.md` and `.lock.yml` is generated, to avoid misleading contributors.
+",2026-11-25T02:47:37Z
+microsoft/vstest,15754,review_comment,3227292678,Copilot,Bot,2026-05-12T14:35:43Z,,.github/workflows/issue-repro-triage.md,"The suggested label `agent:auto-fix` conflicts with this workflow’s earlier instruction to “use ONLY these existing repository labels” (and `agent:auto-fix` isn’t referenced anywhere else in the repo). If that label doesn’t already exist, the agent either can’t apply it or would need to violate the “don’t create new labels” rule. Consider using one of the explicitly listed labels, or add `agent:auto-fix` to the allowed list (only if it’s already an existing repo label).
+",2026-11-25T02:47:37Z
+microsoft/vstest,15758,review,4279416797,copilot-pull-request-reviewer[bot],Bot,2026-05-13T07:37:39Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s **gh-aw agent workflow sources** to (1) run the Daily Maintenance Digest at a deterministic time and (2) improve the agent prompt’s markdown table output consistency, plus adjusts PR iteration/triage instructions.
+
+**Changes:**
+- Set the Daily Maintenance Digest schedule to a fixed cron time (`0 4 * * *`).
+- Update PR Iteration workflow guidance (commit strategy and conflict handling) and reduce declared permissions to read-only.
+- Update Issue Repro Triage guidance to register created PRs in shared `cache-memory` (`auto-fix-prs`) for follow-up tracking.
+- Add an explicit rule about producing valid GitHub Markdown tables in the digest output.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-iteration.md | Adjusts permissions and updates iteration guidance (commit approach + conflict handling). |
+| .github/workflows/issue-repro-triage.md | Changes how agent-created PRs are “registered” for PR Iteration via `cache-memory`. |
+| .github/workflows/daily-qa.md | Switches to a fixed cron schedule and adds stricter markdown table output rules. |
+| .github/workflows/daily-qa.lock.yml | Regenerated compiled workflow reflecting the new schedule/prompt content. |
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/pr-iteration.md:93**
+* This instructs the agent to “rebase on main and push” when conflicts occur, which generally requires force-pushing the PR branch. Repo guidance in AGENTS.md says “Never force-push PR branches”; prefer merging main into the PR branch instead, or have the agent stop and comment for human resolution when a rebase would be required.
+```
+      - Push a fix if possible
+   c. Check for unaddressed review comments. If any, address them.
+   d. Check for merge conflicts. If conflicted, rebase on main and push.
+3. Update cache-memory with the cleaned-up list (remove merged/closed PRs).
+```
+</details>
+
+",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review,4279509062,nohwnd,User,2026-05-13T07:51:51Z,COMMENTED,,,2026-11-25T02:47:39Z
+microsoft/vstest,15758,review,4279532708,copilot-pull-request-reviewer[bot],Bot,2026-05-13T07:55:32Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+
+
+",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review,4279538863,Evangelink,User,2026-05-13T07:56:18Z,APPROVED,,,2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232366273,Copilot,Bot,2026-05-13T07:37:38Z,,.github/workflows/pr-iteration.md,"The new guidance to “Prefer amending/fixup commits” implies rewriting PR history (amend/rebase) and typically requires force-push. AGENTS.md explicitly says to never force-push PR branches; please revert this to guidance that keeps linear follow-up commits without history rewrite (or explicitly state “no force-push” if you keep fixup language).
+
+This issue also appears on line 90 of the same file.
+",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232366326,Copilot,Bot,2026-05-13T07:37:38Z,,.github/workflows/daily-qa.md,"If the intent is “6 AM Prague time”, a fixed `0 4 * * *` UTC schedule will be 6 AM only during CEST (UTC+2); in winter (CET, UTC+1) it will run at 5 AM Prague. Consider handling DST explicitly (e.g., run at both 04:00 and 05:00 UTC and exit unless local Prague time is 06:00), or update the description to reflect that the schedule is fixed in UTC.",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232366354,Copilot,Bot,2026-05-13T07:37:39Z,,.github/workflows/issue-repro-triage.md,"The example block is marked as `json` but contains `//` comments, which is not valid JSON. That increases the risk the agent copies the example into a tool output and produces invalid JSON; consider changing the fence language to `text`/`md` or providing a strictly valid JSON example.",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232366379,Copilot,Bot,2026-05-13T07:37:39Z,,.github/workflows/daily-qa.md,"This table guidance mixes a general rule (matching column counts) with a specific separator example `|---|` that only fits a single-column table. To avoid the agent emitting invalid markdown, clarify that the separator row must match the header column count (e.g., `|---|---|---|`).
+",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232444400,nohwnd,User,2026-05-13T07:51:51Z,,.github/workflows/pr-iteration.md,"```suggestion
+   d. Check for merge conflicts. If conflicted, merge main and push.
+```",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232464037,Copilot,Bot,2026-05-13T07:55:30Z,,.github/workflows/daily-qa.md,"The cron here is UTC. `0 4 * * *` matches 6:00 in Prague only during DST (UTC+2); in winter (UTC+1) this will run at 5:00 Prague time. Please either adjust the PR description/instructions to say this is fixed at 04:00 UTC, or add logic/scheduling that keeps it at 06:00 Europe/Prague year-round (e.g., dual cron entries with a runtime guard).",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232464091,Copilot,Bot,2026-05-13T07:55:31Z,,.github/workflows/issue-repro-triage.md,"This fenced block is labeled as `json` but contains `//` comments and placeholders like `<number>`, which makes it invalid JSON. Consider changing the fence to `jsonc`/`text`, or provide a valid JSON example (without comments) so the instruction is unambiguous for automation.",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232464120,Copilot,Bot,2026-05-13T07:55:31Z,,.github/workflows/pr-iteration.md,"This rule says not to amend/rebase or force-push PR branches, but later in the same document the merge-conflict guidance says to rebase on main (and there are also notes about squashing fixups). Please make the guidance consistent (e.g., recommend merging main instead of rebasing if history rewriting is disallowed).
+",2026-11-25T02:47:39Z
+microsoft/vstest,15758,review_comment,3232464134,Copilot,Bot,2026-05-13T07:55:31Z,,.github/workflows/daily-qa.md,"The instruction to always include the `|---|` separator row is ambiguous for multi-column tables (the separator row must have one `---` cell per column, e.g. `|---|---|---|`). Consider rewording so the agent doesn't literally emit a single-column separator for wider tables.
+",2026-11-25T02:47:39Z
+microsoft/vstest,15759,review,4279450876,copilot-pull-request-reviewer[bot],Bot,2026-05-13T07:42:39Z,COMMENTED,,"## Pull request overview
+
+This PR fixes a lock-file drift that prevented the **PR Iteration Agent** workflow from running by bringing the source workflow Markdown back into sync with the committed compiled lock file.
+
+**Changes:**
+- Reverts `pr-iteration.md` workflow permissions back to read-only so the frontmatter hash matches the existing compiled lock file.
+- Updates the compiled lock workflow’s scattered daily cron value (a regen artifact) to match the newly compiled output.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-iteration.md | Restores read-only top-level permissions to realign the source frontmatter with the compiled lock hash and strict-mode expectations. |
+| .github/workflows/pr-iteration.lock.yml | Updates the scattered cron schedule value in the compiled workflow output to reflect the latest compilation. |
+
+
+
+",2026-11-25T02:47:42Z
+microsoft/vstest,15759,review,4279535710,Evangelink,User,2026-05-13T07:55:54Z,APPROVED,,,2026-11-25T02:47:42Z
+microsoft/vstest,15761,review,4280765755,copilot-pull-request-reviewer[bot],Bot,2026-05-13T10:48:35Z,COMMENTED,,"## Pull request overview
+
+This PR updates the **PR Iteration Agent** GitHub workflow configuration to allow the agent to deliver fixes end-to-end by enabling additional **safe-outputs** capabilities, most notably pushing commits back to the PR branch and interacting with review threads.
+
+**Changes:**
+- Add `push-to-pull-request-branch` safe output so the iteration agent can push fixes to its PRs.
+- Add `reply-to-pull-request-review-comment` and `resolve-pull-request-review-thread` safe outputs to respond to review feedback and resolve threads.
+- Regenerate the compiled workflow lock (`pr-iteration.lock.yml`) to include the new safe-output tools and related wiring.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-iteration.md | Adds new safe-outputs configuration for pushing to PR branches and handling review comment/thread interactions. |
+| .github/workflows/pr-iteration.lock.yml | Updates compiled workflow to include new safe-output tooling, permissions, and processing logic for pushing and review interactions. |
+
+
+
+",2026-11-25T02:47:44Z
+microsoft/vstest,15761,review_comment,3233524839,Copilot,Bot,2026-05-13T10:48:35Z,,.github/workflows/pr-iteration.md,"`push-to-pull-request-branch` is configured with `github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}`. In the compiled workflow this gets written into `${RUNNER_TEMP}/gh-aw/safeoutputs/config.json`, and `${RUNNER_TEMP}/gh-aw` is mounted read-only into the agent container; that makes the token potentially readable by the agent, undermining the “pushes must go through safe-outputs” boundary. Prefer keeping the push token only in the post-agent safe-outputs handler step (or store it outside any path mounted into the agent container) so the agent never has direct access to the credential.
+",2026-11-25T02:47:44Z
+microsoft/vstest,15763,review,4281243451,copilot-pull-request-reviewer[bot],Bot,2026-05-13T11:53:38Z,COMMENTED,,"## Pull request overview
+
+This PR updates the agentic workflow documentation to add a daily “backlog processing” loop for Issue Repro Triage and to extend the Daily QA digest template with an Issues Backlog section, aiming to create steady burn-down visibility and progress on open issues/bugs.
+
+**Changes:**
+- Updated Issue Repro Triage scheduled (daily) instructions to include systematic backlog processing with a “one issue per day” selection strategy.
+- Extended the Daily QA digest template with an Issues Backlog table, a “today’s pick” callout, and a weekly trend line.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-repro-triage.md | Refines daily scheduled triage instructions to add structured backlog processing and selection priorities. |
+| .github/workflows/daily-qa.md | Adds an Issues Backlog section to the daily digest template for burn-down visibility. |
+
+
+
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review,4281750572,copilot-pull-request-reviewer[bot],Bot,2026-05-13T12:49:01Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+
+
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review_comment,3233934866,Copilot,Bot,2026-05-13T11:53:37Z,,.github/workflows/daily-qa.md,"The digest references the untriaged label as `Needs: Triage`, but the repo’s actual label name includes the emoji suffix (`Needs: Triage :mag:`). Using a different label name here will lead to incorrect backlog counts/queries and is inconsistent with the other workflow docs and label management policies. Update this to the exact label text used by the repository.
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review_comment,3233934935,Copilot,Bot,2026-05-13T11:53:37Z,,.github/workflows/issue-repro-triage.md,"The new daily instructions have a conflict: step 1 asks to re-evaluate `Needs: Additional Info` issues that were updated, but step 4 says to skip issues you commented on in the last 7 days. That would prevent timely follow-up on updated issues where you recently requested info. Consider scoping the 7-day skip rule to the single “backlog nibble” pick, or exempting issues with new reporter activity since your last comment.
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review_comment,3233934966,Copilot,Bot,2026-05-13T11:53:38Z,,.github/workflows/issue-repro-triage.md,"This section states the daily goal is to “drive open issues to zero,” but earlier in the document the scope is “zero open reproducible bugs” and the workflow focuses on bug repro/auto-fix. Consider tightening the wording here to avoid encouraging the agent to treat non-bug issues (feature requests/questions) as part of the zero-backlog target.
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review_comment,3234349991,Copilot,Bot,2026-05-13T12:49:01Z,,.github/workflows/issue-repro-triage.md,"`State: In-PR` doesn’t appear to be an existing label in this repo; the label used by the GitOps policy is `In-PR`. As written, the daily triage may fail to skip issues that already have an in-flight PR. Update the skip list to reference the correct label name (and keep it consistent with `.github/policies/LabelManagement.IssueUpdated.yml`).
+",2026-11-25T02:47:46Z
+microsoft/vstest,15763,review_comment,3234350051,Copilot,Bot,2026-05-13T12:49:01Z,,.github/workflows/daily-qa.md,"This new “Issues Backlog” digest section introduces several computed metrics (counts by category, “actionable bugs”, “agent-created fix PRs”, and a weekly open/close trend), but the workflow doesn’t specify how to query/derive them (unlike PRs, which have an explicit `gh pr list` command). Add concrete `gh issue list/search` queries and definitions for each category so the daily digest can be generated consistently and accurately.",2026-11-25T02:47:46Z
+microsoft/vstest,15764,review,4282676829,copilot-pull-request-reviewer[bot],Bot,2026-05-13T14:38:53Z,COMMENTED,,"## Pull request overview
+
+This PR updates the GitHub agent workflow definitions to ensure the Issue Repro Triage agent can authenticate with a write-capable token when creating draft fix PRs, and enhances the Daily QA digest template with an issues-backlog section to make daily triage progress more visible.
+
+**Changes:**
+- Adds `github-token: ${{ secrets.GH_AW_GITHUB_TOKEN }}` to `safe-outputs.create-pull-request` for the Issue Repro Triage workflow so PR creation/pushes use the intended PAT.
+- Refines the daily (`schedule`) triage guidance to prioritize follow-ups and limit re-triage churn.
+- Extends the Daily QA digest template with an “Issues Backlog” summary table and daily pick/trend placeholders.
+
+### Reviewed changes
+
+Copilot reviewed 1 out of 1 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-repro-triage.md | Configures the safe-output PR creation token and updates daily triage instructions. |
+| .github/workflows/daily-qa.md | Adds an issues backlog section to the digest template. |
+
+
+
+",2026-11-25T02:47:48Z
+microsoft/vstest,15764,review,4282746643,copilot-pull-request-reviewer[bot],Bot,2026-05-13T14:47:19Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no new comments.
+
+
+
+",2026-11-25T02:47:48Z
+microsoft/vstest,15769,review,4288469751,copilot-pull-request-reviewer[bot],Bot,2026-05-14T08:26:53Z,COMMENTED,,"## Pull request overview
+
+This PR updates the repository’s agentic workflow prompts/config to increase issue triage throughput, improve PR hygiene checks, and fix a few recurring workflow/prompt issues (review footer duplication, label counting guidance, maintainer notification).
+
+**Changes:**
+- Increased Issue Repro Triage cadence (every 12h) and per-run capacity (up to 3 issues), with expanded safe-output limits and longer timeout.
+- Added PR description alignment checks to the PR Iteration workflow instructions.
+- Updated Daily QA digest instructions (label counting guidance + explicitly calling out `@nohwnd`) and prevented duplicate “Reviewed by” footers in expert reviews.
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 2 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-iteration.md | Adds instructions to validate/refresh PR descriptions during iteration. |
+| .github/workflows/pr-expert-reviewer.md | Prevents duplicated review footers by documenting the framework behavior. |
+| .github/workflows/issue-repro-triage.md | Moves scheduled triage to every 12h, increases per-run throughput, and updates safe-output limits/timeouts. |
+| .github/workflows/issue-repro-triage.lock.yml | Regenerated compiled workflow with updated cron and safe-output config. |
+| .github/workflows/daily-qa.md | Updates daily digest guidance for maintainer notification and label counting. |
+</details>
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/daily-qa.md:172**
+* This section says the Issue Repro Triage agent runs daily and picks one issue, but `issue-repro-triage` was updated in this PR to run every 12h and process up to 3 issues per run. Please update this guidance so the digest reflects current triage behavior and doesn’t mislead maintainers.
+```
+| Agent-created fix PRs in flight | N |
+
+**Issue Triage Progress**: The Issue Repro Triage agent runs daily and picks one issue to investigate. Check for recent `issue-repro-triage` workflow runs and report what it worked on. If it created a draft fix PR, mention it here.
+
+**Trend**: ↓ N issues closed this week / ↑ N new issues opened
+```
+</details>
+
+",2026-11-25T02:47:50Z
+microsoft/vstest,15769,review_comment,3240084530,Copilot,Bot,2026-05-14T08:26:53Z,,.github/workflows/daily-qa.md,"The instructions require mentioning `@nohwnd` so they get an email notification, but this workflow’s safe-outputs configuration disables mentions (`mentions: false`, `allowed-github-references: []`). With mentions disabled, the generated digest body will likely be rejected/sanitized or won’t notify the maintainer. Either enable/allow the `@nohwnd` mention in safe-outputs, or remove the requirement to mention them.
+
+This issue also appears on line 168 of the same file.
+",2026-11-25T02:47:50Z
+microsoft/vstest,15769,review_comment,3240084568,Copilot,Bot,2026-05-14T08:26:53Z,,.github/workflows/pr-iteration.md,"These steps instruct the agent to rewrite the PR description if it’s stale, but this workflow only has `pull-requests: read` permission and its safe-outputs don’t include any tool to update a PR body/title. As written, the agent can’t actually perform this action; either add the required write permission + a safe-output for updating PR metadata, or change the instruction to only flag the mismatch in a comment for a human to fix.",2026-11-25T02:47:50Z
+microsoft/vstest,15770,review,4288505713,copilot-pull-request-reviewer[bot],Bot,2026-05-14T08:33:50Z,COMMENTED,,"## Pull request overview
+
+Updates agentic workflow configuration so daily digest mentions can notify the maintainer, and PR iteration guidance flags stale PR descriptions via comments instead of trying to rewrite them.
+
+**Changes:**
+- Enables safe-output mentions for `@nohwnd` in the daily QA workflow.
+- Regenerates the daily QA lock file to match the safe-output mention configuration.
+- Updates PR iteration instructions to request PR description fixes through comments.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/pr-iteration.md` | Adjusts PR description handling instructions to flag mismatches in comments. |
+| `.github/workflows/daily-qa.md` | Enables mentions and allows `@nohwnd` in safe outputs. |
+| `.github/workflows/daily-qa.lock.yml` | Updates generated workflow metadata and safe-output settings for mentions. |
+
+
+
+",2026-11-25T02:47:53Z
+microsoft/vstest,15770,review,4288519224,nohwnd,User,2026-05-14T08:35:56Z,COMMENTED,,"Workflow-only changes. Both fixes are correct and well-scoped:
+
+- `mentions: true` + `allowed-github-references: [""@nohwnd""]` in `daily-qa.md` enables email notifications as intended, and the compiled lock file is consistent.
+- The `pr-iteration.md` change correctly switches from ""rewrite the description"" (requires write permission the workflow doesn't have) to ""flag it in a review comment"" — a sensible fix for the permission constraint.
+
+No .NET source changes; nothing to flag from a correctness, threading, security, or API compatibility standpoint.
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/25850224036)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 25850224036, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/25850224036 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:47:53Z
+microsoft/vstest,15775,review,4288898619,copilot-pull-request-reviewer[bot],Bot,2026-05-14T09:34:54Z,COMMENTED,,"## Pull request overview
+
+This PR adds Copilot review tooling: an `expert-reviewer` agent with 16 vstest-specific review dimensions, an `expert-review` skill that maps folders to dimensions, and 8 folder-scoped instruction files. It also refactors the existing `pr-expert-reviewer` workflow to delegate deep analysis to the new agent and own only scaffolding plus a workflow-level override.
+
+**Changes:**
+- New agent (`.github/agents/expert-reviewer.md`) defining 16 dimensions, 5-wave workflow, and APPROVE/COMMENT/REQUEST_CHANGES framework.
+- New skill (`.github/skills/expert-review/SKILL.md`) with folder→dimension routing table.
+- 8 new path-scoped `.instructions.md` files plus a slimmed `pr-expert-reviewer.md` that delegates to `@expert-reviewer`.
+
+### Reviewed changes
+
+Copilot reviewed 11 out of 11 changed files in this pull request and generated no comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-expert-reviewer.md | Removes inline deep-analysis steps; delegates to `@expert-reviewer` and adds 5 supplemental dimensions. |
+| .github/skills/expert-review/SKILL.md | New skill with folder-to-dimension routing table and scenario examples. |
+| .github/agents/expert-reviewer.md | New agent definition with 16 dimensions, principles, workflow, and decision framework. |
+| .github/instructions/vstest-console.instructions.md | RunSettings/architecture/env-var rules scoped to `src/vstest.console/**`. |
+| .github/instructions/testhost.instructions.md | Testhost assembly loading & resolution rules scoped to `src/testhost*/**`. |
+| .github/instructions/objectmodel.instructions.md | Public API surface and binary compat rules for ObjectModel. |
+| .github/instructions/eng.instructions.md | Build script/packaging/dependency rules under `eng/**`. |
+| .github/instructions/crossplatengine.instructions.md | Parallel execution, host resolution, error reporting rules for CrossPlatEngine. |
+| .github/instructions/communicationutilities.instructions.md | IPC/JSON-RPC protocol stability rules. |
+| .github/instructions/blame-datacollector.instructions.md | Dump reliability and env-var contract rules for blame collector. |
+| .github/instructions/acceptance-tests.instructions.md | Test coverage design rules for acceptance tests. |
+</details>
+
+
+
+
+",2026-11-25T02:47:55Z
+microsoft/vstest,15775,review,4289303493,nohwnd,User,2026-05-14T10:51:00Z,APPROVED,,,2026-11-25T02:47:55Z
+microsoft/vstest,15775,review,4289342148,copilot-pull-request-reviewer[bot],Bot,2026-05-14T10:53:57Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 11 out of 11 changed files in this pull request and generated no new comments.
+
+
+
+",2026-11-25T02:47:55Z
+microsoft/vstest,15775,review_comment,3240804580,nohwnd,User,2026-05-14T10:46:19Z,,.github/agents/expert-reviewer.md,"```suggestion
+- CHECK: New env vars follow VSTEST_DISABLE_* (opt-out) or very rarely VSTEST_OPTIN_* (opt-in) naming
+```",2026-11-25T02:47:55Z
+microsoft/vstest,15775,review_comment,3240815866,nohwnd,User,2026-05-14T10:48:38Z,,.github/instructions/blame-datacollector.instructions.md,"```suggestion
+- Follow `VSTEST_DISABLE_*` (opt-out) or very rarely `VSTEST_OPTIN_*` (opt-in) naming conventions for new flags.
+```",2026-11-25T02:47:55Z
+microsoft/vstest,15775,review_comment,3240822180,nohwnd,User,2026-05-14T10:50:01Z,,.github/instructions/vstest-console.instructions.md,"```suggestion
+- New env vars must follow `VSTEST_DISABLE_*` / rarely `VSTEST_OPTIN_*` naming.
+```",2026-11-25T02:47:55Z
+microsoft/vstest,15780,review,4289454582,copilot-pull-request-reviewer[bot],Bot,2026-05-14T11:14:30Z,COMMENTED,,"## Pull request overview
+
+Enables the issue repro triage automation workflow to open **draft** fix PRs against release branches (e.g., `rel/18.6`, `rel/18.7`) by extending its allowed base-branch allowlist to include `rel/*`.
+
+**Changes:**
+- Add `rel/*` to `safe-outputs.create-pull-request.allowed-base-branches` in the issue triage workflow configuration.
+
+
+
+",2026-11-25T02:47:57Z
+microsoft/vstest,15781,review,4289523017,copilot-pull-request-reviewer[bot],Bot,2026-05-14T11:27:20Z,COMMENTED,,"## Pull request overview
+
+Adds documentation to the PR Iteration Agent workflow describing a new `/iterate` slash command that allows maintainers to explicitly request the agent to adopt and iterate on any PR, with ownership tracked via cache-memory.
+
+**Changes:**
+- Documented a new `/iterate` slash command that forces PR adoption and registers the PR in `auto-fix-prs`.
+- Updated the ownership rules text to include `/iterate` as an ownership trigger (in addition to cache-memory and `[fix]` title prefix).
+
+
+<details>
+<summary>Comments suppressed due to low confidence (1)</summary>
+
+**.github/workflows/pr-iteration.md:72**
+* The doc says to ""Proceed with the normal iteration process"" after `/iterate`, and the Ownership Check includes `/iterate`, but the later ""Process"" section step 1 still says to noop unless the PR is in cache-memory or has a `[fix]` title prefix. As written, an `/iterate` trigger could still get nooped; update the Process section to include the `/iterate` triggering comment as an ownership condition.
+```
+1. Register the PR in cache-memory key `auto-fix-prs`.
+2. Proceed with the normal iteration process (check CI, address reviews, fix issues).
+
+```
+</details>
+
+",2026-11-25T02:47:59Z
+microsoft/vstest,15781,review_comment,3241002652,Copilot,Bot,2026-05-14T11:27:19Z,,.github/workflows/pr-iteration.md,"The new `/iterate` ownership path conflicts with the file header description that says the workflow ""Only acts on PRs registered in cache-memory by the Issue Repro Triage workflow."" With `/iterate`, the workflow can now act on unregistered PRs, so that top-level description should be updated to avoid misleading maintainers/operators.
+
+This issue also appears on line 70 of the same file.",2026-11-25T02:47:59Z
+microsoft/vstest,15781,review_comment,3241002713,Copilot,Bot,2026-05-14T11:27:19Z,,.github/workflows/pr-iteration.md,"`/iterate` is described as a maintainer-only command, but the instructions don’t say to verify the commenter’s permission level before adopting the PR. To prevent non-maintainers from forcing the agent to take ownership (and potentially consuming iteration budget), add an explicit check (e.g., require `maintain`/`admin`/`write` permission on the repo) before honoring `/iterate`.",2026-11-25T02:47:59Z
+microsoft/vstest,15782,review,4289539362,copilot-pull-request-reviewer[bot],Bot,2026-05-14T11:30:35Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the PR iteration workflow documentation so `/iterate` comments are not skipped during the Process section for review/comment triggers, aligning behavior with the intended iteration flow mentioned in #15781.
+
+**Changes:**
+- Clarifies noop conditions to include `/iterate` as a valid trigger.
+- Documents registering the PR in cache-memory before processing when `/iterate` is used.
+
+
+
+",2026-11-25T02:48:02Z
+microsoft/vstest,15782,review_comment,3241017823,Copilot,Bot,2026-05-14T11:30:35Z,,.github/workflows/pr-iteration.md,"This step combines multiple conditions and a side-effect into a single line, which makes the workflow logic harder to follow and increases the chance of future doc drift. Consider splitting into sub-steps (e.g., 1a/1b/1c) that separately describe (1) how to detect eligibility, (2) when to noop, and (3) the specific side-effect required for `/iterate` (register in cache-memory) before proceeding.",2026-11-25T02:48:02Z
+microsoft/vstest,15787,review,4291507158,copilot-pull-request-reviewer[bot],Bot,2026-05-14T16:14:27Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Updates the issue triage agent workflow instructions to prevent duplicate PR creation for the same issue by mandating an existing-PR check and adding a state label after PR creation.
+
+**Changes:**
+- Adds mandatory Step 4a requiring agent to search for existing PRs before implementing a fix.
+- Adds post-PR step to apply `State: In-PR` label to the issue.
+- Tightens backlog selection criteria to exclude issues with `State: In-PR` label.
+
+
+
+",2026-11-25T02:48:04Z
+microsoft/vstest,16037,review,4308322008,copilot-pull-request-reviewer[bot],Bot,2026-05-18T08:01:28Z,COMMENTED,,"## Pull request overview
+
+Stops the `issue-repro-triage` agentic workflow from self-amplifying by removing issue/comment reactive triggers and ensuring auto-fix PRs are created as non-drafts (avoiding downstream tool-path failures that surfaced as new issues).
+
+**Changes:**
+- Removed `issues.opened` and `issue_comment.created` triggers; kept `schedule` and `workflow_dispatch`.
+- Changed `safe-outputs.create-pull-request.draft` from `true` to `false`.
+- Regenerated the compiled workflow lock file to reflect the updated source workflow.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/issue-repro-triage.md | Updates triggers to avoid reacting to bot-created issues/comments; creates PRs as non-drafts; removes prompt sections tied to removed triggers. |
+| .github/workflows/issue-repro-triage.lock.yml | Regenerated compiled workflow to reflect trigger removal and `draft: false` configuration. |
+
+
+
+
+",2026-11-25T02:48:06Z
+microsoft/vstest,16037,review_comment,3257269393,Copilot,Bot,2026-05-18T08:01:28Z,,.github/workflows/issue-repro-triage.md,"The workflow no longer triggers on `issue_comment`, but the prompt still references the `issue_comment` event in the Anti-Noise Rules (it says to act if triggered by a maintainer comment). Consider updating/removing that exception so the prompt matches the remaining triggers (schedule + workflow_dispatch) and doesn’t suggest an impossible execution path.",2026-11-25T02:48:06Z
+microsoft/vstest,16038,review,4308563042,copilot-pull-request-reviewer[bot],Bot,2026-05-18T08:40:00Z,COMMENTED,,"## Pull request overview
+
+Adds an explicit ""Security Concerns Are Out of Scope"" section to the four agentic workflow prompt files, and removes security-related responsibilities from the `pr-expert-reviewer` workflow's description, mission statement, review checklist, and supplemental dimensions. This aligns the agents' posture with the documented `SECURITY.md` process and matches aspnetcore's similar stance.
+
+**Changes:**
+- Add an out-of-scope security section to all four workflow `.md` sources.
+- Remove ""security"" from `pr-expert-reviewer.md` frontmatter description, mission line, and review dimensions (item 7 rescoped to IPC contract correctness).
+- Drop the standalone ""Security"" supplemental dimension passed to `@expert-reviewer` in step 4.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated no comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-iteration.md | Adds security-out-of-scope section scoped to replies and follow-up commits. |
+| .github/workflows/pr-expert-reviewer.md | Removes security from description/mission/review list and adds out-of-scope section. |
+| .github/workflows/issue-repro-triage.md | Adds security-out-of-scope section scoped to triage report and fix attempt. |
+| .github/workflows/daily-qa.md | Adds security-out-of-scope section scoped to digest and PR comments. |
+
+Note: PR description mentions `.lock.yml` files were regenerated via `gh aw compile`, but those generated files are not included in the diffs shown for review. Assuming they are included in the PR as stated.
+
+
+
+
+",2026-11-25T02:48:09Z
+microsoft/vstest,16039,review,4308862128,copilot-pull-request-reviewer[bot],Bot,2026-05-18T09:21:31Z,COMMENTED,,"## Pull request overview
+
+Updates the issue repro triage auto-fix workflow guidance to require end-to-end acceptance coverage for automated fixes, addressing gaps where unit tests alone missed real pipeline behavior.
+
+**Changes:**
+- Replaces the generic test-writing step with explicit testing requirements.
+- Adds acceptance-test criteria, checklist, and guidance for when existing coverage is sufficient.
+
+
+
+
+",2026-11-25T02:48:11Z
+microsoft/vstest,16039,review_comment,3257734013,Copilot,Bot,2026-05-18T09:21:30Z,,.github/workflows/issue-repro-triage.md,"The acceptance-test guidance points contributors at `InvokeVsTestConsole`, but that helper does not exist in the repo; the acceptance tests consistently use `InvokeVsTest`/`InvokeVsTestForExecution` plus `InvokeDotnetTest`. This will send auto-fix agents toward a non-compiling test pattern instead of the established helpers.
+",2026-11-25T02:48:11Z
+microsoft/vstest,16063,review,4356925309,copilot-pull-request-reviewer[bot],Bot,2026-05-25T13:22:03Z,COMMENTED,,"## Pull request overview
+
+This PR prevents the **Expert Code Reviewer 🧠** agentic workflow from submitting a GitHub **APPROVE** review (which appears as a human approval when authenticated via a maintainer PAT), ensuring approvals remain a human-only gate.
+
+**Changes:**
+- Restricts `submit-pull-request-review` safe-output events to `[COMMENT, REQUEST_CHANGES]` in `pr-expert-reviewer.md`.
+- Updates the “Decision Framework” prose to remove APPROVE from the workflow’s available outcomes.
+- Regenerates `pr-expert-reviewer.lock.yml` so the compiled safe-outputs config enforces the same restriction at runtime.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/pr-expert-reviewer.md | Adds `allowed-events` restriction and updates workflow guidance to reflect no-APPROVE behavior. |
+| .github/workflows/pr-expert-reviewer.lock.yml | Regenerated lock to include `allowed_events` enforcement for the safe-outputs config/handler. |
+
+
+
+
+",2026-11-25T02:48:13Z
+microsoft/vstest,16063,review,4357179387,copilot-pull-request-reviewer[bot],Bot,2026-05-25T14:08:12Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated no new comments.
+
+
+
+
+",2026-11-25T02:48:13Z
+microsoft/vstest,16063,review,4357547111,Evangelink,User,2026-05-25T15:15:17Z,APPROVED,,,2026-11-25T02:48:13Z
+microsoft/vstest,16063,review_comment,3298381275,Copilot,Bot,2026-05-25T13:22:03Z,,.github/workflows/pr-expert-reviewer.md,"The Decision Framework override is internally inconsistent: it says the review must be a COMMENT “regardless of code findings”, but the parenthetical implies only that description issues alone shouldn’t cause REQUEST_CHANGES. As written, it could be interpreted as forbidding REQUEST_CHANGES even when `@expert-reviewer` finds real code issues. Please reword to make it explicit that (a) description mismatch by itself => COMMENT, but (b) code findings can still require REQUEST_CHANGES (and the description mismatch should be mentioned in the body).
+",2026-11-25T02:48:13Z
+microsoft/vstest,16104,review,4467954162,copilot-pull-request-reviewer[bot],Bot,2026-06-10T12:54:49Z,COMMENTED,,"## Pull request overview
+
+This PR follows up on #16102 by splitting the previously unified agentic link-checker workflow into two independent workflows so the LLM step doesn’t exhaust its budget processing both HTTP and relative/anchor links in one run.
+
+**Changes:**
+- Added a new **Relative Markdown link + anchor** checker workflow (`md-link-checker.*`) that validates cross-file `.md` links and heading/HTML anchors (skipping absolute URLs).
+- Updated the **HTTP link** checker workflow (`http-link-checker.*`) to focus on HTTP(S) links and to write its report under `/tmp/gh-aw/agent`.
+- Added/updated the corresponding compiled `*.lock.yml` workflows.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 6 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/md-link-checker.md | New agentic workflow to validate relative `.md` links and anchors and drive fixes via PR/issue. |
+| .github/workflows/md-link-checker.lock.yml | Compiled lock workflow for `md-link-checker.md`. |
+| .github/workflows/http-link-checker.md | Adjusted HTTP-only checker (weekly cadence, report location under `/tmp/gh-aw/agent`, updated agent instructions). |
+| .github/workflows/http-link-checker.lock.yml | Updated compiled lock workflow for `http-link-checker.md`. |
+
+
+
+<details>
+<summary>Comments suppressed due to low confidence (2)</summary>
+
+**.github/workflows/http-link-checker.md:4**
+* The PR description says both workflows run weekly on Fridays, but the compiled lock workflows schedule them on Sunday (`md-link-checker.lock.yml` cron `11 16 * * 0`) and Monday (`http-link-checker.lock.yml` cron `39 5 * * 1`). If Friday is required, set an explicit cron schedule in the frontmatter (instead of `weekly`) and re-run `gh aw compile` so the lock files match the intended day.
+**.github/workflows/http-link-checker.md:111**
+* `noop` has no `report-as-issue` override. In the compiled lock file this currently defaults to `report-as-issue: true`, which would create an issue every time there are no broken links (weekly noise). Set `report-as-issue: false` for `noop`.
+</details>
+
+",2026-11-25T02:48:15Z
+microsoft/vstest,16104,review,4468224584,nohwnd,User,2026-06-10T13:26:02Z,APPROVED,,,2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443429,Copilot,Bot,2026-06-10T12:54:47Z,,.github/workflows/md-link-checker.md,"The link-check step writes its artifacts under `/tmp`, but the agentic execution in the compiled workflow only mounts `/tmp/gh-aw/...` into the sandbox. As a result, the agent won’t be able to read the generated link reports (e.g. broken-links) during the LLM step. Write (or symlink) these files into `/tmp/gh-aw/agent` so they’re available to the agent run.",2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443488,Copilot,Bot,2026-06-10T12:54:48Z,,.github/workflows/md-link-checker.md,This path should match where the link-check step writes its report (under `/tmp/gh-aw/agent` after the fix above). Otherwise the agent will look in the wrong location.,2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443519,Copilot,Bot,2026-06-10T12:54:48Z,,.github/workflows/md-link-checker.md,"Typo: ""Alist"" should be ""A list"".",2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443557,Copilot,Bot,2026-06-10T12:54:48Z,,.github/workflows/md-link-checker.md,"The PR description says both workflows run weekly on Fridays, but the compiled lock workflows schedule them on Sunday (`md-link-checker.lock.yml` cron `11 16 * * 0`) and Monday (`http-link-checker.lock.yml` cron `39 5 * * 1`). If Friday is required, set an explicit cron schedule in the frontmatter (instead of `weekly`) and re-run `gh aw compile` so the lock files match the intended day.",2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443605,Copilot,Bot,2026-06-10T12:54:48Z,,.github/workflows/md-link-checker.md,"The `source:` frontmatter entry makes the compiled lock file header/injected metadata point at an external template (`githubnext/agentics/...`) rather than this repo’s source file, which is confusing for future maintenance (other gh-aw workflows in this repo don’t include `source:`). Consider removing it so the lock file points maintainers at `.github/workflows/md-link-checker.md` as the source of truth.",2026-11-25T02:48:15Z
+microsoft/vstest,16104,review_comment,3388443642,Copilot,Bot,2026-06-10T12:54:49Z,,.github/workflows/md-link-checker.md,"The agent instructions reference `/tmp/broken-links.md`, but the agent sandbox won’t have access to host `/tmp`. Update the instructions to point at the mounted location (`/tmp/gh-aw/agent/...`) so the LLM step can actually read the broken-link list.",2026-11-25T02:48:15Z
+microsoft/vstest,16107,issue_comment,4673019131,azat-msft,User,2026-06-10T18:06:22Z,,,[link-checker] Fix broken documentation links,2026-11-25T02:48:18Z
+microsoft/vstest,16107,review,4470391949,copilot-pull-request-reviewer[bot],Bot,2026-06-10T18:06:56Z,COMMENTED,,"## Pull request overview
+
+This PR updates relative Markdown links in repository documentation to address broken-link findings from the weekly link checker (Issue #16105).
+
+**Changes:**
+- Update `README.md` links to point to `CONTRIBUTING.md` and `docs/issuetracking.md`.
+- Fix broken relative links between RFC documents under `docs/RFCs/`.
+- Fix relative links in `docs/extensions/datacollector-migration.md` to correctly reference sibling/parent docs.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| README.md | Updates contributing/build and issue-tracking links to the correct targets. |
+| docs/RFCs/0012-Editors-API-RevisionUpdate-15.4.md | Fixes RFC-to-RFC relative paths within the `docs/RFCs/` folder. |
+| docs/RFCs/0009-Editors-API-RevisionUpdate.md | Fixes RFC-to-RFC relative path to the v1 spec within the same folder. |
+| docs/extensions/datacollector-migration.md | Fixes links to the datacollector guide and the “Configure DataCollectors” section in `docs/analyze.md`. |
+
+
+
+
+",2026-11-25T02:48:18Z
+microsoft/vstest,16107,review,4470605898,JanKrivanek,User,2026-06-10T18:34:33Z,APPROVED,,,2026-11-25T02:48:18Z
+microsoft/vstest,16107,review_comment,3390476794,Copilot,Bot,2026-06-10T18:06:56Z,,README.md,"The PR description / linked issue says broken anchors in `docs/RFCs/0007-Editors-API-Specification.md` were fixed from `#4-testresult` → `#DataStructure.TestResult` and `#3-testcase` → `#DataStructure.TestCase`, but the file still contains `[#4-testresult]` and `[#3-testcase]` references (currently around lines 469–473). This means the weekly link checker will likely continue to report these as broken, so the PR doesn’t fully address #16105 as described.",2026-11-25T02:48:18Z
+microsoft/vstest,16114,review,4485157126,copilot-pull-request-reviewer[bot],Bot,2026-06-12T11:18:40Z,COMMENTED,,"## Pull request overview
+
+This PR updates the weekly documentation HTTP link checker workflow to avoid extracting inline Markdown links (`[text](url)`) twice (once with a trailing `)`), which was inflating the number of “broken links” and contributing to token-budget exhaustion in the agentic workflow run.
+
+**Changes:**
+- Removes inline Markdown link content before scanning for plain `http(s)://…` URLs to avoid duplicate extraction.
+- Adjusts the plain-URL regex to avoid capturing a trailing `)` delimiter.
+- Regenerates the compiled workflow lock file to reflect the workflow source update.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/http-link-checker.md | Updates link extraction to prevent duplicate inline-link extraction and reduce false broken-link reports. |
+| .github/workflows/http-link-checker.lock.yml | Regenerated compiled/locked workflow reflecting the updated extraction logic. |
+
+
+
+
+",2026-11-25T02:48:20Z
+microsoft/vstest,16114,review,4485194122,copilot-pull-request-reviewer[bot],Bot,2026-06-12T11:23:12Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 1 comment.
+
+
+
+
+",2026-11-25T02:48:20Z
+microsoft/vstest,16114,review,4485232049,azat-msft,User,2026-06-12T11:27:55Z,COMMENTED,,,2026-11-25T02:48:20Z
+microsoft/vstest,16114,review,4485257751,nohwnd,User,2026-06-12T11:31:18Z,APPROVED,,,2026-11-25T02:48:20Z
+microsoft/vstest,16114,review_comment,3402928583,Copilot,Bot,2026-06-12T11:18:40Z,,.github/workflows/http-link-checker.md,"The updated plain-URL extractor forbids the `)` character (`[^…\)]`), which will truncate any valid URL that legitimately contains parentheses in the path/query. Since the intent is to avoid a *trailing* `)` delimiter (e.g. from `(https://example.com)` or previous markdown extraction), it’s safer to allow `)` in the match and then trim exactly one trailing `)` only when the URL doesn’t contain an opening `(`. After updating this workflow source, regenerate the corresponding `.lock.yml` rather than hand-editing it.",2026-11-25T02:48:20Z
+microsoft/vstest,16114,review_comment,3402957751,Copilot,Bot,2026-06-12T11:23:11Z,,.github/workflows/http-link-checker.md,"This `sed ... | grep ...` pipeline is not indented like the other lines inside the `run: |` block, which will break YAML parsing of the frontmatter. Since you already strip markdown links via `sed`, you can also match the lock workflow by excluding `)` directly in the URL regex and drop the extra `awk`.",2026-11-25T02:48:20Z
+microsoft/vstest,16114,review_comment,3402987312,azat-msft,User,2026-06-12T11:27:55Z,,.github/workflows/http-link-checker.md,"The indent was fixed. The awk call has been added based on the previous copilot's comment, so http links with parentheses are included too",2026-11-25T02:48:20Z
+microsoft/vstest,16131,issue_comment,4746097328,azat-msft,User,2026-06-18T21:01:06Z,,,"The step that sets up python version was removed, because either `gh aw compile` does not preserve the order of steps, or it pulls the step that sets up python version from other place. Either way, it does not affect the workflow, because the script can run on the pre-installed version of python.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4525643074,copilot-pull-request-reviewer[bot],Bot,2026-06-18T14:08:17Z,COMMENTED,,"## Pull request overview
+
+This PR introduces a repo-specific `@md-link-checker` agent intended to centralize the markdown relative-link/anchor fixing rules and enable running the same logic locally, while updating the existing weekly md-link-checker workflow to delegate its fixing step to that agent.
+
+**Changes:**
+- Added a new `.github/agents/md-link-checker.md` agent that defines the canonical link/anchor checking + fixing rules and supports “local” and “delegated” modes.
+- Updated `.github/workflows/md-link-checker.md` to defer the fixing logic to `@md-link-checker` rather than duplicating instructions in the workflow prompt.
+- Regenerated `.github/workflows/md-link-checker.lock.yml` to reflect the workflow body change.
+
+### Reviewed changes
+
+Copilot reviewed 3 out of 3 changed files in this pull request and generated 3 comments.
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/md-link-checker.md` | Rewords the workflow prompt to delegate fixing to `@md-link-checker` and avoid duplicating fix instructions. |
+| `.github/workflows/md-link-checker.lock.yml` | Updates the compiled lock metadata (`body_hash`) after the workflow prompt change. |
+| `.github/agents/md-link-checker.md` | Adds the new canonical agent prompt defining link/anchor scope and fix behavior for local + delegated runs. |
+
+
+
+
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4526261812,azat-msft,User,2026-06-18T15:17:16Z,COMMENTED,,,2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4526320454,copilot-pull-request-reviewer[bot],Bot,2026-06-18T15:24:22Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+
+
+
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4526723124,copilot-pull-request-reviewer[bot],Bot,2026-06-18T16:18:35Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 5 comments.
+
+
+
+
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4526773273,nohwnd,User,2026-06-18T16:25:26Z,COMMENTED,,"## [Description] Script extension mismatch: `.sh` → `.py`
+
+The PR description refers to the new shared script as **`check-md-links.sh`** (a bash script), but the actual file added in this PR is **`check-md-links.py`** (a Python script). The agent definition itself correctly names it `check-md-links.py` and says *""It is plain Python (no bash), so it works the same on Windows, macOS, and Linux""* — the description was apparently not updated after the bash → Python refactor.
+
+Specific stale references in the description:
+
+1. **Bullet point header** — `` **`.github/workflows/scripts/check-md-links.sh`** (new) `` should be `check-md-links.py`.
+2. **Notes section** — *""The shared script is enforced to LF via `.gitattributes` (`*.sh text eol=lf`)""* — no `.gitattributes` change is in the diff, and even if there were, the `*.sh` glob would not match a `.py` file.
+
+No vstest product code is touched by this PR; all changes are `.github/`-scoped tooling infrastructure. The Python script itself is a faithful port of the original bash logic and looks algorithmically correct.
+
+---
+🧠 *Reviewed by [pr-expert-reviewer](https://github.com/microsoft/vstest/blob/main/.github/workflows/pr-expert-reviewer.md)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27773219586)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 27773219586, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/27773219586 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4527333547,nohwnd,User,2026-06-18T17:49:12Z,COMMENTED,,"## Review: docs-tooling changes only — no vstest product code affected
+
+All four changed files are under `.github/`. No vstest source, test, or packaging code is touched, so IPC compatibility, binding redirects, TFM guards, and the other vstest-specific dimensions do not apply.
+
+### New finding since the last review
+
+**`Setup Python` ordering in `md-link-checker.lock.yml`** (inline comment above, line 427)
+
+The generated lock file inserts the `Setup Python` step *after* the `link-check` step that calls `python3`. The link-check therefore runs on the runner's pre-installed Python, not the pinned 3.12. It happens to work today because `ubuntu-latest` ships Python 3.12, but the setup step is semantically dead. The fix is to add an explicit `setup-python` step *before* `link-check` in the source `.github/workflows/md-link-checker.md` and recompile.
+
+### Carried from the previous review (still open)
+
+**[Description] Script extension mismatch** — the PR description still references `check-md-links.sh` (the old bash name) and mentions `.gitattributes (*.sh text eol=lf)` enforcement, neither of which matches the actual diff. The script is `check-md-links.py` and no `.gitattributes` change is included. Worth fixing before the PR comes out of draft.
+
+### What looks good
+
+The Python script is a faithful port of the original bash logic: `slugify()` correctly reimplements the `sed -E/tr/sed/sed` pipeline; `check_anchor()` correctly matches both HTML `<a name/id>` attributes and GitHub heading slugs; link extraction via `_LINK_RE` + `_PAREN_RE` reproduces the multi-paren `grep` behaviour; and `_SCHEME_RE.match()` correctly anchors at the start (Python's `re.match` anchors by default, equivalent to the bash `=~^...` check).
+
+---
+🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27777993209)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27777993209)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 27777993209, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/27777993209 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4527434237,copilot-pull-request-reviewer[bot],Bot,2026-06-18T18:06:11Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 2 comments.
+
+
+
+
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4527466582,nohwnd,User,2026-06-18T18:11:12Z,COMMENTED,,"## Review: two open items remain after ""resolving comments"" commit
+
+All four changed files remain in `.github/` — no vstest source, test, or packaging code is touched, so IPC compatibility, binding redirects, TFM guards, and other vstest-specific dimensions do not apply.
+
+The latest commit (18:00 UTC, ""resolving comments"") made progress on both previously raised items but neither is fully resolved yet.
+
+---
+
+### 1. `Setup Python` ordering — source fixed, lock not recompiled
+
+The source `.github/workflows/md-link-checker.md` now correctly declares `Setup Python` **before** `link-check` — that's the right direction. However, the lock file was **not recompiled** in this commit: only 1 line was changed in `md-link-checker.lock.yml`, whereas a full `gh aw compile` regeneration would touch dozens of lines. As a result the compiled lock still has the same execution order:
+
+```yaml
+# md-link-checker.lock.yml (current HEAD)
+- id: link-check                              # line 422 — runs python3 first
+  run: python3 .github/workflows/scripts/check-md-links.py
+  shell: bash
+
+- name: Setup Python                          # line 427 — still after link-check
+  uses: actions/setup-python@...
+  with:
+    python-version: '3.12'
+```
+
+**Next step**: run `gh aw compile` from the repo root to regenerate the lock file from the corrected source. The inline comment at lock line 427 remains open and unresolved.
+
+---
+
+### 2. PR description — `check-md-links.sh` reference still present
+
+The ""What changed"" bullet for `md-link-checker.md` still reads:
+
+> ""the bash step now calls **`check-md-links.sh`** instead of the inlined block""
+
+The actual file is `check-md-links.py`. This should be updated to match.
+
+---
+
+### What looks clean
+
+The Python script, agent document, and all other changes are algorithmically sound (previously confirmed). Once the lock file is regenerated and the description updated, the PR should be ready.
+
+---
+
+🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27779232731)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27779232731)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27779232731)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 27779232731, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/27779232731 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4528504984,copilot-pull-request-reviewer[bot],Bot,2026-06-18T21:04:15Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 2 comments.
+
+
+
+
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4528532726,nohwnd,User,2026-06-18T21:09:47Z,COMMENTED,,"## Review: all previously-raised items addressed — one observation remains
+
+All four changed files remain in `.github/` — no vstest source, test, or packaging code is touched, so IPC compatibility, binding redirects, TFM guards, and other vstest-specific dimensions do not apply.
+
+### Resolved since the last review
+
+**[Description] Script extension mismatch** — ✅ Fixed. The PR description now correctly references `check-md-links.py` throughout (including the `What changed` bullet for `md-link-checker.md`). The previous `check-md-links.sh` stale reference is gone.
+
+**`Setup Python` ordering thread** — ✅ Marked resolved by author. The lock file was fully recompiled (compiler `v0.77.5` → `v0.79.8`), which confirms `gh aw compile` ran.
+
+### Remaining observation (informational)
+
+**`Setup Python` ordering in the compiled lock** — After the full recompile, `Setup Python` (`actions/setup-python@v6.2.0`) is still at lock line 427, *after* the `link-check` step that runs `python3` at line 422. This is because the source `md-link-checker.md` does not declare an explicit `setup-python` step before `link-check`; the compiler injects `setup-python` automatically at a fixed position. The workflow functions correctly today because `ubuntu-latest` ships Python 3.12 pre-installed, making the `setup-python` step effectively a no-op in its current position. If the intent is for `setup-python` to actually pin the Python version (rather than rely on the runner default), the fix is to add an explicit `setup-python` step *before* `link-check` in the source `.md` and recompile. This is informational — not blocking given current runner behavior.
+
+### What looks good
+
+The Python script, agent rules document, and workflow source are algorithmically sound (confirmed in prior reviews). The lock is now fully regenerated with the updated compiler version.
+
+---
+🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27789053189)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27789053189)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27789053189)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 27789053189, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/27789053189 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4531779047,Evangelink,User,2026-06-19T09:34:07Z,COMMENTED,,"## Expert review — automated
+
+Overall: **Comment / minor changes requested**. This is a sound, net-positive refactor (dedup, cross-platform Python, removes the bash shell-injection surface). Not a blocker, but one behavioral change deserves an explicit decision.
+
+### 1. MODERATE — Silent scope narrowing: broken non-`.md` relative links are no longer detected (parity regression)
+
+In `.github/workflows/scripts/check-md-links.py`, the relative-link branch skips anything not ending in `.md`:
+
+```python
+if not rel_path.lower().endswith("".md""):
+    continue
+```
+
+The old inlined bash had **no** extension filter — it resolved `TARGET_PATH` and checked existence for *every* relative link. So links the weekly job used to flag are now silently skipped:
+- broken images: `![diagram](images/moved.png)`
+- relative links to source/scripts: `[runner](../scripts/run.sh)`, `[sample](samples/Foo.csproj)`
+- relative links to a directory or a renamed non-md asset
+
+This may be intentional (it matches the *documented* ""only `.md` files are checked"" intent), but the implementation being replaced did not behave that way, and it contradicts the `normalize_target` docstring's ""byte-for-byte"" parity claim. **Please confirm intent and either** (a) document it explicitly in the PR description as a behavior change + soften the ""byte-for-byte"" wording, **or** (b) drop the `.md`-only `continue` and keep checking existence for all relative targets (still skipping anchor validation for non-md files).
+
+### 2. LOW / INFO — Dropped `no_files` / `no_links` step outputs
+
+The old bash emitted `no_files=true` / `no_links=true` to `$GITHUB_OUTPUT` in the empty cases; `write_github_output()` now always emits `broken_count` / `working_count` and never those two. Verified **harmless today** — neither the recompiled `.lock.yml` nor the workflow `.md` references `steps.link-check.outputs.*` (the agent consumes `broken-links.md` directly). Just noting it in case any external dashboard/gating keys on those outputs.
+
+### 3. LOW — Windows `python3` invocation
+
+The agent doc instructs local users (incl. Windows) to run `python3 .github/workflows/scripts/check-md-links.py`. On Windows the interpreter is usually `python` or `py -3` and `python3` is often not on PATH. The doc otherwise gives a Windows PowerShell `OUT_DIR` example, so this is inconsistent with the ""runs unchanged on Windows"" framing. Human-facing docs only — the script needs no change.
+
+### Verified correct (no action)
+
+`slugify()` (ASCII-only lowercase, ordering matches the bash pipeline), `check_anchor()` (heading slugs + `<a name=|id=>`), link extraction multi-paren quirk, start-anchored scheme detection, `normalize_target` realpath emulation, early-exit branches, `broken-links.md` format matches the agent's Delegated parser, and `.lock.yml` consistency (`run: python3 ...check-md-links.py`). No `subprocess`/shell-injection — a security improvement over the bash version.
+",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4531940688,nohwnd,User,2026-06-19T10:00:44Z,COMMENTED,,"## Review: new commit fully addresses Evangelink's review findings
+
+All changed files remain in `.github/` — no vstest source, test, or packaging code is touched. IPC compatibility, binding redirects, TFM guards, and all other vstest-specific dimensions remain inapplicable.
+
+### Addressed since Evangelink's review (commit `bdf41de`)
+
+**[Finding #1 resolved] Parity regression: non-`.md` relative links are now checked** ✅  
+The `.md`-only `continue` guard is gone. Every relative link target is now checked for existence via `os.path.isfile(target_path)` — broken images, source/script links, and renamed non-`.md` assets are all flagged, matching the original bash behavior. Anchor validation is correctly kept scoped to `.md` targets only (`elif anchor != """" and rel_path.lower().endswith("".md"")`); anchors on non-`.md` targets are intentionally ignored and the link counted as working (correct — anchors in images don't apply).
+
+**[Finding #3 resolved] Windows interpreter documentation** ✅  
+The agent doc now reads: *""on macOS/Linux the interpreter is `python3`; on Windows use `python` (or `py -3`)""* and the PowerShell example uses `python`. Consistent with the ""runs unchanged on Windows"" framing.
+
+### Carrying from prior reviews (no change required)
+
+**[Finding #2 — harmless] Dropped `no_files`/`no_links` step outputs**  
+The script still emits only `broken_count`/`working_count`. Verified harmless in Evangelink's review — neither the recompiled `.lock.yml` nor the workflow `.md` references `steps.link-check.outputs.*`.
+
+**[Informational] `Setup Python` ordering in compiled lock**  
+Still injected after `link-check` by the compiler. Functionally correct today because `ubuntu-latest` ships Python 3.12. Known compiler constraint, previously documented as informational-only.
+
+### Code correctness spot-check on the new logic
+
+- Links to directories are correctly flagged (`os.path.isfile` returns `False` for dirs, consistent with bash `-f`).
+- Links with `#anchor` on non-`.md` targets (e.g. `image.png#section`) are checked for file existence, anchor ignored — correct.
+- The `url.startswith(""#"")` same-file anchor branch is unchanged and unreachable from the new non-`.md` path — no interference.
+- `normalize_target` path construction `{source_dir}/{rel_path}` is unchanged and works for all file types.
+
+### What looks good
+
+All previously verified-correct items remain unchanged: `slugify()`, `check_anchor()`, link extraction, scheme detection, `broken-links.md` format, and `.lock.yml` consistency. All issues raised across all prior reviews are now resolved.
+
+---
+🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27818686220)*
+
+> 🧠 *Reviewed by [Expert Code Reviewer 🧠](https://github.com/microsoft/vstest/actions/runs/27818686220)*
+
+<!-- gh-aw-agentic-workflow: Expert Code Reviewer 🧠, engine: copilot, version: 1.0.40, model: claude-sonnet-4.6, id: 27818686220, workflow_id: pr-expert-reviewer, run: https://github.com/microsoft/vstest/actions/runs/27818686220 -->
+
+<!-- gh-aw-workflow-call-id: microsoft/vstest/pr-expert-reviewer -->",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review,4533348392,Evangelink,User,2026-06-19T13:54:15Z,APPROVED,,,2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436428127,Copilot,Bot,2026-06-18T14:08:16Z,,.github/workflows/md-link-checker.md,"The workflow text says the checking *and* fixing rules are defined in `@md-link-checker` and reused here, but this workflow still implements link extraction + anchor validation in the bash step above. That makes this statement inaccurate and increases the risk that the bash checker and agent rules drift over time.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436428211,Copilot,Bot,2026-06-18T14:08:16Z,,.github/agents/md-link-checker.md,"`grep -oP` relies on PCRE support (`-P`), which is not available on default macOS/BSD `grep`. Since this agent is intended to run locally across contributor machines, the heading-extraction command should be portable (GNU/BSD) or explicitly call out the requirement.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436428255,Copilot,Bot,2026-06-18T14:08:16Z,,.github/agents/md-link-checker.md,"Delegated mode doesn’t document the expected format of `/tmp/gh-aw/agent/broken-links.md`. That file currently includes a Markdown header and a trailing summary, and each broken entry is emitted as a human-formatted line (prefixed with `❌`). Making the expected/ignored lines explicit will make the delegation more reliable and less ambiguous.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436939771,azat-msft,User,2026-06-18T15:17:16Z,,.github/workflows/md-link-checker.md,Fixed,2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436988198,Copilot,Bot,2026-06-18T15:24:21Z,,.github/workflows/scripts/check-md-links.sh,"`grep -P` is used throughout this script, but failures are currently swallowed (e.g., via `2>/dev/null || true`). On systems without PCRE grep support (notably macOS/BSD grep), this will silently produce ""No links found"" and exit 0, giving a false sense that links are valid.
+
+Consider adding an explicit prereq check up-front and failing fast with a non-zero exit code when `grep -P` is unavailable (broken links can remain a reported result, but missing tooling should be a hard error).",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436988261,Copilot,Bot,2026-06-18T15:24:21Z,,.github/workflows/scripts/check-md-links.sh,"`unique-links.txt` is not cleared at the start of a run. If link extraction fails (or there are genuinely no links) the script exits early and can leave a stale `unique-links.txt` from a previous run, which is confusing for local debugging and for any downstream tooling that might inspect intermediate outputs.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436988304,Copilot,Bot,2026-06-18T15:24:22Z,,.github/workflows/scripts/check-md-links.sh,"`realpath --relative-to=.` is a GNU extension and isn’t available in common local environments (macOS, some Git Bash setups). Since one goal of this PR is to enable fast local runs, this can break local execution.
+
+It looks like the normalization is only used for nicer reporting; consider using a more portable `realpath` invocation (or skipping normalization entirely).",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3436988345,Copilot,Bot,2026-06-18T15:24:22Z,,.github/agents/md-link-checker.md,"This section says heading extraction should be done with a `sed` pipeline (and describes a budget in terms of “extraction calls”), but later refers to a “two-`grep` token budget”. That’s internally inconsistent and can confuse readers about what’s actually constrained.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437354672,Copilot,Bot,2026-06-18T16:18:33Z,,.github/workflows/scripts/check-md-links.py,"The script currently treats any relative link as in-scope and checks `os.path.isfile(target_path)`, which includes non-`.md` targets (images, PDFs, etc.). This contradicts the documented scope (“Only links to other `.md` files…”). Consider skipping relative links whose `rel_path` does not end with `.md` (while still allowing same-file `#anchor` links).",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437354720,Copilot,Bot,2026-06-18T16:18:34Z,,.github/workflows/scripts/check-md-links.py,"On early exits (no files / no links), the script returns without writing `broken_count` / `working_count` to `GITHUB_OUTPUT`. In GitHub Actions this can leave step outputs unset, which is harder for downstream steps/conditions to handle than explicit `0` values. Consider emitting `broken_count=0` and `working_count=0` (and optionally the previous `no_files` / `no_links` flags) before returning in the early-exit paths.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437354748,Copilot,Bot,2026-06-18T16:18:34Z,,.github/workflows/scripts/check-md-links.py,This branch appears unreachable because URLs that would produce `rel_path == ''` with a non-empty anchor are already handled by `if url.startswith('#')` earlier. Removing the dead branch (or adjusting the earlier classification if there’s a concrete case it’s meant to cover) would make the control flow clearer.,2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437354769,Copilot,Bot,2026-06-18T16:18:34Z,,.github/workflows/scripts/check-md-links.py,"The script writes `all-links.txt` / `unique-links.txt` only when links are found, and doesn’t clear them at startup. For repeated local runs reusing the same `OUT_DIR`, stale intermediate files can linger and be mistaken as current artifacts. Consider truncating/removing `all-links.txt` and `unique-links.txt` at the start of `main()` (after `os.makedirs`) to ensure outputs always reflect the current run.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437354805,Copilot,Bot,2026-06-18T16:18:35Z,,.github/workflows/md-link-checker.lock.yml,"The workflow sets up Python *after* running the Python script. If the intent is to guarantee a specific Python version (3.12), the setup step should run before `python3 .github/workflows/scripts/check-md-links.py`. Otherwise, consider removing the setup step to avoid unnecessary runtime and confusion.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437871016,nohwnd,User,2026-06-18T17:49:13Z,,.github/workflows/md-link-checker.lock.yml,"**`Setup Python` runs after the step that uses it**
+
+The `Setup Python` step (this line) is placed *after* the `link-check` step at line 422, which already runs `python3 .github/workflows/scripts/check-md-links.py`. That means the link-check always uses the runner's pre-installed Python — not the 3.12 version configured here. The setup step is currently a no-op.
+
+This works today because `ubuntu-latest` ships Python 3.12 as its system `python3`. But the intent is clearly for `setup-python` to pin the version *before* the script runs.
+
+**Fix**: add an explicit `setup-python` step *before* `link-check` in the source `.github/workflows/md-link-checker.md`, then regenerate the lock file with `gh aw compile`. The compiler injects this step in the wrong position because it doesn't appear explicitly in the source.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437959336,Copilot,Bot,2026-06-18T18:06:10Z,,.github/workflows/md-link-checker.lock.yml,"In the compiled workflow, the link-check step runs `python3` *before* the `actions/setup-python` step, so it will execute with the runner’s default Python (and the setup step becomes ineffective). If the runner image ever drops `python3` or changes its default version, this step can break unexpectedly.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3437959381,Copilot,Bot,2026-06-18T18:06:11Z,,.github/agents/md-link-checker.md,"This section is under “Checking rules” and says the script uses a strict heading-extraction token budget / never reads whole files, but the Python checker actually reads the full file content to validate anchors (see `check_anchor()` in `.github/workflows/scripts/check-md-links.py`). The doc should clarify that the token budget applies to the *fixing* stage only, otherwise the agent/workflow documentation will drift from the real checker behavior.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3438879940,Copilot,Bot,2026-06-18T21:04:14Z,,.github/workflows/md-link-checker.lock.yml,"In the compiled workflow, the `actions/setup-python` step runs *after* the `link-check` step that invokes `python3`. This means the link-check executes with whatever Python happens to be preinstalled (or fails if `python3` is missing), and the requested `python-version: '3.12'` never applies to the script run.",2026-11-25T02:48:22Z
+microsoft/vstest,16131,review_comment,3438879981,Copilot,Bot,2026-06-18T21:04:15Z,,.github/agents/md-link-checker.md,"The agent doc says the shared checker script is the source of truth for how anchors are validated, but then states a “token budget” rule and “never read an entire target file” under **Anchor matching**. The Python checker (`check_anchor` → `read_lines`) actually reads the full file contents from disk to find anchors/headings, so this guidance is misleading unless it’s explicitly scoped to the *LLM fixing process* (not the script’s behavior).",2026-11-25T02:48:22Z
+microsoft/vstest,16136,review,4532387730,copilot-pull-request-reviewer[bot],Bot,2026-06-19T11:22:25Z,COMMENTED,,"## Pull request overview
+
+Ports multiple gh-aw “agentic workflow” families (plus shared fragments and agent definitions) into `microsoft/vstest`, adding scheduled repo-quality automation, MSBuild authoring review, markdown lint reporting, and build-failure analysis support, with compiled `.lock.yml` counterparts and updated action SHA pinning.
+
+**Changes:**
+- Added new agentic workflow sources (`.md`) and compiled workflows (`.lock.yml`) for repo quality, MSBuild review, markdown linting, file-size monitoring, efficiency improvements, and malicious-code scanning.
+- Added shared workflow fragments for formatting/reporting plus shared prompts for build-failure analysis and MSBuild review.
+- Added new reusable agents (`build-failure-analyst`, `msbuild-reviewer`) and updated `.github/aw/actions-lock.json` with additional pinned actions.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/shared/reporting.md | Shared guidance for linking/quoting workflow-run references in generated reports. |
+| .github/workflows/shared/msbuild-review-shared.md | Centralized permissions/tools/safe-output contract for MSBuild quality review workflows. |
+| .github/workflows/shared/formatting.md | Shared output-structure conventions for agent-authored reports/comments. |
+| .github/workflows/shared/build-failure-analysis-shared.md | Shared prompt body delegating build failure analysis to the background agent. |
+| .github/workflows/repository-quality-improver.md | Adds a weekday scheduled workflow to generate repository-quality improvement issues. |
+| .github/workflows/repository-quality-improver.lock.yml | Compiled workflow for `repository-quality-improver.md` with pinned actions/containers. |
+| .github/workflows/msbuild-quality-review.md | Adds scheduled MSBuild authoring quality scan delegating to `msbuild-reviewer`. |
+| .github/workflows/msbuild-quality-review.lock.yml | Compiled workflow for `msbuild-quality-review.md` with pinned actions/containers. |
+| .github/workflows/markdown-linter.md | Adds weekday scheduled Super-Linter markdown scan and issue reporting workflow. |
+| .github/workflows/markdown-linter.lock.yml | Compiled workflow for `markdown-linter.md` with pinned actions/containers. |
+| .github/workflows/malicious-code-scan.md | Adds daily “recent changes” malicious-pattern scan that emits code-scanning alerts. |
+| .github/workflows/malicious-code-scan.lock.yml | Compiled workflow for `malicious-code-scan.md` with pinned actions/containers and SARIF upload. |
+| .github/workflows/efficiency-improver.md | Adds daily “energy efficiency” agent workflow with PR/issue outputs and repo memory. |
+| .github/workflows/efficiency-improver.lock.yml | Compiled workflow for `efficiency-improver.md` with pinned actions/containers. |
+| .github/workflows/daily-file-diet.md | Adds weekday file-size monitoring workflow that creates refactoring issues when needed. |
+| .github/workflows/daily-file-diet.lock.yml | Compiled workflow for `daily-file-diet.md` with pinned actions/containers. |
+| .github/workflows/code-simplifier.md | Adds daily code-simplification workflow that can open draft PRs based on recent changes. |
+| .github/workflows/code-simplifier.lock.yml | Compiled workflow for `code-simplifier.md` with pinned actions/containers. |
+| .github/workflows/build-failure-analysis.md | Adds PR-triggered build + binlog capture and background analysis agent delegation (on failure only). |
+| .github/workflows/build-failure-analysis.lock.yml | Compiled workflow for `build-failure-analysis.md` with pinned actions/containers and binlog MCP. |
+| .github/workflows/build-failure-analysis-command.md | Adds `/analyze-build-failure` command-based variant of the build-failure analysis workflow. |
+| .github/workflows/build-failure-analysis-command.lock.yml | Compiled workflow for `build-failure-analysis-command.md`. |
+| .github/aw/actions-lock.json | Adds additional action pins (checkout/download-artifact/setup-dotnet/upload-artifact/super-linter/setup). |
+| .github/agents/msbuild-reviewer.agent.md | New reusable MSBuild authoring reviewer agent definition and rule catalog. |
+| .github/agents/build-failure-analyst.agent.md | New reusable build-failure analyst agent definition (binlog-first, safe-output guidance). |
+</details>
+
+## Copilot's findings
+
+
+
+
+
+- **Files reviewed:** 19/25 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review,4532683628,Evangelink,User,2026-06-19T12:07:45Z,COMMENTED,,,2026-11-25T02:48:25Z
+microsoft/vstest,16136,review,4532683766,Evangelink,User,2026-06-19T12:07:46Z,COMMENTED,,,2026-11-25T02:48:25Z
+microsoft/vstest,16136,review,4532683886,Evangelink,User,2026-06-19T12:07:48Z,COMMENTED,,,2026-11-25T02:48:25Z
+microsoft/vstest,16136,review,4532686051,azat-msft,User,2026-06-19T12:08:13Z,APPROVED,,,2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442106585,Copilot,Bot,2026-06-19T11:22:25Z,,.github/workflows/daily-file-diet.md,"`assignees: copilot` is likely invalid (there doesn’t appear to be a GitHub user/login `copilot`), which can cause `create-issue` to fail at runtime. Recommend removing the assignee (or replacing with a known assignable maintainer account) so the workflow can always file the issue.",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442106640,Copilot,Bot,2026-06-19T11:22:25Z,,.github/workflows/build-failure-analysis-command.md,"This workflow is configured with `strategy: centralized`, but this repo doesn’t have a central slash-command dispatcher (e.g., `agentic_commands.yml`). As a result, the compiled `.lock.yml` trigger is `workflow_dispatch` only, so commenting `/analyze-build-failure` will not actually invoke this workflow. At minimum, add an inline note here (or switch to a non-centralized strategy / add the dispatcher) to avoid misleading maintainers.",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442106676,Copilot,Bot,2026-06-19T11:22:25Z,,.github/workflows/shared/reporting.md,"This shared fragment assumes the caller already imported `shared/formatting.md` (“imported formatting fragment above”), but `markdown-linter.md` imports `shared/reporting.md` without also importing `shared/formatting.md`. Suggest making this line conditional so the fragment remains correct when imported standalone.",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442353703,Evangelink,User,2026-06-19T12:07:45Z,,.github/workflows/daily-file-diet.md,"Good catch - confirmed `copilot`/`Copilot` is not assignable in microsoft/vstest (`GET /assignees/copilot` returns 404), so this would have failed `create-issue` at runtime. Removed `assignees: copilot` and recompiled; the issue is still created (unassigned).",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442353818,Evangelink,User,2026-06-19T12:07:46Z,,.github/workflows/build-failure-analysis-command.md,"Fixed properly: ran a full `gh aw compile` which generated `.github/workflows/agentic_commands.yml` (this PR adds the repo's first slash-command workflow). The dispatcher now routes `/analyze-build-failure -> build-failure-analysis-command [pull_request_comment]`, so the command is actually invoked. (Full compile also generated `agentics-maintenance.yml`, required because several new workflows use the `expires` safe-output field.)",2026-11-25T02:48:25Z
+microsoft/vstest,16136,review_comment,3442353918,Evangelink,User,2026-06-19T12:07:48Z,,.github/workflows/shared/reporting.md,"Reworded to `If a formatting fragment was imported above, follow its content structure and formatting guidelines.` so the fragment is correct when imported standalone (e.g. markdown-linter imports reporting.md without formatting.md). Also dropped the leftover `<!-- source: ... -->` markers in the shared fragments.",2026-11-25T02:48:25Z

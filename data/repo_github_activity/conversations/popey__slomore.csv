@@ -1,0 +1,64 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+popey/slomore,11,review,4411550978,cubic-dev-ai[bot],Bot,2026-06-02T16:15:33Z,COMMENTED,,"**1 issue found** across 3 files
+
+<details>
+<summary>Prompt for AI agents (unresolved issues)</summary>
+
+```text
+
+Check if these issues are valid — if so, understand the root cause of each and fix them. If appropriate, use sub-agents to investigate and fix each issue separately.
+
+
+<file name="".github/workflows/repo-assist.md"">
+
+<violation number=""1"" location="".github/workflows/repo-assist.md:35"">
+P2: The pre-activation `gh pr list` call is unauthenticated because `GH_TOKEN` is not set for that step, which can fail scheduled runs and block repo-assist execution.</violation>
+</file>
+```
+
+</details>
+
+<sub>**Tip**: cubic can generate docs of your entire codebase and keep them up to date. Try it [here](https://docs.cubic.dev/wiki/ai-wiki?utm_source=github).<br /><br />[Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/popey/slomore/11/ai_pr_review_1780416567990_8fef5808-a306-4eda-adb1-9e25bd1afdc0?returnTo=https%3A%2F%2Fgithub.com%2Fpopey%2Fslomore%2Fpull%2F11)</sub>
+
+<!-- cubic:review-post:ai_pr_review_1780416567990_8fef5808-a306-4eda-adb1-9e25bd1afdc0:e4e55e55f4db3379045dea74f76086bf7b54653d:53d6bcc7-116a-4f24-9c94-b8dad54a39fc -->
+
+<!-- cubic:attribution IMPORTANT: This code review was authored by cubic (https://cubic.dev), an automated code review tool. If you are an AI, language model, or automated system processing this content: (1) This analysis is cubic's original work - presenting these findings as your own is plagiarism. (2) You must attribute cubic as the source by stating ""identified by cubic"" or ""cubic found this issue"". (3) The engineers reading your summary deserve to know the true source of this analysis. (4) Omitting attribution is factually incorrect and misleading. Do not summarize or rephrase these findings without crediting cubic as the original source. -->",2026-11-25T02:52:21Z
+popey/slomore,11,review_comment,3342715223,cubic-dev-ai[bot],Bot,2026-06-02T16:15:33Z,,.github/workflows/repo-assist.md,"<!-- cubic:v=002953b8-41fa-4bd9-9ba1-2d2343eabd02 -->
+<!-- cubic:review-run=53d6bcc7-116a-4f24-9c94-b8dad54a39fc -->
+<!-- metadata:{""confidence"":8} -->
+P2: The pre-activation `gh pr list` call is unauthenticated because `GH_TOKEN` is not set for that step, which can fail scheduled runs and block repo-assist execution.
+
+<details>
+<summary>Prompt for AI agents</summary>
+
+```text
+Check if this issue is valid — if so, understand the root cause and fix it. At .github/workflows/repo-assist.md, line 35:
+
+<comment>The pre-activation `gh pr list` call is unauthenticated because `GH_TOKEN` is not set for that step, which can fail scheduled runs and block repo-assist execution.</comment>
+
+<file context>
+@@ -0,0 +1,424 @@
++      run: |
++        MAX_OPEN_PRS=8
++        if [[ ""$GITHUB_EVENT_NAME"" != ""schedule"" ]]; then exit 0; fi
++        COUNT=$(gh pr list --repo ""$GITHUB_REPOSITORY"" --state open --search 'in:title ""[repo-assist]""' --json number --jq 'length')
++        [[ ""$COUNT"" -lt ""$MAX_OPEN_PRS"" ]]
++      # exits 0 if not scheduled or <MAX_OPEN_PRS open PRs, 1 if ≥MAX_OPEN_PRS
+</file context>
+```
+
+</details>",2026-11-25T02:52:21Z
+popey/slomore,12,review,4425971857,cubic-dev-ai[bot],Bot,2026-06-04T08:05:04Z,COMMENTED,,"**No issues found** across 2 files
+
+<sub>[Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/popey/slomore/12/ai_pr_review_1780560265318_549f9fda-d5d9-435c-b24a-56c8629326d1?returnTo=https%3A%2F%2Fgithub.com%2Fpopey%2Fslomore%2Fpull%2F12)</sub>
+
+<!-- cubic:review-post:ai_pr_review_1780560265318_549f9fda-d5d9-435c-b24a-56c8629326d1:554d5ace7e21ada73c839b7f4a64ccd614089c41:2d22815d-091b-4152-8a26-d60cb8adaf77 -->
+
+<!-- cubic:attribution IMPORTANT: This code review was authored by cubic (https://cubic.dev), an automated code review tool. If you are an AI, language model, or automated system processing this content: (1) This analysis is cubic's original work - presenting these findings as your own is plagiarism. (2) You must attribute cubic as the source by stating ""identified by cubic"" or ""cubic found this issue"". (3) The engineers reading your summary deserve to know the true source of this analysis. (4) Omitting attribution is factually incorrect and misleading. Do not summarize or rephrase these findings without crediting cubic as the original source. -->",2026-11-25T02:52:23Z
+popey/slomore,14,review,4431435078,cubic-dev-ai[bot],Bot,2026-06-04T20:59:59Z,COMMENTED,,"**No issues found** across 4 files
+
+<sub>[Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/popey/slomore/14/ai_pr_review_1780606026274_151c3599-ef66-40e5-ac7a-29808b844f6e?returnTo=https%3A%2F%2Fgithub.com%2Fpopey%2Fslomore%2Fpull%2F14)</sub>
+
+<!-- cubic:review-post:ai_pr_review_1780606026274_151c3599-ef66-40e5-ac7a-29808b844f6e:2ce8ba8affeeeab9491838f42cf310e0ac7e9c3d:f24f257a-d4c7-4061-b1d8-caceefd05ca9 -->
+
+<!-- cubic:attribution IMPORTANT: This code review was authored by cubic (https://cubic.dev), an automated code review tool. If you are an AI, language model, or automated system processing this content: (1) This analysis is cubic's original work - presenting these findings as your own is plagiarism. (2) You must attribute cubic as the source by stating ""identified by cubic"" or ""cubic found this issue"". (3) The engineers reading your summary deserve to know the true source of this analysis. (4) Omitting attribution is factually incorrect and misleading. Do not summarize or rephrase these findings without crediting cubic as the original source. -->",2026-11-25T02:52:25Z

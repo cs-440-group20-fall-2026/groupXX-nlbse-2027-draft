@@ -1,0 +1,239 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+brunoborges/jairosvg,316c1251b45ca5fa22846c2a7fccabdd5ecb655a,ok,"Gate effort-labeler issue_comment runs to /effort commands
+
+Co-authored-by: brunoborges <129743+brunoborges@users.noreply.github.com>",Copilot,Bot,2026-03-05T04:34:59Z,2026-03-05T04:34:59Z,1,2,6,2,"["".github/workflows/effort-labeler.lock.yml"", "".github/workflows/effort-labeler.md""]",108,Prevent Effort Labeler runs on non-command issue comments,"Effort Labeler was failing on `issue_comment` events even when no `/effort` command was issued. The failing run showed agent execution on unrelated comments, followed by transient model errors that incorrectly marked the workflow as failed.
+
+- **Trigger gating for `issue_comment`**
+  - Added a workflow-level guard in `.github/workflows/effort-labeler.md` so comment-triggered executions proceed only when the comment begins with `/effort`.
+  - This avoids unnecessary Copilot agent sessions for normal discussion comments.
+
+- **Lock workflow alignment**
+  - Applied the same guard condition in `.github/workflows/effort-labeler.lock.yml` (pre-activation and activation path) so runtime behavior matches the source workflow definition.
+
+- **Behavioral impact**
+  - `issues.opened` and `workflow_dispatch` behavior remains unchanged.
+  - `issue_comment` handling is now explicit and command-scoped.
+
+```yaml
+if: >
+  github.event_name != 'issue_comment' ||
+  startsWith(github.event.comment.body, '/effort')
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/brunoborges/jairosvg/actions/runs/22702165734`
+>   - Triggering command: `/usr/bin/gh gh api repos/{owner}/{repo}/actions/runs/22702165734 --jq {databaseId: .id, number: .run_number, url: .html_url, status: .status, conclusion: .conclusion, workflowName: .name, workflowPath: .path, createdAt: .created_at, startedAt: .run_started_at, updatedAt: .updated_at, event: .event, headBranch: .head_branch,` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.53.2`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.53.2 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/brunoborges/jairosvg/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Effort Labeler failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Effort Labeler](#)  
+> **Branch:** main  
+> **Run:** https://github.com/brunoborges/jairosvg/actions/runs/22702165734
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent to automatically debug and fix the workflow failure.
+> 
+> **Option 2: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the `agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from `.github/agents/agentic-workflows.agent.md` or <https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow effort-labeler failure in https://github.com/brunoborges/jairosvg/actions/runs/22702165734`
+> 
+> 
+> > Generated from [Effort Labeler](https://github.com/brunoborges/jairosvg/actions/runs/22702165734)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-12T04:27:16.331Z --> on Mar 12, 2026, 4:27 AM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Effort Labeler, id: 22702165734, workflow_id: effort-labeler, run: https://github.com/brunoborges/jairosvg/actions/runs/22702165734 --></issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes brunoborges/jairosvg#107
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💡 You can make Copilot smarter by setting up custom instructions, customizing its development environment and configuring Model Context Protocol (MCP) servers. Learn more [Copilot coding agent tips](https://gh.io/copilot-coding-agent-tips) in the docs.",closed,Copilot,Bot,[],copilot/debug-effort-labeler-failure,main,2026-03-05T04:28:38Z,2026-03-05T04:41:39Z,https://github.com/brunoborges/jairosvg/pull/108,2026-11-25T01:19:55Z
+brunoborges/jairosvg,37b927b7e84bbb9e0309e862b40fecc9ec8bc354,no_pr,"Add effort labeler agentic workflow
+
+Automatically estimates implementation effort for new issues and labels
+them as effort: small/medium/large with a reasoning comment. Supports
+manual dispatch to process existing unlabeled issues in bulk.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-03-05T04:02:37Z,2026-03-05T04:02:37Z,1,5,1394,0,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/copilot-setup-steps.yml"", "".github/workflows/effort-labeler.lock.yml"", "".github/workflows/effort-labeler.md""]",,,,,,,,,,,,,2026-11-25T01:19:57Z
+brunoborges/jairosvg,aba9cd0d2607de0b21afad1b85e526eeb5046c72,ok,"Refine effort-labeler guard condition for issue comments
+
+Co-authored-by: brunoborges <129743+brunoborges@users.noreply.github.com>",Copilot,Bot,2026-03-05T04:36:39Z,2026-03-05T04:36:39Z,1,2,3,4,"["".github/workflows/effort-labeler.lock.yml"", "".github/workflows/effort-labeler.md""]",108,Prevent Effort Labeler runs on non-command issue comments,"Effort Labeler was failing on `issue_comment` events even when no `/effort` command was issued. The failing run showed agent execution on unrelated comments, followed by transient model errors that incorrectly marked the workflow as failed.
+
+- **Trigger gating for `issue_comment`**
+  - Added a workflow-level guard in `.github/workflows/effort-labeler.md` so comment-triggered executions proceed only when the comment begins with `/effort`.
+  - This avoids unnecessary Copilot agent sessions for normal discussion comments.
+
+- **Lock workflow alignment**
+  - Applied the same guard condition in `.github/workflows/effort-labeler.lock.yml` (pre-activation and activation path) so runtime behavior matches the source workflow definition.
+
+- **Behavioral impact**
+  - `issues.opened` and `workflow_dispatch` behavior remains unchanged.
+  - `issue_comment` handling is now explicit and command-scoped.
+
+```yaml
+if: >
+  github.event_name != 'issue_comment' ||
+  startsWith(github.event.comment.body, '/effort')
+```
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/brunoborges/jairosvg/actions/runs/22702165734`
+>   - Triggering command: `/usr/bin/gh gh api repos/{owner}/{repo}/actions/runs/22702165734 --jq {databaseId: .id, number: .run_number, url: .html_url, status: .status, conclusion: .conclusion, workflowName: .name, workflowPath: .path, createdAt: .created_at, startedAt: .run_started_at, updatedAt: .updated_at, event: .event, headBranch: .head_branch,` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.53.2`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.53.2 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/brunoborges/jairosvg/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>[aw] Effort Labeler failed</issue_title>
+> <issue_description>### Workflow Failure
+> 
+> **Workflow:** [Effort Labeler](#)  
+> **Branch:** main  
+> **Run:** https://github.com/brunoborges/jairosvg/actions/runs/22702165734
+> 
+> 
+> 
+> ### Action Required
+> 
+> **Option 1: Assign this issue to Copilot**
+> 
+> Assign this issue to Copilot using the `agentic-workflows` sub-agent to automatically debug and fix the workflow failure.
+> 
+> **Option 2: Manually invoke the agent**
+> 
+> Debug this workflow failure using your favorite Agent CLI and the `agentic-workflows` prompt.
+> 
+> - Start your agent
+> - Load the `agentic-workflows` prompt from `.github/agents/agentic-workflows.agent.md` or <https://github.com/github/gh-aw/blob/main/.github/agents/agentic-workflows.agent.md>
+> - Type `debug the agentic workflow effort-labeler failure in https://github.com/brunoborges/jairosvg/actions/runs/22702165734`
+> 
+> 
+> > Generated from [Effort Labeler](https://github.com/brunoborges/jairosvg/actions/runs/22702165734)
+> > - [x] expires <!-- gh-aw-expires: 2026-03-12T04:27:16.331Z --> on Mar 12, 2026, 4:27 AM UTC
+> 
+> <!-- gh-aw-agentic-workflow: Effort Labeler, id: 22702165734, workflow_id: effort-labeler, run: https://github.com/brunoborges/jairosvg/actions/runs/22702165734 --></issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+> **Custom agent used: agentic-workflows**
+> GitHub Agentic Workflows (gh-aw) - Create, debug, and upgrade AI-powered workflows with intelligent prompt routing
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes brunoborges/jairosvg#107
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💡 You can make Copilot smarter by setting up custom instructions, customizing its development environment and configuring Model Context Protocol (MCP) servers. Learn more [Copilot coding agent tips](https://gh.io/copilot-coding-agent-tips) in the docs.",closed,Copilot,Bot,[],copilot/debug-effort-labeler-failure,main,2026-03-05T04:28:38Z,2026-03-05T04:41:39Z,https://github.com/brunoborges/jairosvg/pull/108,2026-11-25T01:19:58Z
+brunoborges/jairosvg,b37e6b1d1fad67af7eca8d4b4993b123d809dadc,no_pr,"Add /effort slash command trigger to effort-labeler workflow
+
+The workflow can now be triggered by commenting /effort on an issue.
+It checks if the issue already has an effort label and skips if so.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-03-05T04:15:23Z,2026-03-05T04:15:23Z,1,2,21,1,"["".github/workflows/effort-labeler.lock.yml"", "".github/workflows/effort-labeler.md""]",,,,,,,,,,,,,2026-11-25T01:20:00Z
+brunoborges/jairosvg,df307f600e88ecc1211200458259dfc35762644b,no_pr,"Fix effort labeler: skip closed issues on manual dispatch
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-03-05T04:03:31Z,2026-03-05T04:03:31Z,1,1,3,3,"["".github/workflows/effort-labeler.md""]",,,,,,,,,,,,,2026-11-25T01:20:01Z
+brunoborges/jairosvg,e7e08e3370455bab2ea04e16d4c116a7a542cfa3,no_pr,"Remove 'port of CairoSVG' branding throughout the project
+
+JairoSVG is an independent project whose API was inspired by CairoSVG's
+simplicity, but it is not a port. Update all references across:
+
+- README.md, pom.xml, jreleaser.yml, jbang-catalog.json
+- comparison/README.md (overview, architecture, porting fidelity section)
+- .github/copilot-instructions.md, effort-labeler.md, benchmark.yml
+- src/site/markdown/ (index, faq, architecture)
+- All Java source Javadoc comments (16 files)
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",brunoborges,User,2026-04-01T19:42:47Z,2026-04-01T19:42:47Z,1,26,137,144,"["".github/copilot-instructions.md"", "".github/workflows/effort-labeler.md"", ""README.md"", ""comparison/README.md"", ""jbang-catalog.json"", ""jreleaser.yml"", ""pom.xml"", ""src/main/java/io/brunoborges/jairosvg/JairoSVG.java"", ""src/main/java/io/brunoborges/jairosvg/cli/Main.java"", ""src/main/java/io/brunoborges/jairosvg/css/Colors.java"", ""src/main/java/io/brunoborges/jairosvg/css/CssProcessor.java"", ""src/main/java/io/brunoborges/jairosvg/dom/BoundingBox.java"", ""src/main/java/io/brunoborges/jairosvg/dom/Node.java"", ""src/main/java/io/brunoborges/jairosvg/draw/Defs.java"", ""src/main/java/io/brunoborges/jairosvg/draw/ImageHandler.java"", ""src/main/java/io/brunoborges/jairosvg/draw/PathDrawer.java"", ""src/main/java/io/brunoborges/jairosvg/draw/ShapeDrawer.java"", ""src/main/java/io/brunoborges/jairosvg/draw/SvgDrawer.java"", ""src/main/java/io/brunoborges/jairosvg/draw/TextDrawer.java"", ""src/main/java/io/brunoborges/jairosvg/surface/Surface.java"", ""src/main/java/io/brunoborges/jairosvg/util/Features.java"", ""src/main/java/io/brunoborges/jairosvg/util/Helpers.java"", ""src/main/java/io/brunoborges/jairosvg/util/UrlHelper.java"", ""src/site/markdown/architecture.md"", ""src/site/markdown/faq.md"", ""src/site/markdown/index.md""]",,,,,,,,,,,,,2026-11-25T01:20:03Z

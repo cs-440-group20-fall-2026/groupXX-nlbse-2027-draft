@@ -1,0 +1,696 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+microsoft/wassette,60de27f18cc38eef4c63aed8ac6780cb73815084,ok,"ci: add issue triage agentic workflow (#310)
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>",Mossaka,User,2025-10-03T20:05:08Z,2025-10-03T20:05:08Z,1,7,3943,0,"["".gitattributes"", "".github/instructions/github-agentic-workflows.instructions.md"", "".github/prompts/create-agentic-workflow.prompt.md"", "".github/workflows/agentics/shared/include-link.md"", "".github/workflows/agentics/shared/xpia.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",310,ci: add issue triage agentic workflow,"Added agentic workflows to automatically assign labels to issues. See https://githubnext.github.io/gh-aw/
+
+To recompile:
+
+First install gh-aw: `gh extension install githubnext/gh-aw`
+Then run `gh aw compile`
+
+This workflow is using `COPILOT_CLI_TOKEN` secret
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+",closed,Mossaka,User,[],mossaka/issue-triage,main,2025-10-03T18:36:15Z,2025-10-03T20:05:08Z,https://github.com/microsoft/wassette/pull/310,2026-11-25T01:54:38Z
+microsoft/wassette,652b2ce4d49bd89d54106f15a7a8cf79b21336df,ok,"ci: relex the membership check for issue triage (#424)
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>",Mossaka,User,2025-10-22T03:17:53Z,2025-10-22T03:17:53Z,1,2,2274,828,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",424,ci: relex the membership check for issue triage,"Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+",closed,Mossaka,User,[],mossaka/relex-membership-for-issue-triage,main,2025-10-22T02:43:25Z,2025-10-22T03:17:53Z,https://github.com/microsoft/wassette/pull/424,2026-11-25T01:54:39Z
+microsoft/wassette,65dd374c3ef2b878e6b9f05a1d3c27556cb1d8eb,ok,"update pr-triage (#550)
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+Co-authored-by: Jiaxiao Zhou <duibao55328@gmail.com>",Copilot,Bot,2025-11-14T04:59:46Z,2025-11-14T04:59:46Z,1,2,516,233,"["".github/workflows/pr-triage.lock.yml"", "".github/workflows/pr-triage.md""]",550,Document PR triage workflow failures due to missing COPILOT_CLI_TOKEN,"The PR triage workflow has failed on all recent runs due to a missing `COPILOT_CLI_TOKEN` repository secret. This investigation documents the root cause and provides remediation options.
+
+## Analysis
+
+Examined 9 consecutive workflow failures using GitHub API:
+- All runs failed at ""Validate COPILOT_CLI_TOKEN secret"" step
+- Workflow requires this secret for GitHub Copilot CLI (line 719-726 of `pr-triage.lock.yml`)
+- Without it, AI-powered PR analysis and automatic labeling is non-functional
+
+## Root Cause
+
+```yaml
+- name: Validate COPILOT_CLI_TOKEN secret
+  run: |
+    if [ -z ""$COPILOT_CLI_TOKEN"" ]; then
+      echo ""Error: COPILOT_CLI_TOKEN secret is not set""
+      exit 1
+    fi
+  env:
+    COPILOT_CLI_TOKEN: ${{ secrets.COPILOT_CLI_TOKEN }}
+```
+
+The workflow exits with code 1 when the secret is unset, causing subsequent jobs (detection, add_labels, missing_tool) to be skipped.
+
+## Remediation Options
+
+**Option 1**: Configure `COPILOT_CLI_TOKEN` in repository secrets (enables full functionality)
+
+**Option 2**: Add workflow-level conditional to skip when secret unavailable:
+```yaml
+if: secrets.COPILOT_CLI_TOKEN != ''
+```
+
+**Option 3**: Convert validation step to set output flag instead of failing, allow graceful degradation
+
+## Impact
+
+- PR triage completely non-functional since Oct 22, 2025
+- Manual PR labeling required
+- No AI-assisted analysis of incoming pull requests
+
+---
+
+Comprehensive diagnostic report created at `/tmp/pr-triage-workflow-diagnosis.md` with detailed analysis and implementation guidance.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/microsoft/wassette/actions/jobs/53711951364/logs`
+>   - Triggering command: `curl -s -H Accept: application/vnd.github&#43;json -H Authorization: Bearer  REDACTED` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/microsoft/wassette/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Examine the last few runs of PR triage workflow using the gh CLI and figure out why it didn't work 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/debug-pr-triage-workflow,main,2025-11-12T06:42:07Z,2025-11-14T04:59:46Z,https://github.com/microsoft/wassette/pull/550,2026-11-25T01:54:41Z
+microsoft/wassette,a271f326758205eb51b2c726691be4e6d12fd4ee,ok,"Add agentic workflow for automatic changelog fragment generation using towncrier (#485)
+
+* Initial plan
+
+* Add changelog fragment workflow and directory structure
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Add CHANGELOG entry for changelog fragment feature
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Add example changelog fragment files and update README
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Improve exit conditions to prevent infinite loops in changelog fragment workflow
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Update changelog fragment workflow to use towncrier format
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Enhance CHANGELOG.md with new workflows and strategies
+
+Added new features to the changelog process, including automatic PR link additions and dedicated release branches. Improved documentation on agent workflows and changelog management.
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+
+* Delete changelog.d/.example.feature.md
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+
+* Delete changelog.d/.example.bugfix.md
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+
+---------
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+Co-authored-by: Jiaxiao Zhou <duibao55328@gmail.com>",Copilot,Bot,2025-11-02T18:06:05Z,2025-11-02T18:06:05Z,1,3,4718,0,"["".github/workflows/changelog-fragment.lock.yml"", "".github/workflows/changelog-fragment.md"", ""changelog.d/README.md""]",485,Add agentic workflow for automatic changelog fragment generation using towncrier,"Implements distributed changelog management where PRs automatically generate fragment files in `changelog.d/` using the towncrier format that can be consolidated during releases.
+
+## Changes
+
+- **Agentic Workflow** (`.github/workflows/changelog-fragment.md`)
+  - Triggers on PR open/reopened events
+  - Analyzes PR title/description using GitHub Copilot to classify change type using towncrier categories (feature, bugfix, doc, removal, misc)
+  - Creates fragment file: `changelog.d/<pr_number>.<type>.md`
+  - Pushes directly to PR branch with `[skip-ci]` suffix (no separate PR)
+  - Includes loop prevention (skips auto-generated PRs, changelog-only changes, duplicate fragments)
+
+- **Fragment Directory** (`changelog.d/`)
+  - README documenting towncrier format and naming convention
+  - Example fragments (`.example.feature.md`, `.example.bugfix.md`)
+  - Instructions for using `towncrier build` to consolidate fragments
+
+- **CHANGELOG.md** entry documenting the feature
+
+## Fragment Format
+
+Following towncrier specification (https://towncrier.readthedocs.io/):
+
+```
+changelog.d/1234.feature.md
+```
+```markdown
+Added support for loading components from OCI registries.
+```
+
+Fragment types:
+- `feature` - New features
+- `bugfix` - Bug fixes
+- `doc` - Documentation improvements
+- `removal` - Deprecations or removal of public API
+- `misc` - Miscellaneous changes not of interest to users
+
+Towncrier automatically adds PR numbers and groups fragments by type during build.
+
+## Workflow Integration
+
+Complements existing `changelog-pr-link.md` (which adds links to CHANGELOG.md entries). Different triggers avoid conflicts:
+- `changelog-pr-link.md`: fires on CHANGELOG.md modifications
+- `changelog-fragment.md`: fires on PR open/reopened
+
+Benefits: reduces CHANGELOG.md merge conflicts, enables parallel PR development, maintains consistent changelog format using industry-standard towncrier tool.
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> create a new agentic workflow that for Each open / reopened PR to add a tiny file under changelog.d/ (e.g., 1234.feature.md)
+> 
+> It should Review the pull request title and description above to understand what has been modified, determine the Change Type according to the changelog specifcation
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/microsoft/wassette/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-changelog-file-for-pr,main,2025-11-02T09:22:10Z,2025-11-02T18:06:05Z,https://github.com/microsoft/wassette/pull/485,2026-11-25T01:54:43Z
+microsoft/wassette,b1490f9d39d8876186219bb3e600e15ecf4fd9aa,ok,Add /plan workflow for breaking down complex issues into sub-tasks (#527),Copilot,Bot,2025-11-12T06:26:09Z,2025-11-12T06:26:09Z,1,2,6001,0,"["".github/workflows/plan.lock.yml"", "".github/workflows/plan.md""]",527,Add /plan workflow for breaking down complex issues into sub-tasks,"## ✅ /plan Agentic Workflow Implementation Complete
+
+Successfully created a new agentic workflow triggered by `/plan` command that analyzes complex GitHub issues and breaks them down into manageable sub-issues.
+
+### Checklist:
+- [x] Explore repository structure and existing workflows (scout.md, issue-triage.md)
+- [x] Understand safe-outputs configuration for issue creation
+- [x] Research GitHub parent-child issue relationships
+- [x] Create plan.md workflow file in .github/workflows/
+- [x] Configure workflow with /plan command trigger
+- [x] Add safe-outputs for create-issue (max: 5) and add-comment
+- [x] Add cache-memory for deep research capabilities
+- [x] Write comprehensive instructions for the agent
+- [x] Compile the workflow using gh aw compile
+- [x] Verify generated .lock.yml file (282.4 KB)
+- [x] Final validation - 0 errors, 0 warnings
+- [x] Remove pre-assigned labels (let issue-triage workflow handle labeling)
+
+### Implementation Summary
+
+**Workflow Features:**
+- **Trigger**: `/plan` command in issues, PRs, comments, and review comments
+- **Engine**: GitHub Copilot
+- **Timeout**: 15 minutes
+- **Roles**: admin, maintainer, write only
+- **Strict Mode**: Enabled
+
+**Security & Permissions:**
+- Main job: Read-only (contents, actions, issues, pull-requests)
+- Write operations: Handled by separate safe-output jobs
+- create-issue: Up to 5 sub-issues with ""[subtask]"" prefix (labels assigned by issue-triage workflow)
+- add-comment: Summary comment on parent issue with task list
+
+**Agent Capabilities:**
+1. **Deep Repository Analysis**:
+   - Explores codebase structure and architecture
+   - Reviews documentation and design docs
+   - Understands testing infrastructure
+   - Analyzes related issues and PRs
+
+2. **Intelligent Decision Making**:
+   - Determines if breakdown is beneficial
+   - Avoids unnecessary fragmentation
+   - Provides guidance when breakdown isn't needed
+
+3. **Structured Sub-Tasks**:
+   - Each includes: objective, context, implementation details
+   - Clear acceptance criteria and testing strategy
+   - Dependency tracking for ordered implementation
+   - Direct parent issue reference
+
+4. **Parent-Child Linking**:
+   - Each sub-issue references parent: `**Parent Issue**: #X`
+   - Parent gets comment with task list of all sub-issues
+   - Task list format supports GitHub's native checkbox tracking
+   - Labels automatically assigned by issue-triage workflow
+
+**Performance:**
+- Cache-memory with 7-day retention for deep research
+- Concurrency grouping by issue/PR number
+- Efficient reuse of analysis across runs
+
+**Generated Files:**
+- `.github/workflows/plan.md` (210 lines) - Source workflow
+- `.github/workflows/plan.lock.yml` (5,792 lines) - Compiled GitHub Actions workflow
+
+**Compilation Status:**
+```
+✓ Compiled 1 workflow(s): 0 error(s), 0 warning(s)
+```
+
+### Recent Changes
+
+**Addressed feedback**: Removed pre-assigned labels from create-issue configuration. Sub-issues will be automatically labeled by the existing issue-triage workflow, which provides more consistent and appropriate labeling across all issues.
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Add an agentic workflow, similar to scout, that is triggered by command /plan
+> 
+> This workflow asks the agent to analyze the issue, and determine if the scope of the issue needs to be further breaking down into sub issues. If so, it should create at most 5 sub issues, and set the current as the parent.
+> 
+> This workflow should use safe output for create issues.
+> 
+> It should also do a deep research of the current repository to understand the task and properly break down the big feature ask into implementable and testable sub tasks. 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/microsoft/wassette/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-agentic-workflow-plan,main,2025-11-12T05:59:13Z,2025-11-12T06:26:10Z,https://github.com/microsoft/wassette/pull/527,2026-11-25T01:54:44Z
+microsoft/wassette,d52ee6b724a0b53c0e74228d6447aaa25b5cccba,ok,"feat(ci): add CI Doctor agentic workflow (#359)
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>",Mossaka,User,2025-10-09T01:08:25Z,2025-10-09T01:08:25Z,1,3,3518,25,"["".github/instructions/github-agentic-workflows.instructions.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/ci-doctor.md""]",359,feat(ci): add CI Doctor agentic workflow,"Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+",closed,Mossaka,User,[],mossaka/ci-doctor,main,2025-10-09T01:00:49Z,2025-10-09T01:08:25Z,https://github.com/microsoft/wassette/pull/359,2026-11-25T01:54:45Z
+microsoft/wassette,e4d255e1dc75f01ac10eeb515952aa1272147305,ok,"Add agentic workflow for automatic CHANGELOG PR link addition (#442)
+
+* Initial plan
+
+* Add CHANGELOG PR link automation workflow
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* Update CHANGELOG.md with new agentic workflow entry
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>",Copilot,Bot,2025-10-22T06:07:20Z,2025-10-22T06:07:20Z,1,4,6055,681,"["".github/workflows/changelog-pr-link.lock.yml"", "".github/workflows/changelog-pr-link.md"", "".github/workflows/ci-doctor.lock.yml"", ""CHANGELOG.md""]",442,Add agentic workflow for automatic CHANGELOG PR link addition,"## Overview
+
+This PR adds a new GitHub Agentic Workflow that automatically ensures all CHANGELOG entries include proper PR links, similar to the existing issue triage workflow.
+
+## Problem
+
+When contributors add entries to CHANGELOG.md, they often forget to include the PR link or use inconsistent formatting. This makes it harder to trace changes back to their source PRs and maintain a consistent changelog format.
+
+## Solution
+
+Created `changelog-pr-link.md`, an agentic workflow that:
+
+1. **Triggers automatically** when a PR modifies CHANGELOG.md (on `opened` and `synchronize` events)
+2. **Analyzes git diff** to find new entries in the `## [Unreleased]` section without PR links
+3. **Adds proper PR links** in the standard format: `([#123](https://github.com/microsoft/wassette/pull/123))`
+4. **Condenses multi-line entries** into single lines when appropriate
+5. **Creates a PR** with the changes using the `safe-outputs.create-pull-request` feature
+
+## Example
+
+**Before (new CHANGELOG entry without PR link):**
+```markdown
+- Added new feature for XYZ
+```
+
+**After (workflow adds PR link automatically):**
+```markdown
+- Added new feature for XYZ ([#123](https://github.com/microsoft/wassette/pull/123))
+```
+
+## Security Features
+
+- **Minimal permissions**: Only requires read access to contents, pull-requests, and actions
+- **Security notice**: Includes warnings against prompt injection attacks
+- **Restricted scope**: Only modifies CHANGELOG.md in the Unreleased section
+- **Safe outputs**: Uses `safe-outputs.create-pull-request` to securely create PRs without write permissions
+
+## Implementation Details
+
+The workflow uses:
+- **Engine**: GitHub Copilot
+- **Trigger**: `pull_request` events with path filter for `CHANGELOG.md`
+- **Tools**: bash (for git operations) and edit (for file modifications)
+- **Safe-outputs**: `create-pull-request` with `[auto]` prefix and `automation`, `changelog` labels
+- **Timeout**: 10 minutes
+
+## Files Changed
+
+- `.github/workflows/changelog-pr-link.md` (107 lines) - Workflow definition
+- `.github/workflows/changelog-pr-link.lock.yml` (4,307 lines) - Auto-generated GitHub Actions YAML
+- `CHANGELOG.md` - Added entry documenting this new workflow
+
+## Verification
+
+```bash
+$ gh aw compile changelog-pr-link
+✓ .github/workflows/changelog-pr-link.md (210.5 KB)
+✓ Compiled 1 workflow(s): 0 error(s), 0 warning(s)
+```
+
+Both the markdown workflow file and the compiled YAML lock file are included in this PR, as required by the agentic workflows system.
+
+## Related
+
+Follows the same pattern as the existing `issue-triage.md` workflow and uses the safe-outputs feature as documented in https://githubnext.github.io/gh-aw/reference/safe-outputs/.
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Similar to issue triage, create an agentic workflow in .github/workflows that for each PR that modifies the CHANGELOG, the workflow should find that PR link and add the link at the end of the newly added line in that CHANGELOG. If the PR modifies multiple lines the CHANGELOG, they should be condensed into one line and make sure they can only modify in the unreleased section. your agentic workflow should use https://githubnext.github.io/gh-aw/reference/safe-outputs/ feature to perform the necessary WRITE changes to the PRs.
+> 
+> example: - Support for Streamable HTTP transport in addition to existing SSE transport ([#100](https://github.com/microsoft/wassette/pull/100))
+> 
+> Make sure gh aw compile passes and check in both markdown and yaml files.
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://survey3.medallia.com/?EAHeSx-AP01bZqG0Ld9QLQ).
+",closed,Copilot,Bot,[],copilot/add-agentic-workflow-for-changelog,main,2025-10-22T05:39:12Z,2025-10-22T06:07:21Z,https://github.com/microsoft/wassette/pull/442,2026-11-25T01:54:47Z
+microsoft/wassette,ed9464d5b14c61590d5cc8e0bcb402c6e73bc3fd,ok,"Add release-doctor agentic workflow for automated release pipeline monitoring (#500)
+
+* Initial plan
+
+* feat: Add release-doctor agentic workflow for release pipeline monitoring
+
+Add comprehensive release-doctor workflow that monitors all stages of the release
+pipeline and creates diagnostic issues when failures occur. The workflow:
+
+- Monitors prepare-release, release, and update-package-manifests workflows
+- Analyzes failed jobs and extracts error logs
+- Verifies release integrity (binaries, CHANGELOG sync, version consistency)
+- Checks package manifest update PRs
+- Creates detailed GitHub issues with root cause analysis and remediation steps
+- Only triggers on workflow failures to avoid noise
+
+The workflow uses GitHub Copilot as the AI engine and has appropriate permissions
+to inspect workflows, read repository contents, search issues/PRs, and create
+diagnostic issues.
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* docs: Document release-doctor workflow in RELEASE.md
+
+Add comprehensive documentation for the release-doctor agentic workflow including:
+- What workflows it monitors (prepare-release, release, update-package-manifests)
+- What it checks (binaries, CHANGELOG sync, version consistency, manifest PRs)
+- How it works (automatic triggering, smart detection, deep analysis)
+- Benefits and usage instructions
+- How to view results and historical patterns
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+* docs: Move release-doctor documentation to agentic-workflows.md
+
+- Remove CHANGELOG entry as requested
+- Remove ""Release Pipeline Monitoring"" section from RELEASE.md
+- Add release-doctor to the list of workflows in docs/design/agentic-workflows.md
+
+Addresses feedback from @Mossaka to document agentic workflows in the docs
+rather than in RELEASE.md
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>",Copilot,Bot,2025-11-02T23:53:32Z,2025-11-02T23:53:32Z,1,4,4551,1,"["".github/workflows/release-doctor.lock.yml"", "".github/workflows/release-doctor.md"", ""RELEASE.md"", ""docs/design/agentic-workflows.md""]",500,Add release-doctor agentic workflow for automated release pipeline monitoring,"The release pipeline has grown complex (prepare-release → PR → release → CHANGELOG update → package manifests), making failures difficult to diagnose. This adds automated monitoring and diagnostic issue creation.
+
+## Implementation
+
+**New agentic workflow** (`.github/workflows/release-doctor.md`):
+- Triggers on completion of `prepare-release.yml`, `release.yml`, `update-package-manifests.yml`
+- Exits immediately on success; investigates only failures
+- Uses GitHub Copilot engine with GitHub MCP server, cache-memory, and web-fetch tools
+
+**Seven investigation phases**:
+1. Early exit if workflow succeeded (no noise)
+2. Triage failed jobs and extract context
+3. Deep log analysis with pattern recognition
+4. Release integrity verification (binaries, CHANGELOG sync, version consistency)
+5. Historical pattern analysis via cache-memory
+6. Root cause classification (build errors, auth issues, manifest failures)
+7. Automated issue creation with diagnostic report
+
+**Verification checks**:
+- All 6 platform binaries present in GitHub release (Linux/macOS/Windows × AMD64/ARM64)
+- CHANGELOG.md synchronized on main and release branches
+- Cargo.toml version matches release tag
+- Package manifest update PR created
+
+**Issue structure**:
+```markdown
+# Release Pipeline Failure: [Brief Description]
+
+**Workflow Run ID**: 12345
+**Commit**: abc1234
+
+## Failure Summary
+[2-3 sentence overview]
+
+## Release Integrity Status
+✅/❌ GitHub Release Created
+✅/❌ All 6 Binaries Present
+✅/❌ CHANGELOG Synchronized
+✅/❌ Version Consistency
+
+## Root Cause Analysis
+[Detailed explanation with error logs]
+
+## Recommended Actions
+1. [Specific command or fix]
+2. [Next action]
+```
+
+**Permissions**: Read-only except `issues: write` (via safe-outputs for security)
+
+**Documentation**: Added release-doctor to the agentic workflows list in `docs/design/agentic-workflows.md` alongside other agentic workflows (Issue Triage Bot, Scout Research Agent, CI Doctor).
+
+## Example Scenario
+
+When the release workflow fails to build ARM64 macOS binary:
+1. Doctor analyzes build job logs
+2. Verifies 5 of 6 binaries uploaded (missing `darwin_arm64`)
+3. Checks if target was added (`rustup target add aarch64-apple-darwin`)
+4. Creates issue with specific remediation: runner availability or toolchain configuration
+5. Searches for similar past failures via cache-memory
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Since the release pipeline is getting increasingly more complicated
+> 
+> pre-release -> PR -> release -> update homebrew and winget
+> 
+> We need a separate agentic workflow called release-doctor that can detect if the release process failed at some point (if one of the piepline jobs failed, the entire process should be considered failure) and then raise an issue to this repository to describe the failure. 
+> 
+> You should figure out the right permissions that it should have to examine the workflows 
+> 
+> It should have undersatnding of the release process and have visibility to jobs logs and artifacts propose the right fix.
+> 
+> It should also check if the release binary in github release page and make sure that the release note relfects the changes in the changelog and make sure that the versions in the main branch is the right version.
+> 
+> You should think about how this agentic workflow is triggered (perhaps at any point of the failure of the release pieplines)
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/add-release-doctor-workflow,main,2025-11-02T18:18:23Z,2025-11-02T23:53:32Z,https://github.com/microsoft/wassette/pull/500,2026-11-25T01:54:48Z
+microsoft/wassette,f718634abe184f9fe5871b48f141f53a2e592451,ok,"Add roles: all to changelog fragment generator workflow (#507)
+
+* Initial plan
+
+* Add roles: all to changelog fragment generator workflow
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>",Copilot,Bot,2025-11-02T23:51:15Z,2025-11-02T23:51:15Z,1,5,1015,1006,"["".github/workflows/changelog-fragment.lock.yml"", "".github/workflows/changelog-fragment.md"", "".github/workflows/ci-doctor.lock.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/pr-triage.lock.yml""]",507,Add roles: all to changelog fragment generator workflow,"The changelog fragment generator workflow required write access to trigger, preventing external contributors from automatically getting changelog fragments generated for their PRs.
+
+### Changes
+
+- Added `roles: all` to `.github/workflows/changelog-fragment.md` frontmatter
+- Recompiled workflow, which removes the `pre_activation` job that enforced permission checks
+
+The workflow now triggers for all users opening or reopening pull requests, consistent with other triage workflows (`issue-triage`, `pr-triage`) that already use `roles: all`.
+
+```yaml
+engine: copilot
+
+roles: all
+
+safe-outputs:
+  push-to-pull-request-branch:
+    commit-title-suffix: "" [skip-ci]""
+```
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> add roles: ""all"" to changelog fragment generator workflow
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+💬 We'd love your input! Share your thoughts on Copilot coding agent in our [2 minute survey](https://gh.io/copilot-coding-agent-survey).
+",closed,Copilot,Bot,[],copilot/add-roles-all-to-workflow,main,2025-11-02T19:56:48Z,2025-11-02T23:51:15Z,https://github.com/microsoft/wassette/pull/507,2026-11-25T01:54:50Z
+microsoft/wassette,f7b704b75c37e097512fc915c47cd2ee161d366c,ok,"Add PR triage agentic workflow (#441)
+
+* Initial plan
+
+* Add PR triage agentic workflow
+
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: Mossaka <5447827+Mossaka@users.noreply.github.com>",Copilot,Bot,2025-10-22T06:06:27Z,2025-10-22T06:06:27Z,1,2,4236,0,"["".github/workflows/pr-triage.lock.yml"", "".github/workflows/pr-triage.md""]",441,Add PR triage agentic workflow,"This PR adds an agentic workflow for automatic pull request triage, similar to the existing issue triage workflow. The new workflow automatically analyzes and labels pull requests when they are opened or reopened.
+
+## What's Added
+
+**New workflow files:**
+- `.github/workflows/pr-triage.md` - Markdown workflow definition with natural language instructions
+- `.github/workflows/pr-triage.lock.yml` - Compiled GitHub Actions workflow (auto-generated)
+
+## How It Works
+
+When a PR is opened or reopened, the workflow:
+
+1. **Adds an ""eyes"" reaction** to acknowledge the PR
+2. **Fetches repository labels** using `gh label list` to understand available options
+3. **Analyzes the PR** using GitHub API tools:
+   - Retrieves PR content and metadata
+   - Examines files and code changes
+   - Reviews comments and existing feedback
+   - Searches for similar PRs
+4. **Assigns appropriate labels** based on:
+   - Type of changes (bug fix, feature, refactoring, documentation)
+   - Technical areas or components modified
+   - Scope and complexity
+   - Priority indicators
+5. **Writes triage notes** with suggestions and review guidance for the team
+
+## Configuration
+
+The workflow uses secure defaults:
+- **Permissions:** Read-only for main job (write operations handled by safe-outputs)
+- **Network access:** Basic infrastructure only
+- **Safe outputs:** Label management (max 5 labels)
+- **Timeout:** 10 minutes
+- **Tools:** Bash commands and PR-specific GitHub API operations
+
+## Comparison with Issue Triage
+
+The PR triage workflow follows the same pattern as `issue-triage.md` but adapted for pull requests:
+- Triggers on `pull_request` events instead of `issues`
+- Uses `github.event.pull_request.number` context
+- Leverages PR-specific tools: `pull_request_read`, `search_pull_requests`, `list_pull_requests`
+- Analyzes code changes and files in addition to descriptions
+
+Both workflows were successfully compiled using `gh aw compile` with 0 errors and 0 warnings.
+
+Closes #[issue_number]
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> Similar to issue triage, create an agentic workflow in .github/workflows that does PR triage - assigning appropriate labels to each open / reopened PRs. You should use `gh aw compile` to verify the markdown can be compiled. Check in both markdown and yaml files.
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/microsoft/wassette/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/add-pr-triage-workflow,main,2025-10-22T05:29:09Z,2025-10-22T06:06:27Z,https://github.com/microsoft/wassette/pull/441,2026-11-25T01:54:51Z
+microsoft/wassette,f9a5bcc899a42f5879670fb7ce046d448aa2c494,ok,"ci: adds scout agentic workflow (#351)
+
+Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>",Mossaka,User,2025-10-08T21:59:28Z,2025-10-08T21:59:28Z,1,2,4132,0,"["".github/workflows/scout.lock.yml"", "".github/workflows/scout.md""]",351,ci: adds scout agentic workflow,"Signed-off-by: Jiaxiao Zhou <duibao55328@gmail.com>
+",closed,Mossaka,User,[],mossaka/scout,main,2025-10-08T21:56:16Z,2025-10-08T21:59:28Z,https://github.com/microsoft/wassette/pull/351,2026-11-25T01:54:53Z

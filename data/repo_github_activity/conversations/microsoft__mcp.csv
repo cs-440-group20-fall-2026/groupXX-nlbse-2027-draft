@@ -1,0 +1,108 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+microsoft/mcp,2550,review,4211572832,jongio,User,2026-05-01T14:36:27Z,COMMENTED,,"Early feedback on this draft. A few things to tighten up before it's ready.
+
+The doc-gap-detector uses `permissions: read-all` which is broader than needed - the issue-triage workflow scopes permissions correctly and is a good pattern to follow. There's also a safe-outputs/prompt mismatch on issue creation limits (details inline).
+
+Minor note: issue-triage doesn't set `timeout-minutes` while doc-gap-detector does (15 min). Worth adding for consistency and to cap runaway agent sessions.",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review,4213732405,copilot-pull-request-reviewer[bot],Bot,2026-05-01T22:53:35Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Agentic Workflow to detect Azure MCP documentation gaps on pushes to `main`, and to file a single focused “[Doc Gap]” issue when updates are needed.
+
+**Changes:**
+- Added `doc-gap-detector.md` workflow source defining the doc-gap detection agent behavior and issue template.
+- Added compiled workflow lock file `doc-gap-detector.lock.yml` plus gh-aw action lock metadata.
+- Updated `.gitattributes` to mark workflow lock files as generated (and set a merge strategy).
+
+### Reviewed changes
+
+Copilot reviewed 5 out of 5 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/doc-gap-detector.md | Defines the doc-gap detection workflow prompt, decision logic, and issue body template. |
+| .github/workflows/doc-gap-detector.lock.yml | Generated compiled workflow used by GitHub Actions to run the agent. |
+| .github/aw/actions-lock.json | Locks action SHAs used by gh-aw compilation. |
+| .github/agents/agentic-workflows.agent.md | Adds an agent description/dispatcher doc for working with gh-aw workflows. |
+| .gitattributes | Marks `*.lock.yml` as generated and configures merge behavior for those files. |
+</details>
+
+
+
+
+",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review,4214001704,jongio,User,2026-05-02T01:09:19Z,COMMENTED,,"Addresses my previous feedback: permissions are scoped, `dotnet` network access is removed, and `max: 1` is consistent with the prompt. The PR scope is also tightened to just the doc-gap-detector (issue-triage removed), and the restructured prompt is much clearer.
+
+One new item on the permissions scope below.
+
+Also noting the Copilot bot raised valid points about the `sdk/` path in the issue template (should match the actual `tools/` structure), the `copilot` label mismatch, and the ""capbilities"" typo.",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review,4222174428,anannya03,User,2026-05-04T17:42:53Z,COMMENTED,,,2026-11-25T02:43:33Z
+microsoft/mcp,2550,review,4223857919,jsquire,User,2026-05-04T22:02:12Z,APPROVED,,This looks good to me.   The flow is well specified; the resulting issue is detailed and has the recommended implementation steps.    ,2026-11-25T02:43:33Z
+microsoft/mcp,2550,review,4239610902,KarishmaGhiya,User,2026-05-06T21:14:11Z,APPROVED,,,2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3173583902,jongio,User,2026-05-01T14:36:27Z,,.github/workflows/doc-gap-detector.md,"`permissions: read-all` grants read access to every permission scope. The issue-triage workflow scopes this correctly - consider doing the same here:
+
+```yaml
+permissions:
+  contents: read
+  issues: write
+```
+
+The workflow only needs to read repo contents (for diffs) and write issues (for filing doc gap issues). `read-all` includes scopes like `security-events` and `organization-administration` that aren't needed here.",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3173583912,jongio,User,2026-05-01T14:36:28Z,,.github/workflows/doc-gap-detector.md,"`max: 1` here conflicts with rule #4 in the prompt below (""Max 3 issues per run""). The safe-output limit will silently cap the agent at 1 issue regardless of what the prompt says. Either bump this to `max: 3` to match the prompt, or update the prompt rule to say max 1.",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3173583914,jongio,User,2026-05-01T14:36:28Z,,.github/workflows/doc-gap-detector.md,"Is `dotnet` network access needed here? This workflow analyzes diffs and creates issues - it doesn't build or run .NET code. If the agent doesn't need to reach NuGet or dotnet endpoints, dropping this tightens the network surface.",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3175512568,Copilot,Bot,2026-05-01T22:53:34Z,,.github/workflows/doc-gap-detector.md,"Typo: ""capbilities"" should be ""capabilities"" (this text is part of the workflow prompt and will propagate into created issues).
+",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3175512582,Copilot,Bot,2026-05-01T22:53:34Z,,.github/workflows/doc-gap-detector.md,"The issue template hard-codes `sdk/<server>/<tool>/`, but this repo doesn’t have an `sdk/` directory and Azure toolsets live under `tools/` (e.g., `tools/Azure.Mcp.Tools.<Service>/`). This will direct the agent/assignee to the wrong path when filing/working the doc-gap issue; update the template to reflect the actual repo layout (or make it generic, e.g., `tools/<toolset>/`).
+",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3175512595,Copilot,Bot,2026-05-01T22:53:34Z,,.github/workflows/doc-gap-detector.md,"The issue body template says labels should include `copilot`, but `safe-outputs.create-issue.labels` only adds `documentation` (and the compiled lock file enforces that). Either add `copilot` to the safe-outputs labels list (if desired) or remove `copilot` from the template so filed issues match actual labeling.
+",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3175512607,Copilot,Bot,2026-05-01T22:53:34Z,,.gitattributes,"`.gitattributes` sets `merge=ours` for `*.lock.yml`, but there’s no repository config checked in that defines the `ours` merge driver (e.g., `merge.ours.driver=true`). Without that, contributors may see merge failures due to an unknown merge driver. Consider removing `merge=ours`, or add repo-level guidance/config so merges work consistently.
+",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3175760253,jongio,User,2026-05-02T01:09:19Z,,.github/workflows/doc-gap-detector.md,"`issues: read` lets the agent check for duplicates (rule #8), but `create-issue` needs write access to file issues. This should be `issues: write` (which implicitly includes read).",2026-11-25T02:43:33Z
+microsoft/mcp,2550,review_comment,3183365079,anannya03,User,2026-05-04T17:42:52Z,,.github/workflows/doc-gap-detector.md,"`issues:write` is not allowed for security reasons. 
+To create issues safely, the recommended method is to use `safe-outputs.create-issue`. 
+
+`gh aw compile` fails on trying to set write permission for issues.",2026-11-25T02:43:33Z
+microsoft/mcp,2668,review,4321914962,copilot-pull-request-reviewer[bot],Bot,2026-05-19T18:25:06Z,COMMENTED,,"## Pull request overview
+
+> [!NOTE]
+> Copilot was unable to run its full agentic suite in this review.
+
+Follow-up cleanup after migrating from separate `LiveTests`/`UnitTests` projects to a single `Tests` project structure, updating scripts and docs to align with the new pattern.
+
+**Changes:**
+- Updated solution/project naming to point at unified `*.Tests` projects.
+- Simplified test discovery logic in build/test scripts to rely on project properties (`HasLiveTests`/`HasUnitTests`).
+- Refreshed documentation/examples to reference the new `*.Tests` layout and commands.
+
+### Reviewed changes
+
+Copilot reviewed 6 out of 6 changed files in this pull request and generated 4 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| tools/Azure.Mcp.Tools.Communication/tests/Azure.Mcp.Tools.Communication.Tests/Azure.Mcp.Tools.Communication.UnitTests.sln | Renames the contained project reference to the unified `*.Tests` project. |
+| eng/scripts/Test-Code.ps1 | Removes legacy `*.LiveTests.csproj`/`*.UnitTests.csproj` name-based filtering and relies on project properties. |
+| eng/scripts/New-BuildInfo.ps1 | Updates test discovery to look only for unified `*.Tests` projects and read properties for live/unit presence. |
+| core/Microsoft.Mcp.Core/tests/Microsoft.Mcp.Tests/Client/Helpers/RecordingPathResolver.cs | Updates XML doc example path from `*.LiveTests` to `*.Tests`. |
+| .github/workflows/doc-gap-detector.md | Updates suggested `dotnet test` path/command for unified tests. |
+| .github/copilot-instructions.md | Updates placeholder naming to reflect unified tests project naming. |
+</details>
+
+
+
+
+
+",2026-11-25T02:43:35Z
+microsoft/mcp,2668,review,4322954493,jairmyree,User,2026-05-19T20:31:45Z,APPROVED,,,2026-11-25T02:43:35Z
+microsoft/mcp,2668,review_comment,3268627107,Copilot,Bot,2026-05-19T18:25:04Z,,tools/Azure.Mcp.Tools.Communication/tests/Azure.Mcp.Tools.Communication.Tests/Azure.Mcp.Tools.Communication.UnitTests.sln,"The solution file is still named `*.UnitTests.sln` but now references a `*.Tests` project, and the project display name uses `AzureMcp` (no dot) while the csproj uses `Azure.Mcp...`. To reduce confusion/tooling mismatches, rename the solution to match the unified tests naming and align the project display name with the `Azure.Mcp.*` convention.
+",2026-11-25T02:43:35Z
+microsoft/mcp,2668,review_comment,3268627220,Copilot,Bot,2026-05-19T18:25:04Z,,.github/workflows/doc-gap-detector.md,"The `dotnet test` option should be `--filter` (double dash), not `-filter`. As written, this command will fail when copy/pasted; update it to use the correct CLI switch.
+",2026-11-25T02:43:35Z
+microsoft/mcp,2668,review_comment,3268627275,Copilot,Bot,2026-05-19T18:25:05Z,,eng/scripts/Test-Code.ps1,"This now executes `Get-ProjectProperties.ps1` for every `*Tests.csproj` during filtering, which can become a noticeable bottleneck in large repos (process invocation + project evaluation per file). Consider caching results by project path (e.g., dictionary keyed by FullName) within the function, or restructuring to evaluate properties only for candidate projects relevant to the requested `$TestType`.",2026-11-25T02:43:35Z
+microsoft/mcp,2668,review_comment,3268627326,Copilot,Bot,2026-05-19T18:25:05Z,,eng/scripts/New-BuildInfo.ps1,"These paths are now duplicated string interpolations (the csproj path is repeated in lines 334–335). To reduce maintenance overhead and prevent path drift, assign the csproj path once (e.g., `$testsProjectPath = ...`) and reuse it for both `Test-Path` and `Get-ProjectProperties.ps1`.",2026-11-25T02:43:35Z

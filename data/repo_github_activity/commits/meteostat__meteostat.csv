@@ -1,0 +1,134 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+meteostat/meteostat,13e06101aa123cbc68da9f24d0d837d4c8e5ec60,ok,"fix: safe concat (#273)
+
+* fix: safe concat
+
+* fix: add type cast to safe_concat for pandas.concat return type (#274)
+
+* Initial plan
+
+* fix: add type cast to safe_concat for pandas.concat return type
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* fix: return none instead of empty df
+
+* Update tests/unit/test_eccc_hourly.py
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Initial plan
+
+* Add comprehensive unit tests for safe_concat function
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* Add agentic workflow issue-triage-agent
+
+* Fix typing issues in test files
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* update issue triage schedule
+
+---------
+
+Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",clampr,User,2026-02-13T15:48:25Z,2026-02-13T15:48:25Z,1,16,1335,38,"["".gitattributes"", "".github/workflows/issue-triage-agent.lock.yml"", "".github/workflows/issue-triage-agent.md"", ""meteostat/core/data.py"", ""meteostat/providers/dwd/climat.py"", ""meteostat/providers/dwd/daily.py"", ""meteostat/providers/dwd/hourly.py"", ""meteostat/providers/dwd/monthly.py"", ""meteostat/providers/eccc/daily.py"", ""meteostat/providers/eccc/hourly.py"", ""meteostat/providers/meteostat/monthly_derived.py"", ""meteostat/providers/noaa/isd_lite.py"", ""meteostat/utils/data.py"", ""tests/fixtures.py"", ""tests/unit/test_data.py"", ""tests/unit/test_eccc_hourly.py""]",273,fix: safe concat,,closed,clampr,User,"[""bug""]",fix/safe-concat,main,2026-02-13T14:34:58Z,2026-02-13T15:48:26Z,https://github.com/meteostat/meteostat/pull/273,2026-11-25T01:48:16Z
+meteostat/meteostat,27f17ce94033c3917bf77a66a52d8e68481bb43d,no_pr,fix: add workflow dispatch,clampr,User,2026-02-14T18:12:12Z,2026-02-14T18:12:12Z,1,1,1,0,"["".github/workflows/bug-reproducer.md""]",,,,,,,,,,,,,2026-11-25T01:48:18Z
+meteostat/meteostat,4e625addc28fe1bf3ccb404d9fefd251d05e99d2,ok,"feat: add agentic workflow for automated bug reproduction (#284)
+
+* Initial plan
+
+* Add bug reproduction workflow
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* Fix bug reproducer workflow: use github.workspace and check for confirmed label
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* Improve security considerations with specific guidance
+
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+
+* chore: update agent workflows
+
+* increase limits
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: clampr <12759785+clampr@users.noreply.github.com>
+Co-authored-by: clampr <christian.lamprecht@aol.de>",Copilot,Bot,2026-02-14T18:09:57Z,2026-02-14T18:09:57Z,1,4,1396,0,"["".github/agents/agentic-workflows.agent.md"", "".github/aw/actions-lock.json"", "".github/workflows/bug-reproducer.lock.yml"", "".github/workflows/bug-reproducer.md""]",284,Add agentic workflow for automated bug reproduction,"Implements automated bug triage via GitHub Agentic Workflows. When issues are labeled `bug`, an AI agent attempts reproduction using provided code snippets.
+
+## Implementation
+
+- **Workflow definition**: `.github/workflows/bug-reproducer.md` with frontmatter configuration + agent instructions
+- **Triggers**: `issues.types: [labeled, opened]` for issues with `bug` label
+- **Execution**:
+  - Extracts code from issue body
+  - Runs `poetry install --all-groups` for environment setup  
+  - Executes code in `/tmp/` isolation
+  - Captures stdout/stderr for analysis
+- **Outcomes**:
+  - Reproducible → adds `confirmed` label + detailed comment
+  - Not reproducible → closes issue + explanation comment
+  - Already confirmed → skips via `noop` safe-output
+
+## Security model
+
+- Read-only permissions by default
+- All writes via `safe-outputs` (add-comment, add-labels, close-issue)
+- Test execution isolated to `/tmp/`
+- `roles: all` allows community bug reports to trigger workflow
+
+## Example
+
+Agent processes an issue like #270 (""Daily data for POINT returns empty timeseries""), extracts the reproduction code, runs it with poetry, and either confirms with traceback details or closes if working as expected.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `https://api.github.com/repos/actions/checkout/git/ref/tags/v6.0.2`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/checkout/git/ref/tags/v6.0.2 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/actions/download-artifact/git/ref/tags/v6.0.0`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/download-artifact/git/ref/tags/v6.0.0 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/actions/upload-artifact/git/ref/tags/v6.0.0`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/upload-artifact/git/ref/tags/v6.0.0 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/# --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.43.23`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.43.23 --jq .object.sha` (http block)
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.43.23 --jq .object.sha ck.yml` (http block)
+> - `https://api.github.com/user`
+>   - Triggering command: `/usr/bin/gh gh api user --jq .login` (http block)
+>   - Triggering command: `/usr/bin/gh gh api user --jq .login ml` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/meteostat/meteostat/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+✨ Let Copilot coding agent [set things up for you](https://github.com/meteostat/meteostat/issues/new?title=✨+Set+up+Copilot+instructions&body=Configure%20instructions%20for%20this%20repository%20as%20documented%20in%20%5BBest%20practices%20for%20Copilot%20coding%20agent%20in%20your%20repository%5D%28https://gh.io/copilot-coding-agent-tips%29%2E%0A%0A%3COnboard%20this%20repo%3E&assignees=copilot) — coding agent works faster and does higher quality work when set up for your repo.
+",closed,Copilot,Bot,[],copilot/create-github-agentic-workflow,main,2026-02-14T17:53:16Z,2026-02-14T18:09:57Z,https://github.com/meteostat/meteostat/pull/284,2026-11-25T01:48:19Z
+meteostat/meteostat,e8bbf42c19cacb2084fc217d9fb8cde5a0a0dd0c,ok,"fix: increase limits for issue triage agent (#283)
+
+* fix: increase limits for issue triage agent
+
+* compile workflows",clampr,User,2026-02-14T17:54:02Z,2026-02-14T17:54:02Z,1,2,11,8,"["".github/workflows/issue-triage-agent.lock.yml"", "".github/workflows/issue-triage-agent.md""]",283,fix: increase limits for issue triage agent,,closed,clampr,User,[],fix/agent-triage-limits,main,2026-02-14T17:37:12Z,2026-02-14T17:54:02Z,https://github.com/meteostat/meteostat/pull/283,2026-11-25T01:48:21Z

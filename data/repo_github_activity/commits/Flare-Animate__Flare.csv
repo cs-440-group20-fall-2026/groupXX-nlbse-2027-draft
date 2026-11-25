@@ -1,0 +1,675 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+Flare-Animate/Flare,99cae22a09140851e3d344f21dcaba4e515d97b3,ok,"Fix Building and Proper Rebrand (#23)
+
+* Fix macOS workflow: Correct CMake source directory path
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix macOS CI build: Add missing libmypaint dependency
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Plan: Fix Windows build - Add std:: prefix to all STL types in tflash.cpp
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Windows build: Add std:: prefix to all STL types in tflash.cpp and include algorithm header
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Ubuntu CI build: Add missing Qt5LinguistTools dependency
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix all platform builds: Add std:: prefix to map declarations and fix toString issue
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Linux build: Add missing CASE/DEFAULT macros and std::wstring in tflash.cpp
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Add initial layout files for Adobe Animate
+
+* fix(tflash): correct CASE/__OR macros and include canonical header to avoid clang compile errors and type mismatch
+
+* ci: capture CMake configure logs to build/cmake_configure.log and echo them for easier triage on Windows
+
+* ci: enhance CMake configuration step with error handling and log output
+
+* fix(tflash): add conversion operator to TVectorRenderData so TFlash can be passed to prop->draw()
+
+* fix(tflash): call FinishStyleArrays, fix url handling, correct conversion operator signature
+
+* ci: ensure cmake configure output is captured even when cmake exits non-zero
+
+* fix(tflash): use FinishStyleArrays and correct conversion operator signature
+
+* Update FDTShapes.cpp
+
+Fixing an bug that happens in th CI
+
+* Replace FinishShapeArrays with FinishStyleArrays
+
+* Add universe repository for library installation in linux workflow
+
+* Enable LFS in workflow_windows.yml
+
+Enable LFS support in the checkout action.
+
+* Enable LFS support in workflow for Linux
+
+* Enable Git LFS support in macOS workflow
+
+Added support for Git LFS in checkout and cache actions.
+
+* Update workflow_linux.yml
+
+* Refactor Windows build workflow and dependencies
+
+Updated Windows workflow for build process, including changes to paths, environment variables, and steps for installing dependencies. Changed the runner version and adjusted caching and artifact handling.
+
+* Update Qt download URL in Windows workflow
+
+* Update cursormanager.cpp
+
+* Update tiio.cpp
+
+fixing syntax error
+
+* Refactor TiioTable class and initialize function
+
+Removed unnecessary class closing brace and added a function definition for TiioTable::initialize.
+
+* Fix namespace closing in tiio.cpp
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml again 2
+
+* Change Windows runner to 2025 and clean up steps
+
+Updated Windows runner version in GitHub Actions workflow and removed obsolete download step.
+
+* Update workflow_windows.yml again again
+
+* Update workflow_windows.yml
+
+* Diagnostic #1
+
+* Update Linux workflow for improved stability and caching
+
+* Fix indentation in tiio.cpp
+
+* Clean up tiio.cpp by removing blank lines and comments
+
+Removed unnecessary blank lines and comments in tiio.cpp.
+
+* Fix formatting in tiio.cpp
+
+* Fix formatting issue in tiio.cpp
+
+* Add QMainWindow include to xsheetcmd.cpp
+
+* Remove empty lines at the beginning of toonzfolders.cpp
+
+* Update include paths to use 'flare' namespace
+
+* Update include paths for header files
+
+* Update .github/workflows/workflow_windows.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update .github/workflows/workflow_linux.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update xshcolumnviewer.h
+
+* Update xsheetviewer.h
+
+* Update .github/workflows/workflow_linux.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update .github/workflows/workflow_windows.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update .github/workflows/workflow_linux.yml
+
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+* Update workflow_windows.yml
+
+Added Build Flare
+
+* Update workflow_windows.yml other again
+
+* Update workflow_windows.yml
+
+Refactor somethings of Zip extracting
+
+* revert: restore deleted tflash.cpp content; fix FinishStyleArrays and conversion operator signature
+
+* ci: add WITH_LZODRIVER option and disable it by default on MSVC to avoid linking corrupt prebuilt LZO libs on Windows CI
+
+* ci(macos): remove invalid 'lfs' param from actions/cache
+
+* ci(windows): explicitly disable lzodriver to avoid linking corrupt LZO libs; fix YAML typo
+
+* refactor(FDTShapes): remove unnecessary comment block before FDTDefineShape3
+
+* ci: capture CMake configure logs on Linux/macOS/Windows and fail early; windows: explicit WITH_LZODRIVER=OFF
+
+* ci(macos): upload cmake configure log on failure
+
+* ci(windows): upload cmake configure log on failure
+
+* ci(linux): capture ninja build output to build/build.log and upload it on failure
+
+* ci: capture build output into build/build.log and upload on failure (Windows/macOS/Linux)
+
+* feat: add vcpkg installation and LZO dependency to Windows build workflow
+
+* ci(windows): use vcpkg LZO and prefer system LZO (WITH_SYSTEM_LZO=ON)
+
+* fix(tflash): restore implementation and include conversion operator fixes
+
+* fix(tflash): restore remaining implementation and add conversion operator
+
+* feat: add script linting for JSFL files and update test cases
+
+* doc(flash): add note about .jsfl support and script linting
+
+* tools(flash): add repo script linter and CI artifact upload
+
+* ci: add script linting step and upload artifact for script issues
+
+* ci(windows): add Flare registry setup and remove OpenToonzRegistrySetup
+
+* branding: change user-facing OpenToonz labels to Flare in issue templates and CI
+
+* branding: update issue templates and linux packaging to Flare
+
+* branding: update issue templates to Flare and packaging CI to prefer Flare
+
+* rebrand(translations): replace 'OpenToonz' -> 'Flare' in translation strings
+
+* rebrand(translations): replace 'OpenToonz' -> 'Flare' in translation strings
+
+* Rebrand OpenToonz to Flare across the codebase
+
+- Updated application name and organization references from OpenToonz to Flare in various source files.
+- Changed icon references in the resource file to use Flare icons instead of OpenToonz.
+- Adjusted comments and documentation to reflect the rebranding.
+- Modified CMakeLists.txt and installation paths to align with the new application name.
+- Updated user-facing strings in translation files and dialogs to refer to Flare.
+- Ensured that configuration paths and preferences are consistent with the new branding.
+
+* ci(windows): upload build logs on completion (always)
+
+* Add rebranding scripts and checks for OpenToonz presence
+
+- Created rebrand_debug.txt to log file processing details during rebranding.
+- Added check_openToonz_presence.py to verify the existence of specific files and count occurrences of 'Flare' in the source code.
+- Introduced hello.py as a simple test script to print ""hello world"".
+
+* ci: always upload build logs and print build logs on failure (linux & macos); prefer system LZO
+
+* ci(sync): disable Git LFS fetch in sync_upstream workflow
+
+* ci(release): add publish-on-release workflow and packaging scaffolding (chocolatey/NSIS)
+
+* ci(release): add release publishing workflow and chocolatey publish job + packaging scaffolding
+
+* ci: post truncated build logs to PR comments for easier triage
+
+* Rename occurrences of 'toonz'/'opentoonz' -> 'flare' in flare/
+
+* Create aqtinstall.log
+
+* feat: add optional Qt5Script support with warning for missing package
+
+* fix: make FindTIFF search more places and make Qt5Script optional
+
+* Revert ""Rename occurrences of 'toonz'/'opentoonz' -> 'flare' in flare/""
+
+This reverts commit 34ca2409421abb52753b7d0227d3388fb132b4de.
+
+* Refactor code structure for improved readability and maintainability
+
+* feat: enhance LZO tool build process with library validation and warnings
+
+* Update ci.yml
+
+* thirdparty redo
+
+* feat: update README and add minimal QtScript stubs for compatibility
+
+* feat: require Qt5Script for scripting support and remove minimal stubs
+
+* thirdparty(libmypaint): add working lib/dlls and generated import lib from OpenToonzPortable to fix LNK1107
+
+* thirdparty(glew): replace placeholder glew64.lib with official GLEW x64 import lib
+
+* thirdparty(tiff): add LibTIFF import lib and DLL (from vcpkg)
+
+* thirdparty(libpng): replace placeholder import lib via vcpkg
+
+* Fix build: replace LFS placeholders, add flare.svg, CMake fallbacks for turbojpeg; restore scriptbinding.h
+
+* Add scripts for building and inspecting libmypaint and GLEW
+
+* Replace LFS placeholder with generated libmypaint import library
+
+* Add blob_lib.bin with LFS metadata for versioning
+
+* CI: ensure Windows 'Build Flare' step uses cmd shell (fix %ERRORLEVEL% parser error)
+
+* Add Agentic auto-fix workflow (source + lock placeholder) and .gitattributes entry
+
+* CMake: fix include paths, make QtScript optional, add vcpkg/OpenCV fallback; correct toonzlib headers
+
+* chore: commit & push requested by user
+
+* CMake: prefer vcpkg deps; make OpenCV optional; add lzo fallbacks
+
+* ci: add agentic auto-fix workflow
+
+* cmake misc
+
+* more cmake misc
+
+* ci: harden vcpkg step, add workflow permissions and skip PR-comments for forked PRs
+
+* fix(include): use project-local includes in flashimport.cpp (remove stray 'flare/' prefix)
+
+* build: provide ScriptConsolePanel stub when QtScript is missing; select source via WITH_QT_SCRIPT
+
+* fix: correct include paths (toonz/projectmanager) and add selection header to script console stub
+
+* fix(include): use full path for toonz headers in flashimport.cpp
+
+* fix(include): correct toonzfolders include path in flashimport.cpp
+
+* fix(include): use include-root 'toonzqt/...' headers in flare/flashimport.cpp
+
+* fix(include): use local filebrowserpopup.h in flare/flashimport.cpp
+
+* fix(include): add missing toonz/tscenehandle, toonz/toonzscene, tfilepath, tsystem includes in flare/flashimport.cpp
+
+* fix(import): improve temporary directory creation logic in flashimport.cpp
+
+* Guard script-run path when QtScript is unavailable (avoid linking ScriptEngine absent Qt5Script)
+
+* ci(windows): reclone vcpkg if folder exists but bootstrap missing; add diagnostics
+
+* ci(macos): write cmake configure log to correct path (flare/build/cmake_configure.log)
+
+* ci(windows): run Build Flare step under cmd shell to support batch syntax (%ERRORLEVEL%)
+
+* ci(windows): resilient vcpkg clone (retry + zip fallback) and improved diagnostics
+
+* ci(linux): write cmake configure log to correct path (flare/build/cmake_configure.log -> cmake_configure.log)
+
+* ci: trigger workflow rerun for PR #23
+
+* ci: fix checkout options (lfs+full clone)
+
+* ci: add checkout fallback and full LFS clones across workflows
+
+* ci: disable actions/checkout LFS to avoid fetch errors
+
+* ci: enhance vcpkg setup with manual fallback and error handling
+
+* fix: run manual clone when checkout fails and annotate missing logs
+
+* feat: add job and run logs indicating admin rights requirement
+
+* ci(linux): fix logging paths in Build Flare step
+
+* Merge rename-to-flare and ignore thirdparty/qt
+
+* Merge rename-to-flare and ignore thirdparty/qt
+
+* build: stop referencing scriptconsolepanel in toonz and select correct implementation in Flare CMake
+
+* Refactor code structure for improved readability and maintainability
+
+* ci: enhance checkout step to support LFS and add fallback manual clone
+
+* ci: add setup script for Windows dependencies and vcpkg installation
+
+* Add sanitization of vcpkg.applocal.log and helper script
+
+* Fix regex escaping in sanitization scripts
+
+* Restore sanitization scripts with correct content
+
+* Update subproject commit reference in vcpkg
+
+* Fix Linux workflow: remove Windows batch commands causing CI build errors
+
+* Fix indentation in agentic-auto-fix workflow run block
+
+* Disable placeholder job to avoid unnecessary runs
+
+* Improve DMG packaging logic for macOS builds and update README with CMake instructions
+
+* Add log watcher script and update tasks and README for development support
+
+* Refactor aqtinstall commands in CI workflows for clarity and consistency
+
+* Add debugging output and error checks for flare directory in CI workflow
+
+* Refactor scriptconsole source inclusion in CMakeLists.txt for QtScript availability
+
+* quick fix
+
+* third party
+
+* more third party
+
+* add package test .bat
+
+* Fix vcpkg applocal wildcards, make MyPaint optional, guard headers/sources with HAVE_MYPaint, adjust CMake logic and sanitization targets, update workflows and packaging steps
+
+* Fix wildcard sanitization regex for vcpkg logs
+
+* Add opacity metadata to stroke points, stub for pencil feature; rebrand links and templates
+
+* Finalize cleanup: update toonzlib, stylemanager, submodule pointer
+
+* Fix CI checkout/LFS and add Qt download retries
+
+* Update ci.yml
+
+Fixing an bug
+
+* Update ci.yml again
+
+* Add Qt5.15.2 binaries and update .gitignore for FlarePortable
+
+* Switch to sparse clone to avoid LFS file checkout failures
+
+* Apply sparse clone strategy in Linux and macOS workflows
+
+* fix
+
+* Create sparse.patch
+
+* Improve Windows dependency installation with error handling for missing script
+
+* Use actions/checkout instead of sparse clone to ensure ci-scripts are available
+
+* Use proper source dir and improve build diagnostics
+
+* Update .gitignore
+
+* Update .gitignore
+
+* fix(ci): fix all 4 workflows — checkout, paths, artifact versions, build dir
+
+workflow_linux.yml:
+- Replace broken sparse clone (excluded thirdparty/) with actions/checkout@v4
+- Add chmod +x configure for libtiff build
+- Add permissions block for PR commenting
+
+workflow_macos.yml:
+- Replace broken sparse clone with actions/checkout@v4
+- Add chmod +x configure for libtiff build
+- Fix actions/upload-artifact@v6 → @v4 (v6 doesn't exist)
+- Fix build log upload paths (build/ → flare/build/)
+- Fix tee build/build.log → tee build.log
+
+workflow_windows.yml:
+- Add mkdir build after rmdir to fix redirect bug
+  (cmake > build\cmake_configure.log failed because build/ didn't exist)
+
+ci.yml:
+- Convert to tests-and-lint only (C++ builds handled by platform workflows)
+- Removes broken aqtinstall Qt5 install, incomplete Ubuntu deps, etc.
+
+* ci(windows): always upload configure logs and dump env
+
+- Add environment dump step for debugging
+- Ensure ""Archive build logs"" and final upload run regardless of failures
+
+chore(cmake): default ENABLE_MYPaint OFF
+
+Tasks updated to document no-mypaint build.
+
+* fix(mypaint): include <map> in header to fix build
+
+* fix(mypaint): include <map> in header to fix build
+
+* Refactor code structure for improved readability and maintainability
+
+* fix(cmake): disable MyPaint support by default to prevent CI build failures
+
+* ignore Qt zip packages
+
+* build: sanitize wildcard DLL entries in .tlog to avoid MSB3541
+
+* fix(cmake): enhance vcpkg log sanitization to prevent MSB3541 errors during builds
+
+* Update translations and project references from Flare to OpenToonz
+
+- Updated Spanish translations in toonzqt.ts to reflect the name change from Flare to OpenToonz.
+- Modified appdata.xml to describe OpenToonz as a fork of the original Toonz software.
+- Adjusted SystemVar.ini to include OpenToonz paths and removed redundant Flare entries.
+- Updated shortcutpopup.cpp and dvdialog.cpp to change window titles and references from Flare to OpenToonz.
+- Added OpenToonzRegistrySetup.bat for registry setup specific to OpenToonz.
+- Removed obsolete SuperLU library files from the thirdparty directory.
+- Updated import_container.py to refine asset handling and linting for AS files.
+- Adjusted CMakeLists.txt for LZO driver configuration based on the build environment.
+- Updated test_import_container.py to ensure compatibility with the new AS handling.
+
+* Resolve merge conflict in .gitattributes
+
+* Revert ""Update translations and project references from Flare to OpenToonz""
+
+This reverts commit 8e4f454c221b36127728f88139e3528b9e92c8cf.
+
+* Refine workflows: prefer Flare assets and rebrand sync task
+
+* Fix MyPaint compile: close header guard and exclude file when disabled
+
+* Add post-build command to sanitize vcpkg logs for target
+
+* Fix build: add MyPaint #ifdef guards and MSB3541 wildcard fix
+
+- Add Directory.Build.props to disable VcpkgApplocalDeps (MSB3541 fix)
+- Guard all MyPaint types/methods with #ifdef HAVE_MYPaint in:
+  styleeditor.h/cpp, geometrictool.h/cpp, toonzrasterbrushtool.h/cpp,
+  tooloptions.cpp, mypainttoonzbrush.h
+- Move RasterController outside #ifdef in mypainttoonzbrush.h (no MyPaint deps)
+- Fix unbalanced #ifdef/#endif in geometrictool.cpp
+- Update SanitizeVcpkgLogs.cmake to cover .tlog files
+- Add branch to CI workflow triggers
+
+* Fix CI: guard attach_sanitizer_to_all_targets call and suppress CMP0009
+
+- Wrap attach_sanitizer_to_all_targets() in if(COMMAND ...) guard since
+  the macro is only defined when local vcpkg exists (CMAKE_SOURCE_DIR/vcpkg)
+  which is not true on CI where CMAKE_SOURCE_DIR is flare/sources/
+- Set CMP0009 policy in SanitizeVcpkgLogs.cmake to suppress dev warnings
+
+* Rebrand OpenToonz to Flare across the codebase
+
+- Updated brush notes in MyPaint brush files to reflect optimization for Flare instead of OpenToonz.
+- Modified URLs and references in scripts and documentation to point to Flare.
+- Adjusted environment variable names in SystemVar.ini for consistency with the new branding.
+- Implemented a comprehensive rebranding script to automate the replacement of OpenToonz mentions with Flare throughout the codebase.
+- Ensured that user-facing text and documentation accurately reflect the new branding.
+
+* Update configurations and resources for Flare branding
+
+* big rebrand
+
+* Rebrand: rename Toonz/OpenToonz to Flare throughout codebase, including directories, CMake rules, translation modules, and URLs; fix CI lzodriver guard and farm naming
+
+* Apply post-rebrand formatting updates
+
+* Rename to Flare, update CMakeLists, add missing sources, fix include paths for tropcm.cpp and other build issues
+
+* Handle missing kiss_fft in CI: conditional source/incs
+
+* Make JPEG optional and further guard kiss_fft source inclusion
+
+* Initial plan
+
+* Fix Windows CI: clear NOTFOUND cache vars for ZLIB/JPEG, remove duplicate includes, clean repo
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Add workflow_dispatch and pull_request trigger for B4uti4github-patch-1 to Windows workflow
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* WIP: full rebrand + build fix in progress
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Rebrand: FlareVersion, FlareFolder, systemVarPrefix FLARE, defflare.ini
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Add agentic upstream sync: tools/sync/upstream_agent.py + updated workflow
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix remaining user-visible Toonz UI strings; fix upstream_agent binary diff bug; add tahoma2d upstream
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix corrupted spanish/flare.ts: remove prepended invalid content, restore valid XML
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix CI: don't delete thirdparty dir before zip extract, preserving git-tracked headers
+
+The andeon thirdparty-libs.zip only contains .lib/.dll files, not headers.
+The zip also has a thirdparty/ prefix, so extracting with -othirdparty created
+a nested thirdparty/thirdparty/ structure. Fix: extract at repo root so the
+zip's thirdparty/ prefix maps correctly, and keep headers from git checkout.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Linux linker error (kiss_fft) and macOS brew update failure
+
+- Remove erroneous ""safeguard"" block in stdfx/CMakeLists.txt that always
+  removed kiss_fft sources after conditionally adding them, causing
+  undefined reference to kiss_fftnd/kiss_fftnd_alloc linker errors on
+  both gcc and clang Linux builds.
+- Make `brew update` non-fatal in macOS workflow to survive transient
+  GitHub HTTP 500 errors during homebrew-core fetch.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Add missing install rules for Linux: binaries, libraries, and stuff directory
+
+The flare/sources/flare/CMakeLists.txt had no install(TARGETS ...) rules,
+so `ninja install` only installed xdg-data metadata files. AppImage creation
+then failed because no executables were in /opt/flare/bin/. Add install rules
+for Flare binary, helper programs, shared libraries, and the stuff directory,
+matching the pattern from flare_legacy/CMakeLists.txt.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Windows translation build and Linux AppImage packaging
+
+- Fix translation output path: use CMAKE_SOURCE_DIR instead of
+  CMAKE_BINARY_DIR so the stuff/config/loc/ path resolves correctly
+  regardless of where the build directory is (Windows CI uses -B build
+  at repo root, which broke the ../../stuff relative path).
+- Fix rename_translation_folders target dependencies: use new module
+  names (flare, flarelib, flareqt) instead of old (toonz, toonzlib, toonzqt).
+- Add stuff/config/loc/ to .gitignore (build output).
+- Verified locally: CMake configure, full build, and ninja install all pass.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix macOS build: rename toonzlib→flarelib in tfarm CMakeLists.txt
+
+The add_dependencies call in flarefarm/tfarm/CMakeLists.txt still referenced
+the old target name ""toonzlib"" which was renamed to ""flarelib"" during the
+rebrand. This caused CMake configure to fail on macOS with:
+  ""The dependency target 'toonzlib' of target 'tfarm' does not exist.""
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Windows CI: enable find_package(OpenCV) instead of blocking it
+
+The previous code set CMAKE_DISABLE_FIND_PACKAGE_OpenCV=ON which
+prevented find_package(OpenCV) from running, even when the workflow
+passes -DOpenCV_DIR pointing to C:\tools\opencv\build. The vcpkg
+fallback then failed (no vcpkg OpenCV installed), resulting in
+OpenCV_FOUND=OFF and fatal 'opencv2/opencv.hpp' not found errors.
+
+Fix: use find_package(OpenCV QUIET) which respects OpenCV_DIR and
+falls back gracefully if not found.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Windows CI: add retry logic for vcpkg bootstrap (transient network timeout)
+
+The bootstrap-vcpkg.bat download of vcpkg.exe can fail with
+WinHttpReceiveResponse timeout on GitHub runners. Add up to 3 retries
+with 10s delays between attempts, matching the pattern used for
+git clone retries in the same script.
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix macOS/Linux CI: add mousedragfilter include, fix toonz→flare build paths, improve linuxdeploy
+
+macOS:
+- Add ../mousedragfilter to include_directories so mousedragfilter.h is found
+- Fix workflow: flare/build/toonz → flare/build/flare (matches add_subdirectory name)
+
+Linux:
+- Add PATH=$(pwd) so linuxdeploy finds plugins with APPIMAGE_EXTRACT_AND_RUN=1
+- Pass explicit --desktop-file and --icon-file to linuxdeploy
+- Add diagnostic output to debug AppImage creation
+- Clean up redundant duplicate copy commands
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+* Fix Linux CI artifact step to tolerate transient linuxdeploy download failures
+
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: charlieduzstuf <99685295+charlieduzstuf@users.noreply.github.com>
+Co-authored-by: CharlieDuzStuf <charliephilp@outlook.com>
+Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",B4uti4github,User,2026-03-05T08:24:42Z,2026-03-05T08:24:42Z,1,300,19058,8126,"["".gitattributes"", "".github/ISSUE_TEMPLATE/bug_report.yml"", "".github/ISSUE_TEMPLATE/config.yml"", "".github/ISSUE_TEMPLATE/question.yml"", "".github/chatmodes/Autonomous Agent.chatmode.md"", "".github/ci-rerun-trigger.txt"", "".github/copilot-instructions.md"", "".github/workflows/agentic-auto-fix.lock.yml"", "".github/workflows/agentic-auto-fix.md"", "".github/workflows/agentic-auto-fix.yml"", "".github/workflows/ci.yml"", "".github/workflows/publish_chocolatey.yml"", "".github/workflows/publish_on_release.yml"", "".github/workflows/sync_upstream.yml"", "".github/workflows/workflow_linux.yml"", "".github/workflows/workflow_macos.yml"", "".github/workflows/workflow_windows.yml"", "".gitignore"", "".vscode/tasks.json"", ""CONTRIBUTING.md"", ""Directory.Build.props"", ""LICENSE.txt"", ""README.md"", ""appveyor.yml"", ""ci-scripts/windows/FlareRegistrySetup.bat"", ""ci-scripts/windows/setup-deps.cmd"", ""cmake/SanitizeVcpkgLogs.cmake"", ""cmake_clean_config.txt"", ""cmake_config_log.txt"", ""cmake_config_log2.txt"", ""cmake_config_log3.txt"", ""cmake_config_log4.txt"", ""debug_output.txt"", ""doc/FLASH_SUPPORT.md"", ""doc/how_to_build_win.md"", ""doc/how_to_build_win_chs.md"", ""doc/how_to_build_win_ja.md"", ""flare/install/SystemVar.ini"", ""flare/install/package_sdk.sh"", ""flare/sources/CMakeLists.txt"", ""flare/sources/cmake/SanitizeVcpkgLogs.cmake"", ""flare/sources/colorfx/CMakeLists.txt"", ""flare/sources/colorfx/flowlinestrokestyle.cpp"", ""flare/sources/colorfx/flowlinestrokestyle.h"", ""flare/sources/common/flash/FDTShapes.cpp"", ""flare/sources/common/tapptools/tcli.cpp"", ""flare/sources/common/tapptools/tenv.cpp"", ""flare/sources/common/tfx/tfx.cpp"", ""flare/sources/common/tiio/tiio.cpp"", ""flare/sources/common/tiio/tiio_bmp.cpp"", ""flare/sources/common/timage_io/timage_io.cpp"", ""flare/sources/common/tparam/tdoubleparam.cpp"", ""flare/sources/common/trop/trop.cpp"", ""flare/sources/common/trop/tropcm.cpp"", ""flare/sources/common/tvrender/tcolorstyles.cpp"", ""flare/sources/common/tvrender/tflash.cpp"", ""flare/sources/common/tvrender/tfont_qt.cpp"", ""flare/sources/flare/CMakeLists.txt"", ""flare/sources/flare/Resources/info.txt"", ""flare/sources/flare/addfilmstripframespopup.cpp"", ""flare/sources/flare/addfilmstripframespopup.h"", ""flare/sources/flare/adjustlevelspopup.cpp"", ""flare/sources/flare/adjustlevelspopup.h"", ""flare/sources/flare/adjustthicknesspopup.cpp"", ""flare/sources/flare/adjustthicknesspopup.h"", ""flare/sources/flare/antialiaspopup.cpp"", ""flare/sources/flare/antialiaspopup.h"", ""flare/sources/flare/audiorecordingpopup.cpp"", ""flare/sources/flare/audiorecordingpopup.h"", ""flare/sources/flare/autoinputcellnumberpopup.cpp"", ""flare/sources/flare/autoinputcellnumberpopup.h"", ""flare/sources/flare/autolipsyncpopup.cpp"", ""flare/sources/flare/autolipsyncpopup.h"", ""flare/sources/flare/batches.cpp"", ""flare/sources/flare/batchserversviewer.cpp"", ""flare/sources/flare/batchserversviewer.h"", ""flare/sources/flare/binarizepopup.cpp"", ""flare/sources/flare/binarizepopup.h"", ""flare/sources/flare/boardsettingspopup.cpp"", ""flare/sources/flare/boardsettingspopup.h"", ""flare/sources/flare/brightnessandcontrastpopup.cpp"", ""flare/sources/flare/brightnessandcontrastpopup.h"", ""flare/sources/flare/cachefxcommand.cpp"", ""flare/sources/flare/cameracapturelevelcontrol.cpp"", ""flare/sources/flare/cameracapturelevelcontrol.h"", ""flare/sources/flare/cameracapturelevelcontrol_qt.cpp"", ""flare/sources/flare/cameracapturelevelcontrol_qt.h"", ""flare/sources/flare/camerasettingspopup.cpp"", ""flare/sources/flare/camerasettingspopup.h"", ""flare/sources/flare/canvassizepopup.cpp"", ""flare/sources/flare/canvassizepopup.h"", ""flare/sources/flare/castselection.cpp"", ""flare/sources/flare/castviewer.cpp"", ""flare/sources/flare/celldata.cpp"", ""flare/sources/flare/celldata.h"", ""flare/sources/flare/cellkeyframeselection.cpp"", ""flare/sources/flare/cellkeyframeselection.h"", ""flare/sources/flare/cellselection.cpp"", ""flare/sources/flare/cellselection.h"", ""flare/sources/flare/cellselectioncommand.cpp"", ""flare/sources/flare/cleanuppaletteviewer.cpp"", ""flare/sources/flare/cleanuppopup.cpp"", ""flare/sources/flare/cleanuppopup.h"", ""flare/sources/flare/cleanuppreview.cpp"", ""flare/sources/flare/cleanuppreview.h"", ""flare/sources/flare/cleanupsettingsmodel.cpp"", ""flare/sources/flare/cleanupsettingsmodel.h"", ""flare/sources/flare/cleanupsettingspane.cpp"", ""flare/sources/flare/cleanupsettingspane.h"", ""flare/sources/flare/cleanupsettingspopup.cpp"", ""flare/sources/flare/cleanupsettingspopup.h"", ""flare/sources/flare/cleanupswatch.cpp"", ""flare/sources/flare/colormodelbehaviorpopup.cpp"", ""flare/sources/flare/colormodelbehaviorpopup.h"", ""flare/sources/flare/colormodelviewer.cpp"", ""flare/sources/flare/columncommand.cpp"", ""flare/sources/flare/columncommand.h"", ""flare/sources/flare/columnselection.cpp"", ""flare/sources/flare/columnselection.h"", ""flare/sources/flare/comboviewerpane.cpp"", ""flare/sources/flare/commandbar.cpp"", ""flare/sources/flare/commandbar.h"", ""flare/sources/flare/commandbarpopup.cpp"", ""flare/sources/flare/commandbarpopup.h"", ""flare/sources/flare/convertfolderpopup.cpp"", ""flare/sources/flare/convertfolderpopup.h"", ""flare/sources/flare/convertpopup.cpp"", ""flare/sources/flare/convertpopup.h"", ""flare/sources/flare/crashhandler.cpp"", ""flare/sources/flare/curveio.cpp"", ""flare/sources/flare/custompaneleditorpopup.cpp"", ""flare/sources/flare/custompaneleditorpopup.h"", ""flare/sources/flare/custompanelmanager.cpp"", ""flare/sources/flare/custompanelmanager.h"", ""flare/sources/flare/drawingdata.cpp"", ""flare/sources/flare/drawingdata.h"", ""flare/sources/flare/duplicatepopup.cpp"", ""flare/sources/flare/duplicatepopup.h"", ""flare/sources/flare/dvdirtreeview.cpp"", ""flare/sources/flare/dvdirtreeview.h"", ""flare/sources/flare/dvitemview.cpp"", ""flare/sources/flare/dvitemview.h"", ""flare/sources/flare/dvwidgets.cpp"", ""flare/sources/flare/dvwidgets.h"", ""flare/sources/flare/exportalllevelspopup.cpp"", ""flare/sources/flare/exportalllevelspopup.h"", ""flare/sources/flare/exportcameratrackpopup.cpp"", ""flare/sources/flare/exportcameratrackpopup.h"", ""flare/sources/flare/exportlevelcommand.cpp"", ""flare/sources/flare/exportlevelcommand.h"", ""flare/sources/flare/exportlevelpopup.cpp"", ""flare/sources/flare/exportlevelpopup.h"", ""flare/sources/flare/exportpanel.cpp"", ""flare/sources/flare/exportscenepopup.cpp"", ""flare/sources/flare/exportscenepopup.h"", ""flare/sources/flare/exportxsheetpdf.cpp"", ""flare/sources/flare/exportxsheetpdf.h"", ""flare/sources/flare/expressionreferencemanager.cpp"", ""flare/sources/flare/expressionreferencemanager.h"", ""flare/sources/flare/filebrowser.cpp"", ""flare/sources/flare/filebrowser.h"", ""flare/sources/flare/filebrowsermodel.cpp"", ""flare/sources/flare/filebrowsermodel.h"", ""flare/sources/flare/filebrowserpopup.cpp"", ""flare/sources/flare/filebrowserpopup.h"", ""flare/sources/flare/filebrowserversioncontrol.cpp"", ""flare/sources/flare/filedata.cpp"", ""flare/sources/flare/filedata.h"", ""flare/sources/flare/fileinfopopup.h"", ""flare/sources/flare/fileselection.cpp"", ""flare/sources/flare/fileviewerpopup.cpp"", ""flare/sources/flare/fillholespopup.cpp"", ""flare/sources/flare/fillholespopup.h"", ""flare/sources/flare/filmstrip.cpp"", ""flare/sources/flare/filmstrip.h"", ""flare/sources/flare/filmstripcommand.cpp"", ""flare/sources/flare/filmstripselection.cpp"", ""flare/sources/flare/filmstripselection.h"", ""flare/sources/flare/flare.qrc"", ""flare/sources/flare/flare.rc"", ""flare/sources/flare/flashimport.cpp"", ""flare/sources/flare/flipbook.cpp"", ""flare/sources/flare/flipbook.h"", ""flare/sources/flare/floatingpanelcommand.cpp"", ""flare/sources/flare/floatingpanelcommand.h"", ""flare/sources/flare/formatsettingspopups.cpp"", ""flare/sources/flare/formatsettingspopups.h"", ""flare/sources/flare/frameheadgadget.cpp"", ""flare/sources/flare/fxparameditorpopup.cpp"", ""flare/sources/flare/fxparameditorpopup.h"", ""flare/sources/flare/fxschematicnodeselection.cpp"", ""flare/sources/flare/histogrampopup.cpp"", ""flare/sources/flare/histogrampopup.h"", ""flare/sources/flare/history.cpp"", ""flare/sources/flare/historypane.cpp"", ""flare/sources/flare/historypane.h"", ""flare/sources/flare/icons/dark/actions/16x16/flare.svg"", ""flare/sources/flare/icons/dark/actions/16x16/opentoonz_legacy.svg"", ""flare/sources/flare/imageviewer.cpp"", ""flare/sources/flare/imageviewer.h"", ""flare/sources/flare/inbetweencommand.cpp"", ""flare/sources/flare/insertfxpopup.cpp"", ""flare/sources/flare/insertfxpopup.h"", ""flare/sources/flare/iocommand.cpp"", ""flare/sources/flare/iocommand.h"", ""flare/sources/flare/keyframedata.cpp"", ""flare/sources/flare/keyframedata.h"", ""flare/sources/flare/keyframemover.cpp"", ""flare/sources/flare/keyframemover.h"", ""flare/sources/flare/keyframeselection.cpp"", ""flare/sources/flare/keyframeselection.h"", ""flare/sources/flare/layerfooterpanel.cpp"", ""flare/sources/flare/layerheaderpanel.cpp"", ""flare/sources/flare/layerheaderpanel.h"", ""flare/sources/flare/layoutPresetsEditorPopup.cpp"", ""flare/sources/flare/layoutPresetsEditorPopup.h"", ""flare/sources/flare/layoutUtils.cpp"", ""flare/sources/flare/layoutUtils.h"", ""flare/sources/flare/levelcommand.cpp"", ""flare/sources/flare/levelcommand.h"", ""flare/sources/flare/levelcreatepopup.cpp"", ""flare/sources/flare/levelcreatepopup.h"", ""flare/sources/flare/levelsettingspopup.cpp"", ""flare/sources/flare/levelsettingspopup.h"", ""flare/sources/flare/linesfadepopup.cpp"", ""flare/sources/flare/linesfadepopup.h"", ""flare/sources/flare/lipsyncpopup.cpp"", ""flare/sources/flare/lipsyncpopup.h"", ""flare/sources/flare/loadfoldercommand.cpp"", ""flare/sources/flare/loadfolderpopup.h"", ""flare/sources/flare/locatorpopup.cpp"", ""flare/sources/flare/locatorpopup.h"", ""flare/sources/flare/magpiefileimportpopup.cpp"", ""flare/sources/flare/magpiefileimportpopup.h"", ""flare/sources/flare/main.cpp"", ""flare/sources/flare/mainwindow.cpp"", ""flare/sources/flare/mainwindow.h"", ""flare/sources/flare/matchline.cpp"", ""flare/sources/flare/matchline.h"", ""flare/sources/flare/matchlinecommand.cpp"", ""flare/sources/flare/menubar.cpp"", ""flare/sources/flare/menubar.h"", ""flare/sources/flare/menubarcommandids.h"", ""flare/sources/flare/menubarpopup.cpp"", ""flare/sources/flare/menubarpopup.h"", ""flare/sources/flare/mergecmapped.cpp"", ""flare/sources/flare/mergecolumns.cpp"", ""flare/sources/flare/meshifypopup.cpp"", ""flare/sources/flare/meshifypopup.h"", ""flare/sources/flare/messagepanel.cpp"", ""flare/sources/flare/moviegenerator.cpp"", ""flare/sources/flare/navtageditorpopup.h"", ""flare/sources/flare/ocaio.cpp"", ""flare/sources/flare/ocaio.h"", ""flare/sources/flare/onionskinmaskgui.cpp"", ""flare/sources/flare/outputsettingspopup.cpp"", ""flare/sources/flare/outputsettingspopup.h"", ""flare/sources/flare/overwritepopup.cpp"", ""flare/sources/flare/overwritepopup.h"", ""flare/sources/flare/pane.cpp"", ""flare/sources/flare/pane.h"", ""flare/sources/flare/penciltestpopup.cpp"", ""flare/sources/flare/penciltestpopup.h"", ""flare/sources/flare/penciltestpopup_qt.cpp"", ""flare/sources/flare/penciltestpopup_qt.h"", ""flare/sources/flare/pltgizmopopup.cpp"", ""flare/sources/flare/pltgizmopopup.h"", ""flare/sources/flare/preferencespopup.cpp"", ""flare/sources/flare/preferencespopup.h"", ""flare/sources/flare/previewer.cpp"", ""flare/sources/flare/previewfxmanager.cpp"", ""flare/sources/flare/print.cpp"", ""flare/sources/flare/projectpopup.cpp"", ""flare/sources/flare/projectpopup.h"", ""flare/sources/flare/psdsettingspopup.cpp"", ""flare/sources/flare/psdsettingspopup.h"", ""flare/sources/flare/rasterizecommand.cpp"", ""flare/sources/flare/reframepopup.cpp"", ""flare/sources/flare/reframepopup.h"", ""flare/sources/flare/rendercommand.cpp"", ""flare/sources/flare/renumberpopup.h"", ""flare/sources/flare/ruler.cpp"", ""flare/sources/flare/ruler.h"", ""flare/sources/flare/runscriptcommand.cpp"", ""flare/sources/flare/savepresetpopup.cpp"", ""flare/sources/flare/savepresetpopup.h"", ""flare/sources/flare/scanlist.cpp"", ""flare/sources/flare/scanpopup.cpp"", ""flare/sources/flare/scanpopup.h"", ""flare/sources/flare/scenebrowser.cpp"", ""flare/sources/flare/scenebrowser.h"", ""flare/sources/flare/scenebrowserversioncontrol.cpp"", ""flare/sources/flare/scenesettingspopup.cpp"", ""flare/sources/flare/scenesettingspopup.h"", ""flare/sources/flare/sceneviewer.cpp"", ""flare/sources/flare/sceneviewer.h"", ""flare/sources/flare/sceneviewercontextmenu.cpp"", ""flare/sources/flare/sceneviewerevents.cpp"", ""flare/sources/flare/scriptconsolepanel.cpp"", ""flare/sources/flare/scriptconsolepanel_stub.cpp""]",23,Fix Building and Proper Rebrand,"Fixing an bug that happens in th CI, but i think these changes i made have been merged, only btw",closed,B4uti4github,User,"[""bug""]",B4uti4github-patch-1,master,2026-02-04T18:26:35Z,2026-03-05T08:24:43Z,https://github.com/Flare-Animate/Flare/pull/23,2026-11-25T01:13:13Z

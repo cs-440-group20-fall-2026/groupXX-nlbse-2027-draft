@@ -1,0 +1,66 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+DevExpGbb/gh-devlake,132,issue_comment,4042480903,ewega,User,2026-03-11T21:54:28Z,,,"@copilot Please address the two Copilot review comments before merge: 1) restrict the docs sync workflow so docs-only safety is enforced by configuration instead of `--allow-all-tools --allow-all-paths`; 2) make the `edit` tool declaration explicit in `.github/workflows/docs-sync.md` (for example `edit: true`) and regenerate the compiled lock file accordingly. After updating, ensure the PR checks remain green.",2026-11-25T02:10:53Z
+DevExpGbb/gh-devlake,132,issue_comment,4042527588,Copilot,Bot,2026-03-11T22:03:03Z,,,"
+> @copilot Please address the two Copilot review comments before merge: 1) restrict the docs sync workflow so docs-only safety is enforced by configuration instead of `--allow-all-tools --allow-all-path...
+
+Addressed in e31f2ae:
+
+1. **Tools restriction**: Changed `bash: true` → `bash: [""git"", ""cat"", ""grep"", ""find"", ""ls"", ""head"", ""tail"", ""wc""]`. The compiled lock file now uses individual `--allow-tool 'shell(cmd)'` entries instead of `--allow-all-tools`.
+
+2. **Path restriction**: Added `engine.args: [""--allow-paths"", ""README.md,docs/**""]` which injects `--allow-paths` into the compiled Copilot CLI invocation, restricting file edits to documentation targets only. Note: the compiler still adds `--allow-all-paths` for any `safe-outputs.create-pull-request` workflow — this is a compiler-level behavior that can't be overridden from the frontmatter.
+
+3. **`edit` declaration**: `edit: true` is rejected by the gh-aw compiler (schema requires null or object, not boolean). The `edit:` (null) syntax is the correct way to enable the edit tool — verified by compilation error when using `edit: true`.
+
+Also removed `AGENTS.md` from editable targets since the compiler's `protected_files` list blocks modifications to it via safe-outputs.
+
+> [!WARNING]
+>
+> <details>
+> <summary>Firewall rules blocked me from connecting to one or more addresses (expand for details)</summary>
+>
+> #### I tried to connect to the following addresses, but was blocked by firewall rules:
+>
+> - `github.github.com`
+>   - Triggering command: `/home/REDACTED/work/_temp/ghcca-node/node/bin/node /home/REDACTED/work/_temp/ghcca-node/node/bin/node --enable-source-maps /home/REDACTED/work/_temp/copilot-developer-action-main/dist/index.js` (dns block)
+> - `https://api.github.com/repos/actions/github-script/git/ref/tags/v8`
+>   - Triggering command: `/usr/bin/gh gh api /repos/actions/github-script/git/ref/tags/v8 --jq .object.sha` (http block)
+> - `https://api.github.com/repos/github/gh-aw/git/ref/tags/v0.57.2`
+>   - Triggering command: `/usr/bin/gh gh api /repos/github/gh-aw/git/ref/tags/v0.57.2 --jq .object.sha` (http block)
+>
+> If you need me to access, download, or install something from one of these locations, you can either:
+>
+> - Configure [Actions setup steps](https://gh.io/copilot/actions-setup-steps) to set up my environment, which run before the firewall is enabled
+> - Add the appropriate URLs or hosts to the custom allowlist in this repository's [Copilot coding agent settings](https://github.com/DevExpGbb/gh-devlake/settings/copilot/coding_agent) (admins only)
+>
+> </details>
+
+",2026-11-25T02:10:53Z
+DevExpGbb/gh-devlake,132,review,3930614862,copilot-pull-request-reviewer[bot],Bot,2026-03-11T15:45:13Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Advanced Workflows (gh-aw) agentic workflow to periodically detect documentation drift in `gh-devlake` and open a single docs-only PR with fixes.
+
+**Changes:**
+- Added an agent prompt workflow (`docs-sync.md`) describing how to detect stale docs and what files to update.
+- Added the compiled GitHub Actions workflow (`docs-sync.lock.yml`) to run on a weekday schedule and via manual dispatch.
+
+### Reviewed changes
+
+Copilot reviewed 2 out of 2 changed files in this pull request and generated 2 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/docs-sync.md | Defines the agent’s docs-sync task, constraints, and PR creation rules. |
+| .github/workflows/docs-sync.lock.yml | Compiled workflow that executes the Copilot CLI agent on a schedule and handles safe outputs/PR creation. |
+
+
+
+",2026-11-25T02:10:53Z
+DevExpGbb/gh-devlake,132,review,3932920718,ewega,User,2026-03-11T22:30:29Z,APPROVED,,Reviewed after follow-up fixes; safe to merge.,2026-11-25T02:10:53Z
+DevExpGbb/gh-devlake,132,review_comment,2919272411,Copilot,Bot,2026-03-11T15:45:12Z,,.github/workflows/docs-sync.lock.yml,"The Copilot CLI invocation uses `--allow-all-tools --allow-all-paths`, which doesn’t enforce the workflow’s “documentation-only / don’t modify Go source code” constraint. This increases the blast radius of a scheduled automation run (it can edit any repo file and run arbitrary tools). Consider restricting allowed tools/paths to docs-only targets (e.g., `README.md`, `AGENTS.md`, `docs/**`) so the workflow’s safety guarantee is enforced by configuration, not only by the prompt.
+```suggestion
+            -- /bin/bash -c '/usr/local/bin/copilot --add-dir /tmp/gh-aw/ --log-level all --log-dir /tmp/gh-aw/sandbox/agent/logs/ --add-dir ""${GITHUB_WORKSPACE}"" --disable-builtin-mcps --allow-tools filesystem,git,github,terminal --allow-paths ""README.md,AGENTS.md,docs/**,.github/**"" --prompt ""$(cat /tmp/gh-aw/aw-prompts/prompt.txt)""' 2>&1 | tee -a /tmp/gh-aw/agent-stdio.log
+```",2026-11-25T02:10:53Z
+DevExpGbb/gh-devlake,132,review_comment,2919272477,Copilot,Bot,2026-03-11T15:45:13Z,,.github/workflows/docs-sync.md,"`tools.edit` is declared but has no value (`edit:`). While valid YAML, it’s ambiguous whether the edit tool is intended to be enabled or configured (and future readers may assume it’s a mistake). Make this explicit (e.g., `edit: true` or provide the intended edit-tool configuration).
+```suggestion
+  edit: true
+```",2026-11-25T02:10:53Z

@@ -1,0 +1,256 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+elastic/elasticsearch-specification,35e3670f27f84ca03dfd8274f4922123ea818221,ok,"ci: file kibana type-check issues per root cause in the correct repo (#6355)
+
+Two problems with the previous behavior (e.g. #6346):
+- GENERATOR errors were filed in elasticsearch-specification because
+  create-issue had no target-repo; they belong in elastic-client-generator-js.
+- All errors were lumped into a single issue (create_issue max was 1 and the
+  prompt asked for one combined issue).
+
+Use gh-aw cross-repo safe outputs: target-repo ""*"" + allowed-repos for both
+repos, raise max to 15, and rewrite the prompt to group errors by distinct
+root cause and open one issue per root cause in the correct repo (GENERATOR ->
+elastic-client-generator-js, SPEC -> elasticsearch-specification), with the
+existing-issue dedup now matching per root cause. The ephemeral token policy
+already grants issue-write to both repos.",margaretjgu,User,2026-06-16T12:48:18Z,2026-06-16T12:48:18Z,1,2,50,35,"["".github/workflows/kibana-type-check-analysis.lock.yml"", "".github/workflows/kibana-type-check-analysis.md""]",6355,ci: file kibana type-check issues per root cause in the correct repo,"## Problem
+
+Surfaced by elastic/elastic-client-generator-js#204 (""Kibana type check: generator fixes needed""), which has two issues:
+
+1. **Wrong repo.** It contains GENERATOR errors but was opened in `elasticsearch-specification`. gh-aw's `create-issue` files in the current repo unless `target-repo` is set, so GENERATOR errors never reach `elastic-client-generator-js`.
+2. **One mega-issue.** `create_issue.max` was 1 and the prompt asked for a single combined issue, so every distinct root cause got crammed into one issue.
+
+## Fix
+
+- **Cross-repo routing:** `create-issue`/`add-comment` now use `target-repo: ""*""` + `allowed-repos: [elasticsearch-specification, elastic-client-generator-js]`. The agent supplies `repo` per call — GENERATOR → `elastic-client-generator-js`, SPEC → `elasticsearch-specification`.
+- **One issue per root cause:** `max: 15`, and the prompt now groups errors by **distinct root cause** and opens one issue each with a specific, stable title.
+- **Dedup preserved:** per root cause, if a matching open issue already exists (in the right repo), it comments with the new build URL instead of opening a duplicate.
+
+The kibana token policy (`token-policy-spec-kibana-type-check`) already grants issue-write to both repos, so no auth change is needed. Lock file recompiled with `gh aw compile`.
+
+## Test plan
+- [ ] Trigger the workflow against a failing build and confirm GENERATOR issues open in `elastic-client-generator-js`, SPEC issues in `elasticsearch-specification`, one per root cause.",closed,margaretjgu,User,"[""backport 9.3""]",ci/kibana-type-check-per-problem-issues,main,2026-06-03T14:45:15Z,2026-06-16T12:48:19Z,https://github.com/elastic/elasticsearch-specification/pull/6355,2026-11-25T01:29:32Z
+elastic/elasticsearch-specification,4451a01e5246ca10b34244910646af610739b51b,ok,fix: print Buildkite API error response instead of silent exit 22 (#6325),margaretjgu,User,2026-05-29T14:12:26Z,2026-05-29T14:12:26Z,1,1,9,1,"["".github/workflows/kibana-type-check-analysis.md""]",6325,fix: print Buildkite API error response for easier debugging,"The `Fetch Buildkite errors` step was using `curl -sf` which silently exits with code 22 on any 4xx/5xx from the Buildkite API. Since May 28, the job has been failing with exit code 22 and no explanation.
+
+This change switches to `curl -s -w` to capture the HTTP status code separately, and prints the actual API response body + status when the request fails — so we can see whether it's a 401 (bad token), 404 (wrong pipeline slug), etc.
+
+Trigger a `workflow_dispatch` from this branch to see the actual Buildkite error.",closed,margaretjgu,User,"[""skip-backport""]",fix/kibana-type-check-debug,main,2026-05-28T21:27:28Z,2026-05-29T14:12:26Z,https://github.com/elastic/elasticsearch-specification/pull/6325,2026-11-25T01:29:34Z
+elastic/elasticsearch-specification,5160779ca16fb1f983cffcd998dd69651cc9d9d0,ok,"ci: auto-apply kibana-spec-check and auto-pr labels via safe-outputs config (#6331)
+
+* ci: auto-apply kibana-spec-check and auto-pr labels via safe-outputs config
+
+* ci: enable add-comment so daily dedup can update existing issue",margaretjgu,User,2026-05-29T17:29:08Z,2026-05-29T17:29:08Z,1,2,59,26,"["".github/workflows/kibana-type-check-analysis.lock.yml"", "".github/workflows/kibana-type-check-analysis.md""]",6331,ci: auto-apply kibana-spec-check and auto-pr labels via safe-outputs config,"## Problem
+
+When the Kibana type check analysis created issue #6330, it got `kibana-spec-check` but **not** `auto-pr: kibana type check` — so the downstream auto-PR workflow (`kibana-spec-fix.yml`) never fired.
+
+Root cause, confirmed from the run logs:
+
+- The agent calls `mcp__github__get_label` for each label before attaching it. The GitHub MCP is in read-only/lockdown mode (no label-create tool).
+- `kibana-spec-check` already existed → agent attached it.
+- `auto-pr: kibana type check` returned `not found` → agent dropped it and created the issue with only `labels: [""kibana-spec-check""]`.
+
+Note this is different from `kibana-type-check-analysis`, which **did** get created automatically because it lives in the gh-aw **safe-outputs config** — that label is applied by the privileged `safe_outputs` job (using `GITHUB_TOKEN`), which auto-creates missing labels. Agent-supplied labels don't get that treatment.
+
+## Fix
+
+Move both labels into the safe-outputs `create-issue.labels` config so gh-aw auto-creates and applies them on every run, exactly like `kibana-type-check-analysis`:
+
+```yaml
+safe-outputs:
+  create-issue:
+    labels:
+      - kibana-spec-check
+      - ""auto-pr: kibana type check""
+```
+
+The prompt is also simplified to stop asking the agent to manage labels (it can't create them anyway). Lock file recompiled with `gh aw compile`.
+
+## Result
+
+Future analysis issues will automatically carry `auto-pr: kibana type check`, which triggers `kibana-spec-fix.yml` → opens a fix PR. (Issue #6330 was manually labeled to unblock the current cycle.)",closed,margaretjgu,User,"[""skip-backport""]",fix/auto-pr-label-config,main,2026-05-29T16:18:00Z,2026-05-29T17:29:09Z,https://github.com/elastic/elasticsearch-specification/pull/6331,2026-11-25T01:29:35Z
+elastic/elasticsearch-specification,56cb2e713b22245e813b9ae3ffa5289490f867c1,ok,"ci(spec-drift): file issues instead of pull requests (#6315)
+
+The weekly spec-drift workflow used to open one PR per missing
+Elasticsearch REST API change. Switch it to opening one issue per change
+so the team can triage and assign work (often to the original
+Elasticsearch PR author) before any specification edits land.
+
+- safe-outputs: replace create-pull-request / add-labels with
+  create-issue (max 10).
+- Workflow prompt: rewrite the per-change step to file an issue with the
+  ES PR URL, author, merge SHA, version labels, API impact summary, and
+  candidate spec files. Drop validation / file-edit steps; the workflow
+  no longer modifies this repo.
+- Backport labels: no longer applied automatically. Version labels are
+  recorded in the issue body; the team applies backport labels to the
+  follow-up PR when it is opened.
+- docs/spec-drift-check.md: align Goal, integrity rationale, and
+  Version And Backports sections with the issue-creation flow.
+- spec-drift.lock.yml: regenerated via gh aw compile.",MattDevy,User,2026-05-27T09:47:01Z,2026-05-27T09:47:01Z,1,3,91,225,"["".github/workflows/spec-drift.lock.yml"", "".github/workflows/spec-drift.md"", ""docs/spec-drift-check.md""]",6315,ci(spec-drift): file issues instead of pull requests,"## Summary
+
+Switch the weekly spec-drift agentic workflow from filing pull requests to filing issues. The team prefers to triage first and assign the follow-up work (often to the original Elasticsearch PR author) before any specification edits land.
+
+## What changed
+
+- **`safe-outputs`**: replaces `create-pull-request` + `add-labels` (and the `create-issue: max: 1` failure issue) with a single `create-issue: max: 10`.
+- **Workflow prompt** (`.github/workflows/spec-drift.md`): per-change step now files an issue containing the Elasticsearch PR URL, author, merge SHA, merge date, version labels, API impact summary, candidate spec files to edit, and a suggestion to assign the original PR author. The pre-PR validation step is removed; the workflow no longer modifies this repo.
+- **Backport labels**: no longer applied automatically. Version labels from the Elasticsearch PR are recorded in the issue body so triagers know which minor branches will need backports; the team applies `backport X.Y` / `skip-backport` to the follow-up PR.
+- **Dedup search**: still runs before creating each issue, now covering both existing issues and PRs in `elastic/elasticsearch-specification`.
+- **Docs** (`docs/spec-drift-check.md`): Goal section, `min-integrity: approved` rationale, and Version And Backports section updated to describe the issue flow.
+- **Lockfile**: regenerated via `gh aw compile spec-drift` (`0 error(s), 0 warning(s)`). The compiled `safe-outputs` config now wires only `create_issue`, which removes a large block of PR-handler scaffolding from the lockfile.
+
+## Out of scope (noticed, not fixed)
+
+`docs/spec-drift-check.md` still describes a Copilot BYOK engine config (`COPILOT_PROVIDER_*` env vars), but the workflow uses the `claude` engine with `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY`. This is pre-existing doc drift and not in scope for this change.
+
+## Test plan
+
+- [ ] Verify the regenerated lockfile passes `gh aw compile spec-drift --no-emit --json`.
+- [ ] Manually dispatch the workflow with a small `max_prs` value once merged and confirm it opens issues (not PRs) for any detected drift.
+- [ ] Confirm the issue body contains: ES PR URL, author, merge commit, version labels, API impact summary, candidate spec files.
+- [ ] Confirm no `backport X.Y` / `skip-backport` labels are applied by the workflow.
+",closed,MattDevy,User,"[""skip-backport""]",claude/vigilant-dhawan-657b2a,main,2026-05-26T11:40:40Z,2026-05-27T09:47:02Z,https://github.com/elastic/elasticsearch-specification/pull/6315,2026-11-25T01:29:37Z
+elastic/elasticsearch-specification,966a1afa2fb5df79941bdcfdd53000ad427b2a47,ok,chore: update fetch-github-token to v1.5.3 in kibana-type-check-analysis workflow (#6378),chrisnavar,User,2026-06-25T08:44:23Z,2026-06-25T08:44:23Z,1,1,1,1,"["".github/workflows/kibana-type-check-analysis.md""]",6378,chore: update fetch-github-token to v1.5.3 in kibana-type-check-analysis workflow,"Same change as in https://github.com/elastic/elasticsearch-specification/pull/6376
+
+## Summary
+
+Upgrades `elastic/ci-gh-actions/fetch-github-token` to `v1.5.3` across `kibana-type-check-analysis.md`
+
+## Reason
+
+Version `v1.5.3` includes a fix for a security concern related to new GitHub token formats. Previous pinned versions (including commit SHAs and older semver tags) do not handle the updated token format correctly.
+
+See: https://github.com/elastic/ci-gh-actions/releases/tag/v1.5.3
+
+## Changes
+
+Bumps `fetch-github-token` references from older versions/SHAs to `v1.5.3`.",closed,chrisnavar,User,"[""skip-backport""]",update-fetch-github-token-version,main,2026-06-24T14:33:02Z,2026-06-25T08:44:24Z,https://github.com/elastic/elasticsearch-specification/pull/6378,2026-11-25T01:29:38Z
+elastic/elasticsearch-specification,a14cd93e2f541674ee1621088d5d9794aaa9cbb3,ok,Add agentic spec drift workflow (#6295),MattDevy,User,2026-05-21T08:32:38Z,2026-05-21T08:32:38Z,1,5,1986,0,"["".gitattributes"", "".github/agents/agentic-workflows.agent.md"", "".github/workflows/spec-drift.lock.yml"", "".github/workflows/spec-drift.md"", ""docs/spec-drift-check.md""]",6295,Add agentic spec drift workflow,"## Summary
+- add a weekly gh-aw workflow that checks merged elastic/elasticsearch PRs for API surface drift
+- route the workflow through Copilot BYOK using Elastic LiteLLM and llm-gateway/claude-sonnet-4-6
+- scope GitHub access to elastic/elasticsearch and elastic/elasticsearch-specification with min-integrity: approved
+- configure generated spec PRs to request review from @elastic/devtools-team
+
+## Validation
+- gh aw compile spec-drift --strict --no-emit --json
+- gh aw compile spec-drift --approve
+
+## Required secrets
+- LITELLM_API_KEY",closed,MattDevy,User,"[""skip-backport""]",ci/agentic-workflow-server-drift,main,2026-05-20T19:02:08Z,2026-05-21T08:32:39Z,https://github.com/elastic/elasticsearch-specification/pull/6295,2026-11-25T01:29:40Z
+elastic/elasticsearch-specification,d061d43fd958eb8b702ea4c8bd07a2d93d2dd38e,ok,"spec-drift workflow use claude code instead of copilot (#6299)
+
+* Enable staged mode for spec-drift workflow
+
+Adds staged: true to the safe-outputs block so test runs preview
+proposed PRs/issues in the step summary without creating them.
+
+* use claude code in spec-drift
+
+* staged: false",MattDevy,User,2026-05-21T09:41:44Z,2026-05-21T09:41:44Z,1,3,210,135,"["".github/aw/actions-lock.json"", "".github/workflows/spec-drift.lock.yml"", "".github/workflows/spec-drift.md""]",6299,spec-drift workflow use claude code instead of copilot,As titled,closed,MattDevy,User,"[""skip-backport""]",ci/test-agentic-workflow,main,2026-05-21T09:39:11Z,2026-05-21T09:41:44Z,https://github.com/elastic/elasticsearch-specification/pull/6299,2026-11-25T01:29:41Z
+elastic/elasticsearch-specification,d9b9346f053820c2ef4c5f88484d55b2c47b696c,ok,"fix: avoid duplicate kibana-spec-check issues (#6319)
+
+* fix: avoid duplicate issues by checking for existing open kibana-spec-check issues
+
+* fix: pass ephemeral token via env var instead of inline interpolation
+
+* feat: use agent: kibana type check label to trigger auto-fix workflow
+
+* feat: rename agent label to auto-pr convention (startsWith match)
+
+* feat: replace gh-aw kibana-spec-fix with thin caller to clients-team-automations",margaretjgu,User,2026-05-28T17:01:26Z,2026-05-28T17:01:26Z,1,6,84,1624,"["".github/auto-pr-context.md"", "".github/workflows/kibana-spec-fix.lock.yml"", "".github/workflows/kibana-spec-fix.md"", "".github/workflows/kibana-spec-fix.yml"", "".github/workflows/kibana-type-check-analysis.lock.yml"", "".github/workflows/kibana-type-check-analysis.md""]",6319,fix: avoid duplicate kibana-spec-check issues,"The workflow was opening a new issue every day it ran (with today's date in the title), creating duplicates for the same underlying problems.
+
+**Fix**: Before creating an issue, the pre-step now fetches existing open `kibana-spec-check` issues in the target repo. The agent prompt then:
+- If an open issue already exists → adds a comment with the new build URL and updated analysis
+- If no open issue exists → creates one (title no longer includes the date)
+
+This way there is one issue per problem, updated with each run, rather than a new issue per day.",closed,margaretjgu,User,"[""skip-backport""]",ci/dedup-kibana-type-check-issues,main,2026-05-27T19:04:14Z,2026-05-28T17:01:27Z,https://github.com/elastic/elasticsearch-specification/pull/6319,2026-11-25T01:29:43Z
+elastic/elasticsearch-specification,ddbb639a46f7019d7f8cc479b623dd4b23969112,ok,"ci: analyze Kibana type check failures with Claude via GitHub Actions (#6278)
+
+* ci: analyze kibana type check failures with Claude via GitHub Actions
+
+* fix: move if condition to correct level in Buildkite slack notify
+
+* fix: route generator errors to generator repo, post analysis to Slack
+
+* ci: add agentic kibana type check analysis workflow
+
+* ci: fix missing runs-on in kibana type check analysis workflow
+
+* fix: use GENERATOR_JS_PAT for safe-outputs in kibana type check analysis workflow
+
+* fix: extract job ID from build response, remove separate /jobs API call
+
+* fix: add COPILOT_PROVIDER_TYPE=openai for litellm BYOK
+
+* fix: hardcode LITELLM_BASE_URL so proxy is not excluded by gh-aw secret handling
+
+* Add elastic.litellm-prod.ai to network.allowed for BYOK
+
+The squid firewall was blocking outbound requests to LiteLLM because
+the domain was missing from the network.allowed list.
+
+* Use secret ref for COPILOT_PROVIDER_BASE_URL so AWF configures BYOK proxy
+
+When the base URL is a plain string the compiler passes it into the agent
+container as a regular env var but does not configure the api-proxy for
+BYOK mode, so the Copilot CLI attempts to call LiteLLM directly without
+an API key. Using a secrets reference causes the compiler to add
+--exclude-env COPILOT_PROVIDER_BASE_URL, which signals AWF to read the
+value and configure the api-proxy for BYOK token steering.
+
+Also removes the unnecessary COPILOT_GITHUB_TOKEN engine env var.
+
+* Switch to engine: codex with OPENAI_BASE_URL for LiteLLM BYOK
+
+The copilot engine BYOK via COPILOT_PROVIDER_* never configures the
+api-proxy (all providers show configured: false in awf-reflect.json).
+The codex engine with OPENAI_BASE_URL correctly populates
+apiProxy.targets.openai.host in awf-config.json and adds
+--openai-api-base-path, wiring up the OpenAI provider at port 10000
+to route through elastic.litellm-prod.ai.
+
+* Switch from codex to claude engine to avoid Responses API namespace tools
+
+Codex CLI uses OpenAI Responses API (/v1/responses) with namespace tool
+types that Azure AI's Claude doesn't support. Claude Code uses the
+Anthropic Messages API instead, which LiteLLM handles natively.
+awf-config now has targets.anthropic.host=elastic.litellm-prod.ai.
+
+* Match working elastic/terraform-provider-elasticstack engine config
+
+- model: llm-gateway/claude-sonnet-4-6 (LiteLLM routing prefix needed)
+- ANTHROPIC_BASE_URL with trailing slash
+- network.allowed: [defaults, elastic.litellm-prod.ai]
+
+* Add branch input to workflow_dispatch for testing
+
+* Fix: declare BRANCH as explicit env var so compiler preserves BUILDKITE_API_TOKEN
+
+* Write pre-step outputs to /tmp/gh-aw/agent/ so agent can read them
+
+* fix: move Buildkite fetch step to agent job via top-level steps
+
+The fetch step was in a custom `analyze` job which runs on a separate
+runner — files written to /tmp/ never reached the agent. Moving it to
+top-level `steps:` makes gh-aw compile it into the agent job so it
+runs on the same runner and files are directly accessible.
+
+* feat: add SPEC issue creation and noop rules to kibana type check analysis
+
+- For SPEC errors: create issue in elasticsearch-specification with kibana-spec-check label
+- For GENERATOR errors: create issue in elastic-client-generator-js (existing path)
+- For KIBANA/UNKNOWN only: call noop
+- Scheduled run already defaults to main branch via fallback",margaretjgu,User,2026-05-22T18:30:50Z,2026-05-22T18:30:50Z,1,5,1521,5,"["".buildkite/kibana.yml"", "".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/kibana-type-check-analysis.lock.yml"", "".github/workflows/kibana-type-check-analysis.md""]",6278,ci: analyze Kibana type check failures with Claude via GitHub Actions,"## Summary
+
+- Adds a daily GitHub Actions workflow that checks if the Buildkite [Kibana type checks](https://buildkite.com/elastic/kibana-type-checks) pipeline failed
+- On failure, fetches the build log via Buildkite API, extracts tsc errors, and calls Claude (via Elastic's LiteLLM gateway) to classify each error as GENERATOR / SPEC / KIBANA / UNKNOWN
+- Opens a GitHub issue with the analysis so failures are triaged automatically instead of requiring manual review
+
+Requires two GitHub Actions secrets to be set on this repo:
+- `LITELLM_API_KEY` - virtual key from elastic.litellm-prod.ai
+- `BUILDKITE_API_TOKEN` - personal Buildkite API token with read access to pipelines, builds, and build logs
+
+## Test plan
+
+- [ ] Add `LITELLM_API_KEY` and `BUILDKITE_API_TOKEN` to repo Actions secrets
+- [ ] Trigger workflow manually via workflow_dispatch to verify Buildkite API connectivity
+- [ ] Confirm GitHub issue is created when the Buildkite build is in a failed state",closed,margaretjgu,User,"[""skip-backport""]",feat/kibana-type-check-analysis,main,2026-05-20T14:15:29Z,2026-05-22T18:30:51Z,https://github.com/elastic/elasticsearch-specification/pull/6278,2026-11-25T01:29:44Z

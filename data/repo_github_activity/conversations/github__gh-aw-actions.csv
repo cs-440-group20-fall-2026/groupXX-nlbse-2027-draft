@@ -1,0 +1,81 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+github/gh-aw-actions,98,issue_comment,4436171605,pelikhan,User,2026-05-13T01:07:01Z,,,"@copilot
+- use multiple subagents with sub models to spread the LLM-as-judge
+- trigger on ""ready-for-review"" on pull request
+- update sync-action to create a draft PR",2026-11-25T02:36:14Z
+github/gh-aw-actions,98,issue_comment,4436172973,Copilot,Bot,2026-05-13T01:07:10Z,,,"@pelikhan I've opened a new pull request, #99, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review,4275970900,pelikhan,User,2026-05-12T20:31:15Z,APPROVED,,,2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review,4276000473,copilot-pull-request-reviewer[bot],Bot,2026-05-12T20:35:02Z,COMMENTED,,"## Pull request overview
+
+Adds a new agentic GitHub Actions workflow to run a daily Copilot-based scan of the action runtime directories (`setup/`, `setup-cli/`) and escalate credible findings via issues, while persisting scan state in `cache-memory`.
+
+**Changes:**
+- Adds a new daily + manual agentic workflow definition (`daily-runtime-threat-scan.md`) describing the scan strategy, round-robin state, and reporting rules.
+- Adds the compiled lock workflow artifact (`daily-runtime-threat-scan.lock.yml`) that executes the Copilot agent, cache-memory persistence, and safe-outputs handling.
+- Adds `.gitattributes` to mark `*.lock.yml` workflow artifacts as generated and resolve merge conflicts with `merge=ours`.
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `.github/workflows/daily-runtime-threat-scan.md` | Defines the agent prompt/frontmatter for a daily runtime threat scan with cache-memory round-robin behavior. |
+| `.github/workflows/daily-runtime-threat-scan.lock.yml` | Generated workflow implementation for running the scan, persisting cache-memory state, and processing safe outputs. |
+| `.gitattributes` | Treats compiled `*.lock.yml` workflows as generated and resolves merges in favor of the current branch. |
+</details>
+
+## Copilot's findings
+
+> [!TIP]
+> <a href=""/github/gh-aw-actions/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 3
+
+
+",2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review,4277440464,github-advanced-security[bot],Bot,2026-05-13T01:16:45Z,COMMENTED,,zizmor found more than 20 potential problems in the proposed changes. Check the [Files changed](/github/gh-aw-actions/pull/98/files) tab for more details.,2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review_comment,3229623836,Copilot,Bot,2026-05-12T20:35:02Z,,.github/workflows/daily-runtime-threat-scan.lock.yml,"`actions/github-script@v9` is referenced without a commit SHA. This breaks the repo’s workflow dependency pinning convention (e.g., .github/workflows/ci.yml:23 pins actions/checkout to a full SHA) and reduces supply-chain security. Update the workflow generation/source so this step uses a full commit SHA (with an inline version comment) instead of the moving `v9` tag.
+",2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review_comment,3229623876,Copilot,Bot,2026-05-12T20:35:02Z,,.github/workflows/daily-runtime-threat-scan.lock.yml,"The template string for the failure message includes an extra `$` (`Found $${result.invalidFiles.length}`), which will render a literal `$` in the error message. Use `${result.invalidFiles.length}` so the message formats correctly.
+",2026-11-25T02:36:14Z
+github/gh-aw-actions,98,review_comment,3229623896,Copilot,Bot,2026-05-12T20:35:02Z,,.github/workflows/daily-runtime-threat-scan.md,"Frontmatter declares `issues: read`, but this workflow is designed to create issues/comments when reporting (and the compiled lock workflow requests `issues: write` in later jobs). Update the frontmatter permissions to match the workflow’s required GitHub permissions (at least `issues: write`) to avoid confusing/misleading configuration and potential future compilation mismatches.
+",2026-11-25T02:36:14Z
+github/gh-aw-actions,153,review,4481435138,pelikhan,User,2026-06-12T00:10:21Z,APPROVED,,,2026-11-25T02:36:17Z
+github/gh-aw-actions,153,review,4481448876,copilot-pull-request-reviewer[bot],Bot,2026-06-12T00:14:24Z,COMMENTED,,"## Pull request overview
+
+This pull request migrates the remaining runtime threat-scan agentic workflow to the current Copilot authentication model by requesting Copilot access via workflow/job permissions, and refreshes generated workflows to match the latest `gh-aw` compiler output.
+
+**Changes:**
+- Updated the workflow source to request Copilot via `permissions.copilot-requests: write` (removing the deprecated `features.copilot-requests` flag).
+- Recompiled the generated lock workflow with `gh-aw v0.79.6`, picking up updated pins/metadata and updated job/concurrency structure.
+- Added the generated `agentics-maintenance.yml` workflow (emitted by `gh-aw` when safe-outputs use `expires`).
+
+<details open>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/daily-runtime-threat-scan.md | Switches Copilot access from deprecated feature flag to workflow permissions (`copilot-requests: write`). |
+| .github/workflows/daily-runtime-threat-scan.lock.yml | Regenerated compiled workflow with `gh-aw v0.79.6`, including updated pins/metadata and the new Copilot permission-based auth path. |
+| .github/workflows/agentics-maintenance.yml | Adds the generated maintenance workflow to manage expiration-based maintenance tasks emitted by `gh-aw`. |
+</details>
+
+## Copilot's findings
+
+> [!TIP]
+> <a href=""/github/gh-aw-actions/new/main?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.
+
+
+
+
+
+- **Files reviewed:** 3/3 changed files
+- **Comments generated:** 0
+
+
+",2026-11-25T02:36:17Z
+github/gh-aw-actions,153,review,4489519014,github-advanced-security[bot],Bot,2026-06-12T22:19:08Z,COMMENTED,,zizmor found more than 20 potential problems in the proposed changes. Check the [Files changed](/github/gh-aw-actions/pull/153/files) tab for more details.,2026-11-25T02:36:17Z

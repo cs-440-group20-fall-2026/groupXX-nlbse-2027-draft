@@ -1,0 +1,294 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+pulumi/pulumi-terraform-bridge,3372,issue_comment,4011333696,codecov[bot],Bot,2026-03-06T11:59:20Z,,,"## [Codecov](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3372?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 69.98%. Comparing base ([`26f4023`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/26f402338050ac027e0574ee1e2335f4775284c7?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)) to head ([`8c56dc3`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/8c56dc35c357cb529e23d576b3f15d51f2d21ddb?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)).
+:warning: Report is 1 commits behind head on main.
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff             @@
+##             main    #3372      +/-   ##
+==========================================
+- Coverage   69.98%   69.98%   -0.01%     
+==========================================
+  Files         342      342              
+  Lines       36889    36889              
+==========================================
+- Hits        25818    25816       -2     
+- Misses       9327     9330       +3     
++ Partials     1744     1743       -1     
+```
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3372?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,issue_comment,4084914852,pulumi-bot,User,2026-03-18T18:56:15Z,,,This PR has been shipped in [release v3.124.0](https://github.com/pulumi/pulumi-terraform-bridge/releases/tag/v3.124.0).,2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review,3903325844,github-actions[bot],Bot,2026-03-06T12:00:29Z,APPROVED,,"## Review: gh-aw PR Review Workflow Rollout
+
+This is a clean rollout of the GitHub Agentic Workflows (gh-aw) infrastructure. The overall quality is high.
+
+**Positive observations:**
+- The generated lock files (`*.lock.yml`) correctly SHA-pin all third-party actions (e.g. `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2`, `actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8`).
+- Fork-filtering is correctly enforced in `pre_activation` via `github.event.pull_request.head.repo.id == github.repository_id`, preventing automated review on fork PRs.
+- Team-membership gating (`admin,maintainer,write` roles) is in place for both the PR review and re-review workflows before any agent invocation.
+- The `ANTHROPIC_API_KEY` is sourced from Pulumi ESC using OIDC (not a static secret) and validated as non-empty before the agent runs.
+- The validate CI workflow correctly runs `gh-aw validate && gh-aw compile && git diff --exit-code` to enforce that committed lock files match generated output.
+- The known `id-token: write` warnings are acknowledged in the PR description and are justified for ESC OIDC authentication.
+
+**Non-blocking findings** (inline comments posted):
+1. `copilot-setup-steps.yml`: `actions/checkout@v6` is unpinned — the lock files use the SHA-pinned equivalent; apply the same here.
+2. `terraform-bridge-validate-agentic-workflows.yml`: `actions/checkout@v4` and `jdx/mise-action@v3` are unpinned — consider SHA-pinning for consistency.
+
+No blocking issues found.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/22762361796)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/tree/99a309bf18258dbae98c8176ea10657e0b08deca/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@99a309bf18258dbae98c8176ea10657e0b08deca
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, id: 22762361796, workflow_id: terraform-bridge-pr-review, run: https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/22762361796 -->
+",2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review,3903741638,pose,User,2026-03-06T13:32:06Z,COMMENTED,,,2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review,3903751293,corymhall,User,2026-03-06T13:34:18Z,COMMENTED,,,2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review,3905139367,pose,User,2026-03-06T17:53:14Z,APPROVED,,,2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review_comment,2895413260,github-actions[bot],Bot,2026-03-06T12:00:29Z,,.github/workflows/copilot-setup-steps.yml,"**Non-blocking:** `actions/checkout@v6` is not pinned to a specific commit SHA. The generated lock files in this same PR correctly use `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2` for SHA pinning. Consider applying the same pinning here to prevent potential tag-mutable supply chain risk:
+
+```yaml
+uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+```",2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review_comment,2895413262,github-actions[bot],Bot,2026-03-06T12:00:29Z,,.github/workflows/terraform-bridge-validate-agentic-workflows.yml,"**Non-blocking:** `actions/checkout@v4` and `jdx/mise-action@v3` (line 36) are unpinned mutable tags. For consistency with the pinning discipline applied in the generated lock files, consider pinning both to specific commit SHAs, e.g.:
+
+```yaml
+uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+```
+and
+```yaml
+uses: jdx/mise-action@d6e32c1796099e0f1f3ac741c220a8b7eae9e5e7 # v2
+```",2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review_comment,2895793474,pose,User,2026-03-06T13:32:06Z,,mise.toml,Is the plan to keep them as `mise tasks` and roll them out to all repos in the near future?,2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3372,review_comment,2895802949,corymhall,User,2026-03-06T13:34:17Z,,mise.toml,"I'm not sure. This is mainly so that CI has some tasks it can run and I chose mise tasks because it's not easy to add new make targets to all repos since some are managed by ci-mgmt. This was a standard approach I could take.
+
+We can always go back and standardize this approach or a different approach later.",2026-11-25T02:55:17Z
+pulumi/pulumi-terraform-bridge,3400,issue_comment,4184501234,codecov[bot],Bot,2026-04-03T17:53:15Z,,,"## [Codecov](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3400?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 70.06%. Comparing base ([`736bb6d`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/736bb6d87fca760e830c4cf62c46b79d3c5f7608?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)) to head ([`5852948`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/5852948641fa304d3465148591b1ba1b76c3aebb?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)).
+:warning: Report is 10 commits behind head on main.
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff             @@
+##             main    #3400      +/-   ##
+==========================================
++ Coverage   70.05%   70.06%   +0.01%     
+==========================================
+  Files         342      342              
+  Lines       37030    37030              
+==========================================
++ Hits        25941    25945       +4     
++ Misses       9337     9333       -4     
+  Partials     1752     1752              
+```
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3400?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:55:19Z
+pulumi/pulumi-terraform-bridge,3400,issue_comment,4290848065,pulumi-bot,User,2026-04-21T18:22:21Z,,,This PR has been shipped in [release v3.127.0](https://github.com/pulumi/pulumi-terraform-bridge/releases/tag/v3.127.0).,2026-11-25T02:55:19Z
+pulumi/pulumi-terraform-bridge,3400,review,4056678555,github-actions[bot],Bot,2026-04-03T17:59:18Z,APPROVED,,"No actionable issues found.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/23956036769)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/blob/9a981e07d7134a447fac35073f0857f8512f16c4/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@9a981e07d7134a447fac35073f0857f8512f16c4
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, model: auto, id: 23956036769, workflow_id: terraform-bridge-pr-review, run: https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/23956036769 -->
+",2026-11-25T02:55:19Z
+pulumi/pulumi-terraform-bridge,3439,issue_comment,4421134200,codecov[bot],Bot,2026-05-11T13:27:45Z,,,"## [Codecov](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3439?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 70.06%. Comparing base ([`324fa12`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/324fa12e482f2506c2c34f8a7bf564980340bae1?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)) to head ([`c928db8`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/c928db8eda00c8392df543324e8af09f43b28d3f?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)).
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@           Coverage Diff           @@
+##             main    #3439   +/-   ##
+=======================================
+  Coverage   70.06%   70.06%           
+=======================================
+  Files         343      343           
+  Lines       37163    37163           
+=======================================
+  Hits        26037    26037           
+  Misses       9371     9371           
+  Partials     1755     1755           
+```
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3439?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3439,issue_comment,4518393442,pulumi-bot,User,2026-05-22T11:50:58Z,,,This PR has been shipped in [release v3.130.0](https://github.com/pulumi/pulumi-terraform-bridge/releases/tag/v3.130.0).,2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3439,review,4264031817,chatgpt-codex-connector[bot],Bot,2026-05-11T13:25:59Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `d2eb52bffb`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+Codex can also answer questions or update the PR. Try commenting ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3439,review,4264036937,github-actions[bot],Bot,2026-05-11T13:26:34Z,APPROVED,,"> [!CAUTION]
+> **Security scanning requires review** for [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25672736423)
+>
+> <details>
+> <summary>Details</summary>
+>
+> The threat detection results could not be parsed. The workflow output should be reviewed before merging.
+>
+> Review the [workflow run logs](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25672736423) for details.
+> </details>
+
+No actionable issues found.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25672736423)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/blob/8a92f53fac170563f7727cacab2dbedb5d5b9e29/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@8a92f53fac170563f7727cacab2dbedb5d5b9e29
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, model: auto, id: 25672736423, workflow_id: terraform-bridge-pr-review, run: https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25672736423 -->
+
+<!-- gh-aw-workflow-call-id: pulumi/pulumi-terraform-bridge/terraform-bridge-pr-review -->",2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3439,review,4264844065,github-actions[bot],Bot,2026-05-11T15:04:41Z,APPROVED,,"No actionable issues found.
+
+> Reviewed by [Internal Trusted PR Reviewer](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25677971603)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/blob/8a92f53fac170563f7727cacab2dbedb5d5b9e29/.github/workflows/gh-aw-pr-review.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-review.md@8a92f53fac170563f7727cacab2dbedb5d5b9e29
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal Trusted PR Reviewer, engine: claude, model: auto, id: 25677971603, workflow_id: terraform-bridge-pr-review, run: https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/25677971603 -->
+
+<!-- gh-aw-workflow-call-id: pulumi/pulumi-terraform-bridge/terraform-bridge-pr-review -->",2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3439,review_comment,3219246156,chatgpt-codex-connector[bot],Bot,2026-05-11T13:25:59Z,,.github/workflows/terraform-bridge-pr-review.lock.yml,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Fetch ANTHROPIC_API_KEY before running detection agent**
+
+The new `detection` job references `steps.esc-secrets.outputs.ANTHROPIC_API_KEY`, but there is no `esc-secrets` step in that job. In GitHub Actions, dereferencing a missing step output evaluates to an empty string, so this expression always falls back to `__GH_AW_ACTIVATION_PLACEHOLDER__`; when detection runs, Claude is invoked without a real API key and the threat-detection pass cannot authenticate. This silently disables the new detection stage (it is `continue-on-error`) instead of enforcing it.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:55:21Z
+pulumi/pulumi-terraform-bridge,3468,issue_comment,4615061468,codecov[bot],Bot,2026-06-03T17:29:29Z,,,"## [Codecov](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3468?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi) Report
+:white_check_mark: All modified and coverable lines are covered by tests.
+:white_check_mark: Project coverage is 69.87%. Comparing base ([`15fe568`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/15fe56807bdd30d0c03fc1d394ecb33445694718?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)) to head ([`d5c1a88`](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/commit/d5c1a88fefdf14feaa7d9e99164eb34c4db1a141?dropdown=coverage&el=desc&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi)).
+
+<details><summary>Additional details and impacted files</summary>
+
+
+
+```diff
+@@            Coverage Diff             @@
+##             main    #3468      +/-   ##
+==========================================
+- Coverage   69.87%   69.87%   -0.01%     
+==========================================
+  Files         348      348              
+  Lines       38114    38114              
+==========================================
+- Hits        26634    26632       -2     
+- Misses       9660     9661       +1     
+- Partials     1820     1821       +1     
+```
+</details>
+
+[:umbrella: View full report in Codecov by Sentry](https://app.codecov.io/gh/pulumi/pulumi-terraform-bridge/pull/3468?dropdown=coverage&src=pr&el=continue&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).   
+:loudspeaker: Have feedback on the report? [Share it here](https://about.codecov.io/codecov-pr-comment-feedback/?utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=pulumi).
+<details><summary> :rocket: New features to boost your workflow: </summary>
+
+- :snowflake: [Test Analytics](https://docs.codecov.com/docs/test-analytics): Detect flaky tests, report on failures, and find test suite problems.
+</details>",2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,issue_comment,4615303664,corymhall,User,2026-06-03T17:59:38Z,,,/review-again,2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,issue_comment,4615309063,github-actions[bot],Bot,2026-06-03T18:00:16Z,,,Finished automated PR review for #3468.,2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,issue_comment,4646617454,pulumi-bot,User,2026-06-08T08:06:59Z,,,This PR has been shipped in [release v3.132.0](https://github.com/pulumi/pulumi-terraform-bridge/releases/tag/v3.132.0).,2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,review,4421050609,chatgpt-codex-connector[bot],Bot,2026-06-03T17:25:29Z,COMMENTED,,"
+### 💡 Codex Review
+
+Here are some automated review suggestions for this pull request.
+
+**Reviewed commit:** `15b59389ad`
+    
+
+<details> <summary>ℹ️ About Codex in GitHub</summary>
+<br/>
+
+[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you
+- Open a pull request for review
+- Mark a draft as ready
+- Comment ""@codex review"".
+
+If Codex has suggestions, it will comment; otherwise it will react with 👍.
+
+
+
+
+Codex can also answer questions or update the PR. Try commenting ""@codex address that feedback"".
+            
+</details>",2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,review,4421432285,github-actions[bot],Bot,2026-06-03T18:10:07Z,APPROVED,,"No actionable issues found.
+
+> Reviewed by [Internal PR Re-Review (Slash Command)](https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/26903295332)
+>
+> To install this [agentic workflow](https://github.com/pulumi-labs/gh-aw-internal/blob/8a92f53fac170563f7727cacab2dbedb5d5b9e29/.github/workflows/gh-aw-pr-rereview.md), run
+> ```
+> gh aw add pulumi-labs/gh-aw-internal/.github/workflows/gh-aw-pr-rereview.md@8a92f53fac170563f7727cacab2dbedb5d5b9e29
+> ```
+
+<!-- gh-aw-agentic-workflow: Internal PR Re-Review (Slash Command), engine: claude, model: auto, id: 26903295332, workflow_id: terraform-bridge-pr-rereview, run: https://github.com/pulumi/pulumi-terraform-bridge/actions/runs/26903295332 -->
+
+<!-- gh-aw-workflow-call-id: pulumi/pulumi-terraform-bridge/terraform-bridge-pr-rereview -->",2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,review_comment,3350569165,chatgpt-codex-connector[bot],Bot,2026-06-03T17:25:29Z,,.github/workflows/terraform-bridge-pr-rereview.md,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Resolve merge markers in re-review workflow**
+
+This front matter still contains unresolved merge-conflict markers, so the workflow definition is not valid YAML/agent-workflow metadata and the slash-command re-review workflow cannot be parsed or run until one side of the conflict is chosen.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:55:23Z
+pulumi/pulumi-terraform-bridge,3468,review_comment,3350569173,chatgpt-codex-connector[bot],Bot,2026-06-03T17:25:29Z,,.github/workflows/terraform-bridge-pr-review.md,"**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Resolve merge markers in PR review workflow**
+
+This `imports` block still contains unresolved merge-conflict markers, which makes the workflow front matter invalid and prevents the automatic/manual PR review workflow from loading correctly until the conflict is resolved.
+
+Useful? React with 👍 / 👎.",2026-11-25T02:55:23Z

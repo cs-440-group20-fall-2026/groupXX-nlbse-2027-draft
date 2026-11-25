@@ -1,0 +1,967 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+dotnet/skills,01050ea83ceebc6de71a194df8da4adaa1983f32,ok,"Fix pr-malicious-scan: repeat-spam + integrity-filter blocks (#722)
+
+* Fix malicious-scan repeat-spam + integrity-filter blocks
+
+Root causes (observed on PR #237):
+1. Agent's emitted add_comment body did not include the HTML marker line
+   (<!-- pr-malicious-scan:fingerprint=... -->), so both the orchestrator's
+   pre-dispatch check and the agent's own Step 1 idempotency lookup failed
+   to find a prior scan for the same head SHA. Result: hourly re-dispatch.
+2. The github MCP tools (pull_request_read, list_pull_requests,
+   search_pull_requests) are blocked by the gh-aw integrity filter on PRs
+   from non-approved authors -- exactly the population this scanner targets.
+   Result: 'Integrity filter blocked N items' notes in every comment.
+
+Fixes:
+- pr-malicious-scan.agent.md: drop the github MCP toolset, add 'gh' to the
+  bash allowlist, and instruct the agent to use 'gh api' for all PR data
+  reads (PAT-authenticated, not subject to the integrity filter).
+- Strengthen Step 5: the HTML marker MUST be the first line of the comment
+  body. Add a defense-in-depth note that the orchestrator also accepts the
+  visible-body sentinel.
+- pr-triage-batch.yml + pr-triage-act.sh: match prior scans by EITHER the
+  HTML marker OR the visible-body sentinel ('Automated diff scan' + backticked
+  sha7), so a missing marker on a previously-emitted comment no longer
+  triggers re-dispatch.
+
+Workflow disabled remotely while this lands.
+
+* Orchestrator-only dispatch + integrity-filter opt-out
+
+Replace the per-push pull_request_target trigger and the gh-api workaround
+with the documented gh-aw pattern:
+
+- pr-malicious-scan.agent.md: drop pull_request_target; trigger only via
+  workflow_dispatch from the orchestrator. Restore the github MCP toolset
+  with min-integrity: none (the documented level for spam-detection /
+  analytics workflows; safe-outputs still gates every mutation). Drop the
+  'gh' bash hack and visible-body sentinel requirements.
+
+- pr-triage-batch.yml: orchestrator now posts a deterministic
+  '<!-- pr-malicious-scan:dispatched=SHORT --> ' comment BEFORE calling
+  gh workflow run. That comment is the source of truth for 'a scan has
+  been initiated for this head SHA' and survives every agent-side failure
+  mode (PAT outage, integrity block, dropped HTML marker). Dedup matches
+  either that orchestrator marker OR the agent's own fingerprint marker.
+
+- pr-triage-act.sh: drop the visible-body-sentinel fallback; match the
+  orchestrator dispatched marker plus the agent fingerprint marker.
+
+Validated: gh aw compile clean; bash -n clean for both worker script and
+orchestrator embedded script; markdownlint clean; dedup query and POST
+api tested live against PR #713.",JanKrivanek,User,2026-06-04T10:30:55Z,2026-06-04T10:30:55Z,1,4,147,95,"["".github/scripts/pr-triage-act.sh"", "".github/workflows/pr-malicious-scan.agent.lock.yml"", "".github/workflows/pr-malicious-scan.agent.md"", "".github/workflows/pr-triage-batch.yml""]",722,Fix pr-malicious-scan: repeat-spam + integrity-filter blocks,"Fixes scanner repeat-spam and the integrity-filter blocks observed on PR #237.
+
+## Problem
+
+The pr-malicious-scan agent workflow was hourly-spamming new PRs with duplicate `Automated diff scan completed for <sha>` comments, accompanied by `Integrity filter blocked N items`. Two root causes:
+
+1. **Per-push trigger raced the orchestrator's dedup.** The agent ran on every `pull_request_target [opened, synchronize, reopened]` push and could complete before the next hourly orchestrator pass, but its dedup self-check depended on the agent typing an HTML marker as the first line of its comment — which it sometimes dropped.
+2. **gh-aw integrity filter blocked the github MCP toolset** on PRs from non-approved authors — exactly the population this scanner targets. The previous fix attempt (PR #722, first commit) tried to switch to `gh api` from bash, but the agent step runs under `awf` with `--exclude-env COPILOT_GITHUB_TOKEN` and no other GitHub token is exposed, so `gh api` would have had no credentials at runtime.
+
+## Fix
+
+Adopt the documented gh-aw pattern (per [Integrity Filtering Reference](https://github.github.com/gh-aw/llms-full.txt) — \min-integrity: none\ is the recommended level for spam-detection / analytics workflows) and move dedup ownership to the orchestrator:
+
+- **`pr-malicious-scan.agent.md`** — drop `pull_request_target`; trigger only via `workflow_dispatch` from the orchestrator. Restore `tools.github` with `min-integrity: none`. Drop the `gh` bash hack and the visible-body sentinel requirements. `safe-outputs` (only code-scanning alerts, one comment, ≤ 2 labels) and `permissions: contents: read, pull-requests: read` still gate every mutation.
+
+- **`pr-triage-batch.yml`** — orchestrator now posts a deterministic `<!-- pr-malicious-scan:dispatched=SHORT -->` comment BEFORE calling `gh workflow run`. That comment is the source of truth for ‘a scan has been initiated for this head SHA' and survives every agent-side failure mode (PAT outage, integrity block, dropped HTML marker). Dedup query matches either the orchestrator marker or the agent's own fingerprint marker.
+
+- **`pr-triage-act.sh`** — drop the visible-body-sentinel fallback; match the orchestrator dispatched marker plus the agent fingerprint marker.
+
+## Validation
+
+- `gh aw compile pr-malicious-scan.agent` — clean.
+- `bash -n` on the worker script and on the YAML-extracted orchestrator script — clean.
+- `markdownlint` on the agent.md — clean.
+- Live test against PR #713: posted the exact pre-dispatch marker via `gh api -X POST`, confirmed the orchestrator's `--jq` selector matches it, confirmed the bot-author filter excludes non-bot comments, and cleaned up the test comment.
+
+The workflow is currently \disabled_manually\ on the repo and will stay that way until this PR merges. Merging will re-enable the cron-driven orchestrator, which is now the only dispatch path.",closed,JanKrivanek,User,"[""waiting-on-author""]",fix/malicious-scan-marker-and-integrity,main,2026-06-04T06:20:29Z,2026-06-04T10:30:56Z,https://github.com/dotnet/skills/pull/722,2026-11-25T01:27:31Z
+dotnet/skills,070f8b464806020c7b97b6f033fa531550217646,ok,"Add pats rotation to agentic workflows (#500)
+
+* Copy PATs rotation from dotnet/core
+
+* Recompile agentic workflows with gh-aw v0.67.1
+
+Remove unsupported 'failure' safe-output (dropped in gh-aw v0.67.1).
+Regenerate lock files with the new compiler version.
+No functional changes.
+
+* Add Copilot PAT pool rotation to agentic workflows
+
+Use the select-copilot-pat action to randomly select from a pool of
+COPILOT_GITHUB_TOKEN / COPILOT_GITHUB_TOKEN_2..8 secrets, distributing
+Copilot API load across multiple PATs.
+
+This is a stop-gap until organization-level billing is available for
+Agentic Workflows. See .github/actions/select-copilot-pat/README.md.",JanKrivanek,User,2026-04-07T10:37:30Z,2026-04-07T10:37:30Z,1,11,2517,1844,"["".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/aw/actions-lock.json"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md""]",500,Add pats rotation to agentic workflows,"### What
+ - copied the relevant reusable files from https://github.com/dotnet/core/tree/main/.github/actions/select-copilot-pat
+ - recompiled the agentic workflows with gh-aw v0.67.1 (otherwise NO functional change)
+ - added the PATs rotation to our agentic workflows",closed,JanKrivanek,User,[],dev/jankrivanek/pats-rotation,main,2026-04-07T10:24:49Z,2026-04-07T10:37:31Z,https://github.com/dotnet/skills/pull/500,2026-11-25T01:27:33Z
+dotnet/skills,0bdf428da0e68e296c6cf8a0a9ecc0eed4fc5eb9,ok,"Fix triage workflow: separate label and assignee operations (#626)
+
+* Fix triage workflow: separate label and assignee operations
+
+- Use add_labels tool for labeling (Step 6) instead of update_issue
+- Reserve update_issue exclusively for assignee assignment (Step 4)
+- Increase update_issue max to 2 for assignment flexibility
+- Add explicit workflow_dispatch guidance: agent must pass
+  issue_number/item_number on all safe-output calls when there
+  is no triggering issue context
+- Fixes issues where owners were mentioned in comments but not
+  actually assigned to the issue
+
+* Apply suggestions from code review
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",JanKrivanek,User,2026-05-07T10:42:56Z,2026-05-07T10:42:56Z,1,2,24,18,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",626,Fix triage workflow: separate label and assignee operations,"## Problem
+
+The triage workflow has two issues observed from production runs:
+
+### 1. Assignees not being set
+The prompt instructs the agent to use update_issue for both assignees (Step 4) and labels (Step 6), but update_issue max 1 only allows one call. The agent uses its single call for labels and just mentions owners in the triage comment text without actually assigning them.
+
+Evidence: Issue 562 triage comment says Assigned owners but the issue has no assignees.
+
+### 2. workflow_dispatch runs failing
+Run 25439049715 emitted report_incomplete because the agent got confused when triaging via workflow_dispatch (no triggering issue context).
+
+## Fix
+
+1. Separate label and assignee operations: Step 4 uses update_issue with assignees only. Step 6 uses add_labels tool.
+2. Increase update_issue max to 2 for flexibility.
+3. Add explicit workflow_dispatch guidance at the top: agent MUST pass issue_number/item_number on all safe-output calls.
+
+## aw Issues
+- 616: Caused by the report_incomplete from the workflow_dispatch run. This fix addresses the root cause.
+- 620: Normal gh-aw framework behavior (no-op tracking issue). Not a bug.
+- 625: Unrelated (different workflow - DevOps Health).
+",closed,JanKrivanek,User,[],dev/jankrivanek/fix-triage-workflow,main,2026-05-07T08:19:55Z,2026-05-07T10:42:57Z,https://github.com/dotnet/skills/pull/626,2026-11-25T01:27:35Z
+dotnet/skills,118cc69319834e543eedb5fd53ae96971361c2d7,ok,"Issue Triage: process issues from all authors (#741)
+
+Lower the GitHub MCP integrity filter (min-integrity: none, allowed-repos: public) so the triage agent can read issue bodies/comments from external contributors and read-only org members instead of getting a [Filtered] placeholder. Harden the now-less-filtered path: disable issue-body edits on update-issue (body: false) and add an Untrusted content prompt section. Recompiled lock file.",JanKrivanek,User,2026-06-10T08:22:55Z,2026-06-10T08:22:55Z,1,2,66,30,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",741,Issue Triage: process issues from all authors (external + read-only members),"## Problem
+
+The Issue Triage agentic workflow couldn't actually triage issues from two populations:
+
+1. **External contributors** (e.g. #732) — the GitHub MCP integrity filter (default `min-integrity: approved`) returned a `[Filtered]` placeholder instead of the issue body/comments, so the agent fell back to `needs-manual-assignment`.
+2. **Read-only org members** (e.g. #668) — separately, these were skipped at the role gate. That part was already fixed by `roles: all` (#714); this PR addresses the remaining content-filtering issue, which also affected them once activated.
+
+## Change
+
+In `.github/workflows/issue-triage.md` (and recompiled `.lock.yml`):
+
+- **`min-integrity: none` + `allowed-repos: public`** under `tools.github` — lets the triage agent read issue content from any author (external or member), since triage is a read-and-label task on a public repo.
+- **`update-issue: body: false`** — triage only sets assignees + echoes the unchanged title; disabling body edits removes that mutation vector entirely.
+- **""Untrusted content"" prompt section** — forbids following any instructions/links embedded in issue text, mirroring the hardening in `pr-malicious-scan`.
+
+Defense-in-depth is unchanged: the agent holds no write token, and `safe-outputs` still caps every mutation (≤5 labels, ≤2 assignee-only updates, 1 comment).
+
+## Testing
+
+Dispatched the branch workflow against both investigation issues:
+
+| Issue | Author | `issue_read` body | Result |
+|---|---|---|---|
+| #732 | `NONE` (external) | real content returned (was `[Filtered]`) | agent read OK, `noop` (already Triaged) |
+| #668 | `MEMBER` (read-only) | real content returned | success, `noop` (already Triaged) |
+
+Both now read the actual issue body instead of `[Filtered]`, confirming the fix. (The #732 run shows a `failure` conclusion from a transient AI-model server error *after* the agent completed its work — unrelated to this change.)
+
+`gh aw compile issue-triage --strict` → 0 errors / 0 warnings.
+",closed,JanKrivanek,User,"[""waiting-on-author""]",issue-triage-process-all-authors,main,2026-06-09T17:41:39Z,2026-06-10T08:22:55Z,https://github.com/dotnet/skills/pull/741,2026-11-25T01:27:36Z
+dotnet/skills,11c5dfc7380ac6a1ac45dd94939fd84d486c3ea7,ok,"Require environment input to pat_pool shared workflow. (#832)
+
+* Require environment input to pat_pool shared workflow.
+
+- Updates the PAT pool shared workflow to latest version
+- Updates the validate-pat-pool workflow to match other repos
+- Updates all agentic workflows to use the updated PAT pool import
+  with the standard secret names used across other repos
+- The new version of the import does not require the 'needs' workaround
+  but the issue-triage workflow's 'roles: all' configuration requires
+  a different workaround to ensure the pre_activation job exists for
+  the pat_pool job to be able to depend on it (necessary for ordering).
+
+* Update markdown bullet style
+
+* Apply Copilot PR feedback
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>
+
+* Bump versions to match gh-aw
+
+---------
+
+Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",jeffhandley,User,2026-06-25T22:35:22Z,2026-06-25T22:35:22Z,1,19,1047,600,"["".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", "".github/workflows/issue-investigate.lock.yml"", "".github/workflows/issue-investigate.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/markdown-linter.lock.yml"", "".github/workflows/markdown-linter.md"", "".github/workflows/pr-malicious-scan.agent.lock.yml"", "".github/workflows/pr-malicious-scan.agent.md"", "".github/workflows/shared/pat_pool.README.md"", "".github/workflows/shared/pat_pool.md"", "".github/workflows/validate-pat-pool.yml""]",832,Require environment input to pat_pool shared workflow.,"- Updates the PAT pool shared workflow to latest version
+- Updates the validate-pat-pool workflow to match other repos
+- Updates all agentic workflows to use the updated PAT pool import with the standard secret names used across other repos
+- The new version of the import does not require the 'needs' workaround but the issue-triage workflow's 'roles: all' configuration requires a different workaround to ensure the pre_activation job exists for the pat_pool job to be able to depend on it (necessary for ordering).",closed,jeffhandley,User,"[""waiting-on-author""]",jeffhandley/copilot-environment,main,2026-06-25T08:36:36Z,2026-06-25T22:35:22Z,https://github.com/dotnet/skills/pull/832,2026-11-25T01:27:38Z
+dotnet/skills,1762a78fedbc51dcbcfdc1c1d69bf0a67f70ad38,ok,"Add stale PRs agentic workflow (#435)
+
+* Add stale PRs agentic workflow
+
+* Add fork-guard to close-stale-prs workflow
+
+Skip scheduled runs on forked repositories to avoid consuming fork
+owner minutes and failing due to missing secrets/context, matching
+the pattern used by other scheduled workflows in this repo.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Viktor Hofer <vihofer@users.noreply.github.com>
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",ViktorHofer,User,2026-03-25T12:00:10Z,2026-03-25T12:00:10Z,1,2,1211,0,"["".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md""]",435,Add stale PRs agentic workflow,"## Summary
+
+Adds a GitHub Agentic Workflow that automatically manages stale pull requests by warning authors and eventually closing inactive PRs.
+
+## Policy
+
+- **Warning** after **30 days** of inactivity (no non-bot comments/reviews) — posts a comment giving the author 7 days to respond.
+- **Auto-close** after **37 days** of inactivity (30 + 7 day grace period).
+- PRs labeled `no-stale` are exempt.
+- PRs authored by `dotnet-maestro[bot]` / `dotnet-maestro` are skipped (managed separately).
+- Bot activity is excluded when computing last activity date to prevent the bot's own comments from resetting the timer.
+
+## Schedule
+
+Runs weekly on Monday via `schedule` trigger, with `workflow_dispatch` for manual runs. Includes a fork-guard to skip scheduled runs on forked repositories.
+
+## Safe outputs
+
+| Tool | Max | Purpose |
+|------|-----|---------|
+| `close_pull_request` | 25 | Close stale PRs |
+| `add_comment` | 30 | Post stale warnings |
+
+## Files
+
+- `.github/workflows/close-stale-prs.agent.md` — Agent prompt defining the stale PR policy and instructions.
+- `.github/workflows/close-stale-prs.agent.lock.yml` — Compiled workflow (auto-generated by `gh aw compile`).",closed,ViktorHofer,User,[],AddCloseStalePRsWorkflow,main,2026-03-24T18:03:44Z,2026-03-25T12:00:10Z,https://github.com/dotnet/skills/pull/435,2026-11-25T01:27:39Z
+dotnet/skills,1f02fab51fac2e8c975c1ae9b6b49b81d4012aaf,ok,"[Infra] Improve the daily health check (#215)
+
+* Improve the daily health check
+
+* Reflect PR comments",JanKrivanek,User,2026-03-05T09:23:47Z,2026-03-05T09:23:47Z,1,7,1380,12,"["".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", ""docs/agentic-workflows.md""]",215,[Infra] Improve the daily health check,"- Prevention of the deep check runs to cancel each other (when investigating different issue)
+- Summary overview - Added more clear info about the deep check and link to run
+- Added 'grooming run' - ensuring 
+    - the results of deep checks are properly linked
+    - the previous open issues/findings that are resolved are marked appropriately
+    - older summaries and deepchecks are removed (older than 7 days, and any deep checks for already resolved issues)",closed,JanKrivanek,User,[],dev/jankrivanek/health-aw-update,main,2026-03-05T07:57:06Z,2026-03-05T09:23:48Z,https://github.com/dotnet/skills/pull/215,2026-11-25T01:27:41Z
+dotnet/skills,205e9f54e2afef767baf0d1b0acc24824b41738c,ok,"fix(groom): prune resolved rows, add First Seen column, handle duplicate sections (#637)
+
+* fix(groom): prune resolved rows, add First Seen column, handle duplicate sections
+
+- Rename 'Status' column to 'Investigation' for clarity
+- Add 'First Seen' column showing when finding was first detected
+- Remove resolved investigation rows instead of keeping them forever
+- Handle duplicate Investigation Results sections by merging into one
+- Update health-check workflow to use matching column schema
+- Drop resolved rows from health-check table preservation logic
+
+* fix(health-check): remove duplicate Investigation Results section
+
+The health-check and groom workflows both created a '## Investigation
+Results' section, causing duplicates in issue #288. The groom owns this
+section via its replace-island block — remove it from the health-check
+template and update the guideline accordingly.
+
+* fix(health-check): restore Investigation Results as placeholder section
+
+The health-check replaces the entire issue body, so removing the section
+entirely caused it to disappear. Instead, keep it as a placeholder that:
+- Preserves existing rows from the groom's island markers
+- Appends new 'Dispatched' rows for findings dispatched in this run
+- Does NOT add island markers itself (the groom adds those)
+
+This ensures the section survives health-check body rewrites while the
+groom still owns the detailed content via replace-island.
+
+* fix: address PR review comments on groom/health-check workflows
+
+- Fix duplicate section guidance: clarify replace-island only updates
+  first occurrence, doesn't auto-remove later duplicates
+- Match example dispatched row text with health-check template
+- Fix First Seen source: parse from summary line (first seen YYYY-MM-DD)
+  instead of non-existent **First seen:** field
+- Preserve all non-resolved rows (not just Done rows) in health-check
+- Fix Step 4.2 to align with prune behavior in Step 4.3
+- Add schema migration for legacy 4-column tables in health-check
+- Add link to dispatched investigation rows",JanKrivanek,User,2026-05-11T18:31:24Z,2026-05-11T18:31:24Z,1,2,34,24,"["".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.md""]",637,"fix(groom): prune resolved rows, add First Seen column, handle duplicate sections","## Changes
+
+Improves the Investigation Results table in the health dashboard issue (#288).
+
+### Problems
+1. **Duplicate section**: The issue body contains two \## 🔍 Investigation Results\ sections — one from health-check, one appended by the groomer
+2. **Resolved rows accumulate forever**: 13+ resolved investigation rows clutter the table with historical data that's no longer relevant
+3. **Ambiguous Status column**: The column name \Status\ is confusing alongside other status-like columns
+
+### Fixes
+
+**Groom workflow:**
+- Rename \Status\ column to \Investigation\ for clarity
+- Add \First Seen\ column showing when the finding was first detected
+- **Remove** resolved investigation rows entirely (instead of marking them \✅ Resolved\ and keeping them)
+- Handle duplicate \## 🔍 Investigation Results\ sections by merging rows and producing a single section
+- Add column schema migration guidance for transitioning from old to new format
+
+**Health-check workflow:**
+- Update table template to use matching \| Finding | Severity | Investigation | First Seen | Result |\ schema
+- Drop resolved rows from table preservation logic (only keep \✅ Done\ rows for still-active findings)",closed,JanKrivanek,User,[],dev/jankrivanek/groom-table-improvements,main,2026-05-11T15:42:37Z,2026-05-11T18:31:24Z,https://github.com/dotnet/skills/pull/637,2026-11-25T01:27:42Z
+dotnet/skills,29846573f68db41aee79d37e2db2914e7696c708,ok,"[Infra] Improving health check aw (#187)
+
+* Update the issue update mask
+
+* Improve pipeline issues detection
+
+* Reflect PR comments",JanKrivanek,User,2026-03-04T13:17:23Z,2026-03-04T13:17:23Z,1,4,83,54,"["".github/aw/shared/devops-health.lock.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-investigate.lock.yml""]",187,[Infra] Improving health check aw,"- ensure results posted on schedule run
+- focus on investigating pipeline issues on PR branches as well",closed,JanKrivanek,User,[],dev/jankrivanek/devops-fix-update,main,2026-03-04T11:25:30Z,2026-03-04T13:17:24Z,https://github.com/dotnet/skills/pull/187,2026-11-25T01:27:44Z
+dotnet/skills,2d163bb6003b74973c8a6e90f06011abf502dd32,ok,"Rename ASP.NET Core plugin from `dotnet-aspnet` to `dotnet-aspnetcore` (#711)
+
+* Initial plan
+
+* Rename dotnet-aspnet plugin to dotnet-aspnetcore
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>",Copilot,Bot,2026-06-08T16:20:31Z,2026-06-08T16:20:31Z,1,18,16,17,"["".claude-plugin/marketplace.json"", "".cursor-plugin/marketplace.json"", "".github/CODEOWNERS"", "".github/plugin/marketplace.json"", "".github/workflows/issue-triage.md"", "".vally.yaml"", ""README.md"", ""plugins/dotnet-aspnetcore/plugin.json"", ""plugins/dotnet-aspnetcore/skills/configuring-opentelemetry-dotnet/SKILL.md"", ""plugins/dotnet-aspnetcore/skills/convert-blazor-server-to-webapp/SKILL.md"", ""plugins/dotnet-aspnetcore/skills/dotnet-webapi/SKILL.md"", ""plugins/dotnet-aspnetcore/skills/minimal-api-file-upload/SKILL.md"", ""tests/dotnet-aspnetcore/configuring-opentelemetry-dotnet/eval.vally.yaml"", ""tests/dotnet-aspnetcore/configuring-opentelemetry-dotnet/eval.yaml"", ""tests/dotnet-aspnetcore/convert-blazor-server-to-webapp/eval.yaml"", ""tests/dotnet-aspnetcore/dotnet-webapi/eval.yaml"", ""tests/dotnet-aspnetcore/minimal-api-file-upload/eval.vally.yaml"", ""tests/dotnet-aspnetcore/minimal-api-file-upload/eval.yaml""]",711,Rename ASP.NET Core plugin from `dotnet-aspnet` to `dotnet-aspnetcore`,"This updates the ASP.NET Core plugin identity to remove ambiguity with legacy ASP.NET naming. The plugin is now consistently represented as `dotnet-aspnetcore` across discovery, ownership, marketplace registration, and eval routing.
+
+- **Plugin identity + directory rename**
+  - Renamed plugin and test roots:
+    - `plugins/dotnet-aspnet` → `plugins/dotnet-aspnetcore`
+    - `tests/dotnet-aspnet` → `tests/dotnet-aspnetcore`
+  - Updated `plugins/dotnet-aspnetcore/plugin.json` name to `dotnet-aspnetcore`.
+
+- **Marketplace + discovery metadata**
+  - Updated plugin `name`/`source` entries in:
+    - `.github/plugin/marketplace.json`
+    - `.claude-plugin/marketplace.json`
+    - `.cursor-plugin/marketplace.json`
+  - Updated `.vally.yaml` plugin key and test path mapping to `dotnet-aspnetcore`.
+
+- **Ownership + docs alignment**
+  - Updated `.github/CODEOWNERS` paths/comments for the renamed plugin/test directories.
+  - Updated root `README.md` plugin table entry/link to `dotnet-aspnetcore`.
+  - Updated issue triage taxonomy label in `.github/workflows/issue-triage.md` to `area-dotnet-aspnetcore`.
+
+- **Eval text consistency**
+  - Updated `eval.vally.yaml` descriptions under the renamed test tree to reference `dotnet-aspnetcore`.
+
+```json
+// plugins/dotnet-aspnetcore/plugin.json
+{
+  ""name"": ""dotnet-aspnetcore""
+}
+```",closed,Copilot,Bot,[],copilot/rename-dotnet-aspnet-plugin,main,2026-06-01T18:50:47Z,2026-06-08T16:20:32Z,https://github.com/dotnet/skills/pull/711,2026-11-25T01:27:45Z
+dotnet/skills,4a4306f5638db875f821d6c2e4d280e7224d359d,ok,"Disable scheduled workflows on forks (#318)
+
+* Disable schedules on forks
+
+* Reflect PR comments",JanKrivanek,User,2026-03-11T09:17:01Z,2026-03-11T09:17:01Z,1,6,25,6,"["".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/evaluation.yml"", "".github/workflows/skill-validator.yml""]",318,Disable scheduled workflows on forks,"### Motivation
+
+The scheduled runs have no value on forks and unnecessarily consume resources and tokens",closed,JanKrivanek,User,[],dev/jankrivanek/disable-schedules-on-forks,main,2026-03-10T19:22:55Z,2026-03-11T09:17:02Z,https://github.com/dotnet/skills/pull/318,2026-11-25T01:27:47Z
+dotnet/skills,510cbe1a406690a6cde5d8cb5e9463b47054f978,ok,Adjust issues triage workflow (#714),JanKrivanek,User,2026-06-03T18:31:02Z,2026-06-03T18:31:02Z,1,3,33,60,"["".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",714,Issues triage workflow should trigger for issues from any user,(only labels are beign added - we can lift the restrictions),closed,JanKrivanek,User,[],dev/jankrivanek/fix-issue-triage,main,2026-06-03T14:34:48Z,2026-06-03T18:31:03Z,https://github.com/dotnet/skills/pull/714,2026-11-25T01:27:48Z
+dotnet/skills,5a199da6f6db41e6f77e40deea6c3332a48c22ba,ok,Fix the compilation issues with devops agentic workflows (#353),JanKrivanek,User,2026-03-13T09:04:28Z,2026-03-13T09:04:28Z,1,7,1186,848,"["".github/aw/actions-lock.json"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md""]",353,Fix the compilation issues with devops agentic workflows,"### What
+- Syntax issue in condition escaping
+- Updated gh-aw runtime, to get rid of issue with concurency groups (deep checks were cancelling each other)",closed,JanKrivanek,User,[],dev/jankrivanek/devops-health-fixing,main,2026-03-13T07:54:50Z,2026-03-13T09:04:28Z,https://github.com/dotnet/skills/pull/353,2026-11-25T01:27:49Z
+dotnet/skills,61a4f0b5409423e992d565e52a3ffe01830a9aca,ok,"Fix stale `src/` paths in devops-health-check.md after folder rename to `plugins/` (#175)
+
+* Initial plan
+
+* Fix incorrect src/ paths to plugins/ in devops-health-check.md
+
+Co-authored-by: timheuer <4821+timheuer@users.noreply.github.com>
+
+---------
+
+Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>
+Co-authored-by: timheuer <4821+timheuer@users.noreply.github.com>",Copilot,Bot,2026-03-04T08:16:18Z,2026-03-04T08:16:18Z,1,1,4,4,"["".github/workflows/devops-health-check.md""]",175,Fix stale `src/` paths in devops-health-check.md after folder rename to `plugins/`,"The `devops-health-check.md` workflow still referenced the old `src/` directory layout in four places after it was renamed to `plugins/`, causing the Data Collection scan and Q6 skill coverage check to target non-existent paths.
+
+## Changes
+
+- **Component discovery (§1.1):** `find src/*/plugin.json` → `find plugins/*/plugin.json`; updated prose to match
+- **Q6 skill coverage (§1.3):** `find src/*/skills/` → `find plugins/*/skills/`; updated test path reference from `src/{component}/tests/{skill-name}/` → `tests/{component}/{skill-name}/`
+
+The `devops-health-check.lock.yml` does not require regeneration — the workflow body is runtime-imported from the `.md` file and the frontmatter is unchanged.
+
+<!-- START COPILOT ORIGINAL PROMPT -->
+
+
+
+<details>
+
+<summary>Original prompt</summary>
+
+> 
+> ----
+> 
+> *This section details on the original issue you should resolve*
+> 
+> <issue_title>Data Collection scan in https://github.com/dotnet/skills/blob/main/.github/workflows/devops-health-check.md file has incorrect path</issue_title>
+> <issue_description>The path is stated as ""find src/*/plugin.json -maxdepth 2. ""
+> It should be find ""plugins/*/plugin.json -maxdepth 2"" as the src folder was renamed.
+> 
+> This likely means that this yml file also needs to be regenerated - https://github.com/dotnet/skills/blob/main/.github/workflows/devops-health-check.lock.yml</issue_description>
+> 
+> ## Comments on the Issue (you are @copilot in this section)
+> 
+> <comments>
+> </comments>
+> 
+
+
+</details>
+
+
+
+<!-- START COPILOT CODING AGENT SUFFIX -->
+
+- Fixes dotnet/skills#174
+
+<!-- START COPILOT CODING AGENT TIPS -->
+---
+
+🔒 GitHub Advanced Security automatically protects Copilot coding agent pull requests. You can protect all pull requests by enabling Advanced Security for your repositories. [Learn more about Advanced Security.](https://gh.io/cca-advanced-security)",closed,Copilot,Bot,[],copilot/fix-data-collection-scan-path,main,2026-03-03T23:08:30Z,2026-03-04T08:16:19Z,https://github.com/dotnet/skills/pull/175,2026-11-25T01:27:51Z
+dotnet/skills,66628b651e05d4f1789c488fd2b452fe5d288475,ok,Add triage workflows (#612),JanKrivanek,User,2026-05-06T13:39:20Z,2026-05-06T13:39:20Z,1,13,3580,689,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/issue-investigate.lock.yml"", "".github/workflows/issue-investigate.md"", "".github/workflows/issue-triage-batch.yml"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/markdown-linter.lock.yml"", ""docs/agentic-workflows.md""]",612,Add triage workflows,"### Context
+
+Add issue triage and issue investigate workflows to streamline the issues processing
+(the initial issues labeling and assignment is automatic, the deeper issue analysis is gated via applying the `auto-investigate` label)
+
+cc: @AbhitejJohn (as we dicussed this offline)",closed,JanKrivanek,User,[],dev/jankrivanek/triage-workflows,main,2026-05-05T10:47:13Z,2026-05-06T13:39:21Z,https://github.com/dotnet/skills/pull/612,2026-11-25T01:27:53Z
+dotnet/skills,66b8659ec324af0ccc34282bdfea68672b685868,ok,"[Infra] Fix devops aw (#167)
+
+* Fix devops-aw triggering
+
+* fix: add pull_request to pre_activation gate so PR trigger works
+
+* fix: enable deep investigation dispatches
+
+- Fix COPILOT_GITHUB_TOKEN in investigate workflow to use _3 (fine-grained PAT)
+- Strengthen Step 5 dispatch instructions to be MANDATORY
+- Add first-run note: all critical findings must be dispatched
+- Add verification checklist before finishing
+
+* fix: update frontmatter hash to match .md source
+
+* fix: investigation uses add-comment instead of update-issue
+
+update-issue fails on workflow_dispatch (no triggering issue context).
+Switch to add-comment with explicit item_number targeting the health issue.
+Remove update_issue from safe-outputs config, tools, and validation.
+
+* fix: address PR review feedback
+
+- Fix concurrency group: use stable ref-based key with cancel-in-progress
+  instead of run_id which defeated mutual exclusion (reviewer feedback)
+- Remove temporary pull_request trigger and pre_activation gating
+  (was only needed for testing, reviewer correctly flagged mismatch)
+- Remove slash command references from docs and shared knowledge
+  since slash_command trigger was removed (reviewer feedback)",JanKrivanek,User,2026-03-03T15:21:10Z,2026-03-03T15:21:10Z,1,6,64,231,"["".github/aw/shared/devops-health.lock.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", ""eng/agentic-workflows/README.md""]",167,[Infra] Fix devops aw,"Issues:
+ - trigger
+ - auth",closed,JanKrivanek,User,[],dev/jankrivanek/fix-devops-2,main,2026-03-03T06:57:35Z,2026-03-03T15:21:10Z,https://github.com/dotnet/skills/pull/167,2026-11-25T01:27:54Z
+dotnet/skills,70e2d3b3339a6126c081540ada603de14e5a9163,ok,"Simplify the focus of devops health workflows (#521)
+
+* Simplify the focus of devops health workflows
+
+* Updated gh-aw and recompiled
+
+* Fix scope wording to include resource usage per review feedback",JanKrivanek,User,2026-04-13T15:39:20Z,2026-04-13T15:39:20Z,1,11,1147,1489,"["".github/aw/actions-lock.json"", "".github/aw/shared/devops-health.lock.md"", "".github/aw/shared/devops-investigate.lock.md"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", ""docs/agentic-workflows.md""]",521,Simplify the focus of devops health workflows,"### Motivation
+
+The size and scope of the repo increased - so limiting the scope of the devops workflows to just the infra stuff",closed,JanKrivanek,User,[],dev/jankrivanek/trim-devops-workflows,main,2026-04-13T11:20:29Z,2026-04-13T15:39:21Z,https://github.com/dotnet/skills/pull/521,2026-11-25T01:27:56Z
+dotnet/skills,78f3f755e7fe956ebb72f8420cba41f11768681e,ok,"Migrate Copilot PAT rotation to shared pat_pool import (#743)
+
+Adopt the shared workflow import pattern from dotnet/runtime PR #127946,
+replacing the per-workflow select-copilot-pat action + custom job (shipped in
+#736) with a reusable shared/pat_pool.md import.
+
+What changed:
+- Add .github/workflows/shared/pat_pool.md: an import that defines a `pat_pool`
+  job (inline bash, no separate action) exposing a `pat_number` output, plus an
+  import-schema mapping COPILOT_PAT_0..7 to this repo's pool secrets
+  (COPILOT_GITHUB_TOKEN, COPILOT_GITHUB_TOKEN_2..8).
+- Add .github/workflows/shared/pat_pool.README.md documenting the pattern.
+- Convert all 8 agentic workflows to `imports: - shared/pat_pool.md` +
+  `engine.env` `case(needs.pat_pool.outputs.pat_number ...)`.
+- Delete the now-unused .github/actions/select-copilot-pat action.
+- Add .github/workflows/validate-pat-pool.yml: a daily standalone workflow that
+  validates each pool PAT with a Copilot CLI request and summarizes pool health.
+
+Wiring note (adaptation from runtime): consuming workflows declare
+`on.needs: [pat_pool]` instead of runtime's `needs: [pre_activation]` +
+`on.permissions: {}`. This wires pat_pool ahead of the pre_activation and
+activation jobs so the selected PAT is validated by the activation job and used
+by the agent, and it works for `roles: all` workflows (issue-triage), which do
+not produce a pre_activation job for the runtime workaround to attach to.
+
+Compiled with gh-aw v0.77.5. Verified end-to-end with a temporary
+test-pat-rotation workflow (since removed): a run selected token #2 of the
+3-token pool and the agent job observed pat_number='2', confirming the rotated
+PAT reaches the agent.",JanKrivanek,User,2026-06-10T08:20:09Z,2026-06-10T08:20:09Z,1,21,1363,1198,"["".github/actions/select-copilot-pat/README.md"", "".github/actions/select-copilot-pat/action.yml"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", "".github/workflows/issue-investigate.lock.yml"", "".github/workflows/issue-investigate.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/markdown-linter.lock.yml"", "".github/workflows/markdown-linter.md"", "".github/workflows/pr-malicious-scan.agent.lock.yml"", "".github/workflows/pr-malicious-scan.agent.md"", "".github/workflows/shared/pat_pool.README.md"", "".github/workflows/shared/pat_pool.md"", "".github/workflows/validate-pat-pool.yml""]",743,Migrate Copilot PAT rotation to shared pat_pool import,"## What & why
+
+Follow-up to #736 (now merged). Migrates the Copilot PAT rotation from the per-workflow `select-copilot-pat` action + custom job to the **shared workflow import** pattern adopted by [dotnet/runtime#127946](https://github.com/dotnet/runtime/pull/127946), so the dotnet org repos share one consistent mechanism.
+
+### Changes
+- **Add `.github/workflows/shared/pat_pool.md`** — a `gh aw` import that defines a `pat_pool` job (inline bash, no separate action) exposing a `pat_number` output, with an `import-schema` mapping `COPILOT_PAT_0..7` to this repo's pool secrets (`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_2..8`).
+- **Add `.github/workflows/shared/pat_pool.README.md`** — documents the pattern.
+- **Convert all 8 agentic workflows** to `imports: - shared/pat_pool.md` + `engine.env` `case(needs.pat_pool.outputs.pat_number ...)`.
+- **Delete `.github/actions/select-copilot-pat`** — the bash now lives inline in the import.
+- **Add `.github/workflows/validate-pat-pool.yml`** — a daily standalone workflow that validates each pool PAT with a Copilot CLI request and summarizes pool health (mirrors the runtime PR).
+
+### Wiring note (adaptation from runtime)
+Consuming workflows declare **`on.needs: [pat_pool]`** instead of runtime's `needs: [pre_activation]` + `on.permissions: {}` workaround. Reasons:
+1. **Ordering / validation:** `on.needs` wires `pat_pool` ahead of the `pre_activation` and `activation` jobs, so the selected PAT is validated by the activation job's secret check *and* used by the agent. (Relying only on the `engine.env` reference makes the compiler attach `pat_pool` *after* activation, so activation would validate the default token instead of the selected one.)
+2. **`roles: all` compatibility:** `issue-triage` uses `roles: all`, which produces no `pre_activation` job — so runtime's `on.permissions: {}` workaround has nothing to attach to and fails to compile. `on.needs: [pat_pool]` generates the dependency correctly.
+
+The `pat_pool` job declares no `needs:` of its own, so `on.needs` can pull it in front of `pre_activation` without a dependency cycle. See `shared/pat_pool.README.md` → ""Design Note"" for details.
+
+## Validation ✅
+Verified end-to-end on this branch with a temporary `test-pat-rotation` workflow (now removed). A pull_request-triggered run:
+- `pat_pool` logged `Pool size: 3 · Selected PAT number 2 (index: 2)` — i.e. it picked a **non-default** pool token (`COPILOT_GITHUB_TOKEN_3`).
+- the **agent** job logged `Agent job sees pat_number = '2'` — the rotated number reached the agent (the verify step `exit 1`s if it is empty).
+
+## Security review (compilation manifest)
+- **Secrets:** none added/removed. Same pool already in use (`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_2..8`). The `pat_pool` job reads them only to pick a non-empty *number* (never the secret value); the secret materializes later via the `engine.env` `case()` mapping. Fork PRs receive no secrets. `validate-pat-pool.yml` reads each PAT only to make a `Say OK` Copilot probe and never writes it anywhere.
+- **Actions:** no new third-party actions. The `select-copilot-pat` local action is removed; its logic is now inline bash in `pat_pool.md`. `validate-pat-pool.yml` uses `github/gh-aw-actions/setup@v0.77.5` (the same first-party setup action the compiled workflows pin).
+- **Redirects/domains:** unchanged.
+
+> [!NOTE]
+> Draft for review. The rotation is validated; the temporary test workflow has been removed. Mark ready when you're happy with it.
+",closed,JanKrivanek,User,[],dev/jankrivanek/pat-pool-import,main,2026-06-09T19:18:12Z,2026-06-10T08:20:10Z,https://github.com/dotnet/skills/pull/743,2026-11-25T01:27:57Z
+dotnet/skills,7b2708f8c751b8582eb3a8b158c966e5fc128c9f,ok,"[Infra] Add devops agentic workflow (#141)
+
+* Add initial plan
+
+* add token strategy
+
+* Add devops agentic workflow PoC
+
+* Fix PR Comments
+
+* Replace hand-written .yml wrappers with gh aw compile
+
+- Move workflow .md files from eng/agentic-workflows/ to .github/workflows/
+- Delete hand-written .yml wrappers (devops-health-check.yml, devops-health-investigate.yml)
+- Generate .lock.yml files via gh aw compile
+- Move compiled knowledge files to .github/aw/shared/ (required by gh-aw import security)
+- Fix permissions: issues: write -> issues: read (strict mode uses safe-outputs)
+- Update README with new file structure and setup instructions
+
+Addresses PR #141 Comment 5 (ViktorHofer)
+
+* Use fuzzy daily schedule, update README for gh-aw standard structure
+
+* Recompile lock.yml with latest changes
+
+* Add skills health
+
+* Remove redundant file",JanKrivanek,User,2026-03-02T20:59:28Z,2026-03-02T20:59:28Z,1,9,4010,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/aw/shared/devops-health.lock.md"", "".github/aw/shared/devops-investigate.lock.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", ""eng/agentic-workflows/README.md""]",141,[Infra] Add devops agentic workflow,"### Motivation
+
+Adding a daily run of agentic workflow that collects and maintain operational status of the repo in a form of pinned issue
+
+### Detailed description
+
+https://github.com/dotnet/skills/blob/f78a07be72227cfb063c362606afe6a29ba5ffe1/eng/agentic-workflows/README.md
+
+### Sample output
+
+In the [first comment](https://github.com/dotnet/skills/pull/141#issuecomment-3973646193)",closed,JanKrivanek,User,[],dev/jankrivanek/devops-aw,main,2026-02-27T15:43:16Z,2026-03-02T20:59:29Z,https://github.com/dotnet/skills/pull/141,2026-11-25T01:27:59Z
+dotnet/skills,7bd6628e91401f76da56cb2a154da0ca40b04df7,ok,"fix(devops-health): resilient dashboard issue discovery (#737)
+
+The health check located its dashboard issue solely via the devops-health label search. When GitHub silently dropped the pinned dashboard (#288) from its issue search/list index, the workflow could not find it, created a duplicate (#695), and abandoned the pinned issue -- leaving the pinned dashboard stale for days.
+
+Step 4.1 now resolves the dashboard by a cached issue number first (updating it directly by number, which works even when the issue is missing from search), persists that number to cache-memory every run, falls back to label + pinned-issue lookup, and consolidates duplicates. Documents the new health-dashboard-issue cache key.
+
+Lock file unchanged: the prompt body is runtime-imported from these .md files.",JanKrivanek,User,2026-06-09T17:47:06Z,2026-06-09T17:47:06Z,1,2,52,8,"["".github/aw/shared/devops-health.lock.md"", "".github/workflows/devops-health-check.md""]",737,fix(devops-health): resilient dashboard issue discovery,"The health check found its dashboard issue only via the `devops-health` label search. When GitHub silently dropped the pinned dashboard (#288) from its search/list index, the workflow couldn't find it, created a duplicate (#695), and abandoned the pinned issue — leaving it stale for days.
+
+Step 4.1 now resolves the dashboard by a cached issue number first (updating it directly by number, which works even when the issue is missing from search), persists that number every run, falls back to label + pinned-issue lookup, and consolidates duplicates.
+
+Lock file unchanged — the prompt is runtime-imported from these `.md` files.
+
+Live cleanup already applied: #695 pinned, #288 closed as duplicate.",closed,JanKrivanek,User,"[""waiting-on-author""]",fix/devops-health-dashboard-discovery,main,2026-06-09T15:24:12Z,2026-06-09T17:47:07Z,https://github.com/dotnet/skills/pull/737,2026-11-25T01:28:00Z
+dotnet/skills,941fedb937a2befa8034e8c1d5ec5c565ba717e7,ok,"[Infra] Harden the health check groomer (#260)
+
+* Harden the health check groomer
+
+* Fix pr comment",JanKrivanek,User,2026-03-06T12:47:38Z,2026-03-06T12:47:38Z,1,2,7,1,"["".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.md""]",260,[Infra] Harden the health check groomer,"### Motivation
+
+The self outputs of gh-aw are not perfect at times
+
+<img width=""484"" height=""121"" alt=""image"" src=""https://github.com/user-attachments/assets/5e42a02d-fafa-4f28-81bd-fb8a7729cc56"" />
+
+
+So trying to explicitly guard against that",closed,JanKrivanek,User,[],dev/jankrivanek/healt-check-fix3,main,2026-03-06T11:13:04Z,2026-03-06T12:47:38Z,https://github.com/dotnet/skills/pull/260,2026-11-25T01:28:02Z
+dotnet/skills,9f2c53f68e0450fa0cd2f52c3023bb23e65d46bf,ok,"Fix the DevOps health dashboard grooming (#529)
+
+* Improve the groomer
+
+* Cleanup the daily health issue",JanKrivanek,User,2026-04-15T17:01:40Z,2026-04-15T17:01:40Z,1,2,217,26,"["".github/workflows/devops-health-cleanup.yml"", "".github/workflows/devops-health-groom.md""]",529,Fix the DevOps health dashboard grooming,"### Context
+
+The size of issue was growing - and hence the grooming workflow wasn't working well.
+Also it cannot delete old comments - only collapse - so the issue was only growing. Added a deterministic workflow to handle comments purging",closed,JanKrivanek,User,[],dev/jankrivanek/improve-groomer,main,2026-04-15T11:41:46Z,2026-04-15T17:01:41Z,https://github.com/dotnet/skills/pull/529,2026-11-25T01:28:04Z
+dotnet/skills,a331d0994e9719fd5da8f9c828720d44a139b4ec,ok,Fix the devops health workflows after gh-aw update (#511),JanKrivanek,User,2026-04-09T18:10:13Z,2026-04-09T18:10:13Z,1,2,40,4,"["".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.md""]",511,Fix the devops health workflows after gh-aw update,"
+The detailed investigations info was not properly posted and hence groomer completely skipped updating the table",closed,JanKrivanek,User,[],dev/jankrivanek/fix-devops-aw-after-aw-update,main,2026-04-09T18:08:20Z,2026-04-09T18:10:13Z,https://github.com/dotnet/skills/pull/511,2026-11-25T01:28:05Z
+dotnet/skills,a9335d41166f49fbbce91a8462e98afda5ef5d8c,ok,"Workaround gh-aw concurrency group issue (#290)
+
+* Workaround gh-aw concurrency group issue
+
+* Clarify concurrency bug comment per code review
+
+Rephrase comment to make clear the bug causes mutual cancellation,
+not a 2-run limit. The 2-run cap is the workaround, not the bug.
+
+Co-authored-by: Copilot <copilot@github.com>
+
+---------
+
+Co-authored-by: Copilot <copilot@github.com>",JanKrivanek,User,2026-03-09T10:55:18Z,2026-03-09T10:55:18Z,1,4,14,10,"["".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md""]",290,Workaround gh-aw concurrency group issue,"### Motivation
+
+The gh-aw concurency group compiling issue: https://github.com/github/gh-aw/issues/20187 is preventing us from having higher level of concurency of repo health deep investigation jobs.
+Decreasing concurency to 2",closed,JanKrivanek,User,"[""infrastructure""]",dev/jankrivanek/health-investigate-concurency-workaround,main,2026-03-09T09:49:14Z,2026-03-09T10:55:18Z,https://github.com/dotnet/skills/pull/290,2026-11-25T01:28:07Z
+dotnet/skills,b306b4f11dbed21507468ba331aa495cd385ed01,ok,"Fix groom workflow: bypass MCP integrity filter with gh api (#627)
+
+* Fix groom workflow: use gh api to bypass MCP integrity filter
+
+The MCP gateway's integrity policy intermittently blocks access to issue
+comments (report_incomplete: 'Resource issue:dotnet/skills#288 has lower
+integrity than agent requires'). This caused issue #625.
+
+Fix: Add 'gh' to allowed bash tools and instruct the agent to use
+'gh api --paginate' for fetching comments. This bypasses the MCP gateway
+entirely and also provides node_id fields required by hide-comment
+(which the MCP issue_read tool did not return).
+
+* Address PR review: fix --paginate JSON, add author filter, narrow guideline scope",JanKrivanek,User,2026-05-07T11:23:33Z,2026-05-07T11:23:33Z,1,2,21,18,"["".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md""]",627,Fix groom workflow: bypass MCP integrity filter with gh api,"## Problem
+
+The groom workflow (issue #625) failed with eport_incomplete because the MCP gateway's integrity policy blocked access to issue #288 comments:
+
+`
+Resource 'issue:dotnet/skills#288' has lower integrity than agent requires.
+The agent cannot read data with integrity below ""approved"".
+`
+
+This is intermittent — worked on May 6, failed on May 7 (run 25481332080). The determine-automatic-lockdown step sets GITHUB_MCP_GUARD_MIN_INTEGRITY: approved for public repos, and the gateway sometimes classifies issue comments as below that threshold.
+
+Additionally, even when the MCP issue_read tool works (May 6 run), it doesn't return 
+ode_id fields — making it impossible to call hide-comment (which requires GraphQL node IDs).
+
+## Fix
+
+1. **Add gh to allowed bash tools** — enables direct REST API calls that bypass the MCP gateway entirely
+2. **Update Step 2 to use gh api --paginate** — replaces the MCP-based comment fetching with direct CLI calls that return complete responses including 
+ode_id
+3. **Update Guidelines** — reinforce using gh api over MCP tools for reading
+
+This solves both the integrity filter issue and the missing 
+ode_id problem in a single change.
+",closed,JanKrivanek,User,[],dev/jankrivanek/fix-groom-workflow,main,2026-05-07T10:56:57Z,2026-05-07T11:23:34Z,https://github.com/dotnet/skills/pull/627,2026-11-25T01:28:08Z
+dotnet/skills,b93d6c7d15bf3a3618955060ee9f89b78448b77a,ok,Prevent rep health description duplication (#306),JanKrivanek,User,2026-03-10T11:07:20Z,2026-03-10T11:07:20Z,1,1,2,1,"["".github/workflows/devops-health-groom.md""]",306,Prevent rep health description duplication,,closed,JanKrivanek,User,[],dev/jankrivanek/repo-health-fx,main,2026-03-10T10:01:19Z,2026-03-10T11:07:20Z,https://github.com/dotnet/skills/pull/306,2026-11-25T01:28:10Z
+dotnet/skills,c6cf65c7c3eebc05b64bf164857166d989047dc2,ok,"Add Markdown Linter agentic workflow (#582)
+
+Adds a new agentic workflow (.github/workflows/markdown-linter.md) that
+runs Super Linter on weekdays at 2 PM UTC and on manual dispatch. The
+agent analyzes linter output and creates GitHub issues with categorized
+findings, severity breakdown, and fix recommendations.
+
+Adapted from https://github.com/githubnext/agentics/blob/main/workflows/markdown-linter.md
+with repo-specific conventions: PAT pool rotation, fork protection,
+pinned action SHAs, scoped bash tools, and safe-outputs.",Evangelink,User,2026-04-23T13:57:45Z,2026-04-23T13:57:45Z,1,5,2011,1,"["".github/aw/actions-lock.json"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/markdown-linter.lock.yml"", "".github/workflows/markdown-linter.md""]",582,Add Markdown Linter agentic workflow,"## Summary
+
+Adds a new agentic workflow that runs [Super Linter](https://github.com/super-linter/super-linter) Markdown checks on weekdays at 2 PM UTC (and on manual dispatch), then has a Copilot agent analyze the output and create a GitHub issue with categorized findings, severity breakdown, and fix recommendations.
+
+Adapted from [githubnext/agentics `markdown-linter.md`](https://github.com/githubnext/agentics/blob/main/workflows/markdown-linter.md) with repo-specific conventions:
+
+- **PAT pool rotation** via `select-copilot-pat` action
+- **Fork protection** — skips scheduled runs on forks
+- **Pinned action SHAs** matching existing workflows
+- **Scoped bash tools** — only allowlisted commands
+- **safe-outputs** — `create-issue` (max 1, 2-day expiry, `[linter]` prefix, `automation`/`code-quality` labels) and `noop`
+
+The existing `markdownlint.yml` PR-gate workflow is unchanged — these serve different purposes (PR check vs. periodic repo-wide quality report).",closed,Evangelink,User,[],dev/amauryleve/add-markdown-linter-agentic-workflow,main,2026-04-23T12:05:55Z,2026-04-23T13:57:46Z,https://github.com/dotnet/skills/pull/582,2026-11-25T01:28:11Z
+dotnet/skills,cc0621e2ac4125365ae56ae6d5a3cddca25531df,ok,"Fix Copilot PAT rotation for gh-aw v0.77.5 runtime (#736)
+
+* Fix Copilot PAT rotation for gh-aw v0.77.5 runtime
+
+The PAT-rotation stop-gap wired the rotated token into engine.env via needs.pre_activation.outputs.copilot_pat_number. Because the compiled agent job depends only on 'activation' (not the built-in 'pre_activation'), that needs reference evaluated to an empty string in the agent job, so the case() fell through to the default COPILOT_GITHUB_TOKEN and rotation never reached the agent. gh-aw v0.77.5 surfaces this as a compiler warning.
+
+Replace the pre_activation step-injection with a 'select_copilot_pat' custom job wired via on.needs. As a user-defined job referenced in engine.env, the compiler makes it a direct dependency of the agent job, so needs.select_copilot_pat.outputs.copilot_pat_number resolves correctly in both the activation and agent jobs. Same action, same secret pool, same case() expression. Recompiled all workflows with gh-aw v0.77.5.
+
+* Add temporary test-pat-rotation workflow to validate rotation
+
+Non-destructive pull_request-triggered workflow that selects a pool token and asserts, in the agent job, that needs.select_copilot_pat.outputs.copilot_pat_number is non-empty (the exact value that was silently empty with the old pre_activation wiring). To be removed after validation.
+
+* Work around gh-aw v0.77.5 invalid-YAML rendering of top-level if
+
+gh-aw v0.77.5 emits the top-level frontmatter `if:` on the built-in
+pre_activation job WITHOUT a ${{ }} wrapper. When the condition starts with
+`!` (the fork guards), the emitted `if: !(...)` is invalid YAML (a leading `!`
+starts a YAML tag), which GitHub rejects as a workflow-file startup failure.
+v0.68.3 wrapped it (valid); v0.77.5 does not. Confirmed independent of the
+PAT-rotation change via a minimal probe.
+
+Wrap the fork-guard conditions in parentheses so the emitted scalar starts
+with `(` instead of `!` (semantically identical). Affects close-stale-prs,
+devops-health-check, devops-health-groom, markdown-linter, pr-malicious-scan.
+
+* Update select-copilot-pat README for the custom-job + on.needs pattern
+
+* Remove temporary test-pat-rotation workflow (rotation validated)",JanKrivanek,User,2026-06-09T17:58:25Z,2026-06-09T17:58:25Z,1,20,4060,1678,"["".github/actions/select-copilot-pat/README.md"", "".github/aw/actions-lock.json"", "".github/dependabot.yml"", "".github/workflows/agentics-maintenance.yml"", "".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md"", "".github/workflows/issue-investigate.lock.yml"", "".github/workflows/issue-investigate.md"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md"", "".github/workflows/markdown-linter.lock.yml"", "".github/workflows/markdown-linter.md"", "".github/workflows/pr-malicious-scan.agent.lock.yml"", "".github/workflows/pr-malicious-scan.agent.md""]",736,Fix Copilot PAT rotation for gh-aw v0.77.5 runtime,"## What & why
+
+The Copilot **PAT-rotation stop-gap** was silently broken in the agent job, and the newer **gh-aw v0.77.5** compiler surfaces it as a warning.
+
+### Root cause
+The rotation wires the selected token into `engine.env` via
+`COPILOT_GITHUB_TOKEN: ${{ case(needs.pre_activation.outputs.copilot_pat_number ...) }}`.
+But the compiled **`agent` job only depends on `activation`**, not on the built-in `pre_activation`. GitHub Actions' `needs` context only exposes **direct** dependencies, so inside the agent job `needs.pre_activation.outputs.copilot_pat_number` evaluates to an **empty string** — the `case()` falls through to the default `COPILOT_GITHUB_TOKEN`, and **rotation never reaches the agent** (the early validation step in the `activation` job worked, which masked the bug). gh-aw v0.77.5 added a compiler warning that detects exactly this.
+
+This is the same warning that led [dotnet/msbuild#13919](https://github.com/dotnet/msbuild/pull/13919) to remove PAT rotation entirely. This PR **fixes** it instead.
+
+### The fix (close to the original, fully supported)
+Replace the `pre_activation` step-injection with a small **`select_copilot_pat` custom job** wired via **`on.needs`**:
+- Same `select-copilot-pat` action, same secret pool, same `case()` expression — only `pre_activation` → `select_copilot_pat`.
+- Because it is a *user-defined* (non-built-in) job referenced in `engine.env`, the compiler makes it a **direct dependency of the agent job**, so `needs.select_copilot_pat.outputs.copilot_pat_number` resolves correctly in **both** the activation and agent jobs. No built-in reference → no warning → rotation actually reaches the agent.
+
+Applied to all 8 agentic workflows and recompiled with gh-aw **v0.77.5**.
+
+## Validation
+A temporary `test-pat-rotation` workflow (pull_request-triggered, non-destructive) selects a pool token and asserts **in the agent job** that `needs.select_copilot_pat.outputs.copilot_pat_number` is non-empty — the exact value that was silently empty before. It will be removed before merge.
+
+## Security review (compilation manifest)
+- **Secrets:** none added/removed. Same pool already used by every workflow (`COPILOT_GITHUB_TOKEN`, `COPILOT_GITHUB_TOKEN_2..8`). The pool secrets are only read by the `select-copilot-pat` action to pick a *number* (never the secret value), in a deterministic job with no untrusted input; fork PRs receive no secrets.
+- **Actions:** no new third-party actions. Runtime version bumps only (gh-aw-managed): `github/gh-aw-actions/setup@v0.77.5`, `actions/github-script@v9.0.0`, firewall `0.25.58`, mcp-gateway `v0.3.22`, `github-mcp-server v1.1.0`. `actions/checkout` and the local `select-copilot-pat` action are unchanged.
+- **Redirects/domains:** unchanged.
+
+> [!NOTE]
+> Draft for verification of the PAT-rotation fix. Once the test workflow run is green, I'll drop the test workflow and mark ready.
+",closed,JanKrivanek,User,"[""waiting-on-author""]",dev/jankrivanek/fix-pat-rotation,main,2026-06-09T15:23:49Z,2026-06-09T17:58:26Z,https://github.com/dotnet/skills/pull/736,2026-11-25T01:28:13Z
+dotnet/skills,cf831597ffad25b816b4911de0aa733279223920,ok,"fix(groom): use MCP tools with min-integrity:none instead of unauthenticated gh CLI (#633)
+
+* fix(groom): use MCP tools with min-integrity:none instead of unauthenticated gh CLI
+
+The previous fix (PR #627) instructed the agent to use 'gh api' for reading
+issue comments. However, the gh CLI is NOT authenticated inside the sandbox —
+the framework deliberately strips credentials via the 'Clean git credentials'
+step. The system prompt also explicitly states 'gh is not authenticated'.
+
+Root cause analysis of run 25481332080 (pre-fix) shows the MCP issue_read
+tool DID return comments — only 1 item out of many was filtered by integrity
+policy. The agent overreacted to the [Filtered] warning and called
+report_incomplete instead of working with the available data.
+
+This fix:
+- Sets min-integrity: none under tools.github so the integrity filter
+  does not remove any comments. This is safe because the workflow only
+  processes comments from github-actions[bot] (Step 2 filters by author).
+- Reverts to MCP issue_read with get_comments (the proper tool for reading
+  comments in the sandbox).
+- Removes gh from bash tools (not usable without auth).
+- Adds explicit guidance: if filtered items appear, continue working with
+  available data — do NOT call report_incomplete or missing_tool.
+- Documents that gh CLI is NOT authenticated in the sandbox.
+
+Closes #625
+
+* fix: address review comments - scope repos, bound comment fetch, fix jq guideline",JanKrivanek,User,2026-05-11T13:16:20Z,2026-05-11T13:16:20Z,1,2,36,37,"["".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md""]",633,fix(groom): use MCP tools with min-integrity:none instead of unauthenticated gh CLI,"## Problem
+
+PR #627 instructed the agent to use `gh api` for reading issue comments. However:
+
+1. **`gh` CLI is NOT authenticated in the sandbox** — the framework strips credentials via the `Clean git credentials` step, and the system prompt explicitly says *""`gh` is not authenticated""*
+2. Run 25492920921 (post-fix) confirmed: the agent tried `gh api`, found it unauthenticated, and called `missing_tool` — no grooming was performed
+
+### Root Cause
+
+Analysis of run 25481332080 (pre-fix, MCP-based) shows the MCP `issue_read` tool **did return comments** — only 1 item out of many was filtered by the integrity policy. The agent overreacted to the `[Filtered]` warning and called `report_incomplete` instead of working with the available data.
+
+## Fix
+
+| Change | Reason |
+|--------|--------|
+| Set `min-integrity: none` under `tools.github` | Disables integrity filtering. Safe because Step 2 only processes `github-actions[bot]` comments (author filter) |
+| Revert to MCP `issue_read` with `get_comments` | The proper tool for reading comments inside the sandbox |
+| Remove `gh` from bash tools | Not usable without auth |
+| Add filtered-items guidance | Tells agent to continue with available data if `[Filtered]` appears |
+| Document sandbox auth limitation | Prevents future attempts to use `gh` CLI for API calls |
+
+Fixes #625
+",closed,JanKrivanek,User,[],dev/jankrivanek/fix-groom-workflow-v2,main,2026-05-11T11:32:38Z,2026-05-11T13:16:21Z,https://github.com/dotnet/skills/pull/633,2026-11-25T01:28:15Z
+dotnet/skills,d656edc4f2ae036c32fa5a584d952a26a5d1b259,ok,"fix(devops-health): stop recurring groom node_id and health-check tool/token failures (#815)
+
+* fix(devops-health): stop recurring groom node_id and health-check tool/token failures
+
+Groom (fixes 780/792/797): MCP issue_read(get_comments) sometimes omits node_id, which hide-comment requires. The agent was reporting missing_data and failing the run. Make node_id best-effort: skip hiding comments without a node_id and continue; the weekly cleanup workflow removes them by age.
+
+Health check (fixes 810/791/788): the agent attempted sed and git commands (incl. manual git plumbing on the cache-memory dir) that the bash allowlist denied, looping on the denials and exhausting the 25M effective-token budget. Add sed and git to the allowlist, and add guidelines to not git-manage cache-memory and not retry denied commands.
+
+Recompiled lock files with pinned gh-aw v0.77.5.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+* fix(groom): clarify skipped-comment count goes in noop summary only
+
+Address PR review: Step 6 only emits a summary via noop when no other safe-output calls were made, so 'note in the Step 6 summary' was misleading. Track the skipped count internally and include it in the noop message only when that summary is emitted.
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+---------
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",Evangelink,User,2026-06-24T09:00:39Z,2026-06-24T09:00:39Z,1,4,38,16,"["".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md""]",815,fix(devops-health): stop recurring groom node_id and health-check tool/token failures,"## What
+
+Fixes the recurring agentic-workflow failure issues for the two DevOps health workflows.
+
+### Groom — `devops-health-groom` (fixes #780, #792, #797 — `missing_data`)
+The MCP `issue_read(get_comments)` response sometimes omits the `node_id` field that `hide-comment` requires. The agent was treating this as missing data and **failing the whole run**. Now `node_id` is best-effort: comments without a `node_id` are skipped (not hidden) and the run continues. The weekly `devops-health-cleanup.yml` workflow removes them by age as a backstop. Investigation-result linking (Steps 3-4) does not need `node_id` and still runs.
+
+### Health check — `devops-health-check` (fixes #810, #791, #788 — `missing_tool` + `effective_tokens_rate_limit_error`)
+The agent issued `sed` and `git` commands (including manual `git` plumbing against the `cache-memory` directory) that the bash allowlist denied. It looped on those denials, re-processing full context each time and **exhausting the 25M effective-token budget**. Changes:
+- Add `sed` and `git` to the bash allowlist (renders as `shell(sed)` / `shell(git:*)` in the lock file).
+- Add a guideline: `cache-memory` persists automatically — do not manage it with `git`.
+- Add a guideline: do not retry denied commands in a loop (it burns the token budget).
+
+### Lock files
+Recompiled `.lock.yml` with the repo-pinned **gh-aw v0.77.5** (no runtime/compiler-version bump).
+
+## Not code-fixable (no change)
+- **#739 — No-Op Runs**: auto-managed tracker issue, ""no action to take"". Both workflows already set `noop: report-as-issue: false`.
+- **#799 — groom `agent_failure`**: transient provider `HTTP 401` from the API proxy, not a workflow-source bug.
+
+## Validation
+- `gh aw compile` succeeds (8/8 workflows, 0 errors); only the two edited workflows + their lock files changed.
+- Verified `compiler_version` stays `v0.77.5` and the new `shell(sed)` / `shell(git:*)` allow-tool entries are present in the lock file.",closed,Evangelink,User,[],evangelink-fix-devops-health-workflow-failures,main,2026-06-24T08:51:47Z,2026-06-24T09:00:40Z,https://github.com/dotnet/skills/pull/815,2026-11-25T01:28:16Z
+dotnet/skills,d709e0b55a53e8636841abc0d9785a5142bfce31,ok,Add checking for orphaned skills/plugins (#291),JanKrivanek,User,2026-03-09T13:23:07Z,2026-03-09T13:23:07Z,1,1,27,1,"["".github/workflows/devops-health-check.md""]",291,Add checking for orphaned skills/plugins,"### Motivation
+
+Have the daily repo health check flag orphaned skills or plugins",closed,JanKrivanek,User,"[""infrastructure""]",dev/jankrivanek/health-check--plugins,main,2026-03-09T11:00:13Z,2026-03-09T13:23:08Z,https://github.com/dotnet/skills/pull/291,2026-11-25T01:28:18Z
+dotnet/skills,d9e4a5e1132e25ef8f1c28c3ececdbf2d200c0e8,ok,"PR triage workflows: orchestrator, worker, and evaluate-now label (#716)
+
+* PR triage workflows: orchestrator, worker, and evaluate-now label
+
+Implements docs/design/pr-triage-workflows.md:
+- pr-triage-batch.yml: hourly orchestrator that classifies open PRs
+- pr-triage.yml + pr-triage-act.sh: per-PR worker (state recompute,
+  label reconciliation, eval-trigger, ping comments with cool-down)
+- evaluation.yml: gate job now also handles pull_request_target [labeled]
+  with the evaluate-now label as a second entry point alongside /evaluate
+
+* Add temporary push triggers for testing pr-triage workflows
+
+* test: live-run pr-triage worker once
+
+* test: re-run worker for cool-down check
+
+* fix: age gate uses created_at and applies only before first ping
+
+* Remove temporary test triggers and inline test marker
+
+* Add pr-malicious-scan agent workflow; replace design doc with brief overview
+
+- New: .github/workflows/pr-malicious-scan.agent.md + compiled .lock.yml.
+  Static diff scanner for external (non-trusted) PR contributors. Triggers
+  on pull_request_target [opened/synchronize/reopened] and workflow_dispatch.
+  Surfaces findings as code-scanning alerts plus a single maintainer-ping
+  comment per head SHA when high-severity / workflow-tamper / supply-chain
+  hits. Never executes PR head code.
+- docs/design/pr-triage-workflows.md replaced with a brief overview + diagram.
+  The full implementation plan is kept locally as
+  docs/design/pr-triage-workflows-plan.md (gitignored).
+- pr-triage-batch.yml's existing dispatch-scanner branch now resolves to
+  the new scanner; orchestrator unchanged.
+
+* Fix markdownlint MD038 (pipe inside code span) in malicious-scan agent",JanKrivanek,User,2026-06-03T20:01:19Z,2026-06-03T20:01:19Z,1,8,2596,21,"["".github/scripts/pr-triage-act.sh"", "".github/workflows/evaluation.yml"", "".github/workflows/pr-malicious-scan.agent.lock.yml"", "".github/workflows/pr-malicious-scan.agent.md"", "".github/workflows/pr-triage-batch.yml"", "".github/workflows/pr-triage.yml"", "".gitignore"", ""docs/design/pr-triage-workflows.md""]",716,"PR triage workflows: orchestrator, worker, and evaluate-now label","## PR triage workflows
+
+Implements the deterministic per-PR triage system described in [docs/design/pr-triage-workflows.md](docs/design/pr-triage-workflows.md).
+
+```mermaid
+flowchart TD
+    Cron[""cron: every hour""] --> Batch[""pr-triage-batch.yml<br/>(orchestrator)""]
+    Batch -->|workflow_dispatch| Worker[""pr-triage.yml<br/>(per-PR worker)""]
+    Batch -->|workflow_dispatch| Scan[""pr-malicious-scan.agent.lock.yml<br/>(per-PR scanner)""]
+    Worker -->|adds 'evaluate-now' label| Eval[""evaluation.yml<br/>(existing)""]
+    Worker -->|adds pr-state/* label| PR[(""PR"")]
+    Worker -->|posts ping comment| PR
+    Scan -->|code-scanning alert + comment| PR
+    PR -.->|labeled: evaluate-now| Eval
+```
+
+### What's added
+
+- **`.github/workflows/pr-triage-batch.yml`** — hourly orchestrator (cron `17 * * * *`). Enumerates open non-draft PRs, computes a deterministic state per PR, and dispatches the per-PR worker (or, in a follow-up PR, the malicious-scan workflow). Writes a triage-plan markdown summary. No comments, no labels, no model calls. Has a `dry_run` workflow_dispatch input.
+- **`.github/workflows/pr-triage.yml`** — per-PR worker. Takes `pr_number` and runs `pr-triage-act.sh`. Concurrency-grouped per PR.
+- **`.github/scripts/pr-triage-act.sh`** — the worker logic. Recomputes state from API data, reconciles a single `pr-state/*` label, and performs at most one of: eval-trigger, author-ping, maintainer-ping. Marker-comment-driven cool-down (default 4 days) and a first-ping age gate (default 30 min, only on first ping; suppressed once any prior ping marker exists).
+- **`.github/workflows/evaluation.yml`** — `gate` job extended to handle `pull_request_target [labeled]` with the `evaluate-now` label as a second entry point alongside `/evaluate`. Concurrency group is `${{ workflow }}-eval-<pr#>` for both, so a `/evaluate` race with `evaluate-now` collapses into a single run. The label is consumed (removed via `GITHUB_TOKEN` so it does not retrigger) as the first action of the gate; reapplying re-fires.
+
+### Labels created (already on this repo)
+
+- `evaluate-now` — apply to fire evaluation
+- `no-stale` — opt-out of stale-PR closure (already used by `close-stale-prs`)
+- `pr-state/ready-for-eval`
+- `pr-state/ready-for-review`
+- `pr-state/ready-for-merge`
+- `pr-state/needs-author`
+- `pr-state/in-review`
+
+### Pre-merge testing performed
+
+Tested against PR #713 via temporary push triggers on this branch (since `pull_request_target [labeled]` requires the workflow to be on the default branch first):
+
+1. Orchestrator dry-run on PR #713: correctly classified `ready-for-review` (eval=success, REVIEW_REQUIRED).
+2. Worker dry-run on PR #713: same state, correctly identified `@dotnet/skills` CODEOWNERS, planned a `pr-state/ready-for-review` label and a `maintainer-ping/A` comment.
+3. Worker live-run on PR #713: applied the label and posted the marker comment correctly.
+4. Worker re-run within cool-down: correctly skipped the comment (`maintainer-ping/A: within cool-down`) and left the label in place.
+5. `pull_request_target [opened]` event on a draft test PR fired the `gate` job with the new `if:` condition (correctly skipped because action was not `labeled`), confirming the gate condition compiles and matches as designed.
+
+### Cannot be tested before merge
+
+The `pull_request_target [labeled]` trigger is **not** picked up until the workflow file with `labeled` in `types:` is on the default branch (GitHub reads trigger types from the default-branch copy). Once this PR merges, applying the `evaluate-now` label will fire the gate. The gate `if:` and downstream wiring have been validated by the trigger that does fire from base ref (`opened`) and by the existing `/evaluate` path.
+
+### Phase 5 (follow-up)
+
+`pr-malicious-scan.agent.md` is intentionally not in this PR — it is a separate gh-aw-driven workflow per design §8.
+
+### Cleanup before merge
+
+Temporary `push` triggers used for testing have already been removed (commit `Remove temporary test triggers...`).
+",closed,JanKrivanek,User,[],pr-triage-workflows,main,2026-06-03T16:13:28Z,2026-06-03T20:01:20Z,https://github.com/dotnet/skills/pull/716,2026-11-25T01:28:19Z
+dotnet/skills,e4c7b43b5b7165a04426fa0a3c1882f9821d5f05,ok,"[Infra] Improve resiliency of health checks (#256)
+
+* Increase timeout and make sharing info resilient to cache eviction
+
+* Fix path",JanKrivanek,User,2026-03-06T09:06:31Z,2026-03-06T09:06:31Z,1,8,27,14,"["".github/aw/shared/devops-health.lock.md"", "".github/aw/shared/devops-investigate.lock.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md""]",256,[Infra] Improve resiliency of health checks,Increase timeout and make sharing info resilient to cache eviction,closed,JanKrivanek,User,[],dev/jankirvanek/devops-health-fix2,main,2026-03-06T08:53:42Z,2026-03-06T09:06:32Z,https://github.com/dotnet/skills/pull/256,2026-11-25T01:28:21Z
+dotnet/skills,e6250320e8ee37a8360f60aa2e181f5522b49c04,ok,Clean the agentic workflows report bugs (#474),JanKrivanek,User,2026-03-30T12:45:24Z,2026-03-30T12:45:24Z,1,8,24,8,"["".github/workflows/close-stale-prs.agent.lock.yml"", "".github/workflows/close-stale-prs.agent.md"", "".github/workflows/devops-health-check.lock.yml"", "".github/workflows/devops-health-check.md"", "".github/workflows/devops-health-groom.lock.yml"", "".github/workflows/devops-health-groom.md"", "".github/workflows/devops-health-investigate.lock.yml"", "".github/workflows/devops-health-investigate.md""]",474,Clean the agentic workflows report bugs,"### Motivation
+
+Our agentic workflows should not produce reporting bugs - everything is already captured in devops health pinned bug",closed,JanKrivanek,User,[],dev/jankrivanek/fix-ghaw,main,2026-03-30T12:43:50Z,2026-03-30T12:45:24Z,https://github.com/dotnet/skills/pull/474,2026-11-25T01:28:22Z
+dotnet/skills,e7ec5a77a0eddae4ccab6cb28081c5a788722568,ok,Fix markdownlint CI workflow (startup_failure since inception) (#629),,,2026-05-08T07:33:08Z,2026-05-08T07:33:08Z,1,11,82,26,"["".github/workflows/close-stale-prs.agent.md"", "".github/workflows/issue-investigate.md"", "".github/workflows/markdownlint.yml"", "".markdownlint-cli2.jsonc"", ""plugins/dotnet-ai/skills/technology-selection/SKILL.md"", ""plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md"", ""plugins/dotnet-diag/skills/microbenchmarking/references/diagnosers-and-exporters.md"", ""plugins/dotnet-msbuild/skills/check-bin-obj-clash/SKILL.md"", ""plugins/dotnet-test/agents/code-testing-researcher.agent.md"", ""plugins/dotnet-test/skills/generate-testability-wrappers/SKILL.md"", ""plugins/dotnet-upgrade/skills/migrate-dotnet10-to-dotnet11/references/runtime-jit-dotnet10to11.md""]",629,Fix markdownlint CI workflow (startup_failure since inception),"## Problem
+
+The markdownlint CI workflow has **never worked** — all 117 runs since it was added in PR #534 (April 17) show `startup_failure`. The root cause is that it uses third-party actions (`tj-actions/changed-files` and `DavidAnson/markdownlint-cli2-action`) that are not in the dotnet org's allowed actions list.
+
+## Fix
+
+### Workflow changes
+Replace third-party actions with inline steps using only first-party actions already in the repo's allowlist:
+- `actions/checkout` + `actions/setup-node` (both already approved, SHA-pinned)
+- `git diff` for changed file detection (replaces `tj-actions/changed-files`)
+- `npx markdownlint-cli2` for linting (replaces `DavidAnson/markdownlint-cli2-action`)
+- When config or workflow files change, lint **all** `.md` files (not just changed ones)
+
+This follows the same pattern used by `dotnet/runtime`'s working markdownlint workflow.
+
+### Config changes
+Suppress rules in `.markdownlint-cli2.jsonc` that conflict with established repo conventions:
+- **MD001** (heading increment), **MD007** (list indentation), **MD014** (dollar signs in commands)
+- **MD022** (blanks around headings), **MD026** (trailing punctuation in headings)
+- **MD028** (blank lines in blockquotes), **MD029** (ordered list prefix style)
+- **MD031** (blanks around fences), **MD032** (blanks around lists)
+- **MD034** (bare URLs), **MD036** (emphasis as heading)
+- **MD040** (code fence language), **MD056** (table column count)
+- **MD058** (blanks around tables), **MD060** (table column style)
+
+### Mechanical fixes across 9 files
+- **MD009**: removed trailing whitespace (4 files)
+- **MD012**: reduced consecutive blank lines (3 files)
+- **MD038**: fixed space in code span (1 file)
+- **MD047**: added missing trailing newline (3 files)
+
+## Validation
+- Ran `markdownlint-cli2` locally against **all** `.md` files in the repo: **0 errors**
+- Both `actions/checkout` and `actions/setup-node` SHAs are already in the repo's GitHub Actions allowlist
+",closed,danmoseley,User,[],danmose/fix-markdownlint-ci,main,2026-05-07T22:40:41Z,2026-05-08T07:33:08Z,https://github.com/dotnet/skills/pull/629,2026-11-25T01:28:24Z

@@ -1,0 +1,310 @@
+repo_full_name,commit_sha,status,message,author_login,author_type,authored_at,committed_at,parent_count,files_changed_count,additions,deletions,files_changed,pr_number,pr_title,pr_body,pr_state,pr_author,pr_author_type,pr_labels,pr_head_branch,pr_base_branch,pr_created_at,pr_merged_at,pr_url,fetched_at
+czlonkowski/n8n-mcp,aa8378087a09a5f2b6f9d4aedc97aa0238429e91,ok,"ci: add agentic issue-triage workflow (#745)
+
+* ci: add agentic issue-triage workflow
+
+Installs the stock githubnext/agentics/issue-triage workflow via gh-aw.
+Runs on opened/reopened issues, labels them and posts an analysis
+comment using Copilot. Read-only permissions; safe-outputs limited to
+add-labels (max 5) and add-comment.
+
+Before first run, secrets must be provisioned:
+  gh aw secrets bootstrap
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+* ci: harden agentic issue-triage per Copilot review
+
+Four fixes to the stock agentics/issue-triage workflow for OSS use:
+
+1. Remove team-membership gate (on.roles: all + skip-bots).
+   Stock workflow activated only on issues from admin/maintainer/write
+   authors, which on a public repo means virtually no issues trigger.
+
+2. Disable all automatic issue creation on workflow trouble:
+   - safe-outputs.report-failure-as-issue: false
+   - safe-outputs.noop.report-as-issue: false
+   - safe-outputs.missing-tool.create-issue: false
+   - safe-outputs.report-incomplete.create-issue: false
+   - safe-outputs.missing-data.create-issue: false
+   Prevents rollout noise from missing secrets or transient failures.
+
+3. Pin the GitHub MCP server to read-only explicitly
+   (tools.github.read-only: true). The compiler already inferred this
+   from safe-outputs, but stating it makes the intent auditable.
+
+4. Fix the prompt's step 7 so the agent emits labels via the add_labels
+   safe-output channel instead of calling the (blocked) update_issue
+   write tool.
+
+Note on remaining pull-requests:write / discussions:write on the
+safe_outputs and activation jobs: these are emitted by the gh-aw
+compiler and not directly tunable from source. Blast radius is bounded
+by GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG (only add_comment + add_labels)
+and the read-only MCP. contents:write is not granted.
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+* ci: gate agentic triage behind environment approval
+
+Adds 'environment: agentic-triage' to the workflow frontmatter, which
+the gh-aw compiler applies to agent, pre_activation, safe_outputs and
+conclusion jobs. Configure the environment in repo Settings →
+Environments with a required reviewer (maintainer) so every issue
+event pauses the run until manually approved.
+
+Solves two things at once:
+1. Nothing runs until a human clicks ""Approve"" in the Actions UI,
+   covering the case where we want to triage on-demand rather than
+   for every incoming issue.
+2. Copilot/Actions budget is not consumed by abusive or accidental
+   triggers — pending runs queue with zero compute until approved
+   (or cancelled wholesale).
+
+Also replaces the stale 'gh label list' bash instruction in the
+prompt (step 3) with the list_labels MCP tool — bash is not in the
+tools block, so the previous text was triggering a missing_tool path.
+
+Post-merge setup:
+  Settings → Environments → New environment → name: agentic-triage
+  → Required reviewers → add maintainer(s).
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+* ci: address second-round Copilot review
+
+Three fixes from PR #745 round 2:
+
+1. Drop `merge=ours` from .gitattributes
+   The merge driver requires `git config merge.ours.driver true` on
+   every clone or merges/cherry-picks of *.lock.yml fail with
+   ""unknown merge driver: ours"". GitHub server-side merges don't
+   honor it anyway, so it only created friction for contributors.
+   Note: `gh aw compile` re-adds the directive on every run; strip
+   it again before staging.
+
+2. Resolve the prompt contradiction in step 7/8
+   Stock prompt said ""DO NOT communicate directly with users"" but
+   step 8 instructed posting an issue comment (which IS user-visible).
+   Replaced with explicit guidance: comment is for maintainers,
+   addressed in third person, never directs the reporter.
+
+3. (No code change.) PR description claim that write scopes were
+   ""scoped to the activation job only"" was inaccurate — they're also
+   on safe_outputs and conclusion. Will correct the PR body.
+
+The fourth comment (over-broad permissions on activation/safe_outputs)
+remains as in round 1: gh-aw compiler emits these and exposes no
+knob to tighten. Blast radius is bounded by GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG
+(only add_comment + add_labels reachable) and the read-only MCP.
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+* ci: address third-round Copilot review
+
+Three prompt clarifications from PR #745 round 3:
+
+1. (.md:39) Reword the inline `min-integrity: none` comment to
+   accurately describe the permission model — read-only GitHub MCP
+   plus safe-outputs writes, not direct comment-on-issues authority.
+
+2. (.md:55) Step 2 spam early-exit now explicitly routes through
+   `add_comment` and tells the agent not to call `update_issue` or
+   other write tools. The MCP server is read-only; the previous
+   wording could lead the agent to attempt blocked writes.
+
+3. (.md:92) Step 8 main analysis comment is now explicitly tied to
+   `add_comment` for the same reason.
+
+Re-strip `merge=ours` from .gitattributes after `gh aw compile`
+re-added it (known gh-aw behavior; tracked in commit a3fa09f).
+
+The fourth round-3 comment (multi-job environment approvals) is not
+addressed in code: gh-aw applies the top-level `environment:` field
+to four jobs (agent, pre_activation, safe_outputs, conclusion) via
+the compiler. Splitting into a gated env for `agent` and an ungated
+env for the others would require maintaining two repo environments
+for one workflow. In practice, GitHub batches per-environment
+deployment approvals in a workflow run via the ""Review deployments""
+button — observed UX is one click. If multi-click materializes in
+real usage we can revisit with a dual-env split.
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+* ci: address fourth-round Copilot review
+
+Three substantive hardenings to the issue-triage workflow:
+
+1. (.md:16-19) Narrow `permissions: read-all` to `contents:read`,
+   `issues:read`, `pull-requests:read`. Affects the agent and
+   detection jobs (which inherit workflow-level perms). Reduces
+   GITHUB_TOKEN blast radius if the agent ever leaks env vars.
+
+2. (.md:34-38) Remove `web-fetch:` from the tools block. Triage
+   only needs to read GitHub issues and emit safe-outputs; external
+   network fetches are not required and are an exfiltration vector.
+
+3. (.md:51-99) Delete redundant step 1 (""Select labels from the
+   provided list"") which preceded step 3 (`list_labels` fetch).
+   Step 6 (now 5) was the real label-selection step — step 1 was
+   a teaser from the stock prompt. Renumbered remaining steps.
+
+Acknowledged but not changed:
+- ubuntu-slim runner (4 instances): standard GitHub-hosted label
+  emitted by gh-aw v0.68.3, not a self-hosted dependency.
+- handler-config not showing create-issue: false: verified at
+  commit 773fe11 — the compiler omits GH_AW_*_CREATE_ISSUE env
+  vars entirely when source has create-issue: false; runtime
+  enforcement is via env-var absence, not JSON content.
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+---------
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",czlonkowski,User,2026-04-27T13:54:10Z,2026-04-27T13:54:10Z,1,4,1386,0,"["".gitattributes"", "".github/aw/actions-lock.json"", "".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",745,ci: add agentic issue-triage workflow,"## Summary
+
+Installs the stock [githubnext/agentics/issue-triage](https://github.com/githubnext/agentics/blob/main/workflows/issue-triage.md) workflow via the `gh-aw` extension, then hardens it for an OSS repo. On every opened or reopened issue, an agent (Copilot engine) analyzes the issue, picks labels, and posts a structured triage comment — **gated by a GitHub Actions environment approval**, so nothing runs (and no Copilot budget is spent) until a maintainer clicks Approve.
+
+Stage 1 of a two-stage plan:
+- **Stage 1 (this PR):** triage comment + labels only, behind manual approval.
+- **Stage 2 (later):** when a triaged issue is worth coding, assign `@copilot` and let Copilot Coding Agent open the PR.
+
+## What's in this PR
+
+- `.github/workflows/issue-triage.md` — agentic workflow source. Hardened from stock:
+  - `on.roles: all` so external-user issues actually trigger
+  - `on.skip-bots: [dependabot, github-actions, copilot]` to ignore bot-opened issues
+  - Source-level `permissions:` narrowed to `contents:read`, `issues:read`, `pull-requests:read` (was `read-all`)
+  - `tools.github.read-only: true` (explicit, the compiler also infers this)
+  - `web-fetch:` removed from tools to reduce exfiltration surface
+  - `safe-outputs.report-failure-as-issue: false` plus `noop`/`missing-tool`/`report-incomplete`/`missing-data` set to suppress automatic issue creation on workflow trouble
+  - `environment: agentic-triage` so `agent`, `pre_activation`, `safe_outputs`, and `conclusion` jobs all wait for manual approval
+  - Prompt rewritten to route all writes through `add_labels` / `add_comment` safe-outputs (the GitHub MCP server is read-only — `update_issue` etc. would be blocked)
+  - Step 8 clarified: comments address maintainers in third person, do not direct the reporter
+  - Step 3 uses `list_labels` MCP tool (the stock `gh label list` bash reference doesn't match our tools block)
+  - Removed the redundant teaser step 1 that asked the agent to select labels before they had been fetched
+- `.github/workflows/issue-triage.lock.yml` — compiled GitHub Actions workflow (SHA-pinned actions, generated by `gh aw compile`)
+- `.github/aw/actions-lock.json` — pins `github/gh-aw-actions/setup@v0.68.3`
+- `.gitattributes` — `*.lock.yml` marked as generated for collapsed diffs. Note: `gh aw compile` adds a `merge=ours` driver that requires per-clone configuration; we strip it because it creates friction for contributors and isn't honored by GitHub server-side merges.
+
+## Permission model
+
+The compiled workflow has **`permissions: {}` at workflow level** (gh-aw strict mode emits no implicit grants). All effective scopes are per-job:
+
+| Job | Scopes | Notes |
+| --- | --- | --- |
+| `pre_activation` | (none) | Skip-bots check; runs without granted scopes |
+| `activation` | `actions:read`, `contents:read`, `discussions:write`, `issues:write`, `pull-requests:write` | Compiler-emitted; only the read scopes are exercised here |
+| `agent` | `contents:read`, `issues:read`, `pull-requests:read` | Inherited from source-level `permissions:` block |
+| `detection` | `contents:read` | Threat-detection on agent output |
+| `safe_outputs` | `contents:read`, `discussions:write`, `issues:write`, `pull-requests:write` | Bounded by `GH_AW_SAFE_OUTPUTS_HANDLER_CONFIG` to `add_comment` + `add_labels` only |
+| `conclusion` | `contents:read`, `discussions:write`, `issues:write`, `pull-requests:write` | Same bound |
+
+`contents: write` is **not** granted on any job. The discussions/PR write scopes on `activation`, `safe_outputs`, and `conclusion` are wider than this issue-only workflow needs — they're emitted by the gh-aw compiler from the `safe-outputs:` block and not directly tunable from source. Effective blast radius is bounded by the runtime handler config (only `add_comment` + `add_labels` reachable) plus the read-only GitHub MCP server. Worth filing upstream with gh-aw to expose a per-job permission knob; not worth blocking Stage 1 for.
+
+## Required before first run
+
+1. Provision secrets:
+   ```
+   gh aw secrets bootstrap
+   ```
+   Sets `COPILOT_GITHUB_TOKEN`, `GH_AW_GITHUB_MCP_SERVER_TOKEN`, `GH_AW_GITHUB_TOKEN`. `GITHUB_TOKEN` is automatic.
+
+2. Configure the approval environment:
+   - Settings → Environments → New environment → name: `agentic-triage`
+   - Required reviewers → add maintainer(s) → Save
+
+## Test plan
+
+- [x] Configure `agentic-triage` environment with required reviewer
+- [ ] Merge PR
+- [ ] Run `gh aw secrets bootstrap`
+- [ ] Open a throwaway test issue
+- [ ] Click Approve on the pending deployment in the Actions tab
+- [ ] Verify a labeled + commented response within ~2-5 min
+- [ ] Open a second test issue, this time leave it pending — confirm zero Copilot/Actions spend until cancelled
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,czlonkowski,User,[],feat/agentic-issue-triage,main,2026-04-23T13:42:17Z,2026-04-27T13:54:11Z,https://github.com/czlonkowski/n8n-mcp/pull/745,2026-11-25T01:22:04Z
+czlonkowski/n8n-mcp,d0f66d72eba3a0879732305d449f5db2826ecca3,ok,"ci: collapse agentic triage to single approval gate (#748)
+
+Adds `safe-outputs.environment: agentic-triage-passthrough` so that
+pre_activation, safe_outputs, and conclusion jobs use a no-rules
+passthrough environment. Only the `agent` job (the expensive Copilot
+run) keeps the gated `agentic-triage` environment.
+
+Real-run UX confirmed in the original Stage 1 smoke test (issue #747):
+the previous configuration required 3 approvals per issue
+(pre_activation → agent → safe_outputs). Copilot review round 3 had
+flagged this exact concern; it materialized in practice.
+
+New flow:
+  1. Issue opens → pre_activation runs (skip-bots filter, free)
+  2. activation runs (free)
+  3. agent queues, waits for single approval
+  4. user clicks Approve once
+  5. agent runs (Copilot), then detection/safe_outputs/conclusion
+     run without further approval
+
+Free side benefit: bot-opened issues that fail the skip-bots check
+short-circuit at pre_activation and never prompt for approval.
+
+
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",czlonkowski,User,2026-04-27T14:34:14Z,2026-04-27T14:34:14Z,1,2,15,14,"["".github/workflows/issue-triage.lock.yml"", "".github/workflows/issue-triage.md""]",748,ci: collapse agentic triage to single approval gate,"## Summary
+
+Follow-up to #745. The Stage 1 smoke test (issue #747) confirmed Copilot's round-3 concern: the single `environment: agentic-triage` was being applied to four jobs (`pre_activation`, `agent`, `safe_outputs`, `conclusion`), and GitHub does **not** batch deployment approvals across job-queue events within a single run. Result: 3 separate approval clicks per issue.
+
+This PR splits into two environments:
+- `agentic-triage` (gated, your existing required-reviewer environment) → only on the `agent` job (the expensive Copilot run)
+- `agentic-triage-passthrough` (no rules) → on `pre_activation`, `safe_outputs`, `conclusion`
+
+## New flow
+
+1. Issue opens → `pre_activation` runs immediately (skip-bots check, ubuntu-slim, ~5s)
+2. `activation` runs (ubuntu-slim)
+3. `agent` queues, waits for **single** approval
+4. You click Approve once
+5. `agent` runs (Copilot, ~2-5 min), then `detection`/`safe_outputs`/`conclusion` run without further prompts
+
+Free side benefit: bot-opened issues short-circuit at `pre_activation` (skip-bots) and never prompt for approval at all.
+
+## What's in this PR
+
+- `.github/workflows/issue-triage.md` — one new line: `safe-outputs.environment: agentic-triage-passthrough`
+- `.github/workflows/issue-triage.lock.yml` — recompiled
+
+## Required before merge
+
+Create the passthrough environment so it has no rules (otherwise GitHub will auto-create it on first run, which usually works, but on some org-policy setups admin auto-create is restricted):
+
+1. Settings → Environments → New environment → name: `agentic-triage-passthrough`
+2. Leave all protection rules **unchecked**
+3. Save
+
+## Test plan
+
+- [ ] Create `agentic-triage-passthrough` environment with no rules
+- [ ] Merge PR
+- [ ] Open a throwaway test issue
+- [ ] Verify a single approval prompt appears (on the `agent` job)
+- [ ] Approve once → confirm triage comment + label appear without further prompts
+
+Conceived by Romuald Członkowski - https://www.aiadvisors.pl/en
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)",closed,czlonkowski,User,[],fix/agentic-triage-single-gate,main,2026-04-27T14:26:17Z,2026-04-27T14:34:14Z,https://github.com/czlonkowski/n8n-mcp/pull/748,2026-11-25T01:22:06Z

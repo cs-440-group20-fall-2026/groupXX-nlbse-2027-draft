@@ -1,0 +1,112 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+informedica/GenPRES,123,issue_comment,3964907817,greptile-apps[bot],Bot,2026-02-26T08:18:16Z,,,"<h3>Greptile Summary</h3>
+
+This PR introduces improvements to dose rule validation, unit parsing, and repository automation. The key changes include:
+
+- **Dose validation enhancement**: Refactored `doseRuleDataIsValid` to centralize warning logic - now ALL validation failures trigger warnings when `DoseType` is non-empty (previously only `NoDoseType` triggered warnings). This provides more comprehensive feedback for invalid dose configurations.
+- **Unit parsing improvement**: Added support for plural abbreviation forms (`EngPlural`, `DutchPlural`) in `ValueUnit.fs`, complementing existing plural name support.
+- **Dependency updates**: Upgraded React, MUI, and development dependencies to latest versions for security and compatibility.
+- **Workflow automation**: Added comprehensive repo-assist workflow documentation and configuration.
+- **Configuration update**: Changed `GENPRES_URL_ID` to point to a different Google Sheets document (verify this points to the correct data source).
+
+Minor issue: `.gitattributes` is missing a newline at EOF.
+
+<h3>Confidence Score: 4/5</h3>
+
+- Safe to merge with minor style fix - changes are intentional and well-structured
+- The validation refactoring correctly expands warning coverage, unit parsing follows existing patterns, and dependency updates are standard maintenance. Score of 4 due to one minor style issue and configuration change that should be verified externally.
+- `.gitattributes` needs newline added; verify `GENPRES_URL_ID` points to correct data source
+
+<h3>Important Files Changed</h3>
+
+
+
+
+| Filename | Overview |
+|----------|----------|
+| .github/workflows/repo-assist.md | Added comprehensive documentation for repo-assist automation workflow |
+| src/Informedica.GenFORM.Lib/DoseRule.fs | Refactored validation to show warnings for all invalid dose types (not just NoDoseType), behavior expanded |
+| src/Informedica.GenPRES.Client/package.json | Upgraded dependencies: `@types/node`, `mocha`, MUI packages, React to latest versions |
+| src/Informedica.GenPRES.Server/Scripts/Scripts.fsx | Changed `GENPRES_URL_ID` to different Google Sheets document ID |
+| src/Informedica.GenUNITS.Lib/ValueUnit.fs | Added plural abbreviation support (EngPlural, DutchPlural) for unit parsing |
+
+</details>
+
+
+
+<sub>Last reviewed commit: e235ea0</sub>",2026-11-25T02:37:41Z
+informedica/GenPRES,123,review,3859228217,greptile-apps[bot],Bot,2026-02-26T08:18:20Z,COMMENTED,,"<sub>13 files reviewed, 1 comment</sub>
+
+<sub>[Edit Code Review Agent Settings](https://app.greptile.com/review/github) | [Greptile](https://greptile.com?utm_source=greptile_expert&utm_medium=github&utm_campaign=code_reviews)</sub>",2026-11-25T02:37:41Z
+informedica/GenPRES,123,review_comment,2857604773,greptile-apps[bot],Bot,2026-02-26T08:18:20Z,,.gitattributes,"missing newline at end of file (can cause git warnings)
+
+```suggestion
+.github/workflows/*.lock.yml linguist-generated=true merge=ours
+
+```",2026-11-25T02:37:41Z
+informedica/GenPRES,354,issue_comment,4474844681,greptile-apps[bot],Bot,2026-05-18T06:07:16Z,,,"<h3>Greptile Summary</h3>
+
+This PR removes the daily cron schedule (`4 20 * * *`) and `workflow_dispatch` trigger from the `repo-assist` workflow, leaving only the `slash_command` and `reaction` event triggers. The lock file is also recompiled from `gh-aw` v0.50.4 to v0.72.1, which brings updated action versions, pinned container image digests, and a migration of runtime paths from `/opt/gh-aw` to `$RUNNER_TEMP`.
+
+- **Trigger change**: The workflow now only fires when a user posts `/repo-assist` or reacts with 👀 — automated daily runs are fully disabled.
+- **Lock file regeneration**: The compiled lock file is updated to compiler v0.72.1 with newer container images (firewall agent 0.25.41, MCP server v1.0.3), pinned by digest, and additional steps for agent config folder save/restore.
+- **Stale description**: The `description` field in `repo-assist.md` still reads \""runs daily\"", which no longer matches the removed schedule trigger.
+
+<h3>Confidence Score: 4/5</h3>
+
+Safe to merge — the trigger removal is intentional and the lock file is auto-generated from the updated source.
+
+The change correctly removes the daily schedule and workflow_dispatch from both the source markdown and the compiled lock file. The only thing worth fixing is the stale ""runs daily"" copy in the description field, which is cosmetic.
+
+The `description` field in `.github/workflows/repo-assist.md` (lines 2–3) should be updated to drop the ""runs daily"" language.
+
+<h3>Important Files Changed</h3>
+
+
+
+
+| Filename | Overview |
+|----------|----------|
+| .github/workflows/repo-assist.md | Removes `schedule` and `workflow_dispatch` triggers, keeping only `slash_command` and `reaction`; description field still mentions ""runs daily"" |
+| .github/workflows/repo-assist.lock.yml | Auto-generated lock file recompiled with gh-aw v0.72.1; removes schedule/workflow_dispatch triggers, updates action versions and container image digests, migrates paths from /opt/gh-aw to $RUNNER_TEMP |
+
+</details>
+
+
+
+<h3>Flowchart</h3>
+
+```mermaid
+%%{init: {'theme': 'neutral'}}%%
+flowchart TD
+    A[GitHub Event] --> B{Event Type?}
+    B -->|slash_command /repo-assist| C[pre_activation job]
+    B -->|reaction: eyes| C
+    B -->|schedule daily 20:04 UTC - REMOVED| X[❌ No longer triggered]
+    B -->|workflow_dispatch - REMOVED| X
+    C --> D{activated == true?}
+    D -->|No| E[Skip - workflow exits]
+    D -->|Yes| F[activation job\nBuild prompt, add comment]
+    F --> G[agent job\nRun Copilot CLI with MCP tools]
+    G --> H[post_agent job\nProcess safe outputs]
+    H --> I[report job\nPost results as comment/PR]
+```
+
+<!-- greptile_failed_comments -->
+<details><summary><h3>Comments Outside Diff (1)</h3></summary>
+
+1. `.github/workflows/repo-assist.md`, line 2-4 ([link](https://github.com/informedica/genpres/blob/5425f01a107aea1151d908c98f92f9e96b50daac/.github/workflows/repo-assist.md#L2-L4)) 
+
+   <a href=""#""><img alt=""P2"" src=""https://greptile-static-assets.s3.amazonaws.com/badges/p2.svg?v=8"" align=""top""></a> The `description` field still says ""runs daily"" but the daily schedule trigger has been removed by this PR. Any consumer of this metadata (documentation, GitHub UI tooltips, dashboards) will now see a misleading description.
+
+   
+
+   <a href=""https://app.greptile.com/ide/claude-code?prompt=This%20is%20a%20comment%20left%20during%20a%20code%20review.%0APath%3A%20.github%2Fworkflows%2Frepo-assist.md%0ALine%3A%202-4%0A%0AComment%3A%0AThe%20%60description%60%20field%20still%20says%20%22runs%20daily%22%20but%20the%20daily%20schedule%20trigger%20has%20been%20removed%20by%20this%20PR.%20Any%20consumer%20of%20this%20metadata%20%28documentation%2C%20GitHub%20UI%20tooltips%2C%20dashboards%29%20will%20now%20see%20a%20misleading%20description.%0A%0A%60%60%60suggestion%0Adescription%3A%20%7C%0A%20%20A%20friendly%20repository%20assistant%20that%20can%20be%20triggered%20on-demand%20via%20'%2Frepo-assist%20%3Cinstructions%3E'%20to%20perform%20specific%20tasks.%0A%60%60%60%0A%0AHow%20can%20I%20resolve%20this%3F%20If%20you%20propose%20a%20fix%2C%20please%20make%20it%20concise.&repo=informedica%2Fgenpres&pr=354&platform=github""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://greptile-static-assets.s3.amazonaws.com/badges/FixInClaudeDark.svg?v=3""><source media=""(prefers-color-scheme: light)"" srcset=""https://greptile-static-assets.s3.amazonaws.com/badges/FixInClaude.svg?v=3""><img alt=""Fix in Claude Code"" src=""https://greptile-static-assets.s3.amazonaws.com/badges/FixInClaude.svg?v=3"" height=""20""></picture></a>
+
+</details>
+
+<!-- /greptile_failed_comments -->
+
+<a href=""https://app.greptile.com/ide/claude-code?prompt=Fix%20the%20following%201%20code%20review%20issue.%20Work%20through%20them%20one%20at%20a%20time%2C%20proposing%20concise%20fixes.%0A%0A---%0A%0A%23%23%23%20Issue%201%20of%201%0A.github%2Fworkflows%2Frepo-assist.md%3A2-4%0AThe%20%60description%60%20field%20still%20says%20%22runs%20daily%22%20but%20the%20daily%20schedule%20trigger%20has%20been%20removed%20by%20this%20PR.%20Any%20consumer%20of%20this%20metadata%20%28documentation%2C%20GitHub%20UI%20tooltips%2C%20dashboards%29%20will%20now%20see%20a%20misleading%20description.%0A%0A%60%60%60suggestion%0Adescription%3A%20%7C%0A%20%20A%20friendly%20repository%20assistant%20that%20can%20be%20triggered%20on-demand%20via%20'%2Frepo-assist%20%3Cinstructions%3E'%20to%20perform%20specific%20tasks.%0A%60%60%60%0A%0A&repo=informedica%2Fgenpres&pr=354&platform=github""><picture><source media=""(prefers-color-scheme: dark)"" srcset=""https://greptile-static-assets.s3.amazonaws.com/badges/FixAllInClaudeDark.svg?v=3""><source media=""(prefers-color-scheme: light)"" srcset=""https://greptile-static-assets.s3.amazonaws.com/badges/FixAllInClaude.svg?v=3""><img alt=""Fix All in Claude Code"" src=""https://greptile-static-assets.s3.amazonaws.com/badges/FixAllInClaude.svg?v=3"" height=""20""></picture></a>
+
+<sub>Reviews (1): Last reviewed commit: [""chore: change repo-assist daily run to /...""](https://github.com/informedica/genpres/commit/5425f01a107aea1151d908c98f92f9e96b50daac) | [Re-trigger Greptile](https://app.greptile.com/api/retrigger?id=32564691)</sub>",2026-11-25T02:37:44Z

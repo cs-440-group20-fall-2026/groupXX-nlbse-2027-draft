@@ -1,0 +1,107 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+IgniteUI/igniteui-xplat-docs,1931,issue_comment,4134543854,Copilot,Bot,2026-03-26T12:58:47Z,,,"@gedinakova I've opened a new pull request, #1936, to work on those changes. Once the pull request is ready, I'll request review from you.",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4012938769,copilot-pull-request-reviewer[bot],Bot,2026-03-26T10:28:33Z,COMMENTED,,"## Pull request overview
+
+Introduces an automated GitHub Actions workflow (via gh-aw) to keep Japanese docs (`doc/jp`) synced with English source docs (`doc/en`) and updates Dock Manager localization documentation.
+
+**Changes:**
+- Add a gh-aw source prompt (`sync-jp-docs.md`) plus the compiled workflow (`sync-jp-docs.lock.yml`) for automated JP doc syncing PRs.
+- Update Dock Manager localization docs in English to reference `igniteui-i18n-*` registration and BCP-47 language tags.
+- Minor lockfile key-range consolidation updates in `yarn.lock`.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 5 changed files in this pull request and generated 6 comments.
+
+<details>
+<summary>Show a summary per file</summary>
+
+| File | Description |
+| ---- | ----------- |
+| `yarn.lock` | Consolidates multiple semver selectors under single resolved entries. |
+| `doc/en/components/layouts/dock-manager.md` | Revises localization guidance and adds an `igniteui-i18n-*` registration snippet. |
+| `.github/workflows/sync-jp-docs.md` | Adds the gh-aw prompt/spec for the JP sync automation workflow. |
+| `.github/workflows/sync-jp-docs.lock.yml` | Adds the compiled GitHub Actions workflow that runs the agent and creates PRs. |
+| `.github/aw/actions-lock.json` | Adds an actions SHA lock mapping for selected actions used by the workflow. |
+</details>
+
+
+
+
+
+
+---
+
+💡 <a href=""/IgniteUI/igniteui-xplat-docs/new/vnext?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4013641933,ChronosSF,User,2026-03-26T12:15:29Z,DISMISSED,,,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4013935129,gedinakova,User,2026-03-26T12:58:35Z,COMMENTED,,,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4013971073,gedinakova,User,2026-03-26T13:02:57Z,COMMENTED,,,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4014047729,copilot-pull-request-reviewer[bot],Bot,2026-03-26T13:14:07Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 5 changed files in this pull request and generated 2 comments.
+
+
+
+
+
+---
+
+💡 <a href=""/IgniteUI/igniteui-xplat-docs/new/vnext?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4014313605,gedinakova,User,2026-03-26T13:47:30Z,COMMENTED,,,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4014333587,ChronosSF,User,2026-03-26T13:49:37Z,APPROVED,,,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review,4014378113,copilot-pull-request-reviewer[bot],Bot,2026-03-26T13:54:34Z,COMMENTED,,"## Pull request overview
+
+Copilot reviewed 4 out of 5 changed files in this pull request and generated no new comments.
+
+
+
+
+
+---
+
+💡 <a href=""/IgniteUI/igniteui-xplat-docs/new/vnext?filename=.github/instructions/*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845806,Copilot,Bot,2026-03-26T10:28:31Z,,doc/en/components/layouts/dock-manager.md,"This paragraph says the Dock Manager ""includes"" ready-to-use resource strings, but the next sentence says they come from installing the `igniteui-i18n-resources` peer dependency. Consider rephrasing to make it clear the prebuilt strings are provided via `igniteui-i18n-resources` (not built into the Dock Manager package) to avoid confusing readers about what is shipped by default.
+```suggestion
+Ready-to-use Dock Manager resource strings for Spanish (`es`), Japanese (`ja`), and Korean (`ko`) are provided via the `igniteui-i18n-resources` peer dependency. To use one of these languages, install `igniteui-i18n-resources` and register the corresponding bundle with `igniteui-i18n-core`:
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845854,Copilot,Bot,2026-03-26T10:28:31Z,,.github/workflows/sync-jp-docs.md,"The workflow is configured to run on pushes to both `vnext` and `gedinakova/jp-translation-workflow`. If the intent is to deploy this automation broadly, keeping a personal/feature branch in the trigger list can cause unexpected agent runs and PR spam. Consider limiting this to `vnext` (and using `workflow_dispatch` or a temporary test workflow for experimentation).
+```suggestion
+    branches: [vnext]
+    paths:
+      - ""doc/en/**""
+  workflow_dispatch:
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845888,Copilot,Bot,2026-03-26T10:28:31Z,,.github/workflows/sync-jp-docs.md,"The frontmatter tool allowlist includes `git show *`, but later instructions explicitly say not to use `git show` because it isn’t available (Step 1). Please either remove `git show *` from the allowed tools or update the instructions so the agent guidance matches what the runner actually permits.
+```suggestion
+
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845915,Copilot,Bot,2026-03-26T10:28:32Z,,.github/workflows/sync-jp-docs.md,"`mkdir -p *` is included in the allowed bash tools, but Step 2/Step 5 state that directory creation via shell commands must not be used and that only the `edit` tool should create paths. To avoid the agent accidentally violating its own rules, remove `mkdir -p *` from the tool allowlist (or adjust the written guidance to match the allowed tools).
+```suggestion
+
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845953,Copilot,Bot,2026-03-26T10:28:32Z,,.github/workflows/sync-jp-docs.lock.yml,"In the compiled workflow, the top-level `permissions` are `{}` (no token scopes), and `pre_activation` doesn’t declare its own `permissions:`. Since this job uses `actions/github-script` with `secrets.GITHUB_TOKEN`, it may fail due to missing token permissions. Add an explicit minimal `permissions` block for `pre_activation` (or set appropriate workflow-level defaults) and re-run `gh aw compile`.
+```suggestion
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2993845990,Copilot,Bot,2026-03-26T10:28:32Z,,doc/en/components/layouts/dock-manager.md,"The sample imports `DockManagerResourceStringsES` from `igniteui-i18n-resources`, but elsewhere in this repo (e.g. `doc/en/components/localization.md`) the package exports are named `ResourceStringsXX` (e.g. `ResourceStringsES`, `ResourceStringsJA`). Since `DockManagerResourceStringsES` isn’t referenced anywhere else, this snippet is likely incorrect and won’t compile—please align the import/variable name with the actual `igniteui-i18n-resources` exports used in the rest of the docs.
+```suggestion
+import { ResourceStringsES } from 'igniteui-i18n-resources';
+
+registerI18n(ResourceStringsES, 'es');
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2994709046,gedinakova,User,2026-03-26T12:58:35Z,,doc/en/components/layouts/dock-manager.md,@copilot Make this change on a separate PR to vnext branch.,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2994736839,gedinakova,User,2026-03-26T13:02:57Z,,doc/en/components/layouts/dock-manager.md,For the DockManager the prefix is still there,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2994804871,Copilot,Bot,2026-03-26T13:14:06Z,,.github/workflows/sync-jp-docs.lock.yml,"The compiled workflow sets `permissions: {}` at the top level, which grants the `GITHUB_TOKEN` no permissions. Since some jobs (e.g. `pre_activation`) don't declare job-level `permissions` but still call `actions/github-script` with `secrets.GITHUB_TOKEN`, those API calls will likely fail with 403. Fix by either restoring minimal workflow-level permissions (e.g. `contents: read`) or adding explicit job-level permissions to every job that uses the token (including `pre_activation`).
+```suggestion
+permissions:
+  contents: read
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2994804940,Copilot,Bot,2026-03-26T13:14:07Z,,.github/workflows/sync-jp-docs.md,"This section says `git show` (and any other commands) are “not available”, but the workflow frontmatter `tools.bash` allowlist above includes `git show *`. This is contradictory for the agent and can lead to confusing behavior. Either remove `git show` from the allowlist, or reword the instruction to say these commands are available but disallowed for this task.
+```suggestion
+**Important:** Only use the exact bash commands shown below for this workflow.
+Even if other commands such as `git show` are available, do not use them for this task.
+```",2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1931,review_comment,2995029947,gedinakova,User,2026-03-26T13:47:30Z,,.github/workflows/sync-jp-docs.md,Needed on certain steps,2026-11-25T02:11:16Z
+IgniteUI/igniteui-xplat-docs,1967,review,4066375058,ChronosSF,User,2026-04-07T07:18:38Z,APPROVED,,,2026-11-25T02:11:19Z

@@ -1,0 +1,51 @@
+repo_full_name,pr_number,kind,comment_id,author_login,author_type,created_at,state,path,body,fetched_at
+f/prompts.chat,1027,review,3821311656,copilot-pull-request-reviewer[bot],Bot,2026-02-18T17:38:16Z,COMMENTED,,"## Pull request overview
+
+Adds a GitHub Agentic Workflows (gh-aw) moderation workflow intended to detect spam/self-promotion and policy-violating prompt submissions (e.g., direct `prompts.csv` edits) across issues and PRs, and automatically label/close them.
+
+**Changes:**
+- Introduces a new gh-aw workflow definition (`spam-check.md`) describing detection criteria and automated actions.
+- Adds the compiled gh-aw lock workflow (`spam-check.lock.yml`) that executes the Copilot-based agent and safe-outputs writebacks.
+- Adds gh-aw support files: an action SHA lock (`.github/aw/actions-lock.json`) and a `.gitattributes` rule to treat lock workflows as generated/merge-ours.
+
+### Reviewed changes
+
+Copilot reviewed 4 out of 4 changed files in this pull request and generated 4 comments.
+
+| File | Description |
+| ---- | ----------- |
+| .github/workflows/spam-check.md | Defines the moderation agent rules, triggers, and safe-outputs configuration. |
+| .github/workflows/spam-check.lock.yml | Generated executable workflow that runs the agent, threat detection, and safe-outputs handling. |
+| .github/aw/actions-lock.json | Records SHA-pinned actions used by gh-aw. |
+| .gitattributes | Marks `*.lock.yml` as generated and uses `merge=ours` to avoid merge conflicts. |
+
+
+
+
+
+---
+
+💡 <a href=""/f/prompts.chat/new/main/.github/instructions?filename=*.instructions.md"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Add Copilot custom instructions</a> for smarter, more guided reviews. <a href=""https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"" class=""Link--inTextBlock"" target=""_blank"" rel=""noopener noreferrer"">Learn how to get started</a>.",2026-11-25T02:34:03Z
+f/prompts.chat,1027,review_comment,2823606160,Copilot,Bot,2026-02-18T17:38:15Z,,.github/workflows/spam-check.lock.yml,"The Safe Outputs server config written in the `agent` job does not include `close_pull_request` in `/opt/gh-aw/safeoutputs/config.json` (it only allows `close_issue`). This likely prevents the agent from emitting a `close_pull_request` tool call even though the tool is defined in tools.json and the markdown workflow declares `close-pull-request`. Ensure `close_pull_request` is included in the allowed safe-outputs config so PRs can be closed reliably.
+```suggestion
+          {""add_comment"":{""max"":5,""target"":""*""},""add_labels"":{""allowed"":[""wontfix""],""max"":5,""target"":""*""},""close_issue"":{""max"":5,""target"":""*""},""close_pull_request"":{""max"":5,""target"":""*""},""missing_data"":{},""missing_tool"":{},""noop"":{""max"":1}}
+```",2026-11-25T02:34:03Z
+f/prompts.chat,1027,review_comment,2823606208,Copilot,Bot,2026-02-18T17:38:16Z,,.github/workflows/spam-check.lock.yml,"The compiled workflow gates execution behind `check_membership` (admin/maintainer/write) in `pre_activation`, so it will not activate for issues/PRs opened by regular external contributors. That defeats the purpose of an anti-spam workflow and also contradicts the PR description (“including forks”). Adjust the gh-aw workflow configuration so it can safely run for non-members (or switch to a deterministic non-agent approach for untrusted actors).
+```suggestion
+      activated: ${{ steps.check_skip_bots.outputs.skip_bots_ok == 'true' }}
+    steps:
+      - name: Setup Scripts
+        uses: github/gh-aw/actions/setup@f88ec26c65cc20ebb8ceabe809c9153385945bfe # v0.46.0
+        with:
+          destination: /opt/gh-aw/actions
+```",2026-11-25T02:34:03Z
+f/prompts.chat,1027,review_comment,2823606227,Copilot,Bot,2026-02-18T17:38:16Z,,.github/workflows/spam-check.md,"`pull_request` workflows triggered from forks do not receive repo secrets and typically run with a read-only `GITHUB_TOKEN`, so this workflow will be unable to run the Copilot engine and/or add labels/comments/close PRs from forks as described. If fork PR moderation is required, consider using `pull_request_target` with strict safety measures (e.g., never checking out untrusted code) or revise the workflow/description to exclude forks.
+```suggestion
+  pull_request_target:
+    types: [opened, edited]
+```",2026-11-25T02:34:03Z
+f/prompts.chat,1027,review_comment,2823606255,Copilot,Bot,2026-02-18T17:38:17Z,,.github/workflows/spam-check.md,"`add-comment` safe output defaults to requiring `discussions: write` (see generated lock workflow), but this workflow only targets issues/PRs. To follow least-privilege, set `safe-outputs.add-comment.discussions: false` (or equivalent gh-aw option) so the generated workflow doesn’t request Discussions write permission.
+```suggestion
+    target: ""*""
+    discussions: false
+```",2026-11-25T02:34:03Z
