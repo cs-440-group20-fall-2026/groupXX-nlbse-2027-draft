@@ -13,7 +13,10 @@ Helpful in understanding format: https://pavt.github.io/GHAW-H/assets/GHAW-H.pdf
 Directories
 - `notebooks/report_analysis.ipynb`: error keywords, what we excluded, and the error signals we use
 - `notebooks/repair_score.ipynb`: repair score per edit and error rate over time
+- `notebooks/02_run_markov_early_stop.ipynb`: run-level failure loops — Markov chain over run outcomes, next-run failure prediction, "pause after k failures" replay (needs only the CSVs in `data/repo_github_activity/runs/`; no download, no GPU)
+- `research/run_markov_notes.md`: method, results, discussion and threats for the run-level part, written for the paper
 - `notebooks/`: earlier notebooks (`_ghaw_old/` = original GHAW-H repo notebooks)
+- `util/run_sequences.py`: run sequences, Markov chain, prediction models and early-stop replay used by `02_run_markov_early_stop.ipynb`
 - `util/`: helpers (download and loading, error tokens, GitHub fetches, preprocessing, model input features)
 - `research/notes.md`: where the project stands
 - `research/repair_score_notes.md`: how the repair score and error rate are defined
