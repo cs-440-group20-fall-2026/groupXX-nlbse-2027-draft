@@ -13,6 +13,7 @@ Helpful in understanding format: https://pavt.github.io/GHAW-H/assets/GHAW-H.pdf
 Directories
 - `notebooks/report_analysis.ipynb`: error keywords, what we excluded, and the error signals we use
 - `notebooks/03_error_signals_bad_state.ipynb`: special considerations for the error signals, and the bad-state label per workflow version (writes `results/bad_state_labels.csv`)
+- `notebooks/04_workflow_run_history.ipynb`: every run of every workflow file, tied to the version that was live; adds `bad_live` to the bad-state label (fetch: `python -m util.workflow_runs_fetch`)
 - `research/error_signals_and_bad_state.md`: part 2 write-up: the signals, 14 special considerations, the bad-state label
 - `notebooks/repair_score.ipynb`: repair score per edit and error rate over time (not committed yet)
 - `notebooks/02_run_markov_early_stop.ipynb`: run-level failure loops — Markov chain over run outcomes, next-run failure prediction, "pause after k failures" replay (needs only the CSVs in `data/repo_github_activity/runs/`; no download, no GPU)

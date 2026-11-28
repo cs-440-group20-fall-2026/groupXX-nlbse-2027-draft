@@ -698,6 +698,79 @@ def run_failure_detail(pairs: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+LIVE_END = pd.Timestamp("2026-06-28", tz="UTC")  # end of the window util/workflow_runs_fetch.py covers
+LIVE_FAIL_SHARE = 0.5  # bad_live: at least this share of a version's live runs failed
+
+
+def live_run_table(versions: pd.DataFrame) -> pd.DataFrame:
+    """Every fetched run of a GHAW-H workflow on its default branch, tied to the version live when it ran.
+
+    Uses data/repo_github_activity/workflow_runs/ (util/workflow_runs_fetch.py). A run belongs to a version when
+      - its head commit is the commit that created the version (match "sha"), else
+      - the version is the file's latest one that had landed on the default branch when the run was created
+        (match "time"; landed = the PR's merge time when the commit came through a PR, else the commit time).
+    Runs on other branches test a proposed change, not the live version, and are dropped.
+    Columns: the run's fields plus source_markdown_file_version_id, match, and ran / failed / cancelled flags.
+    """
+    runs = github_fetch.load("workflow_runs")
+    columns = [*github_fetch.WORKFLOW_RUN_FIELDS, "source_markdown_file_version_id", "match", "ran", "failed", "cancelled"]
+    if runs.empty:
+        return pd.DataFrame(columns=columns)
+    runs = runs[runs["head_branch"].eq(runs["default_branch"])].copy()
+    runs["created"] = pd.to_datetime(runs["created_at"], utc=True)
+
+    commits = github_fetch.load("commits")
+    merged = commits.drop_duplicates(["repo_full_name", "commit_sha"]).set_index(["repo_full_name", "commit_sha"])["pr_merged_at"]
+    v = versions[["source_markdown_file_version_id", "repo_full_name", "path", "commit_sha", "committed_at"]].copy()
+    for column in ("repo_full_name", "path", "commit_sha"):  # Arrow strings in the GHAW-H tables, object in the CSVs
+        v[column] = v[column].astype(object)
+    v["workflow_path"] = v["path"].map(lock_path)
+    keys = pd.MultiIndex.from_frame(v[["repo_full_name", "commit_sha"]])
+    merge_time = pd.to_datetime(merged.reindex(keys).to_numpy(), utc=True)
+    v["landed"] = v["committed_at"].where(~(merge_time > v["committed_at"].to_numpy()), merge_time)
+
+    by_sha = runs.merge(
+        v[["repo_full_name", "workflow_path", "commit_sha", "source_markdown_file_version_id"]],
+        left_on=["repo_full_name", "workflow_path", "head_sha"], right_on=["repo_full_name", "workflow_path", "commit_sha"],
+        how="left",
+    ).drop(columns="commit_sha")
+    exact = by_sha["source_markdown_file_version_id"].notna()
+
+    rest = by_sha[~exact].drop(columns="source_markdown_file_version_id").sort_values("created")
+    by_time = pd.merge_asof(
+        rest, v[["repo_full_name", "workflow_path", "landed", "source_markdown_file_version_id"]].sort_values("landed"),
+        left_on="created", right_on="landed", by=["repo_full_name", "workflow_path"], direction="backward",
+    ).drop(columns="landed")
+    out = pd.concat([by_sha[exact].assign(match="sha"), by_time.assign(match="time")], ignore_index=True)
+    out = out.dropna(subset=["source_markdown_file_version_id"])  # runs before the file's first version landed
+    out["source_markdown_file_version_id"] = out["source_markdown_file_version_id"].astype(int)
+    out["failed"] = out["conclusion"].isin(FAILED)
+    out["ran"] = out["failed"] | out["conclusion"].eq("success")
+    out["cancelled"] = out["conclusion"].eq("cancelled")
+    return out[columns]
+
+
+def attach_live_runs(pairs: pd.DataFrame, live: pd.DataFrame) -> pd.DataFrame:
+    """Per pair, the runs of its version while it was live (live from live_run_table).
+
+    live_runs / live_runs_failed / live_runs_cancelled  counts (ran = success or FAILED)
+    live_fail_share   live_runs_failed / live_runs (NaN when no live run ran)
+    live_days         days the version was live: to the next edit, or to LIVE_END for the last version
+    Returns these columns indexed like pairs.
+    """
+    counts = live.groupby("source_markdown_file_version_id")[["ran", "failed", "cancelled"]].sum()
+    counts.columns = ["live_runs", "live_runs_failed", "live_runs_cancelled"]
+    out = pairs[["source_markdown_file_version_id"]].join(counts, on="source_markdown_file_version_id").drop(
+        columns="source_markdown_file_version_id"
+    )
+    out = out.fillna(0).astype(int)
+    out["live_fail_share"] = out["live_runs_failed"] / out["live_runs"].where(out["live_runs"] > 0)
+    ordered = pairs.sort_values(["source_markdown_file_history_id", "step"])
+    next_commit = ordered.groupby("source_markdown_file_history_id")["committed_at"].shift(-1).fillna(LIVE_END)
+    out["live_days"] = ((next_commit - ordered["committed_at"]).dt.total_seconds() / 86400).loc[pairs.index]
+    return out
+
+
 def bad_state_labels(signals: pd.DataFrame) -> pd.DataFrame:
     """Per pair (after final_signals): was the version this edit produced broken?
 
@@ -712,7 +785,11 @@ def bad_state_labels(signals: pd.DataFrame) -> pd.DataFrame:
       observable    a label could have fired: an own run ran on the commit, or the file has a next edit.
                     The last version of a file with no run recorded is unobservable, not good.
       next_gap_days days until the next edit (NaN for the last version): how long a bad state lasted at most
-    These look at the next edit, so they are prediction targets, never model inputs.
+    With the attach_live_runs columns present, three more, from every run while the version was live:
+      bad_live            at least LIVE_FAIL_SHARE of its live runs failed (no stage: the run history has no jobs)
+      bad_state_live      bad_observed, bad_stated or bad_live
+      observable_live     observable, or the version had a live run
+    These look at the next edit or at later runs, so they are prediction targets, never model inputs.
     The repair score is not used here: it adds the stated signals of an edit to the run outcome of the same edit,
     which describe two different versions (stated repairs follow failures; they do not coincide with them).
     """
@@ -730,6 +807,10 @@ def bad_state_labels(signals: pd.DataFrame) -> pd.DataFrame:
     out["bad_state"] = out["bad_observed"] | out["bad_stated"]
     out["observable"] = (ordered["own_runs"] > 0) | has_next
     out["next_gap_days"] = by_file["gap_days"].shift(-1)
+    if "live_runs" in ordered.columns:
+        out["bad_live"] = ordered["live_fail_share"].ge(LIVE_FAIL_SHARE)
+        out["bad_state_live"] = out["bad_state"] | out["bad_live"]
+        out["observable_live"] = out["observable"] | (ordered["live_runs"] > 0)
     return out.loc[signals.index]
 
 

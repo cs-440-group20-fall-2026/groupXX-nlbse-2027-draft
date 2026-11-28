@@ -1,6 +1,6 @@
 # Project notes
 
-Where the project stands. Last updated 2026-11-25.
+Where the project stands. Last updated 2026-11-28.
 
 - dataset: GHAW-H v0.1.2 (`pavtch/GHAW-H`): 262 repositories, 604 workflow files, 2,820 versions, 2025-10-03 to 2026-06-27
 - research questions: `research/problem_framing_and_rqs.md`
@@ -20,9 +20,11 @@ Where the project stands. Last updated 2026-11-25.
 | commits and their pull requests | 2,001 commits in 261 repositories; 1,409 in a PR |
 | PR comments and reviews | 9,618 comments on 1,167 PRs; about half from bots |
 | check runs and workflow runs | 274,384 rows; the workflow's own run failed on 215 edits |
+| every run of every workflow file (run history) | 395,584 runs of 340 workflow files in 256 repositories; 61% of versions have a run while live (32% before) |
 
 - in git under `data/repo_github_activity/<kind>/`, one CSV per repository; no need to fetch again
 - to refetch: `GITHUB_TOKEN=... python -m util.github_fetch {commits|conversations|runs}` (about 75 minutes each; skips what is on disk)
+- run history: `python -m util.workflow_runs_fetch` (several hours: `elastic/kibana` alone has 215,534 runs; gzipped CSVs; skips what is on disk). `Azure/azure-sdk-for-net` still to add
 - one repository no longer exists on GitHub (9 commits)
 
 ## 3. Error signals
@@ -67,7 +69,9 @@ Measured but not used yet (13, `pp.additional_signals`):
 | `util/error_tokens.py` | keyword vocabulary and the two exclusions |
 | `util/github_fetch.py` | loads the fetched CSVs (read-only; the fetcher itself is not committed) |
 | `notebooks/03_error_signals_bad_state.ipynb` | special considerations for the signals; bad-state label per version (`research/error_signals_and_bad_state.md`) |
-| `util/preprocess.py` | edits, signals, repair score, error rate |
+| `notebooks/04_workflow_run_history.ipynb` | run history: attribution check, coverage, `bad_live` and the label with live runs |
+| `util/workflow_runs_fetch.py` | fetches the run history |
+| `util/preprocess.py` | edits, signals, repair score, error rate, live-run attribution, bad-state labels |
 | `util/features.py` | agent spec features and prompt embeddings |
 
 To run: `python -m util.download_data` for the GHAW-H tables (not in git), then either notebook.
@@ -75,7 +79,7 @@ To run: `python -m util.download_data` for the GHAW-H tables (not in git), then 
 ## 6. Limits
 
 - most signals depend on how people word commits
-- a run failure is only seen when it was recorded against the commit that made the edit
+- run failures: on the edit's commit for 32% of versions, while live for 61%; almost none before 2026-01
 - 29% of edits are outside pull requests and can fire fewer signals
 - short histories: 198 of 604 workflow files have one version
-- planned: re-edit churn, config rollbacks, an embedding score for commit and PR text, failure-report issues, per-workflow run history
+- planned: re-edit churn, config rollbacks, an embedding score for commit and PR text, failure-report issues

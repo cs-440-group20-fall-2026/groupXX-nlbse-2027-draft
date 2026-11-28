@@ -65,9 +65,24 @@ Output: `results/bad_state_labels.csv` (ids and labels, no text).
 - bad versions are short-lived: median 0.93 days to the next edit, against 2.85 for good versions
 - 30 of 406 workflow files end on a version observed failing (the "unresolved end" track of RQ3)
 
+### 3.1 With the run history (`notebooks/04_workflow_run_history.ipynb`)
+
+Every run of every compiled workflow, not only the runs on the edit's commit, fetched into `data/repo_github_activity/workflow_runs/`
+(`python -m util.workflow_runs_fetch`). Runs on the default branch are tied to the version that was live: by commit when they ran on it,
+otherwise the latest version that had landed (merged) before the run started. On the 6,621 runs where both apply, the time rule picks the
+same version 99.6% of the time. Skipped runs (most of them: the trigger fired but the workflow's condition stopped it) are not counted.
+
+- versions with run evidence: 32% before, 61% with live runs
+- `bad_live`: at least half of the version's live runs failed (`pp.LIVE_FAIL_SHARE`); 304 versions, 141 of them not bad before
+- live failures agree with both earlier sources: the next edit is a stated repair 33.2% of the time after a mostly failing version, 24.5% after a mostly passing one; the version's own run failed on its commit 84.1% vs 13.2%
+- `bad_state_live = bad_state | bad_live`: 776 versions, 37.4% of 2,077 observable (`observable_live`)
+- persistence holds: the next version is bad 48.9% of the time after a bad version, 28.6% after a good one
+- 72 of 406 workflow files end on a version that mostly failed while live (30 from runs on the commit only)
+- one repository (`Azure/azure-sdk-for-net`, 2 files) is still being fetched; rerunning the fetch adds it
+
 ## 4. What it means for part 3
 
-- the target is `bad_state` per version, on observable versions only
+- the target is `bad_state` per version, on observable versions only; `bad_state_live` / `observable_live` is the version with the run history (more labelled versions; compare both)
 - features must exist when the version is created: the edit itself, the file's past labels and past error rate, the agent spec and prompt features. Nothing from the next edit
 - split by repository (and keep a `template_group` on one side); report PR / non-PR and bot / human separately
 - persistence (46.5% vs 24.9%) is the baseline a model has to beat: "the last version was bad" is already a strong predictor
@@ -77,5 +92,5 @@ Output: `results/bad_state_labels.csv` (ids and labels, no text).
 
 - the stated label depends on wording: an unlabelled repair is missed, and a team that writes `fix:` for everything fires often
 - `bad_stated` cannot fire on the last version of a file, so recent versions are under-labelled (right censoring)
-- the run evidence covers a third of edits and only from 2026-01
+- the run evidence on the edit's commit covers a third of edits, with the run history 61%; almost none before 2026-01
 - one person's "fix" may repair something older than the version just before it; the label blames the version that was live when it was fixed
