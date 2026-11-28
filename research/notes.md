@@ -64,7 +64,9 @@ Measured but not used yet (13, `pp.additional_signals`):
 | `notebooks/report_analysis.ipynb` | error keywords, what we excluded and how, the error signals |
 | `notebooks/repair_score.ipynb` | repair score and error rate; saves `data/processed/pairs_scored.parquet` |
 | `util/ghaw_data.py`, `util/download_data.py` | load and download the GHAW-H tables |
-| `util/error_tokens.py` | keyword vocabulary and the two exclusions ||
+| `util/error_tokens.py` | keyword vocabulary and the two exclusions |
+| `util/github_fetch.py` | loads the fetched CSVs (read-only; the fetcher itself is not committed) |
+| `notebooks/03_error_signals_bad_state.ipynb` | special considerations for the signals; bad-state label per version (`research/error_signals_and_bad_state.md`) |
 | `util/preprocess.py` | edits, signals, repair score, error rate |
 | `util/features.py` | agent spec features and prompt embeddings |
 

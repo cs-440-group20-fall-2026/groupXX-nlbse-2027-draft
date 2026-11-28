@@ -637,6 +637,102 @@ def error_rate(
     return out
 
 
+# --------------------------------------------------------------------------------------
+# bad state: which versions of a workflow were broken (research/error_signals_and_bad_state.md)
+# --------------------------------------------------------------------------------------
+
+# Where a failed run of a compiled agentic workflow broke, read from its first failing job.
+# gh-aw compiles every workflow into the same jobs, in this order.
+FAIL_STAGE_OF_JOB = {
+    "pre_activation": "gate",  # role / trigger / stop-time checks before the agent is started
+    "activation": "gate",
+    "agent": "agent",  # the agent session itself
+    "detection": "outputs",  # threat detection on what the agent produced
+    "safe_outputs": "outputs",  # writing the agent's issues / comments / PRs back to GitHub
+    "conclusion": "outputs",
+}
+FAIL_STAGE_ORDER = ["gate", "agent", "outputs", "infra", "unknown"]
+# infra: a failed job outside the compiled agent pipeline (push_repo_memory, uploads, ...);
+# unknown: the run failed but none of its jobs was recorded as failed.
+STATE_STAGES = {"gate", "agent", "outputs", "unknown"}  # stages that count as the workflow being broken
+# stated signals strong enough to say the version before them was broken (sig_fix_mention is left out:
+# in a headline it is mostly a workflow's name, see report_analysis.ipynb section 6)
+STATED_REPAIR = ["sig_revert", "sig_fix_lead", "sig_fix_branch"]
+
+
+def run_failure_detail(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Per pair (after attach_runs): how much of its own workflow's runs failed, and where.
+
+    own_fail_share  own_runs_failed / own_runs (NaN when no own run ran)
+    own_fail_stage  the earliest stage (FAIL_STAGE_ORDER) at which any failed own run broke, "" when none failed
+    One failure among many runs on the same commit still sets own_run_failed; the share says how typical it was.
+    Returns these columns indexed like pairs.
+    """
+    keys = ["repo_full_name", "commit_sha"]
+    runs = github_fetch.load("runs")
+    out = pd.DataFrame(index=pairs.index)
+    out["own_fail_share"] = (pairs["own_runs_failed"] / pairs["own_runs"].where(pairs["own_runs"] > 0)).astype(float)
+    out["own_fail_stage"] = ""
+    if runs.empty or not pairs["own_run_failed"].any():
+        return out
+
+    failed = runs[runs["kind"].eq("workflow_run") & runs["conclusion"].isin(FAILED)]
+    failed = failed[[*keys, "workflow_path", "run_id"]].rename(columns={"workflow_path": "lock_path"})
+    # a check run's url is .../actions/runs/<workflow run id>/job/<id>: that ties each failed job to its run
+    jobs = runs[runs["kind"].eq("check_run") & runs["conclusion"].isin(FAILED)]
+    jobs = pd.DataFrame(
+        {
+            "run_id": pd.to_numeric(jobs["url"].str.extract(r"/actions/runs/(\d+)/")[0], errors="coerce"),
+            "stage": jobs["name"].map(FAIL_STAGE_OF_JOB).fillna("infra"),
+        }
+    ).dropna(subset=["run_id"])
+    rank = {stage: i for i, stage in enumerate(FAIL_STAGE_ORDER)}
+    jobs["rank"] = jobs["stage"].map(rank)
+    run_rank = jobs.groupby("run_id")["rank"].min()
+    failed = failed.assign(rank=failed["run_id"].map(run_rank).fillna(rank["unknown"]))
+
+    target = pairs.loc[pairs["own_run_failed"], [*keys, "path"]].assign(lock_path=lambda d: d["path"].map(lock_path))
+    target = target.reset_index().merge(failed, on=[*keys, "lock_path"], how="left")
+    earliest = target.groupby("index")["rank"].min()
+    out.loc[earliest.index, "own_fail_stage"] = earliest.map(lambda r: FAIL_STAGE_ORDER[int(r)] if r == r else "unknown")
+    return out
+
+
+def bad_state_labels(signals: pd.DataFrame) -> pd.DataFrame:
+    """Per pair (after final_signals): was the version this edit produced broken?
+
+    A pair stands for the version it creates, which is live until the file's next edit. Two kinds of evidence,
+    each tied to that version (and not to the edit that produced it):
+      bad_observed  the version's own workflow failed when it ran on this commit, at a stage in STATE_STAGES
+                    (needs run_failure_detail's own_fail_stage; infra-only failures do not count)
+      bad_stated    the file's next edit is a stated repair (STATED_REPAIR) in scope: the author says this
+                    version needed fixing. 34 of the 40 reverts quote the edit they undo, and it is always
+                    the immediately preceding one, so this also covers reverts.
+      bad_state     either of them
+      observable    a label could have fired: an own run ran on the commit, or the file has a next edit.
+                    The last version of a file with no run recorded is unobservable, not good.
+      next_gap_days days until the next edit (NaN for the last version): how long a bad state lasted at most
+    These look at the next edit, so they are prediction targets, never model inputs.
+    The repair score is not used here: it adds the stated signals of an edit to the run outcome of the same edit,
+    which describe two different versions (stated repairs follow failures; they do not coincide with them).
+    """
+    if "own_fail_stage" not in signals.columns:
+        raise KeyError("own_fail_stage missing: join run_failure_detail(signals) before calling bad_state_labels")
+    ordered = signals.sort_values(["source_markdown_file_history_id", "step"])
+    by_file = ordered.groupby("source_markdown_file_history_id")
+    stated = ordered[STATED_REPAIR].any(axis=1) & ordered["in_scope"]
+    next_stated = stated.groupby(ordered["source_markdown_file_history_id"]).shift(-1)
+    has_next = next_stated.notna()
+
+    out = pd.DataFrame(index=ordered.index)
+    out["bad_observed"] = ordered["own_run_failed"] & ordered["own_fail_stage"].isin(STATE_STAGES)
+    out["bad_stated"] = next_stated.eq(True)
+    out["bad_state"] = out["bad_observed"] | out["bad_stated"]
+    out["observable"] = (ordered["own_runs"] > 0) | has_next
+    out["next_gap_days"] = by_file["gap_days"].shift(-1)
+    return out.loc[signals.index]
+
+
 def build_histories(versions: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
     """One row per workflow file: how long it is and what happened to it."""
     by_file = versions.groupby("source_markdown_file_history_id")

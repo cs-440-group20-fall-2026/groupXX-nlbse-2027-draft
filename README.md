@@ -12,7 +12,9 @@ Helpful in understanding format: https://pavt.github.io/GHAW-H/assets/GHAW-H.pdf
 
 Directories
 - `notebooks/report_analysis.ipynb`: error keywords, what we excluded, and the error signals we use
-- `notebooks/repair_score.ipynb`: repair score per edit and error rate over time
+- `notebooks/03_error_signals_bad_state.ipynb`: special considerations for the error signals, and the bad-state label per workflow version (writes `results/bad_state_labels.csv`)
+- `research/error_signals_and_bad_state.md`: part 2 write-up: the signals, 14 special considerations, the bad-state label
+- `notebooks/repair_score.ipynb`: repair score per edit and error rate over time (not committed yet)
 - `notebooks/02_run_markov_early_stop.ipynb`: run-level failure loops — Markov chain over run outcomes, next-run failure prediction, "pause after k failures" replay (needs only the CSVs in `data/repo_github_activity/runs/`; no download, no GPU)
 - `research/run_markov_notes.md`: method, results, discussion and threats for the run-level part, written for the paper
 - `notebooks/`: earlier notebooks (`_ghaw_old/` = original GHAW-H repo notebooks)
