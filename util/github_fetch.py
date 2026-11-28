@@ -6,10 +6,12 @@ The fetched data is in git under data/repo_github_activity/<kind>/, one CSV per 
     commits        one row per GHAW-H commit: message, files changed, and its first pull request
     conversations  one row per PR comment / review / review comment (kind "none": PR fetched, no discussion)
     runs           one row per check run or workflow run recorded on a commit (kind "none": fetched, no runs)
+    workflow_runs  every run of each GHAW-H workflow file over the dataset window, not only runs on its
+                   own edit commits (fetched by util/workflow_runs_fetch.py)
 
     commits = github_fetch.load("commits")
 
-This module only reads the CSVs. The fetcher that produced them (GitHub REST API, about 75 minutes
+This module only reads the CSVs. The fetcher that produced the first three kinds (GitHub REST API, about 75 minutes
 per kind) was not committed. The CSVs are complete for the GHAW-H commits, so the analysis does not
 need it; see research/notes.md section 2.
 """
@@ -22,7 +24,7 @@ import pandas as pd
 from util import ghaw_data
 
 ACTIVITY_DIR = ghaw_data.DATA_DIR / "repo_github_activity"
-KINDS = ("commits", "conversations", "runs")
+KINDS = ("commits", "conversations", "runs", "workflow_runs")
 INDEX_FILE = "_repos.csv"
 
 COMMIT_FIELDS = [
@@ -39,13 +41,20 @@ RUN_FIELDS = [
     "repo_full_name", "commit_sha", "kind", "run_id", "name", "workflow_path", "event", "status",
     "conclusion", "started_at", "completed_at", "run_attempt", "app", "url", "fetched_at",
 ]
-FIELDS = {"commits": COMMIT_FIELDS, "conversations": CONVERSATION_FIELDS, "runs": RUN_FIELDS}
+WORKFLOW_RUN_FIELDS = [
+    "repo_full_name", "workflow_path", "run_id", "run_number", "run_attempt", "event", "status", "conclusion",
+    "head_branch", "head_sha", "default_branch", "created_at", "run_started_at", "updated_at", "url", "fetched_at",
+]
+FIELDS = {
+    "commits": COMMIT_FIELDS, "conversations": CONVERSATION_FIELDS, "runs": RUN_FIELDS, "workflow_runs": WORKFLOW_RUN_FIELDS,
+}
 
 # read as text, then these become numbers (missing -> NaN, so pr_number is float64 like the joins expect)
 NUMERIC = {
     "commits": ["parent_count", "files_changed_count", "additions", "deletions", "pr_number"],
     "conversations": ["pr_number", "comment_id"],
     "runs": ["run_id", "run_attempt"],
+    "workflow_runs": ["run_id", "run_number", "run_attempt"],
 }
 
 
@@ -61,7 +70,8 @@ def load(kind: str) -> pd.DataFrame:
     Text columns stay strings (missing -> NaN); NUMERIC columns are numbers. Returns an empty table
     with the right columns when nothing has been fetched, so callers can join before data exists.
     """
-    files = sorted(path for path in kind_dir(kind).glob("*.csv") if path.name != INDEX_FILE)
+    folder = kind_dir(kind)
+    files = sorted(path for path in [*folder.glob("*.csv"), *folder.glob("*.csv.gz")] if path.name != INDEX_FILE) if folder.is_dir() else []
     fields = FIELDS[kind]
     if not files:
         return pd.DataFrame(columns=fields)
