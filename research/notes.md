@@ -20,11 +20,11 @@ Where the project stands. Last updated 2026-11-28.
 | commits and their pull requests | 2,001 commits in 261 repositories; 1,409 in a PR |
 | PR comments and reviews | 9,618 comments on 1,167 PRs; about half from bots |
 | check runs and workflow runs | 274,384 rows; the workflow's own run failed on 215 edits |
-| every run of every workflow file (run history) | 395,584 runs of 340 workflow files in 256 repositories; 61% of versions have a run while live (32% before) |
+| every run of every workflow file (run history) | 673,814 runs of 340 workflow files in 257 repositories; 62.5% of versions have a run while live (32% before) |
 
 - in git under `data/repo_github_activity/<kind>/`, one CSV per repository; no need to fetch again
 - to refetch: `GITHUB_TOKEN=... python -m util.github_fetch {commits|conversations|runs}` (about 75 minutes each; skips what is on disk)
-- run history: `python -m util.workflow_runs_fetch` (several hours: `elastic/kibana` alone has 215,534 runs; gzipped CSVs; skips what is on disk). `Azure/azure-sdk-for-net` still to add
+- run history: `python -m util.workflow_runs_fetch` (several hours: `Azure/azure-sdk-for-net` has 278,230 runs and `elastic/kibana` 215,534; gzipped CSVs; skips what is on disk)
 - one repository no longer exists on GitHub (9 commits)
 
 ## 3. Error signals
@@ -79,7 +79,7 @@ To run: `python -m util.download_data` for the GHAW-H tables (not in git), then 
 ## 6. Limits
 
 - most signals depend on how people word commits
-- run failures: on the edit's commit for 32% of versions, while live for 61%; almost none before 2026-01
+- run failures: on the edit's commit for 32% of versions, while live for 62.5%; almost none before 2026-01
 - 29% of edits are outside pull requests and can fire fewer signals
 - short histories: 198 of 604 workflow files have one version
 - planned: re-edit churn, config rollbacks, an embedding score for commit and PR text, failure-report issues
