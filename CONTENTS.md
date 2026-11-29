@@ -18,7 +18,7 @@ the code details live here.
 | Initial data analysis: data augmentation | `notebooks/report_analysis.ipynb` (section 5) | `util/github_fetch.py` (loader), `util/github_fetch_og.py` (fetcher) | `research/notes.md` (section 2) | `data/repo_github_activity/` |
 | Approach: error signals and repair score | `notebooks/report_analysis.ipynb` (sections 6 to 8), `notebooks/repair_score.ipynb` | `util/preprocess.py`, `util/features.py` | `research/repair_score_notes.md` | `data/processed/pairs_scored.parquet` |
 | Approach: bad-state label per version | `notebooks/03_error_signals_bad_state.ipynb` | `util/preprocess.py` | `research/error_signals_and_bad_state.md` | `results/bad_state_labels.csv`, `results/bad_state_annotation_sample.csv` |
-| Approach: run-level failure loops and early stop | `notebooks/02_run_markov_early_stop.ipynb` | `util/run_sequences.py` | (in the notebook) | `results/run_*.csv`, `results/figures/` |
+| Approach: run-level failure loops and early stop | `notebooks/02_run_markov_early_stop.ipynb` | `util/run_sequences.py` | `research/run_markov_notes.md` | `results/run_*.csv`, `results/figures/` |
 
 ## 2. Report tables and figures to their source
 
@@ -35,10 +35,11 @@ the code details live here.
 | Failure streaks and loops | `results/run_failure_loops.csv` |
 | Next-failure models | `results/run_next_failure_models.csv` |
 | Pause-after-k replay | `results/run_pause_policy.csv` |
+| Circuit-breaker replay | `results/run_circuit_breaker.csv`, `results/run_circuit_breaker_probe.csv` |
 | Score gate | `results/run_score_gate.csv` |
 | Figure: failure streaks | `report/figures.py`, `fig_failure_streaks()` |
 | Figure: next-run failure after two runs | `report/figures.py`, `fig_markov_next_failure()` |
-| Figure: pause-after-k replay | `report/figures.py`, `fig_pause_policy()` |
+| Figure: pause-until-edited vs circuit breaker | `report/figures.py`, `fig_pause_policy()` |
 
 ## 3. Directories
 
