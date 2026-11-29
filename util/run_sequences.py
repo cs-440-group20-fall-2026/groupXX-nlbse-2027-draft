@@ -78,6 +78,81 @@ def load_agent_runs(runs_dir: Path = RUNS_DIR) -> pd.DataFrame:
     return r[cols].reset_index(drop=True)
 
 
+WORKFLOW_RUNS_DIR = PROJECT_ROOT / "data" / "repo_github_activity" / "workflow_runs"
+COMMITS_DIR = PROJECT_ROOT / "data" / "repo_github_activity" / "commits"
+
+
+def load_version_commits(commits_dir: Path = COMMITS_DIR) -> pd.DataFrame:
+    """One row per (workflow, version commit): the commits that changed a top-level
+    ``.github/workflows/<name>.md`` file, with the time the version went live.
+
+    ``landed`` is the PR merge time when the commit came through a merged PR (and
+    merged after it was committed), else the commit time. This is the same rule as
+    ``util.preprocess.live_run_table``, rebuilt from the commits CSVs so it runs
+    without the GHAW-H Parquet tables.
+    """
+    import json
+
+    frames = [pd.read_csv(f, low_memory=False) for f in sorted(commits_dir.glob("*.csv")) if f.name != "_repos.csv"]
+    c = pd.concat(frames, ignore_index=True).drop_duplicates(["repo_full_name", "commit_sha"])
+    files = c["files_changed"].fillna("[]").map(lambda s: json.loads(s) if s.startswith("[") else [])
+    c = c.assign(file=files).explode("file").dropna(subset=["file"])
+    top_md = c["file"].str.match(r"^\.github/workflows/[^/]+\.md$")
+    c = c[top_md].copy()
+    c["workflow_path"] = c["file"].str.replace(r"\.md$", ".lock.yml", regex=True).astype(object)
+    committed = pd.to_datetime(c["committed_at"], utc=True)
+    merged = pd.to_datetime(c["pr_merged_at"], utc=True, errors="coerce")
+    c["landed"] = committed.where(~(merged > committed), merged)
+    out = c[["repo_full_name", "workflow_path", "commit_sha", "landed"]].reset_index(drop=True)
+    for col in ("repo_full_name", "workflow_path", "commit_sha"):  # plain object strings, as in the runs CSVs
+        out[col] = out[col].astype(object)
+    return out
+
+
+def load_live_agent_runs(runs_dir: Path = WORKFLOW_RUNS_DIR, commits_dir: Path = COMMITS_DIR) -> pd.DataFrame:
+    """Every completed default-branch run of an agentic workflow (from
+    ``util.workflow_runs_fetch``), tied to the workflow version live when it ran.
+
+    Same columns as ``load_agent_runs``; here ``commit_sha`` is the commit of the
+    *version* the run belongs to (exact head-commit match first, else the latest
+    version that had landed when the run was created), ``head_sha`` the run's own
+    commit and ``match`` which rule tied it. Runs on other branches (testing a
+    proposed change) and runs before a file's first version are dropped.
+    Duration = updated_at - run_started_at, cleaned as in ``load_agent_runs``.
+    """
+    frames = [pd.read_csv(f, low_memory=False) for f in sorted(runs_dir.glob("*.csv.gz"))]
+    r = pd.concat(frames, ignore_index=True).drop_duplicates("run_id")
+    r = r[r["head_branch"].eq(r["default_branch"]) & r["conclusion"].isin(STATE_OF)].copy()
+    for col in ("repo_full_name", "workflow_path", "head_sha"):
+        r[col] = r[col].astype(object)
+    r["created"] = pd.to_datetime(r["created_at"], utc=True)
+    r["started_at"] = pd.to_datetime(r["run_started_at"], utc=True)
+
+    v = load_version_commits(commits_dir)
+    exact = r.merge(v[["repo_full_name", "workflow_path", "commit_sha"]],
+                    left_on=["repo_full_name", "workflow_path", "head_sha"],
+                    right_on=["repo_full_name", "workflow_path", "commit_sha"], how="inner")
+    exact["match"] = "sha"
+    rest = r[~r["run_id"].isin(exact["run_id"])].sort_values("created")
+    by_time = pd.merge_asof(rest, v.sort_values("landed"), left_on="created", right_on="landed",
+                            by=["repo_full_name", "workflow_path"], direction="backward")
+    by_time = by_time.dropna(subset=["commit_sha"]).drop(columns="landed")
+    by_time["match"] = "time"
+    r = pd.concat([exact, by_time], ignore_index=True)
+
+    r["state"] = r["conclusion"].map(STATE_OF)
+    minutes = (pd.to_datetime(r["updated_at"], utc=True) - r["started_at"]).dt.total_seconds() / 60
+    r["minutes"] = minutes.where((minutes >= 0) & (minutes <= MAX_MINUTES))
+    r["minutes_filled"] = r["minutes"].fillna(r.groupby("state")["minutes"].transform("median"))
+    r["workflow"] = r["repo_full_name"] + ":" + r["workflow_path"]
+    r["name"] = r["workflow_path"].str.extract(r"([^/]+)\.lock\.yml$", expand=False)
+    cols = [
+        "repo_full_name", "workflow", "workflow_path", "name", "commit_sha", "head_sha", "match", "run_id",
+        "event", "conclusion", "state", "started_at", "minutes", "minutes_filled", "run_attempt",
+    ]
+    return r[cols].reset_index(drop=True)
+
+
 def build_sequences(runs: pd.DataFrame) -> pd.DataFrame:
     """runs sorted within each workflow, with position, episode and streak columns.
 
@@ -309,6 +384,54 @@ def replay_pause_policy(seqs: pd.DataFrame, k: int) -> dict[str, float]:
         "runs blocked": int(blocked.sum()),
         "failures blocked": int((b["state"] == "F").sum()),
         "successes blocked": int((b["state"] == "S").sum()),
+        "precision": float((b["state"] == "F").mean()) if len(b) else np.nan,
+        "share of all failures avoided": float((b["state"] == "F").sum() / total_f),
+        "failed minutes saved": float(b.loc[b["state"] == "F", "minutes_filled"].sum()),
+        "successful minutes lost": float(b.loc[b["state"] == "S", "minutes_filled"].sum()),
+    }
+
+
+def replay_circuit_breaker(seqs: pd.DataFrame, k: int, probe_every: int = 5) -> dict[str, float]:
+    """Replay a circuit breaker: after k failures in a row, skip runs, but let every
+    ``probe_every``-th run through as a probe; close (resume) when a probe succeeds
+    or when the workflow is changed (a new version).
+
+    Unlike ``replay_pause_policy`` this only acts on outcomes it would really see:
+    while open, the outcomes of skipped runs are unknown and never update the
+    breaker. Executed runs keep their real outcome (the replay assumes skipping a
+    run does not change later ones).
+    """
+    st = seqs["state"].to_numpy()
+    ver = seqs["commit_sha"].to_numpy()
+    wf = seqs["workflow"].to_numpy()
+    blocked = np.zeros(len(seqs), dtype=bool)
+    probes = trips = 0
+    streak, is_open, open_ver, since = 0, False, None, 0
+    for i in range(len(seqs)):
+        if i == 0 or wf[i] != wf[i - 1]:
+            streak, is_open = 0, False
+        if is_open and ver[i] != open_ver:
+            is_open, streak = False, 0
+        if is_open:
+            since += 1
+            if since % probe_every:
+                blocked[i] = True
+                continue
+            probes += 1
+            if st[i] == "S":
+                is_open, streak = False, 0
+            continue
+        streak = streak + 1 if st[i] == "F" else 0
+        if streak >= k:
+            is_open, open_ver, since, trips = True, ver[i], 0, trips + 1
+    b = seqs[blocked]
+    total_f = (seqs["state"] == "F").sum()
+    return {
+        "k": k, "probe every": probe_every, "trips": trips, "probes": probes,
+        "runs blocked": int(blocked.sum()),
+        "failures blocked": int((b["state"] == "F").sum()),
+        "successes blocked": int((b["state"] == "S").sum()),
+        "cancelled blocked": int((b["state"] == "C").sum()),
         "precision": float((b["state"] == "F").mean()) if len(b) else np.nan,
         "share of all failures avoided": float((b["state"] == "F").sum() / total_f),
         "failed minutes saved": float(b.loc[b["state"] == "F", "minutes_filled"].sum()),
