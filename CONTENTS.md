@@ -6,6 +6,8 @@ the code details live here.
 - dataset: GHAW-H v0.1.2 (`pavtch/GHAW-H`)
 - setup: `pip install -r requirements.txt`, then `python -m util.download_data` for the GHAW-H tables (not in git)
 - the fetched GitHub data is in git, so nothing has to be fetched again
+- error tokens, phrases and patterns, by the file that defines them: `ERROR_TOKENS.md`
+- short guide to the data and the error-token analysis: `guide/README.md`
 
 ## 1. Report section to code
 

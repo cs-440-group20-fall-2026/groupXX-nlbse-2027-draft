@@ -356,7 +356,8 @@ SIGNAL_WEIGHTS: dict[str, float] = {
 }
 SIGNALS = list(SIGNAL_WEIGHTS)
 # Signals in one family come from the same decision or the same event, so they are not independent:
-# only the strongest one that fired counts. Families are then combined with a noisy-OR.
+# the strongest one that fired counts in full, further ones for FAMILY_BLEND of their independent weight.
+# Families are then combined with a noisy-OR.
 SIGNAL_FAMILIES: dict[str, list[str]] = {
     "stated": ["sig_revert", "sig_fix_lead", "sig_fix_branch", "sig_fix_mention"],  # what the author wrote
     "reviewed": ["sig_file_comment", "sig_changes_requested"],  # what reviewers did
@@ -369,7 +370,9 @@ WORKFLOW_DIR = ".github/"
 SCOPE_SHARE = 0.5  # in scope: at least this share of the commit's files sit under WORKFLOW_DIR
 SCOPE_DISCOUNT = 0.5  # text-signal weights are multiplied by this when out of scope
 MAINTENANCE_DISCOUNT = 0.8  # the score is multiplied by (1 - this) on a maintenance pair
-RATE_SCALE_DAYS = 14.0  # h: an edit this many days old counts 1/e of a fresh one
+FAMILY_BLEND = 0.5  # beta: 0 = only the strongest signal of a family counts, 1 = all of its signals count (noisy-OR)
+RATE_GAMMA = 0.8  # gamma: an edit one step further away counts this much of the nearer one (about the last 5 edits matter)
+RATE_SCALE_DAYS = 14.0  # days of data that must follow an edit for its future rate to count; also h of the optional day-based decay
 RATE_PRIOR = 2.0  # alpha: weight of the global mean in every rate
 
 
@@ -565,47 +568,59 @@ def repair_score(
     weights: dict[str, float] = SIGNAL_WEIGHTS,
     scope_discount: float = SCOPE_DISCOUNT,
     maintenance_discount: float = MAINTENANCE_DISCOUNT,
+    family_blend: float = FAMILY_BLEND,
 ) -> pd.Series:
-    """Repair evidence s in [0, 1) for each pair: strongest signal per family, noisy-OR across families.
+    """Repair evidence s in [0, 1) for each pair: signals blended within a family, noisy-OR across families.
 
-        e_f = max over the signals i of family f of (w_i * x_i)
+        m_f = max over the signals i of family f of (w_i * x_i)        the strongest signal
+        a_f = 1 - prod over i in f of (1 - w_i * x_i)                  all signals, as if independent
+        e_f = m_f + family_blend * (a_f - m_f)
         s   = (1 - prod_f (1 - e_f)) * (1 - maintenance_discount * maintenance)
 
     w_i is the signal's weight, multiplied by scope_discount for TEXT_SIGNALS on an out-of-scope
-    commit; x_i is 1 when signal i fired. Two signals of one family do not add up (they repeat one
-    piece of evidence); signals of different families do. No signal gives 0.
+    commit; x_i is 1 when signal i fired. Signals of one family partly repeat one piece of evidence,
+    so a second one adds only family_blend of what an independent signal would (0: nothing, the
+    strongest alone; 1: in full). Signals of different families add in full. No signal gives 0.
     """
     in_scope = signals["in_scope"].to_numpy(bool)
     missed = np.ones(len(signals))
     for names in SIGNAL_FAMILIES.values():
-        evidence = np.zeros(len(signals))
+        strongest = np.zeros(len(signals))
+        none_fired = np.ones(len(signals))
         for name in names:
             effective = np.where(in_scope | (name not in TEXT_SIGNALS), weights[name], weights[name] * scope_discount)
-            evidence = np.maximum(evidence, effective * signals[name].to_numpy(float))
-        missed *= 1 - evidence
+            evidence = effective * signals[name].to_numpy(float)
+            strongest = np.maximum(strongest, evidence)
+            none_fired *= 1 - evidence
+        missed *= 1 - (strongest + family_blend * ((1 - none_fired) - strongest))
     score = (1 - missed) * (1 - maintenance_discount * signals["maintenance"].to_numpy(float))
     return pd.Series(score, index=signals.index, name="repair_score")
 
 
 def error_rate(
     pairs: pd.DataFrame,
-    scale_days: float = RATE_SCALE_DAYS,
+    scale_days: float | None = None,
     prior: float = RATE_PRIOR,
     score: str = "repair_score",
+    gamma: float = RATE_GAMMA,
 ) -> pd.DataFrame:
-    """Time-decayed repair rate per workflow file, looking back and looking forward.
+    """Decayed repair rate per workflow file, looking back and looking forward.
 
-    For pair t of a file, committed at tau_t, with k(d) = exp(-d / scale_days) and r0 = mean score:
-      past_evidence   N_t = sum over j <= t of s_j * k(tau_t - tau_j)
-      past_edits      D_t = sum over j <= t of k(tau_t - tau_j)
+    For pair t of a file, with r0 = mean score and k the weight of an edit some steps away:
+      k = gamma ** (number of edits between the two)                the default: decay per edit
+      k = exp(-days between the two / scale_days)                   when scale_days is given: decay per day
+      past_evidence   N_t = sum over j <= t of s_j * k
+      past_edits      D_t = sum over j <= t of k
       error_rate      r_t = (N_t + prior * r0) / (D_t + prior)      repairs per recent edit
-      repair_per_day  N_t / scale_days                              repairs per recent day
-      future_evidence F_t, future_edits G_t: the same sums over j > t, with k(tau_j - tau_t)
+      repair_per_day  N_t / scale_days                              repairs per recent day (NaN with decay per edit)
+      future_evidence F_t, future_edits G_t: the same sums over j > t
       future_rate     y_t = (F_t + prior * r0) / (G_t + prior)      the prediction target
       future_pairs    pairs of this file after t
       days_to_end     days from tau_t to the last commit in the whole table
-    Computed in one forward and one backward pass per file:
-      N_t = s_t + N_(t-1) * k(gap),   F_t = k(gap_next) * (s_(t+1) + F_(t+1))
+    Computed in one forward and one backward pass per file, with k1 the weight of one step:
+      N_t = s_t + N_(t-1) * k1,   F_t = k1 * (s_(t+1) + F_(t+1))
+    With decay per edit, G_t depends only on how many edits follow, so future_rate is a weighted
+    mean of the coming scores (weights gamma, gamma^2, ...), pulled toward r0 by the prior.
     Returns these columns indexed like pairs; pairs is not changed.
     """
     r0 = float(pairs[score].mean())
@@ -617,8 +632,9 @@ def error_rate(
     for _, group in ordered.groupby("source_markdown_file_history_id", sort=False):
         s = group[score].to_numpy(float)
         days = (group["committed_at"] - group["committed_at"].iloc[0]).dt.total_seconds().to_numpy() / 86400
-        decay = np.exp(-np.diff(days) / scale_days)  # decay[i]: from pair i to pair i + 1
         n = len(s)
+        # decay[i]: from pair i to pair i + 1
+        decay = np.full(n - 1, gamma) if scale_days is None else np.exp(-np.diff(days) / scale_days)
         past_n, past_d, future_f, future_g = np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n)
         past_n[0], past_d[0] = s[0], 1.0
         for i in range(1, n):
@@ -630,7 +646,7 @@ def error_rate(
         out.loc[group.index, columns] = np.column_stack([past_n, past_d, future_f, future_g, np.arange(n - 1, -1, -1)])
 
     out["error_rate"] = (out["past_evidence"] + prior * r0) / (out["past_edits"] + prior)
-    out["repair_per_day"] = out["past_evidence"] / scale_days
+    out["repair_per_day"] = out["past_evidence"] / scale_days if scale_days is not None else np.nan
     out["future_rate"] = (out["future_evidence"] + prior * r0) / (out["future_edits"] + prior)
     out["future_pairs"] = out["future_pairs"].astype(int)
     out["days_to_end"] = (end - pairs["committed_at"]).dt.total_seconds() / 86400
