@@ -1,7 +1,7 @@
 # Problem Framing, Research Questions, and Negative-Outcome Tracks
 
 ## Overview
-For the NLBSE 2027 GitHub Agentic Workflows challenge using **GHAW-H** (`pavtch/GHAW-H`), we examine how error, defect, repair, and marker signals appear across workflow versions over time.
+For the NLBSE 2027 GitHub Agentic Workflows challenge using **GHAW-H** (`pavtch/GHAW-H`), we examined how error, defect, repair, and marker signals appear across workflow versions over time.
 
 ## Research Questions
 - **RQ1 (Boilerplate & Prompt Noise):** How much do config settings, compiler/lock boilerplate, and generic workflow prompt instructions inflate token matches compared to actual workflow issues?
