@@ -45,10 +45,10 @@ lena.gray@colostate.edu}
 
 \begin{abstract}
 The GHAW-H dataset represents an observable history of over 250 repositories that utilize agent workflows
-Our research explores what sort of ``error' signals we can extract from the GHAW-H data, along with potential applications
+Our research explores what sort of ``error'' signals we can extract from the GHAW-H data, along with potential applications
 of this and similar error analysis on the development lifecycle.
 We examine multiple techniques to determine likeliness of error states in a repository's workflow: including straightforward
-predictions for negative deployment runs and development of a `repair' score for usage with markov decision models.
+predictions for negative deployment runs and development of a ``repair'' score for usage with Markov chain and value models.
 To enable these approaches, we augment the original dataset with various signals from the github repositories and analyze
 underlying textual data to separate noisy error signals from a ``true'' negative states in agentic workflows.
 \end{abstract}
@@ -84,7 +84,7 @@ Detecting a failed run for one instance is a different issue from detecting long
 or particularly agentic problems like goal drift or compounding errors in agent behavior.
 We attempt to address longer term behavioral issues by maintaining an aggregated ``repair'' score across the timeline of
 a repository that tracks multiple possible signals with different weights.
-We then show an application of our methods in a markov decision chain models as a signal to guide predictions and further
+We then show an application of our methods in Markov chain and value models as a signal to guide predictions and further
 learning and development.
 
 We summarize our efforts into the following research questions:
@@ -142,7 +142,7 @@ We established an error token vocabulary to search and mark edits within individ
 We trimmed our list and use exclusion rules via regular expressions to prevent noisy signals from
   compiler lock file output, false error prompts like ``If you run into any errors, fix them'', and configuration settings.
 One setting, \code{continue-on-error: true}, accounted for 50\% of our initial hits to the word error.
-Table~\ref{tab:presence} shows a selection of the top five tokens present before and after processing for common false negative data.
+Table~\ref{tab:presence} shows a selection of the top five tokens present before and after processing for common false positive data.
 
 It's hard to determine with any confidence that these text signifiers indicate any sort of negative state.
 While we believe there are valuable indications present in the data, we determined the base GHAW-H entries would be insufficient
@@ -151,55 +151,21 @@ Edits contained in the data state can be tracked to commits, pull requests, and 
 We can track when a prompt resulted in a CI/CD failure.
 We can use commit messages or pull request titles with obvious descriptions.
 We utilized the GitHub API to supplement our dataset with extra context associated with the edits made on the GHAW repos,
-  tracking 2,001 commits, 1,409 in PRs, with 1,167 PR comments (around half by agents), and 215 failing CI/CD workflow edits.
+  tracking 2,001 commits, 1,409 in PRs, with 9,618 comments on 1,167 PRs (around half by bots), and 215 edits whose own workflow run failed.
 
 Our augmented dataset gives us error state signals in which we have a higher degree of confidence.
 However, we recognize that these stronger signals are still imperfect.
 Further, we also believe that the weaker signals still provide us with valuable data.
-We identified XX primary error signals to focus on:
+We identified seven primary error signals to focus on (Table~\ref{tab:signals}):
 \begin{itemize}
 \item Revert commits (/prs/branches)
-\item ``Repair'' commits - matches repair tokens
+\item ``Repair'' commits - a repair token leads the headline
+\item ``Repair'' commits - a repair token later in the headline
 \item Fix / bugfix / hotfix branch
 \item An explicit human comment / intervention
 \item Changes requested on a PR
 \item Workflow failure
 \end{itemize}
-
-
-\subsection{Augmentation}
-\label{sec:augmentation}
-\begin{table}[t]
-% source: research/notes.md section 2
-\caption{Data fetched from GitHub for the GHAW-H commits}
-\label{tab:fetch}
-\centering
-\begin{tabular}{@{}p{0.33\columnwidth}p{0.58\columnwidth}@{}}
-\toprule
-Fetch & Result \\
-\midrule
-commits and their pull requests & 2{,}001 commits in 261 repositories; 1{,}409 in a PR \\
-PR comments and reviews & 9{,}618 comments on 1{,}167 PRs; about half from bots \\
-check runs and workflow runs & 274{,}384 rows; the workflow's own run failed on 215 edits \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Each of the repositories
-% source: util/github_fetch.py, research/notes.md section 2
-\begin{notes}
-  \item three fetches from the GitHub REST API, keyed on (repository, commit SHA) (Table~\ref{tab:fetch}).
-  \item a workflow's \emph{own} run: a run of that file's compiled \code{.lock.yml}.
-  \item coverage: runs for 32\% of edits, none before 2026-01; 29\% of edits are outside pull requests.
-\end{notes}
-
-% the signals the added data gives; both approaches build on them
-% source: research/error_signals_and_bad_state.md section 1, util/preprocess.py
-\begin{notes}
-  \item seven signals in three families: stated by the author, reviewed on the pull request, observed in the runs (Table~\ref{tab:signals}).
-  \item 968 of 2{,}216 edits fire at least one; 126 fire two or more families. No single signal is reliable.
-\end{notes}
-
 
 
 % ============================================================================
@@ -211,11 +177,9 @@ Each of the repositories
 
 \subsection{Method}
 \begin{notes}
-  \item a yes/no label per \emph{version}, to use as a prediction target.
-  \item bad, observed: its own run failed at the gate, agent or output stage (infra-only failures excluded).
-  \item bad, stated: the \emph{next} edit is a stated repair.
-  \item observable: a run was recorded or a next edit exists; other versions are left out.
-  \item 14 considerations checked against the data (table in \code{report/appendix\_notes.md}, section 8).
+  \item a yes/no label per \emph{version}, as a prediction target.
+  \item bad if its own run failed (observed) or the \emph{next} edit is a stated repair (stated).
+  \item label rules and the 14 considerations checked: \code{report/appendix\_notes.md}, section 8.
 \end{notes}
 
 \subsection{Results}
@@ -236,17 +200,26 @@ Bad, either & 635 & 33.0\% \\
 \end{table}
 
 \begin{notes}
-  \item the two sources agree on 61 versions; 142 observed only, 432 stated only (Table~\ref{tab:bad}).
-  \item next version bad 46.5\% of the time after a bad one, 24.9\% after a good one.
-  \item 30 of 406 files end on a version observed failing.
+  \item the two sources overlap on only 61 versions (Table~\ref{tab:bad}): related, neither a ground truth alone.
+  \item bad follows bad: 46.5\% after a bad version, 24.9\% after a good one.
 \end{notes}
 
 % ============================================================================
 \section{Approach 2: Repair Score}
+
+We recognize that none of our signals are failproof, and furthermore the development lifecycle involves complexity beyond
+  the scope of a single metric.
+Aggregating our different signals can help pick up on otherwise ignored patterns and features.
+We have varying levels of confidence in our various identifiers so to produce a useful combined metric we assign weights
+  to categories of error signal.
+In this way, we can build what we present as a ``Repair'' score that tracks combined error signals over the recent edits
+  of a workflow file.
+
+
 \label{sec:score}
 \begin{table}[t]
 % source: research/error_signals_and_bad_state.md section 1
-\caption{Error signals per edit (2{,}216 edits; 968 fire at least one). Weights are initial guesses}
+\caption{Error signals per edit (2{,}216 edits; 968 fire at least one). Weights are set by hand, not fitted}
 \label{tab:signals}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -266,11 +239,52 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 % Edit level: one soft score per edit, smoothed into an error rate per workflow file.
 \methodrefs
 % source: research/repair_score_notes.md, util/preprocess.py
+\subsection{Score and Rate}
+Each signal $i$ has a hand-set weight $w_i$ (Table~\ref{tab:signals}) and fires ($x_i = 1$) or not. Within a family $f$, and then across families:
+\begin{align}
+m_f &= \max_{i \in f} w_i x_i, \qquad a_f = 1 - \prod_{i \in f} (1 - w_i x_i) \notag\\
+e_f &= m_f + \beta\,(a_f - m_f) \label{eq:family}\\
+s &= \Bigl(1 - \prod_{f} (1 - e_f)\Bigr)\,(1 - 0.8\,m) \label{eq:score}\\
+r_t &= \frac{\sum_{j \le t} \gamma^{\,t-j}\,s_j + \alpha\,r_0}{\sum_{j \le t} \gamma^{\,t-j} + \alpha} \label{eq:rate}
+\end{align}
 \begin{notes}
-  \item strongest fired signal per family: $e_f = \max(\text{weight} \times \text{fired})$.
-  \item combined across families: $s = \bigl(1 - \prod_f (1 - e_f)\bigr)(1 - 0.8\,m)$, with $m = 1$ on a maintenance edit.
-  \item error rate per file: $r_t = (N_t + \alpha r_0)/(D_t + \alpha)$, $N_t = \sum_{j \le t} s_j\,k(\tau_t - \tau_j)$, $D_t = \sum_{j \le t} k(\tau_t - \tau_j)$, $k(d) = e^{-d/h}$; $h = 14$ days, $\alpha = 2$.
-  \item mean score 0.238; past rate against future rate: Spearman 0.48 (1{,}675 edits, 305 files).
+  \item \eqref{eq:family}: within a family, a second signal adds half ($\beta = 0.5$) of an independent one.
+  \item \eqref{eq:score}: families combine like independent chances; maintenance edits ($m = 1$) keep 20\%.
+  \item \eqref{eq:rate}: a file's error rate; older edits count less ($\gamma = 0.8$), short histories lean on the mean $r_0 = 0.249$ ($\alpha = 2$).
+  \item weights, examples, parameter choices: \code{report/appendix\_notes.md}, section 7.
+\end{notes}
+
+\subsection{Learning from the Score}
+% source: notebooks/05_repair_value_model.ipynb, notebooks/06_prompt_correction_model.ipynb
+% source: results/value_model_ladder.csv, value_model_grid_chosen.csv, prompt_correction.csv (helena, 2026-11-28, per-edit discount)
+\begin{table}[t]
+\caption{Predicting the future rate: Spearman with the observed rate, mean and standard deviation over 5 folds, and mean absolute error. Each row adds one group of features}
+\label{tab:ladder}
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Features & Learner & Mean & Std & MAE \\
+\midrule
+past rate, no learning & -- & 0.417 & 0.127 & 0.092 \\
+past rate & direct & 0.417 & 0.127 & 0.079 \\
+ & TD & 0.417 & 0.127 & 0.083 \\
++ tokens & direct & 0.416 & 0.118 & 0.079 \\
+ & TD & 0.409 & 0.109 & 0.081 \\
++ config & direct & 0.352 & 0.125 & 0.085 \\
+ & TD & 0.339 & 0.147 & 0.086 \\
++ prompt & direct & 0.336 & 0.100 & 0.087 \\
+ & TD & 0.305 & 0.105 & 0.087 \\
+text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
+ & TD & 0.184 & 0.083 & 0.098 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{notes}
+  \item question: can a version's text tell how much repair is still coming for its file?
+  \item a file as a chain: state = version, reward = next edit's repair score; value $V(x) = \mathbf{w} \cdot \mathbf{f}(x)$, fitted by least squares (``direct'') and temporal differences (``TD'').
+  \item result (Table~\ref{tab:ladder}): nothing beats the past rate as it is (0.417 $\pm$ 0.127); tokens, config and prompt add nothing.
+  \item text alone is weak (0.18 to 0.23); learning improves the level (MAE 0.092 to 0.079), not the order.
+  \item setup, grid search and prompt-correction checks: \code{report/appendix\_notes.md}, section 7.
 \end{notes}
 
 % ============================================================================
@@ -282,11 +296,9 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 
 \subsection{Method}
 \begin{notes}
-  \item each workflow's runs as a sequence of S (success), F (failure), C (cancelled); loop = 3 or more failures in a row.
-  \item Markov chain over outcomes; intervals from 1{,}000 bootstrap draws of whole workflows.
-  \item next-failure models on features known at trigger time; 5-fold cross-validation grouped by repository.
-  \item replay: pause after $k$ failures in a row, resume at the next commit to the workflow.
-  \item all results with and without the five largest workflows (59\% of failed runs).
+  \item each workflow's runs as a sequence of success, failure, cancelled; loop = 3 or more failures in a row.
+  \item a Markov chain over outcomes, next-failure models, and a replay of pausing after $k$ failures.
+  \item method details and result tables: \code{report/appendix\_notes.md}, sections 5 and 9.
 \end{notes}
 
 \subsection{Results}
@@ -317,10 +329,10 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 \end{figure}
 
 \begin{notes}
-  \item stickiness: failure follows failure 84\% of the time, success 5\% (Fig.~\ref{fig:markov}).
-  \item loops: 82\% of failed runs sit in loops of 3 or more (Fig.~\ref{fig:streaks}).
-  \item prediction: last outcome alone 0.890 ROC AUC, boosted trees 0.948.
-  \item early stop: $k = 2$ avoids 75.1\% of failed runs at 0.915 precision (Fig.~\ref{fig:pause}); the score gate is about level.
+  \item sticky: failure follows failure 84\% of the time, success 5\% (Fig.~\ref{fig:markov}).
+  \item loops hold 82\% of failed runs (Fig.~\ref{fig:streaks}).
+  \item last outcome alone predicts the next failure (ROC AUC 0.890; boosted trees 0.948).
+  \item pausing after 2 failures avoids 75.1\% of failed runs at 0.915 precision (Fig.~\ref{fig:pause}).
 \end{notes}
 
 % ============================================================================
@@ -328,8 +340,9 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 \begin{notes}
   \item error words in workflow files are not error signals.
   \item with outcomes added, a third of observable versions are in a bad state, and bad follows bad.
+  \item a file's past repair rate predicts its coming repair (Spearman 0.417); tokens, config and prompt text add nothing to it.
   \item failure is sticky at run level; counting to two catches most of it.
-  \item next: label the annotation sample, fit the signal weights, predict the bad state from the prompt edit.
+  \item limits and next steps: \code{report/appendix\_notes.md}, sections 11 to 13.
 \end{notes}
 
 % IEEE spelling: "Acknowledgment", unnumbered. ICSE policy: generative-AI use is disclosed here.
