@@ -16,10 +16,10 @@ Directories
 - `notebooks/04_workflow_run_history.ipynb`: every run of every workflow file, tied to the version that was live; adds `bad_live` to the bad-state label (fetch: `python -m util.workflow_runs_fetch`)
 - `research/error_signals_and_bad_state.md`: part 2 write-up: the signals, 14 special considerations, the bad-state label
 - `notebooks/repair_score.ipynb`: repair score per edit and error rate over time (not committed yet)
-- `notebooks/02_run_markov_early_stop.ipynb`: run-level failure loops — Markov chain over run outcomes, next-run failure prediction, "pause after k failures" replay (needs only the CSVs in `data/repo_github_activity/runs/`; no download, no GPU)
+- `notebooks/02_run_markov_early_stop.ipynb`: run-level failure loops — Markov chain over run outcomes, next-run failure prediction, and a replay of "pause after k failures" vs a probing circuit breaker, on the full run history from `04` (needs only `data/repo_github_activity/workflow_runs/` and `commits/`; no GHAW-H download, no GPU)
 - `research/run_markov_notes.md`: method, results, discussion and threats for the run-level part, written for the paper
 - `notebooks/`: earlier notebooks (`_ghaw_old/` = original GHAW-H repo notebooks)
-- `util/run_sequences.py`: run sequences, Markov chain, prediction models and early-stop replay used by `02_run_markov_early_stop.ipynb`
+- `util/run_sequences.py`: run sequences (each run tied to the live workflow version), Markov chain, prediction models, pause and circuit-breaker replays used by `02_run_markov_early_stop.ipynb`
 - `util/`: helpers (download and loading, error tokens, GitHub fetches, preprocessing, model input features)
 - `research/notes.md`: where the project stands
 - `research/repair_score_notes.md`: how the repair score and error rate are defined
