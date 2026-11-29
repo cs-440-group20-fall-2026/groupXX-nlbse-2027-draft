@@ -1,4 +1,4 @@
-% TEAM REVIEW COPY of report/cs440_g20_nlbse_mt_rt_lg.tex, made 2026-11-28. Not the working file: edit the original.
+% Working file since 2026-11-28. Started as the team review copy of cs440_g20_nlbse_mt_rt_lg.tex (now in report/archive/).
 % Prose (abstract, introduction, research questions) is copied unchanged. The note lists are shortened and marked as notes.
 % Tables and figures are unchanged.
 
@@ -11,7 +11,7 @@
 \usepackage{graphicx}
 \usepackage{url}
 
-\graphicspath{{../../results/figures/}}
+\graphicspath{{figures/}{../results/figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
 % Boilerplate pointer to the code, used once at the top of each section. Reword here, not per section.
 \newcommand{\methodrefs}{Exact methods, code and data sources for this section are listed in the table of contents file (\code{CONTENTS.md}) of our GitHub repository~\cite{repo}.}
@@ -44,18 +44,14 @@ lena.gray@colostate.edu}
 \maketitle
 
 \begin{abstract}
-The GHAW-H dataset represents metadata of just over 250 repositories that utilize agent workflows, with an observable history of the
-natural language specification and configuration data that guide those workflows.
+The GHAW-H dataset represents an observable history of over 250 repositories that utilize agent workflows
 Our research explores what sort of ``error' signals we can extract from the GHAW-H data, along with potential applications
 of this and similar error analysis on the development lifecycle.
 We examine multiple techniques to determine likeliness of error states in a repository's workflow: including straightforward
 predictions for negative deployment runs and development of a `repair' score for usage with markov decision models.
 To enable these approaches, we augment the original dataset with various signals from the github repositories and analyze
-underlying textual data to separate noisy error signals from a ``true'' negative state in a workflow.
+underlying textual data to separate noisy error signals from a ``true'' negative states in agentic workflows.
 \end{abstract}
-
-\noindent\fbox{\parbox{0.95\columnwidth}{\textbf{Team review copy, 28 Nov 2026.} Paragraphs (abstract, introduction, research questions) are draft prose. Lists marked \textit{Notes} are placeholders: they record what was done and the current numbers, and will be rewritten as prose. Tables and figures carry the current numbers; the run-level result tables are held back in the appendix notes.}}
-\smallskip
 
 \begin{IEEEkeywords}
 agentic workflows, GitHub Actions, natural-language specifications, software evolution, failure prediction, Markov chain
@@ -64,21 +60,19 @@ agentic workflows, GitHub Actions, natural-language specifications, software evo
 % ============================================================================
 \section{Introduction}
 
-The GHAW-H dataset is sourced from early adopters of GitHub Agentic Workflows.
-While the repositories involved may not be completely controlled by agents, the dataset focuses exclusively on specifications
-that determine and record agentic behavior: markdown file snapshots, source-version records, and lock-file snapshots.
-You can find more information about the structure and sources of the dataset at INSERT LINK HERE.
-This data represents a large, unstructured selection of many disparate points of information.
+The GHAW-H dataset~\cite{ghawh} focuses exclusively on specifications that determine and record agentic behavior: markdown file snapshots,
+  source-version records, and lock-file snapshots.
+Our research aims to find ``error'' signals for a codebase with a complex software development lifecycle: an extremely complex
+ task with human engineers, not to mention agents.
+The dataset represents a large, unstructured selection of many disparate points of information.
 Extracting any sort of explicit, reliably accurate signals requires significant and careful selection of data and thoughtful
 methods of analysis.
-
-Our intention of determining ``error'' signals for a codebase with a complex software development lifecycle can also be
-an extremely complex task (with human engineers not to mention AI ones).
 To amplify and get stronger error signals, we augment the metadata from the original dataset with pull request, commit,
-and integration runs from included repositories.
-This allows us to get more concrete failure signals as well as track other textual signals that help give stronger context
+and integration runs from the included repositories.
+This allows for more concrete failure signals and tracks other textual signals that help give stronger context
 to our analysis.
-However, as we show in Section~\ref{sec:parsing}, the large amount of repository specifications and configurations
+
+However, as we show in Section~\ref{sec:structure}, the large amount of repository specifications and configurations
 contain a high degree of noisy error signals as well.
 We see many examples of configuration files that include items related to ``error-retries'' or ``timeout-settings'' that if
 tersely parsed as an error signal would indicate an error for all states of a repo.
@@ -86,9 +80,9 @@ Sometimes a failing run on deployment means a third party service was experienci
 Filtering and pruning these types of noisy specifications appropriately are a requirement for extracting accurate signals.
 
 There's also deeper questions of how we can track a negative direction of system behavior over time.
-Detecting a failed run for one instance is a different issue from detecting long term issues of SDLC like tech debt
-or particularly agentic problems like goal drift or compounding errors in an agent's behavior.
-We attempt to address longer term behavioral issues in by maintaining an aggregated ``repair'' score across the timeline of
+Detecting a failed run for one instance is a different issue from detecting long term issues of SDLC, like tech debt
+or particularly agentic problems like goal drift or compounding errors in agent behavior.
+We attempt to address longer term behavioral issues by maintaining an aggregated ``repair'' score across the timeline of
 a repository that tracks multiple possible signals with different weights.
 We then show an application of our methods in a markov decision chain models as a signal to guide predictions and further
 learning and development.
@@ -96,7 +90,7 @@ learning and development.
 We summarize our efforts into the following research questions:
 \begin{itemize}
   \item \textbf{RQ1 Signals v. Noise} - What signals can we extract from GitHub Agentic workflows (and their repository activity)
-      are useful for predicting negative states in a codebase's SDLC.
+      are useful for predicting negative states in a codebase's SDLC\@.
   \item \textbf{RQ2: Persistence} - How do failure and negative states behave over time?
       Do recent and past failures indicate a higher future failure rate?
   \item \textbf{RQ3: Intervention \& Benefits} - Can we predict the next workflow failure or bad state of a repository?
@@ -111,80 +105,70 @@ We summarize our efforts into the following research questions:
 % source: research/notes.md, research/error_token_results.md, research/error_signals_and_bad_state.md
 \methodrefs
 
-\subsection{Structure}
+\subsection{Data Structure \& Augmentation}
 \label{sec:structure}
-% source: research/notes.md
-\begin{notes}
-  \item GHAW-H v0.1.2~\cite{ghawh}: 262 repositories, 604 workflow files, 2{,}820 versions; each is a prompt body, YAML frontmatter and the compiled lock file.
-  \item no record of whether a version worked.
-  \item unit: the \emph{edit}, two consecutive versions of one file. 2{,}216 edits in 406 files.
-\end{notes}
-
-\subsection{Error Signals}
-\label{sec:parsing}
-% source: util/error_tokens.py, util/preprocess.py, research/error_token_results.md
-\begin{notes}
-  \item first attempt: read the error state from the text of the files.
-  \item 36 error tokens in four categories, matched as whole words; share of versions containing each (Table~\ref{tab:tokens}), and the lines behind the hits (Table~\ref{tab:hits}).
-\end{notes}
-
 \begin{table}[t]
-% source: research/error_token_results.md
-\caption{Share of versions containing each token (top 10 per column, \%)}
-\label{tab:tokens}
+% source: guide/04_token_presence.md (raw: research/error_token_results.md; processed: results/token_presence_d2c71d17.csv)
+% Processed (Proc.) = after the syntax rules; for lock files, also after dropping lines repeated in more than 4 repositories.
+\caption{Share of versions containing a token (\%), raw and processed (after the exclusion rules); the five most common tokens}
+\label{tab:presence}
 \centering
-\begin{tabular}{@{}rlrlrlr@{}}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
- & \multicolumn{2}{c}{Body} & \multicolumn{2}{c}{Frontmatter} & \multicolumn{2}{c}{Lock} \\
+ & \multicolumn{2}{c}{Prompt} & \multicolumn{2}{c}{Config} & \multicolumn{2}{c}{Lock} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
-1 & fix & 58.4 & timeout & 71.7 & error & 100.0 \\
-2 & fail & 50.1 & fail & 40.2 & timeout & 100.0 \\
-3 & error & 45.5 & fix & 28.9 & fail & 99.6 \\
-4 & bug & 42.4 & bug & 22.2 & fix & 98.5 \\
-5 & break & 26.1 & error & 16.4 & bug & 34.0 \\
-6 & problem & 18.2 & break & 13.3 & workaround & 29.0 \\
-7 & flaky & 15.6 & invalid & 2.9 & break & 20.6 \\
-8 & wrong & 13.5 & broken & 2.0 & invalid & 14.4 \\
-9 & broken & 12.9 & flaky & 1.7 & bugfix & 12.3 \\
-10 & workaround & 12.7 & TODO & 1.6 & does not work & 9.9 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-% source: research/error_token_results.md
-\caption{Hit lines behind the saturated cells}
-\label{tab:hits}
-\centering
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Column & Token & Hit lines & Versions & Distinct lines \\
+Token & Raw & Proc. & Raw & Proc. & Raw & Proc. \\
 \midrule
-lock & error & 66{,}788 & 2{,}819 & 613 \\
-lock & timeout & 9{,}144 & 2{,}819 & 47 \\
-lock & fail & 17{,}957 & 2{,}809 & 835 \\
-lock & fix & 7{,}466 & 2{,}777 & 527 \\
-frontmatter & timeout & 2{,}098 & 2{,}023 & 32 \\
+error & 45.5 & 44.7 & 16.4 & 14.1 & 100.0 & 18.4 \\
+timeout & 9.5 & 8.9 & 71.7 & 2.3 & 100.0 & 1.7 \\
+fail & 50.1 & 49.9 & 40.2 & 31.8 & 99.6 & 23.2 \\
+fix & 58.4 & 57.4 & 28.9 & 27.7 & 98.5 & 19.3 \\
+bug & 42.4 & 42.1 & 22.2 & 22.2 & 34.0 & 19.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
+% source: research/notes.md
 
-% what the two tables show, and why the next subsection exists. source: research/error_token_results.md, research/annotation_log.md
-\begin{notes}
-  \item lock files: \emph{error}, \emph{timeout}, \emph{fail}, \emph{fix} in 98.5\% to 100\% of versions, mostly generated lines (\code{continue-on-error: true} is 50.0\% of the \emph{error} hits, \code{timeout-minutes} 94\% of the \emph{timeout} hits).
-  \item prompt bodies: the same words in 42\% to 58\% of versions; spot-checked hits are instructions to the agent.
-  \item takeaway: an error signal has to come from outside the file.
-\end{notes}
+The structure of GHAW-H entries for a particular repository consist of: a prompt body, YAML frontmatter, and a compiled lock file.
+The dataset contains 2,820 versions which account for 2,216 edits over 406 files.
+This data allows us to track the state of the repository over time, as well as the intentions of edits between versions.
+However, it doesn't contain obvious, explicit error signals like a failed check; only changes and intentions.
+Our initial analysis aimed at exploiting textual clues from the raw GHAW-H entries that could indicate where edits that caused
+  errors had occurred.
+If a prompt says: ``Fix the error from the last edit'' for example, we can use this as in implicit signal that previous edits
+  were in the wrong direction.
+
+We established an error token vocabulary to search and mark edits within individual repositories that fit our error criteria.
+We trimmed our list and use exclusion rules via regular expressions to prevent noisy signals from
+  compiler lock file output, false error prompts like ``If you run into any errors, fix them'', and configuration settings.
+One setting, \code{continue-on-error: true}, accounted for 50\% of our initial hits to the word error.
+Table~\ref{tab:presence} shows a selection of the top five tokens present before and after processing for common false negative data.
+
+It's hard to determine with any confidence that these text signifiers indicate any sort of negative state.
+While we believe there are valuable indications present in the data, we determined the base GHAW-H entries would be insufficient
+ to provide a strong error indication alone.
+Edits contained in the data state can be tracked to commits, pull requests, and CI/CD runs on GitHub via their repositories.
+We can track when a prompt resulted in a CI/CD failure.
+We can use commit messages or pull request titles with obvious descriptions.
+We utilized the GitHub API to supplement our dataset with extra context associated with the edits made on the GHAW repos,
+  tracking 2,001 commits, 1,409 in PRs, with 1,167 PR comments (around half by agents), and 215 failing CI/CD workflow edits.
+
+Our augmented dataset gives us error state signals in which we have a higher degree of confidence.
+However, we recognize that these stronger signals are still imperfect.
+Further, we also believe that the weaker signals still provide us with valuable data.
+We identified XX primary error signals to focus on:
+\begin{itemize}
+\item Revert commits (/prs/branches)
+\item ``Repair'' commits - matches repair tokens
+\item Fix / bugfix / hotfix branch
+\item An explicit human comment / intervention
+\item Changes requested on a PR
+\item Workflow failure
+\end{itemize}
+
 
 \subsection{Augmentation}
 \label{sec:augmentation}
-% source: util/github_fetch.py, research/notes.md section 2
-\begin{notes}
-  \item three fetches from the GitHub REST API, keyed on (repository, commit SHA) (Table~\ref{tab:fetch}).
-  \item a workflow's \emph{own} run: a run of that file's compiled \code{.lock.yml}.
-  \item coverage: runs for 32\% of edits, none before 2026-01; 29\% of edits are outside pull requests.
-\end{notes}
-
 \begin{table}[t]
 % source: research/notes.md section 2
 \caption{Data fetched from GitHub for the GHAW-H commits}
@@ -201,6 +185,14 @@ check runs and workflow runs & 274{,}384 rows; the workflow's own run failed on 
 \end{tabular}
 \end{table}
 
+Each of the repositories
+% source: util/github_fetch.py, research/notes.md section 2
+\begin{notes}
+  \item three fetches from the GitHub REST API, keyed on (repository, commit SHA) (Table~\ref{tab:fetch}).
+  \item a workflow's \emph{own} run: a run of that file's compiled \code{.lock.yml}.
+  \item coverage: runs for 32\% of edits, none before 2026-01; 29\% of edits are outside pull requests.
+\end{notes}
+
 % the signals the added data gives; both approaches build on them
 % source: research/error_signals_and_bad_state.md section 1, util/preprocess.py
 \begin{notes}
@@ -208,25 +200,7 @@ check runs and workflow runs & 274{,}384 rows; the workflow's own run failed on 
   \item 968 of 2{,}216 edits fire at least one; 126 fire two or more families. No single signal is reliable.
 \end{notes}
 
-\begin{table}[t]
-% source: research/error_signals_and_bad_state.md section 1
-\caption{Error signals per edit (2{,}216 edits; 968 fire at least one). Weights are initial guesses}
-\label{tab:signals}
-\centering
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Family & Signal & Weight & Edits & Commits \\
-\midrule
-stated & revert headline or branch & 0.9 & 40 & 9 \\
-stated & repair verb leads the headline & 0.6 & 507 & 369 \\
-stated & fix / bugfix / hotfix branch & 0.5 & 380 & 277 \\
-stated & repair verb later in headline & 0.2 & 90 & 67 \\
-reviewed & person commented on the file & 0.5 & 145 & 135 \\
-reviewed & changes requested & 0.3 & 22 & 17 \\
-observed & own compiled workflow failed & 0.8 & 215 & 206 \\
-\bottomrule
-\end{tabular}
-\end{table}
+
 
 % ============================================================================
 \section{Approach 1: Predicting Bad Runs}
@@ -241,7 +215,7 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
   \item bad, observed: its own run failed at the gate, agent or output stage (infra-only failures excluded).
   \item bad, stated: the \emph{next} edit is a stated repair.
   \item observable: a run was recorded or a next edit exists; other versions are left out.
-  \item 14 considerations checked against the data (Table~\ref{tab:pitfalls}).
+  \item 14 considerations checked against the data (table in \code{report/appendix\_notes.md}, section 8).
 \end{notes}
 
 \subsection{Results}
@@ -261,29 +235,6 @@ Bad, either & 635 & 33.0\% \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
-% source: research/error_signals_and_bad_state.md section 2
-\caption{Considerations when reading the error signals (10 of 14)}
-\label{tab:pitfalls}
-\centering
-\begin{tabular}{@{}p{0.24\textwidth}p{0.40\textwidth}p{0.27\textwidth}@{}}
-\toprule
-Consideration & Evidence & Handling \\
-\midrule
-Stated and observed signals describe different versions & a stated repair follows a failed run 39.2\% of the time (27.7\% for other edits); 34 of 40 reverts quote the edit just before & stated signals are shifted back one edit in the label \\
-A failed run is not always the workflow's error & of 215 failing edits: 101 agent, 60 gate, 32 outputs, 12 infra only, 10 unknown; infra failures never followed by a stated repair (0 of 12) & infra-only failures are not a bad state \\
-One failure among many runs sets the flag & runs per failing edit: median 2, max 125; 144 of 215 fail on every run & failure share kept per edit \\
-No run recorded is not a pass & 32\% of edits have an own run & such versions are unobservable, not good \\
-One commit, many edits & 250 commits hold 885 edits (40\%) & counts reported per commit too \\
-Stated signals measure team style & fix headlines per repository: 0\% to 76\%, median 17\% & split by repository \\
-Copies across repositories & 174 of 604 files start from a prompt identical to another repository's (24 templates) & a template stays on one side of a split \\
-Agent-written commits describe themselves & bot commits lead with ``fix'' 42\% vs.\ 21\% for people; own run fails 46\% vs.\ 30\% & reported separately \\
-Errors caused by the tool & upstream-wave edits fail 44.5\%, maintenance 37.6\%, all 30.5\%; called repairs 11\% of the time & failures count whatever the cause \\
-Exposure & a file is ever bad 3\% of the time with one edit, 93\% with 8+ & predict per version, not per file \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \begin{notes}
   \item the two sources agree on 61 versions; 142 observed only, 432 stated only (Table~\ref{tab:bad}).
   \item next version bad 46.5\% of the time after a bad one, 24.9\% after a good one.
@@ -293,6 +244,25 @@ Exposure & a file is ever bad 3\% of the time with one edit, 93\% with 8+ & pred
 % ============================================================================
 \section{Approach 2: Repair Score}
 \label{sec:score}
+\begin{table}[t]
+% source: research/error_signals_and_bad_state.md section 1
+\caption{Error signals per edit (2{,}216 edits; 968 fire at least one). Weights are initial guesses}
+\label{tab:signals}
+\centering
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Family & Signal & Weight & Edits & Commits \\
+\midrule
+stated & revert headline or branch & 0.9 & 40 & 9 \\
+stated & repair verb leads the headline & 0.6 & 507 & 369 \\
+stated & fix / bugfix / hotfix branch & 0.5 & 380 & 277 \\
+stated & repair verb later in headline & 0.2 & 90 & 67 \\
+reviewed & person commented on the file & 0.5 & 145 & 135 \\
+reviewed & changes requested & 0.3 & 22 & 17 \\
+observed & own compiled workflow failed & 0.8 & 215 & 206 \\
+\bottomrule
+\end{tabular}
+\end{table}
 % Edit level: one soft score per edit, smoothed into an error rate per workflow file.
 \methodrefs
 % source: research/repair_score_notes.md, util/preprocess.py
