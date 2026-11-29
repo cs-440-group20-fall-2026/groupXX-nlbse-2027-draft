@@ -28,11 +28,15 @@
 \author{
 \IEEEauthorblockN{Maneeshka Thakur}
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
-\textit{Colorado State University}}
+\textit{Colorado State University}\\
+Manchester, Jamaica \\
+maneeshka.thakur@colostate.edu}
 \and
 \IEEEauthorblockN{Randall Taylor}
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
-\textit{Colorado State University}}
+\textit{Colorado State University}\\
+Minneapolis, MN, USA \\
+randall.taylor@colostate.edu}
 \and
 \IEEEauthorblockN{Lena Gray}
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
@@ -302,22 +306,44 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
 \subsection{Approach 3: Markov Chain over Runs and Early Stop}
 \label{sec:markov}
 % Run level: outcomes of consecutive runs only. Separate from the repair score: it does not use it.
+% source: text, tables and figures transferred 2026-11-29 from the teammate's update in report/cs440_g20_nlbse_team_draft_ieee.docx
 % source: notebooks/02_run_markov_early_stop.ipynb, util/run_sequences.py, results/run_*.csv
 
 \subsubsection{Method}
-\begin{notes}
-  \item each workflow's runs as a sequence of success, failure, cancelled; loop = 3 or more failures in a row.
-  \item a Markov chain over outcomes, next-failure models, and a replay of pausing after $k$ failures.
-\end{notes}
+Earlier sections cover workflow versions but not what happens when a workflow runs.
+To see whether agentic workflows get stuck, we pulled the full run history of every compiled workflow (\code{.lock.yml}) in the GHAW-H repositories through the GitHub REST API.
+Each run is one agent session.
+We keep completed runs on the default branch and label them S (success), F (failure, including startup errors and timeouts) or C (cancelled).
+We drop skipped, neutral and action required runs.
+Each run is linked to the workflow version that was active at the time.
+We match the run's head commit when we can and otherwise use the latest version on the default branch.
+This gives us 68,661 runs across 426 workflows and 206 repositories from January 12 to June 27, 2026.
+
+A failure streak is a run of consecutive failures in one workflow.
+Three or more failures in a row is a failure loop.
+We model the outcomes S, F and C as a Markov chain and estimate first and second order transition probabilities by pooling transitions within each workflow.
+Confidence intervals for $P(F \mid F)$ and $P(F \mid S)$ come from 1,000 bootstrap resamples of whole workflows so that runs from the same workflow do not make the intervals too narrow.
+
+To predict whether the next run fails we only use what is known when that run is triggered.
+This includes the last outcome, the current failure streak, failures in the last three runs, the failure rate so far, the number of runs so far, the time since the last run, whether the workflow changed since then and the trigger event.
+We compare five models.
+These are the base rate, the last outcome, a first order Markov chain, logistic regression and gradient boosted trees.
+We use 5 fold cross validation grouped by repository so no repository is in both the training and test data.
+
+Finally we replay two early stop rules on the real run sequences.
+Pause until edited pauses a workflow after $k$ failures in a row, alerts a maintainer and resumes when the workflow changes.
+A circuit breaker skips runs after $k$ failures in a row but lets every 5th run through as a probe.
+It resumes when a probe succeeds or when the workflow is edited.
+It only reacts to outcomes it would actually see.
+Skipped failures save effort and skipped successes are the cost.
+The top 5 failing workflows account for 27\% of all failures so we also report every result without them.
 
 \subsubsection{Results}
-% TODO: the six result tables of this section (run-level data, next-run failure probability, failure streaks, next-failure models, pause-after-k replay, score gate) are left out of this copy for now.
-
 \begin{figure}[t]
 \centering
 % report/figures.py: fig_failure_streaks()
 \includegraphics[width=\columnwidth]{fig_failure_streaks}
-\caption{Failure streaks by length, and the failed runs inside them (all workflows).}
+\caption{Failure streaks by length and the failed runs inside them (all workflows).}
 \label{fig:streaks}
 \end{figure}
 
@@ -333,17 +359,84 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
 \centering
 % report/figures.py: fig_pause_policy()
 \includegraphics[width=\columnwidth]{fig_pause_policy}
-\caption{Pause-after-$k$ replay: share of failed runs avoided and precision, $k = 1 \ldots 6$.}
+\caption{Early stop replay for $k = 1$ to $6$. Left: share of all failed runs avoided. Right: share of blocked runs that would have failed. Orange is pausing until the workflow is edited and blue is a circuit breaker that probes every 5th run.}
 \label{fig:pause}
 \end{figure}
 
-\begin{notes}
-  \item sticky: failure follows failure 84\% of the time, success 5\% (Fig.~\ref{fig:markov}).
-  \item loops hold 82\% of failed runs (Fig.~\ref{fig:streaks}).
-  \item last outcome alone predicts the next failure (ROC AUC 0.890; boosted trees 0.948).
-  \item pausing after 2 failures avoids 75.1\% of failed runs at 0.915 precision (Fig.~\ref{fig:pause}).
-\end{notes}
+Failure loops account for most failures.
+11.9\% of runs fail and 30.3\% are cancelled, mostly because of concurrency settings.
+Out of 2,048 failure streaks, 1,293 are single failures.
+The 459 loops of three or more (in 193 workflows across 122 repositories) contain 77.0\% of all failed runs (Fig.~\ref{fig:streaks}).
+Seventy loops span two or more workflow versions, which means the workflow was changed while it kept failing.
+When the data ends, 77 loops were still failing.
 
+Failures are sticky (RQ2).
+After a failure the next run fails with probability 0.76 [0.72, 0.80].
+After a success it fails with probability 0.035 [0.024, 0.051], which is about 22 times lower.
+Second order transitions show where loops take hold (Fig.~\ref{fig:markov}).
+After a success followed by one failure the next run fails 38\% of the time.
+After two failures in a row this jumps to 89\%.
+Removing the top 5 failing workflows does not change this (0.76 vs. 0.033 and 89\% after two failures).
+This matches Section~\ref{sec:approach1}, where a bad version is followed by another bad version 46.5\% of the time.
+
+Next run failures are predictable (RQ3).
+11.8\% of next runs fail.
+The last outcome alone reaches 0.86 ROC AUC.
+Gradient boosted trees reach 0.95 and raise PR AUC from 0.61 to 0.84 (Table~\ref{tab:nextfail}).
+The result holds when each workflow counts equally (0.89) and without the top 5 failing workflows (0.95).
+
+\begin{table}[t]
+\caption{Next run failure prediction (68{,}235 predictions, 5 fold cross validation grouped by repository)}
+\label{tab:nextfail}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & ROC AUC & PR AUC & \shortstack[r]{ROC AUC,\\per workflow} \\
+\midrule
+base rate & 0.500 & 0.118 & 0.500 \\
+last outcome & 0.864 & 0.607 & 0.814 \\
+Markov chain (1st order) & 0.824 & 0.599 & 0.815 \\
+logistic regression & 0.946 & 0.832 & 0.888 \\
+gradient boosted trees & 0.948 & 0.840 & 0.891 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A circuit breaker avoids over half of failed runs (RQ3).
+Pausing until an edit prevents the most failures but blocks too many successful runs (Table~\ref{tab:earlystop}, Fig.~\ref{fig:pause}).
+Many loops clear up on their own, for example when an outage ends or a quota resets, so the workflow runs fine again without any edit.
+At $k = 3$ the circuit breaker trips 347 times and skips 5,402 runs.
+Of those runs, 82.0\% would have failed.
+It avoids 54.1\% of all failed runs (about 16,000 runner minutes) and blocks 522 successful runs, which is about 1.3\% of all successes.
+Probing more often raises precision but saves less.
+Probing every 2nd run gives 87.8\% precision and avoids 33.1\% of failures.
+Probing every 10th run gives 72.0\% precision and avoids 62.4\% of failures.
+
+\begin{table}[t]
+\caption{Early stop replay with $k = 3$ (68{,}661 runs)}
+\label{tab:earlystop}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & \shortstack[r]{Runs\\blocked} & \shortstack[r]{Would have\\failed} & \shortstack[r]{Failures\\avoided} & \shortstack[r]{Successes\\blocked} \\
+\midrule
+pause until edited & 13,024 & 45.5\% & 72.5\% & 4,471 \\
+circuit breaker & 5,402 & 82.0\% & 54.1\% & 522 \\
+breaker, without top 5 & 3,571 & 84.9\% & 50.7\% & 399 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Overall, agentic workflows get stuck across sessions.
+Once a workflow fails twice in a row it usually keeps failing until something changes.
+A simple rule that needs no training would have avoided about half of all failed agent runs while blocking about 1\% of successes.
+The rule trips after 3 failures, probes every 5th run and alerts a maintainer.
+Waiting for an edit is often unnecessary because outside problems often fix themselves.
+There are two limits.
+The replay assumes that skipping a run does not change later runs.
+Also, a run's outcome tells us that it failed but not why.
+
+% ============================================================================
 \section{Discussion}
 \begin{notes}
   \item RQ1: error words in the files describe what a workflow is about; usable signals come from outside the file (commits, reviews, runs).
@@ -351,7 +444,7 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
   \item the same holds for ``bad follows bad'': repository base rates alone reproduce the 46.5\% against 24.9\%.
   \item this explains why tokens, config and prompt text add nothing: they describe a file, and what is predicted is mostly a property of the team.
   \item we cannot separate real trouble from how a team words its commits: both are constant within a repository.
-  \item RQ3: at run level the signal is strong and simple; the last outcome carries most of it, and pausing after two failures is the practical use.
+  \item RQ3: at run level the signal is strong and simple; the last outcome carries most of it, and a circuit breaker that probes every 5th run is the practical use.
   \item threats: hand-set weights (stable under redraws, not validated against labels); the score is both input and target; 145 groups of repositories, most with few edits; one small general-purpose text encoder.
 \end{notes}
 
@@ -361,7 +454,7 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
   \item error words in workflow files are not error signals.
   \item with outcomes added, a third of observable versions are in a bad state.
   \item past repair predicts coming repair (Spearman 0.417), mostly at the level of the repository; tokens, config and prompt text add nothing to it.
-  \item failure is sticky at run level; counting to two catches most of it.
+  \item failure is sticky at run level (89\% after two failures in a row). A circuit breaker that probes every 5th run would have avoided about half of all failed runs.
   \item future: label a sample of edits to validate the signal weights.
   \item future: score edits by the trouble they cause (own failed run, repairs that follow) and predict that at the time of the edit.
   \item future: evaluate within repositories, against a shuffled-order baseline, with a code-aware encoder.
