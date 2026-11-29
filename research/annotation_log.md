@@ -1,6 +1,6 @@
 # Manual Spot-Check Log
 
-Quick audit of sampled lines to separate actual failure/repair clues from config, boilerplate, or general prompt instructions.
+Quick audit of sampled lines to separate actual failure/repair clues from config, boilerplate, or general prompt instructions
 
 | # | Section | Token | Snippet | Looks Like Real Issue? | Notes |
 | --- | --- | --- | --- | --- | --- |
