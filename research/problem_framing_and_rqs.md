@@ -1,5 +1,7 @@
 # Problem Framing, Research Questions, and Negative-Outcome Tracks
 
+> **Note:** this is our early draft from the start of the project. The final research questions are in the report (Section I): RQ1 signals vs noise, RQ2 persistence and RQ3 intervention and benefits.
+
 ## Overview
 For the NLBSE 2027 GitHub Agentic Workflows challenge using **GHAW-H** (`pavtch/GHAW-H`), we examined how error, defect, repair, and marker signals appear across workflow versions over time.
 
