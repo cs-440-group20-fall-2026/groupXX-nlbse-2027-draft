@@ -99,7 +99,20 @@ We summarize our efforts into the following research questions:
 \end{itemize}
 
 % ============================================================================
-\section{Data Analysis}
+\section{Related Work}
+% TODO: verify every reference in this section before submission; entries [4] to [7] were added from memory.
+\begin{notes}
+  \item the dataset: GHAW-H~\cite{ghawh} records the histories of GitHub Agentic Workflow files~\cite{ghaw}; we add commits, pull requests, reviews and runs to it.
+  \item fixes pointing back at their cause: linking a fixing change to the change that induced it~\cite{szz}; our stated signals read the same evidence from commit headlines and branch names, without bug-tracker links.
+  \item predicting risky changes at commit time (just-in-time defect prediction)~\cite{jit}: the closest framing to asking whether an edit will need repair.
+  \item combining noisy, overlapping signals without hand labels (weak supervision)~\cite{snorkel}: our score is a hand-weighted version of that idea.
+  \item learning the value of a state from sequences of outcomes (temporal-difference learning)~\cite{td}: used for the models built on the score.
+  \item not covered: studies of CI failure prediction and flaky tests; to add.
+\end{notes}
+
+
+% ============================================================================
+\section{Method}
 \label{sec:data}
 % Three parts: the structure of the dataset, error signals read from the files (and why they fail), the data added from GitHub.
 % source: research/notes.md, research/error_token_results.md, research/error_signals_and_bad_state.md
@@ -169,20 +182,18 @@ We identified seven primary error signals to focus on (Table~\ref{tab:signals}):
 
 
 % ============================================================================
-\section{Approach 1: Predicting Bad Runs}
+\subsection{Approach 1: Predicting Bad Runs}
 \label{sec:approach1}
 % Randall. Bad-state label per version, as the prediction target.
-\methodrefs
 % source: research/error_signals_and_bad_state.md, notebooks/03_error_signals_bad_state.ipynb
 
-\subsection{Method}
+\subsubsection{Method}
 \begin{notes}
   \item a yes/no label per \emph{version}, as a prediction target.
   \item bad if its own run failed (observed) or the \emph{next} edit is a stated repair (stated).
-  \item label rules and the 14 considerations checked: \code{report/appendix\_notes.md}, section 8.
 \end{notes}
 
-\subsection{Results}
+\subsubsection{Results}
 \begin{table}[t]
 % source: results/bad_state_labels.csv via research/error_signals_and_bad_state.md section 3
 \caption{Bad-state labels (1{,}927 of 2{,}216 versions observable)}
@@ -205,7 +216,7 @@ Bad, either & 635 & 33.0\% \\
 \end{notes}
 
 % ============================================================================
-\section{Approach 2: Repair Score}
+\subsection{Approach 2: Repair Score}
 
 We recognize that none of our signals are failproof, and furthermore the development lifecycle involves complexity beyond
   the scope of a single metric.
@@ -237,9 +248,8 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 \end{tabular}
 \end{table}
 % Edit level: one soft score per edit, smoothed into an error rate per workflow file.
-\methodrefs
 % source: research/repair_score_notes.md, util/preprocess.py
-\subsection{Score and Rate}
+\subsubsection{Method}
 Each signal $i$ has a hand-set weight $w_i$ (Table~\ref{tab:signals}) and fires ($x_i = 1$) or not. Within a family $f$, and then across families:
 \begin{align}
 m_f &= \max_{i \in f} w_i x_i, \qquad a_f = 1 - \prod_{i \in f} (1 - w_i x_i) \notag\\
@@ -251,10 +261,12 @@ r_t &= \frac{\sum_{j \le t} \gamma^{\,t-j}\,s_j + \alpha\,r_0}{\sum_{j \le t} \g
   \item \eqref{eq:family}: within a family, a second signal adds half ($\beta = 0.5$) of an independent one.
   \item \eqref{eq:score}: families combine like independent chances; maintenance edits ($m = 1$) keep 20\%.
   \item \eqref{eq:rate}: a file's error rate; older edits count less ($\gamma = 0.8$), short histories lean on the mean $r_0 = 0.249$ ($\alpha = 2$).
-  \item weights, examples, parameter choices: \code{report/appendix\_notes.md}, section 7.
+  \item learning from the score: can a version's text tell how much repair is still coming for its file?
+  \item a file as a chain: state = version, reward = next edit's repair score; value $V(x) = \mathbf{w} \cdot \mathbf{f}(x)$, fitted by least squares (``direct'') and temporal differences (``TD'').
+  \item compared with the past rate used as it is, in 5 folds that keep repositories apart.
 \end{notes}
 
-\subsection{Learning from the Score}
+\subsubsection{Results}
 % source: notebooks/05_repair_value_model.ipynb, notebooks/06_prompt_correction_model.ipynb
 % source: results/value_model_ladder.csv, value_model_grid_chosen.csv, prompt_correction.csv (helena, 2026-11-28, per-edit discount)
 \begin{table}[t]
@@ -280,29 +292,26 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
 \end{tabular}
 \end{table}
 \begin{notes}
-  \item question: can a version's text tell how much repair is still coming for its file?
-  \item a file as a chain: state = version, reward = next edit's repair score; value $V(x) = \mathbf{w} \cdot \mathbf{f}(x)$, fitted by least squares (``direct'') and temporal differences (``TD'').
   \item result (Table~\ref{tab:ladder}): nothing beats the past rate as it is (0.417 $\pm$ 0.127); tokens, config and prompt add nothing.
   \item text alone is weak (0.18 to 0.23); learning improves the level (MAE 0.092 to 0.079), not the order.
-  \item setup, grid search and prompt-correction checks: \code{report/appendix\_notes.md}, section 7.
+  \item the result does not depend on the exact weights: with all seven redrawn within $\pm 0.2$, the ranking of files keeps a Spearman of 0.98 or more with ours.
 \end{notes}
 
+
 % ============================================================================
-\section{Approach 3: Markov Chain over Runs and Early Stop}
+\subsection{Approach 3: Markov Chain over Runs and Early Stop}
 \label{sec:markov}
 % Run level: outcomes of consecutive runs only. Separate from the repair score: it does not use it.
 % source: notebooks/02_run_markov_early_stop.ipynb, util/run_sequences.py, results/run_*.csv
-\methodrefs
 
-\subsection{Method}
+\subsubsection{Method}
 \begin{notes}
   \item each workflow's runs as a sequence of success, failure, cancelled; loop = 3 or more failures in a row.
   \item a Markov chain over outcomes, next-failure models, and a replay of pausing after $k$ failures.
-  \item method details and result tables: \code{report/appendix\_notes.md}, sections 5 and 9.
 \end{notes}
 
-\subsection{Results}
-\textit{The six result tables of this section (run-level data, next-run failure probability, failure streaks, next-failure models, pause-after-$k$ replay, score gate) are left out of this copy for now. They are kept in \code{report/appendix\_notes.md}, sections 5 and 9.}
+\subsubsection{Results}
+% TODO: the six result tables of this section (run-level data, next-run failure probability, failure streaks, next-failure models, pause-after-k replay, score gate) are left out of this copy for now.
 
 \begin{figure}[t]
 \centering
@@ -335,14 +344,27 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
   \item pausing after 2 failures avoids 75.1\% of failed runs at 0.915 precision (Fig.~\ref{fig:pause}).
 \end{notes}
 
+\section{Discussion}
+\begin{notes}
+  \item RQ1: error words in the files describe what a workflow is about; usable signals come from outside the file (commits, reviews, runs).
+  \item RQ2: repair persists, mostly as a trait of a repository: the earlier edits of a repository order its edits about as well as a file's own history, and about two thirds of the variation in the future rate lies between repositories.
+  \item the same holds for ``bad follows bad'': repository base rates alone reproduce the 46.5\% against 24.9\%.
+  \item this explains why tokens, config and prompt text add nothing: they describe a file, and what is predicted is mostly a property of the team.
+  \item we cannot separate real trouble from how a team words its commits: both are constant within a repository.
+  \item RQ3: at run level the signal is strong and simple; the last outcome carries most of it, and pausing after two failures is the practical use.
+  \item threats: hand-set weights (stable under redraws, not validated against labels); the score is both input and target; 145 groups of repositories, most with few edits; one small general-purpose text encoder.
+\end{notes}
+
 % ============================================================================
 \section{Conclusion}
 \begin{notes}
   \item error words in workflow files are not error signals.
-  \item with outcomes added, a third of observable versions are in a bad state, and bad follows bad.
-  \item a file's past repair rate predicts its coming repair (Spearman 0.417); tokens, config and prompt text add nothing to it.
+  \item with outcomes added, a third of observable versions are in a bad state.
+  \item past repair predicts coming repair (Spearman 0.417), mostly at the level of the repository; tokens, config and prompt text add nothing to it.
   \item failure is sticky at run level; counting to two catches most of it.
-  \item limits and next steps: \code{report/appendix\_notes.md}, sections 11 to 13.
+  \item future: label a sample of edits to validate the signal weights.
+  \item future: score edits by the trouble they cause (own failed run, repairs that follow) and predict that at the time of the edit.
+  \item future: evaluate within repositories, against a shuffled-order baseline, with a code-aware encoder.
 \end{notes}
 
 % IEEE spelling: "Acknowledgment", unnumbered. ICSE policy: generative-AI use is disclosed here.
@@ -356,6 +378,11 @@ text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
 \bibitem{ghaw} GitHub, ``GitHub Agentic Workflows (gh-aw).'' [Online]. Available: \url{https://github.com/github/gh-aw}
 % [3] is our own repository: it names the group, so take it out (and the \methodrefs macro's \cite) for an anonymized submission.
 \bibitem{repo} Project repository: code, fetched data and \code{CONTENTS.md}. [Online]. Available: \url{https://github.com/cs-440-group20-fall-2026/groupXX-nlbse-2027-draft}
+% TODO: [4] to [7] were added from memory for the Related Work section: check authors, venue, year and pages.
+\bibitem{szz} J. \'Sliwerski, T. Zimmermann, and A. Zeller, ``When do changes induce fixes?'' in \textit{Proc. Int. Workshop on Mining Software Repositories (MSR)}, 2005.
+\bibitem{jit} Y. Kamei \textit{et al.}, ``A large-scale empirical study of just-in-time quality assurance,'' \textit{IEEE Trans. Softw. Eng.}, vol. 39, no. 6, 2013.
+\bibitem{snorkel} A. Ratner, S. H. Bach, H. Ehrenberg, J. Fries, S. Wu, and C. R\'e, ``Snorkel: Rapid training data creation with weak supervision,'' \textit{Proc. VLDB Endow.}, vol. 11, no. 3, 2017.
+\bibitem{td} R. S. Sutton, ``Learning to predict by the methods of temporal differences,'' \textit{Mach. Learn.}, vol. 3, 1988.
 \end{thebibliography}
 
 \end{document}

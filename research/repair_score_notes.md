@@ -99,6 +99,19 @@ For one workflow file, edit t, with an edit n steps away weighted γⁿ:
 - **edits outside pull requests can fire fewer signals**, so push-to-main repositories look healthier
 - **the thirteen additional signals are not in the score** (`research/notes.md` section 3): red to green and failure streak are the first candidates, for the observed family
 
+## 5b. Caused score (added 2026-11-29, not run yet)
+
+`pp.caused_score(edits)`: the same signals pointed at the edit that did the damage, not at the edit that repaired it.
+
+- own_t = 1 − Π over observed, reviewed of (1 − e_f(t)): its own run failed, reviewers objected
+- later_j = e_stated(j) · (1 − 0.8 · maintenance_j): edit j says it repairs or reverts
+- c_t = 1 − (1 − own_t) · Π over k = 1..5 of (1 − γ^k · later_(t+k)), following edits of the same file, γ = 0.8
+- example: edit 5's run fails (0.8), edit 6 is "fix: ..." (0.6): c_5 = 1 − 0.2 · (1 − 0.8 · 0.6) = 0.90
+- answers two open points of section 5: a failed run now counts against the edit that failed, and is not cut by the maintenance discount
+- a file's last edit can only be blamed through its own run or review
+- infra-only run failures are not excluded yet (12 of 215)
+- nothing uses it yet: `repair_score`, the rates and every result so far are unchanged. Rates on it: `pp.error_rate(edits, score="caused_score")` after adding the column
+
 ## 6. Rules for modelling
 
 - nothing in the score is ever a model input: commit text, PR discussion, runs

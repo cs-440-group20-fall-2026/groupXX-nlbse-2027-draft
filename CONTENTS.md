@@ -50,7 +50,6 @@ the code details live here.
 | `nlbse-report-draft.docx` | the same report in the IEEE Word template |
 | `ieee-conf-template-original.docx` | the unmodified IEEE Word template |
 | `figures.py` | one function per report figure; `python -m report.figures` writes them to `report/figures/` |
-| `appendix_notes.md` | material kept out of the report: framing, research questions, discussion, threats, open items |
 
 ### `notebooks/`
 

@@ -374,6 +374,9 @@ FAMILY_BLEND = 0.5  # beta: 0 = only the strongest signal of a family counts, 1 
 RATE_GAMMA = 0.8  # gamma: an edit one step further away counts this much of the nearer one (about the last 5 edits matter)
 RATE_SCALE_DAYS = 14.0  # days of data that must follow an edit for its future rate to count; also h of the optional day-based decay
 RATE_PRIOR = 2.0  # alpha: weight of the global mean in every rate
+CAUSE_HORIZON = 5  # caused_score looks this many edits ahead for a repair (gamma ** 5 is about a third)
+OWN_FAMILIES = ["observed", "reviewed"]  # evidence about the edit itself: its own run, what reviewers did with it
+LATER_FAMILIES = ["stated"]  # evidence about an earlier edit: a later commit that says it repairs or reverts
 
 
 def parse_headline(text: str) -> dict[str, object]:
@@ -595,6 +598,68 @@ def repair_score(
         missed *= 1 - (strongest + family_blend * ((1 - none_fired) - strongest))
     score = (1 - missed) * (1 - maintenance_discount * signals["maintenance"].to_numpy(float))
     return pd.Series(score, index=signals.index, name="repair_score")
+
+
+def family_evidence(
+    signals: pd.DataFrame,
+    family: str,
+    weights: dict[str, float] = SIGNAL_WEIGHTS,
+    scope_discount: float = SCOPE_DISCOUNT,
+    family_blend: float = FAMILY_BLEND,
+) -> np.ndarray:
+    """e_f of one family for each pair, as in repair_score: strongest signal + family_blend of the rest."""
+    in_scope = signals["in_scope"].to_numpy(bool)
+    strongest = np.zeros(len(signals))
+    none_fired = np.ones(len(signals))
+    for name in SIGNAL_FAMILIES[family]:
+        effective = np.where(in_scope | (name not in TEXT_SIGNALS), weights[name], weights[name] * scope_discount)
+        evidence = effective * signals[name].to_numpy(float)
+        strongest = np.maximum(strongest, evidence)
+        none_fired *= 1 - evidence
+    return strongest + family_blend * ((1 - none_fired) - strongest)
+
+
+def caused_score(
+    signals: pd.DataFrame,
+    weights: dict[str, float] = SIGNAL_WEIGHTS,
+    scope_discount: float = SCOPE_DISCOUNT,
+    maintenance_discount: float = MAINTENANCE_DISCOUNT,
+    family_blend: float = FAMILY_BLEND,
+    gamma: float = RATE_GAMMA,
+    horizon: int = CAUSE_HORIZON,
+) -> pd.Series:
+    """Evidence c in [0, 1) that each edit caused trouble: its own outcome, plus repairs that follow it in the file.
+
+    repair_score asks "was this edit a repair?", which is evidence about the version before it.
+    caused_score points every signal at the edit that did the damage:
+
+        own_t   = 1 - prod over f in OWN_FAMILIES of (1 - e_f(t))        its own run failed, reviewers objected
+        later_j = e_stated(j) * (1 - maintenance_discount * maintenance_j)   edit j says it repairs or reverts
+        c_t     = 1 - (1 - own_t) * prod over k = 1..horizon of (1 - gamma**k * later_(t+k))
+
+    e_f is the family evidence of repair_score (family_evidence). t+k is the k-th following edit of
+    the same workflow file: a repair right after t is most likely about t, one k edits later counts
+    gamma**k of that. The maintenance discount applies to the later repair's wording only; an edit
+    whose own run failed keeps that evidence even when it is a maintenance edit.
+    A file's last edit has no following edits, so only own_t can speak for it.
+    Returns the score indexed like signals; signals is not changed.
+    """
+    own_missed = np.ones(len(signals))
+    for family in OWN_FAMILIES:
+        own_missed *= 1 - family_evidence(signals, family, weights, scope_discount, family_blend)
+    later = np.zeros(len(signals))
+    for family in LATER_FAMILIES:
+        later = 1 - (1 - later) * (1 - family_evidence(signals, family, weights, scope_discount, family_blend))
+    later *= 1 - maintenance_discount * signals["maintenance"].to_numpy(float)
+
+    position = pd.Series(np.arange(len(signals)), index=signals.index)
+    missed = own_missed.copy()
+    ordered = signals.sort_values(["source_markdown_file_history_id", "step"])
+    for _, group in ordered.groupby("source_markdown_file_history_id", sort=False):
+        rows = position.loc[group.index].to_numpy()  # this file's edits, in order
+        for k in range(1, min(horizon, len(rows) - 1) + 1):
+            missed[rows[:-k]] *= 1 - gamma**k * later[rows[k:]]
+    return pd.Series(1 - missed, index=signals.index, name="caused_score")
 
 
 def error_rate(
