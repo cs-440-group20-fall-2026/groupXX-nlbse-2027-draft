@@ -295,7 +295,7 @@ def next_run_features(seqs: pd.DataFrame) -> pd.DataFrame:
     nxt_start = g["started_at"].shift(-1)
     gap_h = (nxt_start - s["started_at"]).dt.total_seconds() / 3600
     out["log_hours_gap"] = np.log1p(gap_h.clip(lower=0))
-    out["next_new_version"] = g["new_version"].shift(-1).fillna(False).astype(int)
+    out["next_new_version"] = g["new_version"].shift(-1).astype(float).fillna(0).astype(int)
     ev = g["event"].shift(-1).fillna("")
     out["next_event_schedule"] = (ev == "schedule").astype(int)
     out["next_event_comment"] = ev.isin(["issue_comment", "pull_request_review_comment"]).astype(int)
