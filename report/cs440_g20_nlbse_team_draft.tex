@@ -1,5 +1,5 @@
 % Working file since 2026-11-28. Started as the team review copy of cs440_g20_nlbse_mt_rt_lg.tex (now in report/archive/).
-% Prose (abstract, introduction, research questions) is copied unchanged. The note lists are shortened and marked as notes.
+% Prose (abstract, introduction) is copied unchanged; the research questions were removed 2026-11-29. The note lists are shortened and marked as notes.
 % Tables and figures are unchanged.
 
 \documentclass[10pt,conference]{IEEEtran}
@@ -13,8 +13,8 @@
 
 \graphicspath{{figures/}{../results/figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
-% Boilerplate pointer to the code, used once at the top of each section. Reword here, not per section.
-\newcommand{\methodrefs}{Exact methods, code and data sources for this section are listed in the table of contents file (\code{CONTENTS.md}) of our GitHub repository~\cite{repo}.}
+% Pointer to the code, used once, at the top of the Method section (it covers every subsection).
+\newcommand{\methodrefs}{Exact methodology and code listed in table of contents file (\code{CONTENTS.md}) of GitHub repository~\cite{repo}.}
 
 % Note lists: placeholders for prose that is not written yet. Each one prints a label so nobody reads it as final text.
 \newenvironment{notes}{\par\smallskip\noindent\textit{Notes (placeholder, to be written as prose):}\begin{itemize}}{\end{itemize}}
@@ -48,17 +48,16 @@ lena.gray@colostate.edu}
 \maketitle
 
 \begin{abstract}
-The GHAW-H dataset represents an observable history of over 250 repositories that utilize agent workflows
-Our research explores what sort of ``error'' signals we can extract from the GHAW-H data, along with potential applications
-of this and similar error analysis on the development lifecycle.
-We examine multiple techniques to determine likeliness of error states in a repository's workflow: including straightforward
+The GHAW-H dataset represents an observable history of over 250 repositories that utilize agent workflows.
+Our research explores what sort of ``error'' signals we can extract from the GHAW-H data, along with potential applications.
+We examine techniques to determine likeliness of error states in a repository's workflow: straightforward
 predictions for negative deployment runs and development of a ``repair'' score for usage with Markov chain and value models.
-To enable these approaches, we augment the original dataset with various signals from the github repositories and analyze
-underlying textual data to separate noisy error signals from a ``true'' negative states in agentic workflows.
+To enable these approaches, we augment the original dataset with actions from the GHAW-H repositories and analyze
+underlying textual data to predict negative states in agentic workflows.
 \end{abstract}
 
 \begin{IEEEkeywords}
-agentic workflows, GitHub Actions, natural-language specifications, software evolution, failure prediction, Markov chain
+agentic workflows, GitHub Actions, failure prediction, Markov chain
 \end{IEEEkeywords}
 
 % ============================================================================
@@ -76,14 +75,7 @@ and integration runs from the included repositories.
 This allows for more concrete failure signals and tracks other textual signals that help give stronger context
 to our analysis.
 
-However, as we show in Section~\ref{sec:structure}, the large amount of repository specifications and configurations
-contain a high degree of noisy error signals as well.
-We see many examples of configuration files that include items related to ``error-retries'' or ``timeout-settings'' that if
-tersely parsed as an error signal would indicate an error for all states of a repo.
-Sometimes a failing run on deployment means a third party service was experiencing an outage.
-Filtering and pruning these types of noisy specifications appropriately are a requirement for extracting accurate signals.
-
-There's also deeper questions of how we can track a negative direction of system behavior over time.
+We also try to examine how we can track a negative direction of system behavior over time.
 Detecting a failed run for one instance is a different issue from detecting long term issues of SDLC, like tech debt
 or particularly agentic problems like goal drift or compounding errors in agent behavior.
 We attempt to address longer term behavioral issues by maintaining an aggregated ``repair'' score across the timeline of
@@ -91,29 +83,19 @@ a repository that tracks multiple possible signals with different weights.
 We then show an application of our methods in Markov chain and value models as a signal to guide predictions and further
 learning and development.
 
-We summarize our efforts into the following research questions:
-\begin{itemize}
-  \item \textbf{RQ1 Signals v. Noise} - What signals can we extract from GitHub Agentic workflows (and their repository activity)
-      are useful for predicting negative states in a codebase's SDLC\@.
-  \item \textbf{RQ2: Persistence} - How do failure and negative states behave over time?
-      Do recent and past failures indicate a higher future failure rate?
-  \item \textbf{RQ3: Intervention \& Benefits} - Can we predict the next workflow failure or bad state of a repository?
-      On a more philosophical note: what is the benefit of this signal; how much does it help to stop workflows early or flag
-      a repository for repair?
-\end{itemize}
-
 % ============================================================================
 \section{Related Work}
-% TODO: verify every reference in this section before submission; entries [4] to [7] were added from memory.
-\begin{notes}
-  \item the dataset: GHAW-H~\cite{ghawh} records the histories of GitHub Agentic Workflow files~\cite{ghaw}; we add commits, pull requests, reviews and runs to it.
-  \item fixes pointing back at their cause: linking a fixing change to the change that induced it~\cite{szz}; our stated signals read the same evidence from commit headlines and branch names, without bug-tracker links.
-  \item predicting risky changes at commit time (just-in-time defect prediction)~\cite{jit}: the closest framing to asking whether an edit will need repair.
-  \item combining noisy, overlapping signals without hand labels (weak supervision)~\cite{snorkel}: our score is a hand-weighted version of that idea.
-  \item learning the value of a state from sequences of outcomes (temporal-difference learning)~\cite{td}: used for the models built on the score.
-  \item not covered: studies of CI failure prediction and flaky tests; to add.
-\end{notes}
+% TODO: verify every reference in this section before submission; the SZZ entry was added from memory.
 
+GHAW-H~\cite{ghawh} records the histories of GitHub Agentic Workflow files~\cite{ghaw}; we add commits, pull
+  requests, reviews and runs to it.
+\'Sliwerski, Zimmermann, and Zeller~\cite{szz} traced each fixing change back to the earlier change that introduced the problem; our
+stated signals read similar assumptions from commit headlines and branch names, without bug-tracker links.
+With ``Corrective commit probability''~\cite{ccp}, the authors analyze bug fixes through commit messages (our repair score
+metric extends this idea as well).
+Jin and Servant~\cite{smartbuildskip} predict the outcomes of continuous integration builds and skip those likely to pass
+  to help save costs, similar to our Markov chain model.
+The circuit breaker pattern~\cite{releaseit} stops calls to a failing service, which our early stop rule applies to workflow runs.
 
 % ============================================================================
 \section{Method}
@@ -127,7 +109,7 @@ We summarize our efforts into the following research questions:
 \begin{table}[t]
 % source: guide/04_token_presence.md (raw: research/error_token_results.md; processed: results/token_presence_d2c71d17.csv)
 % Processed (Proc.) = after the syntax rules; for lock files, also after dropping lines repeated in more than 4 repositories.
-\caption{Share of versions containing a token (\%), raw and processed (after the exclusion rules); the five most common tokens}
+\caption{Share of versions containing a token (\%), raw and processed}
 \label{tab:presence}
 \centering
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -146,95 +128,50 @@ bug & 42.4 & 42.1 & 22.2 & 22.2 & 34.0 & 19.5 \\
 \end{table}
 % source: research/notes.md
 
-The structure of GHAW-H entries for a particular repository consist of: a prompt body, YAML frontmatter, and a compiled lock file.
+The structure of GHAW-H entries for a particular repository consists of: a prompt body, YAML frontmatter, and a compiled lock file.
 The dataset contains 2,820 versions which account for 2,216 edits over 406 files.
-This data allows us to track the state of the repository over time, as well as the intentions of edits between versions.
-However, it doesn't contain obvious, explicit error signals like a failed check; only changes and intentions.
 Our initial analysis aimed at exploiting textual clues from the raw GHAW-H entries that could indicate where edits that caused
   errors had occurred.
-If a prompt says: ``Fix the error from the last edit'' for example, we can use this as in implicit signal that previous edits
+If a prompt says: ``Fix the error from the last edit'' for example, we can use this as an implicit signal that previous edits
   were in the wrong direction.
+So we established an error token vocabulary to search and mark edits within individual repositories that fit our error criteria.
 
-We established an error token vocabulary to search and mark edits within individual repositories that fit our error criteria.
-We trimmed our list and use exclusion rules via regular expressions to prevent noisy signals from
-  compiler lock file output, false error prompts like ``If you run into any errors, fix them'', and configuration settings.
+However, the large amount of repository specifications and configurations contain a high degree of noisy error signals as well.
+We see many examples of configuration files that include items related to ``error-retries'' or ``timeout-settings'' that if
+tersely parsed as an error signal would indicate an error for all states of a repo.
 One setting, \code{continue-on-error: true}, accounted for 50\% of our initial hits to the word error.
+We trimmed our list and use exclusion rules via regular expressions to prevent noisy signals.
 Table~\ref{tab:presence} shows a selection of the top five tokens present before and after processing for common false positive data.
 
-It's hard to determine with any confidence that these text signifiers indicate any sort of negative state.
-While we believe there are valuable indications present in the data, we determined the base GHAW-H entries would be insufficient
+While we believe there are valuable indications present in this data, we determined the base GHAW-H entries would be insufficient
  to provide a strong error indication alone.
-Edits contained in the data state can be tracked to commits, pull requests, and CI/CD runs on GitHub via their repositories.
-We can track when a prompt resulted in a CI/CD failure.
-We can use commit messages or pull request titles with obvious descriptions.
+Edits contained in the data state can be tracked to commits, pull requests, and CI/CD runs on GitHub via their repositories,
+  which we can then relate to our error tokens as well as actual CI/CD failures.
 We utilized the GitHub API to supplement our dataset with extra context associated with the edits made on the GHAW repos,
   tracking 2,001 commits, 1,409 in PRs, with 9,618 comments on 1,167 PRs (around half by bots), and 215 edits whose own workflow run failed.
-
-Our augmented dataset gives us error state signals in which we have a higher degree of confidence.
-However, we recognize that these stronger signals are still imperfect.
-Further, we also believe that the weaker signals still provide us with valuable data.
-We identified seven primary error signals to focus on (Table~\ref{tab:signals}):
-\begin{itemize}
-\item Revert commits (/prs/branches)
-\item ``Repair'' commits - a repair token leads the headline
-\item ``Repair'' commits - a repair token later in the headline
-\item Fix / bugfix / hotfix branch
-\item An explicit human comment / intervention
-\item Changes requested on a PR
-\item Workflow failure
-\end{itemize}
+Our augmented dataset gives us error state signals in which we have a higher degree of confidence (despite still being imperfect).
 
 
 % ============================================================================
-\subsection{Approach 1: Predicting Bad Runs}
-\label{sec:approach1}
-% Randall. Bad-state label per version, as the prediction target.
+\subsection{Bad-State Labels}
+\label{sec:badstate}
+% Bad-state label per version (section started by Randall, taken over 2026-11-29). No model is trained on the label.
 % source: research/error_signals_and_bad_state.md, notebooks/03_error_signals_bad_state.ipynb
-
-\subsubsection{Method}
-\begin{notes}
-  \item a yes/no label per \emph{version}, as a prediction target.
-  \item bad if its own run failed (observed) or the \emph{next} edit is a stated repair (stated).
-\end{notes}
-
-\subsubsection{Results}
-\begin{table}[t]
-% source: results/bad_state_labels.csv via research/error_signals_and_bad_state.md section 3
-\caption{Bad-state labels (1{,}927 of 2{,}216 versions observable)}
-\label{tab:bad}
-\centering
-\begin{tabular}{@{}lrr@{}}
-\toprule
- & Versions & Share of observable \\
-\midrule
-Bad, observed & 203 & 10.5\% \\
-Bad, stated & 493 & 25.6\% \\
-Bad, either & 635 & 33.0\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{notes}
-  \item the two sources overlap on only 61 versions (Table~\ref{tab:bad}): related, neither a ground truth alone.
-  \item bad follows bad: 46.5\% after a bad version, 24.9\% after a good one.
-\end{notes}
+As a first, simple signal we give each version of a workflow file a yes/no label: is it in a bad state?
+A version is in a bad state when its own compiled workflow failed (observed), or when the next edit of the file is a stated
+  repair: a revert, a fix headline or a fix branch (stated).
+Versions with no recorded run and no next edit are left out, which leaves 1,927 of 2,216 observable versions.
+A third of the observable versions are bad: 635 of 1,927 (33.0\%), of which 203 (10.5\%) are observed and 493 (25.6\%) stated.
+The two sources agree on only 61 versions, so neither is a ground truth alone.
+Bad states persist: the next version is bad 46.5\% of the time after a bad version and 24.9\% after a good one.
 
 % ============================================================================
-\subsection{Approach 2: Repair Score}
-
-We recognize that none of our signals are failproof, and furthermore the development lifecycle involves complexity beyond
-  the scope of a single metric.
-Aggregating our different signals can help pick up on otherwise ignored patterns and features.
-We have varying levels of confidence in our various identifiers so to produce a useful combined metric we assign weights
-  to categories of error signal.
-In this way, we can build what we present as a ``Repair'' score that tracks combined error signals over the recent edits
-  of a workflow file.
-
-
+\subsection{Approach 1: Repair Score and Predictions}
 \label{sec:score}
 \begin{table}[t]
 % source: research/error_signals_and_bad_state.md section 1
-\caption{Error signals per edit (2{,}216 edits; 968 fire at least one). Weights are set by hand, not fitted}
+% Left out of the table (still in the score): repair verb later in headline (0.2; 90 edits, 67 commits), changes requested (0.3; 22 edits, 17 commits).
+\caption{Error signals per edit (five of seven)}
 \label{tab:signals}
 \centering
 \begin{tabular}{@{}llrrr@{}}
@@ -244,9 +181,7 @@ Family & Signal & Weight & Edits & Commits \\
 stated & revert headline or branch & 0.9 & 40 & 9 \\
 stated & repair verb leads the headline & 0.6 & 507 & 369 \\
 stated & fix / bugfix / hotfix branch & 0.5 & 380 & 277 \\
-stated & repair verb later in headline & 0.2 & 90 & 67 \\
 reviewed & person commented on the file & 0.5 & 145 & 135 \\
-reviewed & changes requested & 0.3 & 22 & 17 \\
 observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 \bottomrule
 \end{tabular}
@@ -254,64 +189,111 @@ observed & own compiled workflow failed & 0.8 & 215 & 206 \\
 % Edit level: one soft score per edit, smoothed into an error rate per workflow file.
 % source: research/repair_score_notes.md, util/preprocess.py
 \subsubsection{Method}
-Each signal $i$ has a hand-set weight $w_i$ (Table~\ref{tab:signals}) and fires ($x_i = 1$) or not. Within a family $f$, and then across families:
-\begin{align}
-m_f &= \max_{i \in f} w_i x_i, \qquad a_f = 1 - \prod_{i \in f} (1 - w_i x_i) \notag\\
-e_f &= m_f + \beta\,(a_f - m_f) \label{eq:family}\\
-s &= \Bigl(1 - \prod_{f} (1 - e_f)\Bigr)\,(1 - 0.8\,m) \label{eq:score}\\
-r_t &= \frac{\sum_{j \le t} \gamma^{\,t-j}\,s_j + \alpha\,r_0}{\sum_{j \le t} \gamma^{\,t-j} + \alpha} \label{eq:rate}
-\end{align}
-\begin{notes}
-  \item \eqref{eq:family}: within a family, a second signal adds half ($\beta = 0.5$) of an independent one.
-  \item \eqref{eq:score}: families combine like independent chances; maintenance edits ($m = 1$) keep 20\%.
-  \item \eqref{eq:rate}: a file's error rate; older edits count less ($\gamma = 0.8$), short histories lean on the mean $r_0 = 0.249$ ($\alpha = 2$).
-  \item learning from the score: can a version's text tell how much repair is still coming for its file?
-  \item a file as a chain: state = version, reward = next edit's repair score; value $V(x) = \mathbf{w} \cdot \mathbf{f}(x)$, fitted by least squares (``direct'') and temporal differences (``TD'').
-  \item compared with the past rate used as it is, in 5 folds that keep repositories apart.
-\end{notes}
+We recognize that none of our signals are failproof, and furthermore the development lifecycle involves complexity beyond
+  the scope of a single metric.
+Aggregating our different signals can help pick up on otherwise ignored patterns and features.
+We attempt to build what we call a ``Repair'' score that tracks combined error signals for a particular edit.
+The intention of this metric is to help determine likelihood that a change will require future edits, fixes, etc.
+
+Each signal $i$ has a hand-set weight $w_i$ (Table~\ref{tab:signals}) and fires ($x_i = 1$) or not.
+The repair score of an edit combines the evidence $e_f$ of each family $f$:
+\begin{equation}
+s = \Bigl(1 - \prod_{f} (1 - e_f)\Bigr)\,(1 - 0.8\,\mu) \label{eq:score}
+\end{equation}
+Signals from the same family after the first are weighted at a reduced scale to help address the impact of duplicate signals.
+We also apply a ``maintenance discount'' $(1 - 0.8\,\mu)$ that weights routine updates ($\mu = 1$) less strongly.
+
+How can we use this aggregated signal to predict future repairs?
+The repair score gives us a metric that we can track and learn from over the history of repository's changes.
+We utilize this both as a metric for prediction and for comparison for error rates of trained models.
+By predicting the repair score of a file's future edits, we can estimate how much repair is still to come:
+
+\begin{itemize}
+  \item For edit $t$ of a file, we look at the edits that come after it: $F_t$ adds up their repair scores and $G_t$ counts them.
+  \item In both sums an edit $k$ steps ahead is weighted by $\gamma^{k}$ with $\gamma = 0.8$, so the next edit counts the most and
+  only about the next five matter.
+  \item Dividing one by the other gives the average repair score of future edits, which we call the future rate $y_t$.
+  \item For files with few edits, we mix in the mean score of all edits, $r_0 = 0.249$, with weight $\alpha = 2$, which pulls $y_t$ towards the average.
+\end{itemize}
+
+\begin{equation}
+F_t = \sum_{k \ge 1} \gamma^{k} s_{t+k}, \quad G_t = \sum_{k \ge 1} \gamma^{k}, \quad y_t = \frac{F_t + \alpha\,r_0}{G_t + \alpha} \label{eq:target}
+\end{equation}
+
+We also attempted to incorporate signals from our prompts, configuration, and error tokens based on text from our base
+GHAW-H dataset.
+To extract appropriate features, we break the prompts into chunks and encode them with all-MiniLM-L6-v2 (frozen, 384 numbers per text).
+We then apply PCA to break these embeddings to 16 components based on a grid search analysis of performance experiments.
+
+% source: notebooks/05_repair_value_model.ipynb sections 2, 4, 5, 6; notebooks/06_prompt_correction_model.ipynb
+\paragraph{Learning models}
+Our aggregated repair score prediction function provides us with an obvious candidate for a cost function.
+We attempt to apply our repair score in the form of a passive reinforcement learning problem.
+Our state, $s$, and transition, $s \to s'$, are represented by our edits and next edits.
+Our reward, $R$, (really cost) function is the next edit's repair score, with a discount, $\gamma$, represented by our weight decay of less recent edits.
+We use features, $\mathbf{f}(s)$, of past rate, token words, prompt embeddings, etc.
+Finally, we apply a linear value function $V(s) = \mathbf{w} \cdot \mathbf{f}(s)$ with one weight per feature.
+
+We experiment with two different learners.
+One uses direct evaluation as a straightforward reference, which shows a linear model's behavior based on existing history.
+The second uses temporal difference learning processing through one edit at a time, nudging weights during each iteration.
+Both estimate the same prediction, but the TD learner updates from only the next edit, reflecting a more accurate
+  real-world scenario.
 
 \subsubsection{Results}
 % source: notebooks/05_repair_value_model.ipynb, notebooks/06_prompt_correction_model.ipynb
-% source: results/value_model_ladder.csv, value_model_grid_chosen.csv, prompt_correction.csv (helena, 2026-11-28, per-edit discount)
+% source: results/value_model_ladder.csv, value_model_grid_chosen.csv, prompt_correction.csv (helena, 2026-11-28, per-edit discount; value_model_ladder.csv rerun 2026-11-29 with MAE per fold and the mean-guess row)
+% Cut from the table (full version: results/value_model_ladder.csv): the TD rows and the fold spread of each row.
+% direct / TD: past rate 0.417 / 0.417; + tokens 0.416 / 0.409; + config 0.352 / 0.339; + prompt 0.336 / 0.305; text only 0.228 / 0.184.
 \begin{table}[t]
-\caption{Predicting the future rate: Spearman with the observed rate, mean and standard deviation over 5 folds, and mean absolute error. Each row adds one group of features}
+\caption{Predicting the future rate, by features (direct learner, mean of 5 folds)}
 \label{tab:ladder}
 \centering
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Features & Learner & Mean & Std & MAE \\
+Features & Spearman & MAE \\
 \midrule
-past rate, no learning & -- & 0.417 & 0.127 & 0.092 \\
-past rate & direct & 0.417 & 0.127 & 0.079 \\
- & TD & 0.417 & 0.127 & 0.083 \\
-+ tokens & direct & 0.416 & 0.118 & 0.079 \\
- & TD & 0.409 & 0.109 & 0.081 \\
-+ config & direct & 0.352 & 0.125 & 0.085 \\
- & TD & 0.339 & 0.147 & 0.086 \\
-+ prompt & direct & 0.336 & 0.100 & 0.087 \\
- & TD & 0.305 & 0.105 & 0.087 \\
-text only (no past rate) & direct & 0.228 & 0.062 & 0.097 \\
- & TD & 0.184 & 0.083 & 0.098 \\
+always the mean (reference) & -- & 0.099 \\
+past rate, no learning & 0.417 & 0.092 \\
+past rate, learned & 0.417 & 0.079 \\
+\quad + tokens & 0.416 & 0.079 \\
+\quad + config & 0.352 & 0.085 \\
+\quad + prompt & 0.336 & 0.087 \\
+text only (no past rate) & 0.228 & 0.097 \\
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{notes}
-  \item result (Table~\ref{tab:ladder}): nothing beats the past rate as it is (0.417 $\pm$ 0.127); tokens, config and prompt add nothing.
-  \item text alone is weak (0.18 to 0.23); learning improves the level (MAE 0.092 to 0.079), not the order.
-  \item the result does not depend on the exact weights: with all seven redrawn within $\pm 0.2$, the ranking of files keeps a Spearman of 0.98 or more with ours.
-\end{notes}
 
+
+We focus on two primary metrics: Spearman's rank correlation, which indicates if scores for edits are ordered correctly,
+  and mean absolute error (MAE), the average gap between predicted and observed future rate.
+Using the file's past repair rate directly reaches a baseline Spearman of 0.417 and an MAE of 0.092.
+Fitting our models on the rate did not change ordering, but helps improve MAE from 0.092 to 0.079 with our direct learner,
+  and 0.083 with our TD learner, 14\% and 10\% reductions.
+So our learners are able to help add additional context to our level of prediction.
+
+Our embedded text input, however, made both measures worse compared to the baseline past repair rate.
+It still performs better than trivial baselines; text only and without learning.
+Our different results represent a sensitivity analysis with the different text components to determine the impact of each.
+The exact hand-set weights matter little: redrawing all of them within $\pm 0.2$ (200 draws) kept the ordering of files at a Spearman of 0.979 or more against the original scores.
+
+\subsubsection{Discussion}
+History of edits and changes associated with fixes seems to be our strongest signal.
+While our repair score manages to provide significant trainable information, encoded raw GHAW-H history data tends to confound
+  our predictions.
+This is a pretty intuitive result: a repository that needs a lot of changes and updates will continue to need them in the future.
+Vocabulary and wording are unique to working teams, and any signals we'd hope to glean from raw text would be
+  hard to generalize across different repositories and may not have any meaningful signals for particular files.
 
 % ============================================================================
-\subsection{Approach 3: Markov Chain over Runs and Early Stop}
+\subsection{Approach 2: Markov Chain over Runs and Early Stop}
 \label{sec:markov}
 % Run level: outcomes of consecutive runs only. Separate from the repair score: it does not use it.
 % source: text, tables and figures transferred 2026-11-29 from the teammate's update in report/cs440_g20_nlbse_team_draft_ieee.docx
 % source: notebooks/02_run_markov_early_stop.ipynb, util/run_sequences.py, results/run_*.csv
 
 \subsubsection{Method}
-Earlier sections cover workflow versions but not what happens when a workflow runs.
-To see whether agentic workflows get stuck, we pulled the full run history of every compiled workflow (\code{.lock.yml}) in the GHAW-H repositories through the GitHub REST API.
+To see whether agentic workflows get stuck, we pulled the full run history of every compiled workflow in the GHAW-H repositories.
 Each run is one agent session.
 We keep completed runs on the default branch and label them S (success), F (failure, including startup errors and timeouts) or C (cancelled).
 We drop skipped, neutral and action required runs.
@@ -370,16 +352,16 @@ The 459 loops of three or more (in 193 workflows across 122 repositories) contai
 Seventy loops span two or more workflow versions, which means the workflow was changed while it kept failing.
 When the data ends, 77 loops were still failing.
 
-Failures are sticky (RQ2).
+Failures are sticky.
 After a failure the next run fails with probability 0.76 [0.72, 0.80].
 After a success it fails with probability 0.035 [0.024, 0.051], which is about 22 times lower.
 Second order transitions show where loops take hold (Fig.~\ref{fig:markov}).
 After a success followed by one failure the next run fails 38\% of the time.
 After two failures in a row this jumps to 89\%.
 Removing the top 5 failing workflows does not change this (0.76 vs. 0.033 and 89\% after two failures).
-This matches Section~\ref{sec:approach1}, where a bad version is followed by another bad version 46.5\% of the time.
+This matches Section~\ref{sec:badstate}, where a bad version is followed by another bad version 46.5\% of the time.
 
-Next run failures are predictable (RQ3).
+Next run failures are predictable.
 11.8\% of next runs fail.
 The last outcome alone reaches 0.86 ROC AUC.
 Gradient boosted trees reach 0.95 and raise PR AUC from 0.61 to 0.84 (Table~\ref{tab:nextfail}).
@@ -402,8 +384,8 @@ gradient boosted trees & 0.948 & 0.840 & 0.891 \\
 \end{tabular}
 \end{table}
 
-A circuit breaker avoids over half of failed runs (RQ3).
-Pausing until an edit prevents the most failures but blocks too many successful runs (Table~\ref{tab:earlystop}, Fig.~\ref{fig:pause}).
+A circuit breaker avoids over half of failed runs.
+Pausing until an edit prevents the most failures but blocks many successful runs (Table~\ref{tab:earlystop}, Fig.~\ref{fig:pause}).
 Many loops clear up on their own, for example when an outage ends or a quota resets, so the workflow runs fine again without any edit.
 At $k = 3$ the circuit breaker trips 347 times and skips 5,402 runs.
 Of those runs, 82.0\% would have failed.
@@ -427,6 +409,8 @@ breaker, without top 5 & 3,571 & 84.9\% & 50.7\% & 399 \\
 \end{tabular}
 \end{table}
 
+
+\subsubsection{Discussion}
 Overall, agentic workflows get stuck across sessions.
 Once a workflow fails twice in a row it usually keeps failing until something changes.
 A simple rule that needs no training would have avoided about half of all failed agent runs while blocking about 1\% of successes.
@@ -437,45 +421,44 @@ The replay assumes that skipping a run does not change later runs.
 Also, a run's outcome tells us that it failed but not why.
 
 % ============================================================================
-\section{Discussion}
-\begin{notes}
-  \item RQ1: error words in the files describe what a workflow is about; usable signals come from outside the file (commits, reviews, runs).
-  \item RQ2: repair persists, mostly as a trait of a repository: the earlier edits of a repository order its edits about as well as a file's own history, and about two thirds of the variation in the future rate lies between repositories.
-  \item the same holds for ``bad follows bad'': repository base rates alone reproduce the 46.5\% against 24.9\%.
-  \item this explains why tokens, config and prompt text add nothing: they describe a file, and what is predicted is mostly a property of the team.
-  \item we cannot separate real trouble from how a team words its commits: both are constant within a repository.
-  \item RQ3: at run level the signal is strong and simple; the last outcome carries most of it, and a circuit breaker that probes every 5th run is the practical use.
-  \item threats: hand-set weights (stable under redraws, not validated against labels); the score is both input and target; 145 groups of repositories, most with few edits; one small general-purpose text encoder.
-\end{notes}
+\section{Future Work}
+Our Markov chain model provides a useful tool for early stopping in CI/CD deployments that can be integrated
+  further with our repair score work.
+The repair score model and prediction process can be refactored and tuned to be more accurate for particular scenarios, and
+can be used in a variety of different applications; either as a simple riskiness signal, or as a reward/cost function.
+A simple skill for agentic development to measure potential repair score would be a useful first step.
+While text embeddings for prompt configurations proved unfruitful for our approaches, applying them on a per repository
+  basis that takes into account peculiarities of individual codebases could help mitigate issues.
+Furthermore, examining how to train tools on individual codebases and repositories could help to address those fundamental disparities.
 
 % ============================================================================
 \section{Conclusion}
-\begin{notes}
-  \item error words in workflow files are not error signals.
-  \item with outcomes added, a third of observable versions are in a bad state.
-  \item past repair predicts coming repair (Spearman 0.417), mostly at the level of the repository; tokens, config and prompt text add nothing to it.
-  \item failure is sticky at run level (89\% after two failures in a row). A circuit breaker that probes every 5th run would have avoided about half of all failed runs.
-  \item future: label a sample of edits to validate the signal weights.
-  \item future: score edits by the trouble they cause (own failed run, repairs that follow) and predict that at the time of the edit.
-  \item future: evaluate within repositories, against a shuffled-order baseline, with a code-aware encoder.
-\end{notes}
 
-% IEEE spelling: "Acknowledgment", unnumbered. ICSE policy: generative-AI use is disclosed here.
-\section*{Acknowledgment}
+We determined the raw GHAW-H workflow files are not sufficient to determine or predict error signals and negative states on repositories.
+Augmenting with outcomes and other GitHub activity helped us to develop methods with stronger signals that showed an ability
+  to provide useful predictions for failures and repair actions.
+Ultimately, our approaches made relatively obvious discoveries: past change activity is indicative of future change activity,
+  and workflow failures often follow earlier failures.
 
-% TODO: check every entry before submission. [1] follows the citation the dataset authors ask for
-% (archived v0.1.2 release on Zenodo); its repository address was taken from the project's own links.
-% The address in [2] was not verified.
+
+However, our tools still provide useful input to the software development lifecycle, whether through CI/CD deployment cost
+  savings or by indicating riskiness of changes.
+Given the complexity of software engineering, particularly when you take into account differences in programming languages,
+  codebase, style, environment, etc., generalizable error signals that go beyond obvious failures can be very hard to detect.
+However, we've shown signals of some quality are extractable from our dataset beyond simple failures.
+We hope that further refinements, particularly as datasets grow, can provide even more accurate, useful signals and predictions.
+
 \begin{thebibliography}{00}
 \bibitem{ghawh} P. Valenzuela-Toledo, T. Kehrer, and S. Panichella, ``GHAW-H: A dataset of GitHub agentic workflow histories,'' version v0.1.2, Zenodo, 2026, doi: 10.5281/zenodo.22084012. [Online]. Available: \url{https://doi.org/10.5281/zenodo.22084012}. Repository: \url{https://github.com/pavt/GHAW-H}
 \bibitem{ghaw} GitHub, ``GitHub Agentic Workflows (gh-aw).'' [Online]. Available: \url{https://github.com/github/gh-aw}
 % [3] is our own repository: it names the group, so take it out (and the \methodrefs macro's \cite) for an anonymized submission.
 \bibitem{repo} Project repository: code, fetched data and \code{CONTENTS.md}. [Online]. Available: \url{https://github.com/cs-440-group20-fall-2026/groupXX-nlbse-2027-draft}
-% TODO: [4] to [7] were added from memory for the Related Work section: check authors, venue, year and pages.
 \bibitem{szz} J. \'Sliwerski, T. Zimmermann, and A. Zeller, ``When do changes induce fixes?'' in \textit{Proc. Int. Workshop on Mining Software Repositories (MSR)}, 2005.
-\bibitem{jit} Y. Kamei \textit{et al.}, ``A large-scale empirical study of just-in-time quality assurance,'' \textit{IEEE Trans. Softw. Eng.}, vol. 39, no. 6, 2013.
-\bibitem{snorkel} A. Ratner, S. H. Bach, H. Ehrenberg, J. Fries, S. Wu, and C. R\'e, ``Snorkel: Rapid training data creation with weak supervision,'' \textit{Proc. VLDB Endow.}, vol. 11, no. 3, 2017.
-\bibitem{td} R. S. Sutton, ``Learning to predict by the methods of temporal differences,'' \textit{Mach. Learn.}, vol. 3, 1988.
+% ccp: title, venue, volume, pages and DOI checked online 2026-11-29 (not against the paper itself).
+\bibitem{ccp} I. Amit and D. G. Feitelson, ``Corrective commit probability: A measure of the effort invested in bug fixing,'' \textit{Softw. Qual. J.}, vol. 29, no. 4, pp. 817--861, 2021, doi: 10.1007/s11219-021-09564-z.
+% smartbuildskip and releaseit: authors, title, venue and year checked online 2026-11-29 (not against the works themselves).
+\bibitem{smartbuildskip} X. Jin and F. Servant, ``A cost-efficient approach to building in continuous integration,'' in \textit{Proc. IEEE/ACM Int. Conf. on Software Engineering (ICSE)}, 2020, pp. 13--25, doi: 10.1145/3377811.3380437.
+\bibitem{releaseit} M. T. Nygard, \textit{Release It! Design and Deploy Production-Ready Software}, 2nd ed. Pragmatic Bookshelf, 2018.
 \end{thebibliography}
 
 \end{document}
